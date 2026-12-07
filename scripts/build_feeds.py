@@ -1,0 +1,451 @@
+#!/usr/bin/env python3
+"""
+Perihelion — Sci-Fi Book Radar
+Zero-dependency scoring engine, feedback processor, Markdown sync,
+and static JSON / iCal (.ics) / RSS (.xml) feed generator.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+API_DIR = ROOT / "api"
+
+
+def load_json(path: Path) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_json(path: Path, payload: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug or "item"
+
+
+def parse_release_date(value: str | None) -> dt.date | None:
+    if not value:
+        return None
+    for fmt in ("%Y-%m-%d", "%Y-%m", "%Y"):
+        try:
+            parsed = dt.datetime.strptime(value.strip(), fmt).date()
+            return parsed
+        except ValueError:
+            continue
+    return None
+
+
+def score_book(
+    book: dict[str, Any],
+    authors_by_id: dict[str, dict[str, Any]],
+    authors_by_name: dict[str, dict[str, Any]],
+    taste: dict[str, Any],
+    today: dt.date,
+) -> dict[str, Any]:
+    """Compute a deterministic 0-100 match score with a transparent breakdown."""
+    author_id = book.get("author_id") or slugify(book.get("author", ""))
+    author = authors_by_id.get(author_id) or authors_by_name.get(book.get("author", "").lower())
+
+    tier = author["tier"] if author else book.get("tier", "discovered")
+    if tier == "muted":
+        return {
+            "score": 0,
+            "tier": "muted",
+            "days_until_release": None,
+            "triggers_email": False,
+            "breakdown": {"muted": 0},
+        }
+
+    tier_bases = taste.get("tier_base_scores", {"core": 62, "watchlist": 46, "discovered": 34})
+    tier_base = float(tier_bases.get(tier, 34))
+
+    affinity = int(author.get("affinity", 3)) if author else 3
+    affinity_bonus = max(0, (affinity - 3)) * 3.0  # +0..+6
+
+    # Combine book tags + author tags
+    combined_tags = set(book.get("tags") or [])
+    if author:
+        combined_tags.update(author.get("tags") or [])
+
+    tag_weights = taste.get("tag_weights", {})
+    tag_points = 0.0
+    matched_tags: list[str] = []
+    for tag in sorted(combined_tags):
+        if tag in tag_weights:
+            w = float(tag_weights[tag].get("weight", 1.0))
+            tag_points += w * 5.0
+            matched_tags.append(tag)
+    tag_score = min(24.0, round(tag_points, 1))
+
+    # Award pedigree boost
+    award_boosts = taste.get("award_boosts", {})
+    award_score = 0.0
+    for award in book.get("awards") or []:
+        for key, pts in award_boosts.items():
+            if key.lower() in award.lower():
+                award_score = max(award_score, float(pts))
+
+    # Publisher / imprint boost
+    imprint_boosts = taste.get("imprint_boosts", {})
+    imprint_score = 0.0
+    imprint = (book.get("imprint") or "").lower()
+    for key, pts in imprint_boosts.items():
+        if key.lower() in imprint:
+            imprint_score = max(imprint_score, float(pts))
+
+    # Launch-week urgency boost
+    rel_date = parse_release_date(book.get("release_date"))
+    days_until: int | None = None
+    launch_bonus = 0.0
+    if rel_date is not None:
+        days_until = (rel_date - today).days
+        if 0 <= days_until <= 7:
+            launch_bonus = float(taste.get("launch_week_boost", 6))
+
+    # Explicit user bookmark / dismiss signal
+    user_signal = book.get("user_signal")  # "liked" | "dismissed" | None
+    feedback_bonus = 8.0 if user_signal == "liked" else (-30.0 if user_signal == "dismissed" else 0.0)
+
+    raw_total = (
+        tier_base
+        + affinity_bonus
+        + tag_score
+        + award_score
+        + imprint_score
+        + launch_bonus
+        + feedback_bonus
+    )
+    final_score = max(0, min(100, int(round(raw_total))))
+    threshold = int(taste.get("email_threshold", 85))
+    triggers_email = (tier == "core") or (final_score >= threshold)
+
+    return {
+        "score": final_score,
+        "tier": tier,
+        "days_until_release": days_until,
+        "triggers_email": triggers_email,
+        "matched_tags": matched_tags,
+        "breakdown": {
+            "tier_base": round(tier_base, 1),
+            "affinity_bonus": round(affinity_bonus, 1),
+            "tag_score": round(tag_score, 1),
+            "award_score": round(award_score, 1),
+            "imprint_score": round(imprint_score, 1),
+            "launch_bonus": round(launch_bonus, 1),
+            "feedback_bonus": round(feedback_bonus, 1),
+        },
+    }
+
+
+def apply_feedback_command(
+    command: str,
+    authors_data: dict[str, Any],
+    taste_data: dict[str, Any],
+    today_iso: str,
+) -> str:
+    """
+    Parse simple feedback commands (from Gmail replies or CLI):
+      promote <Author Name>
+      watch <Author Name>
+      add <Author Name>
+      mute <Author Name>
+    Updates authors.json and nudges taste.json tag weights accordingly.
+    """
+    m = re.match(r"^\s*(promote|watch|add|mute)\s*[:\-]?\s+(.+?)\s*$", command, re.IGNORECASE)
+    if not m:
+        return f"Ignored unrecognized command: {command}"
+
+    action = m.group(1).lower()
+    name = m.group(2).strip()
+    aid = slugify(name)
+    authors = authors_data["authors"]
+    existing = next((a for a in authors if a["id"] == aid or a["name"].lower() == name.lower()), None)
+
+    target_tier = "core" if action in ("promote", "add") else ("watchlist" if action == "watch" else "muted")
+    delta_weight = 0.08 if target_tier == "core" else (-0.08 if target_tier == "muted" else 0.03)
+
+    if existing:
+        existing["tier"] = target_tier
+        existing["affinity"] = 5 if target_tier == "core" else (4 if target_tier == "watchlist" else 1)
+        tags_to_nudge = existing.get("tags", [])
+    else:
+        new_entry = {
+            "id": aid,
+            "name": name,
+            "tier": target_tier,
+            "affinity": 5 if target_tier == "core" else (4 if target_tier == "watchlist" else 1),
+            "tags": ["space-opera", "hard-sf"] if target_tier != "muted" else [],
+            "notable_works": [],
+            "similar_to": [],
+        }
+        authors.append(new_entry)
+        tags_to_nudge = new_entry["tags"]
+
+    # Dynamically adapt taste weights
+    tag_weights = taste_data.get("tag_weights", {})
+    for tag in tags_to_nudge:
+        if tag in tag_weights:
+            cur = float(tag_weights[tag]["weight"])
+            tag_weights[tag]["weight"] = round(max(0.2, min(2.0, cur + delta_weight)), 2)
+
+    taste_data.setdefault("feedback_history", []).append(
+        {
+            "date": today_iso,
+            "action": action,
+            "target": name,
+            "note": f"Moved {name} to {target_tier} ({delta_weight:+.2f} tag weight nudge)",
+        }
+    )
+    return f"Applied: {action} -> {name} ({target_tier})"
+
+
+def generate_ics(books: list[dict[str, Any]]) -> str:
+    now_stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lines = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Perihelion//Sci-Fi Book Radar//EN",
+        "CALSCALE:GREGORIAN",
+        "METHOD:PUBLISH",
+        "X-WR-CALNAME:Perihelion — Upcoming Sci-Fi Releases",
+        "X-WR-TIMEZONE:Europe/Berlin",
+    ]
+    for b in books:
+        rel = parse_release_date(b.get("release_date"))
+        if not rel or len(str(b.get("release_date", ""))) < 10:
+            continue
+        if b.get("tier") == "muted":
+            continue
+        dtstart = rel.strftime("%Y%m%d")
+        dtend = (rel + dt.timedelta(days=1)).strftime("%Y%m%d")
+        uid = f"{slugify(b.get('author', ''))}-{slugify(b.get('title', ''))}@perihelion.local"
+        summary = f"Book Release: {b.get('title', 'Untitled')} — {b.get('author', 'Unknown')}"
+        desc_parts = [
+            f"Match Score: {b.get('match_score', 0)}/100 ({b.get('tier', 'discovered').upper()})",
+            b.get("synopsis", ""),
+            f"More info: {b.get('url', '')}" if b.get("url") else "",
+        ]
+        desc = "\\n".join(p.replace(",", "\\,").replace(";", "\\;") for p in desc_parts if p)
+        lines.extend(
+            [
+                "BEGIN:VEVENT",
+                f"UID:{uid}",
+                f"DTSTAMP:{now_stamp}",
+                f"DTSTART;VALUE=DATE:{dtstart}",
+                f"DTEND;VALUE=DATE:{dtend}",
+                f"SUMMARY:{summary.replace(',', '\\,')}",
+                f"DESCRIPTION:{desc}",
+                f"URL:{b.get('url', '')}" if b.get("url") else "",
+                "END:VEVENT",
+            ]
+        )
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(line for line in lines if line != "") + "\r\n"
+
+
+def generate_rss(books: list[dict[str, Any]], site_url: str) -> str:
+    now_rfc822 = dt.datetime.now(dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+    items_xml: list[str] = []
+    for b in books[:40]:
+        if b.get("tier") == "muted":
+            continue
+        title = html.escape(f"{b.get('title', 'Untitled')} — {b.get('author', 'Unknown')} ({b.get('release_date', 'TBA')})")
+        link = html.escape(b.get("url") or site_url)
+        guid = html.escape(b.get("id") or f"{slugify(b.get('author', ''))}-{slugify(b.get('title', ''))}")
+        desc = html.escape(
+            f"Match Score: {b.get('match_score', 0)}/100 | Tier: {b.get('tier', 'discovered')} | "
+            f"Status: {b.get('status', 'Announced')} — {b.get('synopsis', '')}"
+        )
+        items_xml.append(
+            f"""    <item>
+      <title>{title}</title>
+      <link>{link}</link>
+      <guid isPermaLink="false">{guid}</guid>
+      <pubDate>{now_rfc822}</pubDate>
+      <description>{desc}</description>
+    </item>"""
+        )
+    items_block = "\n".join(items_xml)
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Perihelion — Upcoming Sci-Fi Book Radar</title>
+    <link>{html.escape(site_url)}</link>
+    <description>Dynamic upcoming sci-fi book releases scored against your personal taste profile.</description>
+    <lastBuildDate>{now_rfc822}</lastBuildDate>
+{items_block}
+  </channel>
+</rss>
+"""
+
+
+def sync_markdown(
+    authors_data: dict[str, Any],
+    scored_books: list[dict[str, Any]],
+    runs_data: dict[str, Any],
+) -> None:
+    """Keep human-readable authors.md and seen_books.md in sync with data/*.json."""
+    by_tier: dict[str, list[dict[str, Any]]] = {"core": [], "watchlist": [], "muted": []}
+    for a in authors_data["authors"]:
+        by_tier.setdefault(a["tier"], []).append(a)
+
+    md_lines = [
+        "# Favorite Authors (Synced from `data/authors.json`)",
+        "",
+        "Edit via the **Perihelion** dashboard, Gmail reply commands (`promote`, `watch`, `add`, `mute`), or `data/authors.json`.",
+        "",
+        "## Core Favorites",
+        "",
+    ]
+    for a in sorted(by_tier["core"], key=lambda x: x["name"]):
+        tags = ", ".join(a.get("tags", []))
+        md_lines.append(f"- **{a['name']}** — `{tags}`")
+
+    md_lines.extend(["", "## Watchlist", ""])
+    for a in sorted(by_tier["watchlist"], key=lambda x: x["name"]):
+        tags = ", ".join(a.get("tags", []))
+        md_lines.append(f"- **{a['name']}** — `{tags}`")
+
+    md_lines.extend(["", "## Muted", ""])
+    if by_tier["muted"]:
+        for a in sorted(by_tier["muted"], key=lambda x: x["name"]):
+            md_lines.append(f"- {a['name']}")
+    else:
+        md_lines.append("- *(none)*")
+
+    (ROOT / "authors.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+
+    seen_lines = [
+        "# Seen Books & Run Log",
+        "",
+        "Automatically synced from `data/books.json` and `data/runs.json`.",
+        "",
+        "## Tracked Upcoming Books",
+        "",
+        "| Score | Tier | Author | Title | Release Date | Status | Last Reported | Source |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for b in scored_books:
+        url = f"[Link]({b['url']})" if b.get("url") else "—"
+        seen_lines.append(
+            f"| {b.get('match_score', 0)} | {b.get('tier', '')} | {b.get('author', '')} | "
+            f"{b.get('title', '')} | {b.get('release_date', 'TBA')} | {b.get('status', '')} | "
+            f"{b.get('last_reported', '—')} | {url} |"
+        )
+
+    seen_lines.extend(
+        [
+            "",
+            "## Weekly Run Log",
+            "",
+            "| Date | Updates Found | Email Sent | Notes |",
+            "| --- | --- | --- | --- |",
+        ]
+    )
+    for r in runs_data.get("runs", []):
+        seen_lines.append(
+            f"| {r.get('date', '')} | {r.get('updates_found', 0)} | "
+            f"{'Yes' if r.get('email_sent') else 'No'} | {r.get('notes', '')} |"
+        )
+
+    (ROOT / "seen_books.md").write_text("\n".join(seen_lines) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build Perihelion static API, feeds, and Markdown views.")
+    parser.add_argument(
+        "--apply-feedback",
+        action="append",
+        default=[],
+        help="Feedback command such as 'promote Martha Wells' or 'mute Author Name'",
+    )
+    parser.add_argument(
+        "--site-url",
+        default="https://example.github.io/perihelion/",
+        help="Canonical GitHub Pages URL for RSS metadata",
+    )
+    args = parser.parse_args()
+
+    today = dt.date.today()
+    now_iso = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
+
+    authors_data = load_json(DATA_DIR / "authors.json")
+    taste_data = load_json(DATA_DIR / "taste.json")
+    books_data = load_json(DATA_DIR / "books.json")
+    runs_data = load_json(DATA_DIR / "runs.json")
+
+    if args.apply_feedback:
+        for cmd in args.apply_feedback:
+            result = apply_feedback_command(cmd, authors_data, taste_data, today.isoformat())
+            print(result)
+        authors_data["updated_at"] = now_iso
+        taste_data["updated_at"] = now_iso
+        save_json(DATA_DIR / "authors.json", authors_data)
+        save_json(DATA_DIR / "taste.json", taste_data)
+
+    authors_by_id = {a["id"]: a for a in authors_data["authors"]}
+    authors_by_name = {a["name"].lower(): a for a in authors_data["authors"]}
+
+    scored_books: list[dict[str, Any]] = []
+    for raw in books_data.get("books", []):
+        res = score_book(raw, authors_by_id, authors_by_name, taste_data, today)
+        enriched = dict(raw)
+        enriched["match_score"] = res["score"]
+        enriched["tier"] = res["tier"]
+        enriched["days_until_release"] = res["days_until_release"]
+        enriched["triggers_email"] = res["triggers_email"]
+        enriched["matched_tags"] = res.get("matched_tags", [])
+        enriched["score_breakdown"] = res["breakdown"]
+        scored_books.append(enriched)
+
+    # Sort by soonest valid release date, then highest match score
+    def sort_key(b: dict[str, Any]) -> tuple[int, str, int]:
+        d = parse_release_date(b.get("release_date"))
+        return (0 if d else 1, d.isoformat() if d else "9999-99-99", -int(b.get("match_score", 0)))
+
+    scored_books.sort(key=sort_key)
+
+    API_DIR.mkdir(parents=True, exist_ok=True)
+    save_json(
+        API_DIR / "upcoming.json",
+        {
+            "generated_at": now_iso,
+            "count": len(scored_books),
+            "email_threshold": taste_data.get("email_threshold", 85),
+            "books": scored_books,
+        },
+    )
+    save_json(API_DIR / "authors.json", authors_data)
+    save_json(API_DIR / "taste.json", taste_data)
+    save_json(
+        API_DIR / "digest-latest.json",
+        {
+            "generated_at": now_iso,
+            "latest_run": runs_data["runs"][-1] if runs_data.get("runs") else None,
+            "top_upcoming": sorted(scored_books, key=lambda b: -b["match_score"])[:10],
+        },
+    )
+
+    (ROOT / "releases.ics").write_text(generate_ics(scored_books), encoding="utf-8")
+    (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url), encoding="utf-8")
+    sync_markdown(authors_data, scored_books, runs_data)
+
+    print(
+        f"Built Perihelion feeds: {len(authors_data['authors'])} authors, "
+        f"{len(scored_books)} books, {len(runs_data.get('runs', []))} runs."
+    )
+
+
+if __name__ == "__main__":
+    main()

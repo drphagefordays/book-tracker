@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-07T17:30:00+01:00",
+  "email_threshold": 85,
+  "tier_base_scores": {
+    "core": 62,
+    "watchlist": 46,
+    "discovered": 34
+  },
+  "tag_weights": {
+    "hard-sf": {
+      "label": "Hard Science Fiction",
+      "weight": 1.4,
+      "description": "Physics-grounded engineering, orbital mechanics, rigorous speculation"
+    },
+    "space-opera": {
+      "label": "Grand Space Opera",
+      "weight": 1.35,
+      "description": "Interstellar civilizations, deep-time epics, megastructures"
+    },
+    "first-contact": {
+      "label": "First Contact",
+      "weight": 1.2,
+      "description": "Alien communication, xenolinguistics, cosmic encounters"
+    },
+    "political-imperial-sf": {
+      "label": "Political & Imperial SF",
+      "weight": 1.15,
+      "description": "Diplomacy, empires, institutional intrigue, post-colonial worlds"
+    },
+    "near-future-tech": {
+      "label": "Near-Future Tech & Society",
+      "weight": 1.1,
+      "description": "Infosec, economics, robotics, near-horizon disruption"
+    },
+    "post-human-ai": {
+      "label": "Post-Human & AI Minds",
+      "weight": 1.1,
+      "description": "Ship minds, uploaded consciousness, synthetic personhood"
+    },
+    "alien-biology-uplift": {
+      "label": "Alien Biology & Uplift",
+      "weight": 1.05,
+      "description": "Non-human cognition, evolutionary worlds, bio-engineering"
+    },
+    "climate-sf": {
+      "label": "Climate & Ecological SF",
+      "weight": 1.0,
+      "description": "Terraforming, climate adaptation, planetary ecology"
+    },
+    "cosmology": {
+      "label": "Deep-Time Cosmology",
+      "weight": 1.0,
+      "description": "Megascale physics, far-future universes, cosmic survival"
+    },
+    "cozy-humanist-sf": {
+      "label": "Humanist & Cozy SF",
+      "weight": 0.95,
+      "description": "Character-driven hope, found family, thoughtful everyday futures"
+    },
+    "speculative-history": {
+      "label": "Speculative History & Ideas",
+      "weight": 0.85,
+      "description": "Big-idea philosophical fiction, alternate tech histories"
+    }
+  },
+  "award_boosts": {
+    "Hugo": 12,
+    "Nebula": 10,
+    "Arthur C. Clarke": 10,
+    "Locus": 8,
+    "BSFA": 8
+  },
+  "imprint_boosts": {
+    "Tor": 4,
+    "Orbit": 4,
+    "Gollancz": 4,
+    "DAW": 3,
+    "Solaris": 3,
+    "Subterranean": 3,
+    "Del Rey": 3
+  },
+  "launch_week_boost": 6,
+  "feedback_history": [
+    {
+      "date": "2026-12-07",
+      "action": "init",
+      "target": "taste-profile",
+      "note": "Initialized from 16 Core Favorites and 12 Watchlist authors"
+    }
+  ]
+}
