@@ -25,6 +25,9 @@
     </div>
 
     <div class="topbar-actions">
+      <button id="openQuizBtn" class="btn btn-amber" title="Run a quick 3-book calibration quiz">
+        ✦ Quick Calibration
+      </button>
       <button id="demoToggleBtn" class="btn btn-ghost" title="Toggle sample telemetry data">
         <span class="dot dot-cyan"></span> <span id="demoToggleLabel">Preview Sample Radar</span>
       </button>
@@ -210,6 +213,32 @@ mute Some Author</pre>
       </div>
     </section>
   </main>
+
+  <!-- Orbital Calibration Quiz Modal -->
+  <div id="quizModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <div class="modal-card quiz-card">
+      <div class="panel-header" style="margin-bottom: 10px;">
+        <div>
+          <span class="mono-label amber">ORBITAL TASTE CALIBRATION</span>
+          <div id="quizProgressText" class="mono-muted" style="margin-top: 2px;">SIGNAL 1 OF 3</div>
+        </div>
+        <button id="closeQuizModal" class="btn-icon" aria-label="Skip quiz">&times;</button>
+      </div>
+      <div class="quiz-progress-track">
+        <div id="quizProgressFill" class="quiz-progress-fill" style="width: 33%"></div>
+      </div>
+
+      <div id="quizBody" class="quiz-body"></div>
+
+      <div id="quizFooter" class="quiz-footer">
+        <label class="quiz-pref">
+          <input id="quizAutoToggle" type="checkbox" checked />
+          <span>Show quick check on open</span>
+        </label>
+        <span class="mono-muted">Keys: 1 Pass · 2 Radar · 3 Must Read</span>
+      </div>
+    </div>
+  </div>
 
   <!-- GitHub Sync Settings Modal -->
   <div id="syncModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">

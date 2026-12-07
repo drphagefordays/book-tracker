@@ -10,7 +10,8 @@
       tags: ["alien-biology-uplift", "hard-sf", "first-contact"],
       awards: ["Arthur C. Clarke"],
       imprint: "Tor",
-      synopsis: "Demo telemetry card showing how a Core Favorite launching within 7 days orbits closest to perihelion and receives a launch-week urgency boost.",
+      source_name: "Tor / Reactor",
+      synopsis: "On a tidally locked ocean moon, an exobiology survey crew discovers a silicon-based biosphere that begins rewriting the ship's own telemetry protocols.",
       url: "https://en.wikipedia.org/wiki/Adrian_Tchaikovsky",
       last_reported: "Demo"
     },
@@ -24,7 +25,8 @@
       tags: ["hard-sf", "space-opera", "cosmology"],
       awards: [],
       imprint: "Gollancz",
-      synopsis: "Demo telemetry card illustrating a freshly announced grand space-opera release from a Core Favorite.",
+      source_name: "Gollancz Press",
+      synopsis: "Centuries after a relativistic freighter vanishes near a rogue neutron star, its black-box beacon resumes transmitting from two systems at once.",
       url: "https://en.wikipedia.org/wiki/Alastair_Reynolds",
       last_reported: "Demo"
     },
@@ -38,7 +40,8 @@
       tags: ["post-human-ai", "cozy-humanist-sf", "space-opera"],
       awards: ["Hugo", "Nebula"],
       imprint: "Tor",
-      synopsis: "Demo telemetry card for a Watchlist author with Hugo pedigree—watch how adjusting the Email Threshold or Taste Sliders toggles whether it triggers an email!",
+      source_name: "Reactor Magazine",
+      synopsis: "A reluctant security construct trapped on a corporate archive station has to keep three meddling diplomats alive while pretending it does not care.",
       url: "https://en.wikipedia.org/wiki/Martha_Wells",
       last_reported: "Demo"
     },
@@ -52,7 +55,8 @@
       tags: ["first-contact", "alien-biology-uplift", "climate-sf"],
       awards: ["Locus"],
       imprint: "Orbit",
-      synopsis: "Demo telemetry card for a Watchlist author exploring non-human intelligence and ecological adaptation.",
+      source_name: "Orbit Books",
+      synopsis: "As rising seas reshape the Pacific rim, a marine linguist is recruited to decode coordinated acoustic warnings rising from an autonomous abyssal trench.",
       url: "https://en.wikipedia.org/wiki/Ray_Nayler",
       last_reported: "Demo"
     },
@@ -66,7 +70,8 @@
       tags: ["space-opera", "post-human-ai", "hard-sf"],
       awards: ["Hugo"],
       imprint: "DAW",
-      synopsis: "Demo telemetry card showing how a dynamically discovered related author appears on the radar and can be promoted to Watchlist or Core.",
+      source_name: "Locus Forthcoming",
+      synopsis: "A deep-space repo specialist hired to recover a decommissioned AI tug uncovers a quiet conspiracy spanning four outer-belt habitats.",
       url: "https://en.wikipedia.org/wiki/Suzanne_Palmer",
       last_reported: "Demo"
     }
@@ -84,7 +89,15 @@
     releaseSort: "date",
     releaseSearch: "",
     authorTierFilter: "all",
-    authorSearch: ""
+    authorSearch: "",
+    justBoostedId: null,
+    quiz: {
+      open: false,
+      queue: [],
+      index: 0,
+      deltas: {},
+      decisions: []
+    }
   };
 
   function offsetDays(days) {
@@ -97,6 +110,14 @@
     return (str || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
   }
 
+  function domainFromUrl(url) {
+    try {
+      return new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+      return "";
+    }
+  }
+
   function daysUntil(isoDate) {
     if (!isoDate || isoDate.length < 10) return null;
     const target = new Date(isoDate + "T00:00:00");
@@ -104,6 +125,15 @@
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     return Math.round((target - today) / 86400000);
+  }
+
+  function formatCountdown(days, isoDate) {
+    if (days === null) return isoDate ? `Expected ${isoDate}` : "Date TBA";
+    if (days < 0) return `Released ${isoDate}`;
+    if (days === 0) return "Out Today";
+    if (days === 1) return "Tomorrow";
+    if (days <= 7) return `In ${days} days · Launch Week`;
+    return `In ${days} days · ${isoDate}`;
   }
 
   function scoreBook(book) {
@@ -164,12 +194,39 @@
     };
   }
 
-  function getActiveBooks() {
+  function getActiveBooks(includeDismissed = false) {
     const raw = state.demoMode ? SAMPLE_BOOKS : (state.booksData.books || []);
     return raw.map(b => {
       const s = scoreBook(b);
       return { ...b, match_score: s.score, tier: s.tier, days_until_release: s.days, triggers_email: s.triggers, matched_tags: s.matchedTags, breakdown: s.breakdown };
-    }).filter(b => b.tier !== "muted");
+    }).filter(b => b.tier !== "muted" && (includeDismissed || b.user_signal !== "dismissed"));
+  }
+
+  function nudgeTasteForBook(book, delta) {
+    const applied = [];
+    const tagWeights = state.tasteData.tag_weights || {};
+    const tags = book.matched_tags || book.tags || [];
+    for (const tag of tags.slice(0, 3)) {
+      if (tagWeights[tag]) {
+        const prev = Number(tagWeights[tag].weight);
+        const next = Math.round(Math.max(0.2, Math.min(2.0, prev + delta)) * 100) / 100;
+        if (next !== prev) {
+          tagWeights[tag].weight = next;
+          applied.push({ tag, label: tagWeights[tag].label, delta: Math.round((next - prev) * 100) / 100 });
+        }
+      }
+    }
+    return applied;
+  }
+
+  function logFeedback(action, target, note) {
+    state.tasteData.feedback_history = state.tasteData.feedback_history || [];
+    state.tasteData.feedback_history.unshift({
+      date: new Date().toISOString().slice(0, 10),
+      action,
+      target,
+      note
+    });
   }
 
   async function loadAll() {
@@ -189,6 +246,7 @@
       books: JSON.stringify(books)
     };
     renderAll();
+    maybeAutoLaunchQuiz();
   }
 
   function markDirty(msg) {
@@ -197,12 +255,22 @@
     document.getElementById("dirtyBanner").classList.remove("hidden");
   }
 
-  function showToast(msg) {
+  function showToast(msg, undoFn) {
     const el = document.getElementById("toast");
-    el.textContent = msg;
+    el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
+    if (undoFn) {
+      const btn = document.createElement("button");
+      btn.className = "btn btn-amber btn-sm";
+      btn.textContent = "Undo";
+      btn.addEventListener("click", () => {
+        undoFn();
+        el.classList.add("hidden");
+      });
+      el.appendChild(btn);
+    }
     el.classList.remove("hidden");
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.add("hidden"), 3200);
+    showToast._t = setTimeout(() => el.classList.add("hidden"), undoFn ? 5200 : 3200);
   }
 
   function renderTelemetry() {
@@ -300,6 +368,7 @@
       books = books.filter(b =>
         (b.title || "").toLowerCase().includes(q) ||
         (b.author || "").toLowerCase().includes(q) ||
+        (b.synopsis || "").toLowerCase().includes(q) ||
         (b.matched_tags || []).some(t => t.includes(q))
       );
     }
@@ -314,9 +383,10 @@
       grid.innerHTML = `
         <div class="empty-state">
           <h3>Quiet Skies on the Radar</h3>
-          <p class="hint">No upcoming releases match this view yet. Run your first Tuesday scan (or a test run in Antigravity) to populate live release telemetry, or preview the interactive radar with sample cards.</p>
-          <div style="margin-top:14px">
-            <button id="emptyDemoBtn" class="btn btn-amber">${state.demoMode ? "Clear Filter" : "Preview Sample Telemetry"}</button>
+          <p class="hint">No upcoming releases match this view yet. Run your first scan to populate real releases, or preview the interactive radar &amp; Quick Calibration quiz with sample telemetry.</p>
+          <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+            <button id="emptyDemoBtn" class="btn btn-amber">${state.demoMode ? "Clear Filter" : "Preview Sample Radar"}</button>
+            <button id="emptyQuizBtn" class="btn btn-outline">✦ Try Quick Calibration</button>
           </div>
         </div>
       `;
@@ -331,60 +401,304 @@
           toggleDemoMode();
         }
       });
+      document.getElementById("emptyQuizBtn").addEventListener("click", () => startCalibrationQuiz(true));
       return;
     }
 
-    grid.innerHTML = books.map(b => {
+    const threshold = Number(state.tasteData.email_threshold || 85);
+    grid.innerHTML = books.map((b, idx) => {
       const d = b.days_until_release;
-      const countdown = d === null ? "DATE TBA" : (d < 0 ? "RELEASED" : (d <= 7 ? `T-${d}D · LAUNCH WEEK` : `T-${d}D · ${b.release_date}`));
+      const countdown = formatCountdown(d, b.release_date);
+      const isLiked = b.user_signal === "liked";
+      const justBoosted = state.justBoostedId === b.id;
+      const sourceLabel = b.source_name || b.imprint || domainFromUrl(b.url) || "Web Announcement";
       const bd = b.breakdown;
-      const bdText = `Base ${bd.tierBase} + Aff ${bd.affinityBonus} + Tags ${bd.tagScore} + Awards ${bd.awardScore} + Imp ${bd.imprintScore} + Launch ${bd.launchBonus}${bd.feedbackBonus ? ` + Signal ${bd.feedbackBonus}` : ""}`;
+      const bdText = `Base ${bd.tierBase} + Aff ${bd.affinityBonus} + Tags ${bd.tagScore} + Awards ${bd.awardScore} + Imprint ${bd.imprintScore} + Launch ${bd.launchBonus}${bd.feedbackBonus ? ` + Boost ${bd.feedbackBonus}` : ""}`;
       return `
-        <article class="book-card">
+        <article class="book-card ${isLiked ? "is-liked" : ""} ${justBoosted ? "just-boosted" : ""}" data-card-id="${escapeAttr(b.id)}" style="animation-delay:${Math.min(idx * 45, 260)}ms">
+          ${justBoosted ? `<div class="delta-pop">+8 MATCH · TASTE BOOSTED</div>` : ""}
+          <div class="book-eyebrow">
+            <div class="book-eyebrow-left">
+              <span class="badge badge-${b.tier}">${b.tier}</span>
+              ${d !== null && d >= 0 && d <= 7 ? `<span class="badge badge-launch">LAUNCH WEEK</span>` : ""}
+              ${b.triggers_email ? `<span class="countdown-tag emerald">● EMAIL</span>` : ""}
+            </div>
+            <span class="countdown-tag">${escapeHtml(countdown)}</span>
+          </div>
+
           <div class="book-card-head">
             <div>
               <div class="book-author">${escapeHtml(b.author)}</div>
               <h3 class="book-title">${escapeHtml(b.title)}</h3>
             </div>
-            <div class="score-pill ${b.match_score >= Number(state.tasteData.email_threshold || 85) ? "high" : ""}">
-              ${b.match_score}/100
+            <div class="score-ring ${b.match_score >= threshold ? "high" : ""}" title="Match Score out of 100">
+              <div class="score-ring-num">${b.match_score}</div>
+              <div class="score-ring-sub">MATCH</div>
             </div>
           </div>
-          <div class="meta-row">
-            <span class="badge badge-${b.tier}">${b.tier}</span>
-            ${d !== null && d >= 0 && d <= 7 ? `<span class="badge badge-launch">LAUNCH WEEK</span>` : ""}
-            <span>${escapeHtml(countdown)}</span>
-            ${b.triggers_email ? `<span class="emerald">● EMAIL TRIGGER</span>` : ""}
-          </div>
-          <p class="book-synopsis">${escapeHtml(b.synopsis || "")}</p>
-          <div class="chip-row">
+
+          <p class="book-synopsis">${escapeHtml(b.synopsis || "Upcoming English-language release tracked by Perihelion.")}</p>
+
+          <div class="chip-row" style="margin-top:0">
             ${(b.matched_tags || []).map(t => `<span class="chip">${escapeHtml(t)}</span>`).join("")}
             ${(b.awards || []).map(a => `<span class="chip amber-chip">★ ${escapeHtml(a)}</span>`).join("")}
           </div>
-          <div class="breakdown">${bdText}</div>
-          <div class="book-actions">
-            ${b.url ? `<a href="${escapeAttr(b.url)}" target="_blank" rel="noopener">Source / Pre-order ↗</a>` : `<span class="mono-muted">No link</span>`}
-            <div style="display:flex;gap:6px">
-              <button class="btn btn-ghost btn-sm" data-signal="liked" data-id="${escapeAttr(b.id)}">▲ Boost</button>
-              <button class="btn btn-ghost btn-sm" data-signal="dismissed" data-id="${escapeAttr(b.id)}">✕ Dismiss</button>
+
+          <div class="source-strip">
+            <div class="source-meta">
+              <span>${escapeHtml(b.status || "Announced")}</span>
+              <span>·</span>
+              <span>${escapeHtml(sourceLabel)}</span>
             </div>
+            ${b.url ? `<a class="source-link" href="${escapeAttr(b.url)}" target="_blank" rel="noopener">View Source ↗</a>` : `<span class="mono-muted">No link</span>`}
+          </div>
+
+          <details class="breakdown-toggle">
+            <summary>▸ Score telemetry breakdown</summary>
+            <div class="breakdown">${bdText}</div>
+          </details>
+
+          <div class="book-actions">
+            <button class="btn btn-boost btn-sm ${isLiked ? "active" : ""}" data-boost="${escapeAttr(b.id)}">
+              ${isLiked ? "★ Boosted (+8)" : "▲ Boost Signal"}
+            </button>
+            <button class="btn btn-dismiss btn-sm" data-dismiss="${escapeAttr(b.id)}">
+              ✕ Dismiss
+            </button>
           </div>
         </article>
       `;
     }).join("");
 
-    grid.querySelectorAll("[data-signal]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const list = state.demoMode ? SAMPLE_BOOKS : state.booksData.books;
-        const target = list.find(x => x.id === btn.dataset.id);
-        if (!target) return;
-        target.user_signal = target.user_signal === btn.dataset.signal ? null : btn.dataset.signal;
-        if (!state.demoMode) markDirty(`Updated signal for "${target.title}".`);
-        renderAll();
-      });
+    state.justBoostedId = null;
+
+    grid.querySelectorAll("[data-boost]").forEach(btn => {
+      btn.addEventListener("click", () => handleBoostBook(btn.dataset.boost));
+    });
+
+    grid.querySelectorAll("[data-dismiss]").forEach(btn => {
+      btn.addEventListener("click", () => handleDismissBook(btn.dataset.dismiss));
     });
   }
 
+  function handleBoostBook(bookId) {
+    const list = state.demoMode ? SAMPLE_BOOKS : state.booksData.books;
+    const raw = list.find(x => x.id === bookId);
+    if (!raw) return;
+    const enriched = getActiveBooks(true).find(x => x.id === bookId) || raw;
+    const turningOn = raw.user_signal !== "liked";
+    raw.user_signal = turningOn ? "liked" : null;
+
+    const nudged = nudgeTasteForBook(enriched, turningOn ? 0.04 : -0.04);
+    if (turningOn) {
+      state.justBoostedId = bookId;
+      logFeedback("boost", raw.title, `Boosted "${raw.title}" (+8 match${nudged.length ? `, nudged ${nudged.map(n => n.tag).join(", ")}` : ""})`);
+    }
+    if (!state.demoMode) markDirty(`${turningOn ? "Boosted" : "Unboosted"} "${raw.title}" and updated Taste Engine.`);
+    renderAll();
+    if (turningOn) {
+      const tagsNote = nudged.length ? ` · ${nudged.map(n => `${n.label} +${n.delta}×`).join(", ")}` : "";
+      showToast(`Boosted "${raw.title}" (+8 match${tagsNote})`);
+    }
+  }
+
+  function handleDismissBook(bookId) {
+    const list = state.demoMode ? SAMPLE_BOOKS : state.booksData.books;
+    const raw = list.find(x => x.id === bookId);
+    if (!raw) return;
+    const prevSignal = raw.user_signal || null;
+    const enriched = getActiveBooks(true).find(x => x.id === bookId) || raw;
+    const card = document.querySelector(`[data-card-id="${CSS.escape(bookId)}"]`);
+    if (card) card.classList.add("is-dismissing");
+
+    setTimeout(() => {
+      raw.user_signal = "dismissed";
+      nudgeTasteForBook(enriched, -0.03);
+      logFeedback("dismiss", raw.title, `Dismissed "${raw.title}" (-0.03 tag nudge)`);
+      if (!state.demoMode) markDirty(`Dismissed "${raw.title}".`);
+      renderAll();
+      showToast(`Dismissed "${raw.title}" from active radar`, () => {
+        raw.user_signal = prevSignal;
+        nudgeTasteForBook(enriched, 0.03);
+        renderAll();
+      });
+    }, 240);
+  }
+
+  /* ==================== ORBITAL CALIBRATION QUIZ ==================== */
+  function maybeAutoLaunchQuiz() {
+    const autoPref = localStorage.getItem("perihelion_quiz_auto");
+    const autoEnabled = autoPref === null ? true : autoPref === "true";
+    document.getElementById("quizAutoToggle").checked = autoEnabled;
+    if (!autoEnabled) return;
+
+    const unratedReal = getActiveBooks().filter(b => !b.user_signal);
+    if (unratedReal.length > 0) {
+      startCalibrationQuiz(false);
+    }
+  }
+
+  function startCalibrationQuiz(allowSampleFallback) {
+    let candidates = getActiveBooks().filter(b => !b.user_signal);
+    if (!candidates.length && allowSampleFallback) {
+      if (!state.demoMode) {
+        state.demoMode = true;
+        document.getElementById("demoToggleLabel").textContent = "Exit Sample Radar";
+        renderAll();
+      }
+      candidates = getActiveBooks().filter(b => !b.user_signal);
+      if (!candidates.length) {
+        SAMPLE_BOOKS.forEach(b => { b.user_signal = null; });
+        candidates = getActiveBooks();
+      }
+    }
+    if (!candidates.length) {
+      showToast("All active upcoming releases are already calibrated!");
+      return;
+    }
+
+    // Prioritize high-value uncalibrated picks (mix of Watchlist/Discovered + soonest Core)
+    candidates.sort((a, b) => {
+      const prio = { watchlist: 0, discovered: 1, core: 2 };
+      return (prio[a.tier] ?? 3) - (prio[b.tier] ?? 3) || b.match_score - a.match_score;
+    });
+
+    state.quiz = {
+      open: true,
+      queue: candidates.slice(0, 3),
+      index: 0,
+      deltas: {},
+      decisions: []
+    };
+    document.getElementById("quizModal").classList.remove("hidden");
+    renderQuizStep();
+  }
+
+  function renderQuizStep() {
+    const q = state.quiz;
+    const body = document.getElementById("quizBody");
+    const progressText = document.getElementById("quizProgressText");
+    const progressFill = document.getElementById("quizProgressFill");
+
+    if (q.index >= q.queue.length) {
+      progressText.textContent = "CALIBRATION COMPLETE";
+      progressFill.style.width = "100%";
+      const deltaEntries = Object.entries(q.deltas).filter(([, v]) => Math.abs(v) > 0.001);
+      body.innerHTML = `
+        <div class="quiz-book-box">
+          <div class="mono-label emerald">TASTE ENGINE UPDATED</div>
+          <h3 class="book-title" style="font-size:25px">Orbital Telemetry Calibrated</h3>
+          <p class="book-synopsis">You rated <strong>${q.decisions.length}</strong> upcoming releases. Your Taste Engine weights, Match Scores, and Orbital Radar have been updated live.</p>
+          ${deltaEntries.length ? `
+            <div>
+              <div class="mono-label" style="margin-bottom:8px">WEIGHT SHIFTS APPLIED</div>
+              <div class="quiz-summary-deltas">
+                ${deltaEntries.map(([tag, val]) => {
+                  const label = state.tasteData.tag_weights[tag]?.label || tag;
+                  const cls = val > 0 ? "amber-chip" : "";
+                  return `<span class="chip ${cls}">${escapeHtml(label)} ${val > 0 ? "+" : ""}${val.toFixed(2)}×</span>`;
+                }).join("")}
+              </div>
+            </div>
+          ` : `<p class="hint">All signals kept steady on your radar.</p>`}
+          <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+            <button id="quizDoneBtn" class="btn btn-amber">Explore Updated Radar</button>
+            ${!state.demoMode ? `<button id="quizCommitBtn" class="btn btn-outline">Commit Changes to GitHub</button>` : ""}
+          </div>
+        </div>
+      `;
+      document.getElementById("quizDoneBtn").addEventListener("click", closeCalibrationQuiz);
+      document.getElementById("quizCommitBtn")?.addEventListener("click", () => {
+        closeCalibrationQuiz();
+        commitAllToGithub();
+      });
+      return;
+    }
+
+    const b = q.queue[q.index];
+    const pct = Math.round(((q.index + 1) / q.queue.length) * 100);
+    progressText.textContent = `SIGNAL ${q.index + 1} OF ${q.queue.length}${state.demoMode ? " · SAMPLE MODE" : ""}`;
+    progressFill.style.width = `${pct}%`;
+    const sourceLabel = b.source_name || b.imprint || domainFromUrl(b.url) || "Announcement";
+
+    body.innerHTML = `
+      <div class="quiz-book-box">
+        <div class="book-eyebrow">
+          <div class="book-eyebrow-left">
+            <span class="badge badge-${b.tier}">${b.tier}</span>
+            <span class="countdown-tag">${escapeHtml(formatCountdown(b.days_until_release, b.release_date))}</span>
+          </div>
+          <span class="mono-label amber">${b.match_score}/100 MATCH</span>
+        </div>
+        <div>
+          <div class="book-author">${escapeHtml(b.author)}</div>
+          <h3 class="book-title" id="quizTitle">${escapeHtml(b.title)}</h3>
+        </div>
+        <p class="book-synopsis">${escapeHtml(b.synopsis || "")}</p>
+        <div class="chip-row" style="margin-top:0">
+          ${(b.matched_tags || []).map(t => `<span class="chip">${escapeHtml(t)}</span>`).join("")}
+          <span class="chip">${escapeHtml(sourceLabel)}</span>
+        </div>
+      </div>
+
+      <div class="quiz-choices">
+        <button class="quiz-choice pass" data-quiz-choice="pass">
+          <span class="quiz-choice-title">✕ Pass</span>
+          <span class="quiz-choice-sub">Dismiss · -0.04× tags</span>
+        </button>
+        <button class="quiz-choice radar" data-quiz-choice="radar">
+          <span class="quiz-choice-title">◎ Keep on Radar</span>
+          <span class="quiz-choice-sub">Keep neutral</span>
+        </button>
+        <button class="quiz-choice must" data-quiz-choice="must">
+          <span class="quiz-choice-title">★ Must Read</span>
+          <span class="quiz-choice-sub">+8 Match · +0.06× tags</span>
+        </button>
+      </div>
+    `;
+
+    body.querySelectorAll("[data-quiz-choice]").forEach(btn => {
+      btn.addEventListener("click", () => applyQuizChoice(btn.dataset.quizChoice));
+    });
+  }
+
+  function applyQuizChoice(choice) {
+    const q = state.quiz;
+    const b = q.queue[q.index];
+    if (!b) return;
+    const list = state.demoMode ? SAMPLE_BOOKS : state.booksData.books;
+    const raw = list.find(x => x.id === b.id);
+
+    let applied = [];
+    if (choice === "must") {
+      if (raw) raw.user_signal = "liked";
+      applied = nudgeTasteForBook(b, 0.06);
+      logFeedback("calibrate-must", b.title, `Calibration: Must Read "${b.title}" (+0.06× tags)`);
+    } else if (choice === "pass") {
+      if (raw) raw.user_signal = "dismissed";
+      applied = nudgeTasteForBook(b, -0.04);
+      logFeedback("calibrate-pass", b.title, `Calibration: Passed on "${b.title}" (-0.04× tags)`);
+    } else {
+      if (raw) raw.user_signal = "seen";
+    }
+
+    for (const item of applied) {
+      q.deltas[item.tag] = Math.round(((q.deltas[item.tag] || 0) + item.delta) * 100) / 100;
+    }
+    q.decisions.push({ title: b.title, choice });
+    if (!state.demoMode) markDirty(`Calibrated ${q.decisions.length} upcoming release(s).`);
+
+    q.index += 1;
+    renderAll();
+    renderQuizStep();
+  }
+
+  function closeCalibrationQuiz() {
+    state.quiz.open = false;
+    document.getElementById("quizModal").classList.add("hidden");
+  }
+
+  /* ==================== AUTHORS / TASTE / FEEDS ==================== */
   function renderAuthors() {
     const grid = document.getElementById("authorsGrid");
     let list = [...state.authorsData.authors];
@@ -436,14 +750,7 @@
       const tw = state.tasteData.tag_weights[tag];
       if (tw) tw.weight = Math.round(Math.max(0.2, Math.min(2.0, Number(tw.weight) + delta)) * 100) / 100;
     }
-    state.tasteData.feedback_history = state.tasteData.feedback_history || [];
-    state.tasteData.feedback_history.unshift({
-      date: new Date().toISOString().slice(0, 10),
-      action: targetTier,
-      target: author.name,
-      note: `Moved ${author.name} to ${targetTier} (${delta >= 0 ? "+" : ""}${delta} tag nudge)`
-    });
-
+    logFeedback(targetTier, author.name, `Moved ${author.name} to ${targetTier} (${delta >= 0 ? "+" : ""}${delta} tag nudge)`);
     markDirty(`Moved ${author.name} to ${targetTier} and updated taste weights.`);
     renderAll();
   }
@@ -541,7 +848,6 @@
     renderAll();
   }
 
-  // GitHub Contents API direct commit
   async function commitFileToGithub(repo, branch, token, path, contentObj, message) {
     const apiUrl = `https://api.github.com/repos/${repo}/contents/${path}`;
     const headers = {
@@ -597,11 +903,7 @@
   }
 
   function downloadSnapshot() {
-    const bundle = {
-      authors: state.authorsData,
-      taste: state.tasteData,
-      books: state.booksData
-    };
+    const bundle = { authors: state.authorsData, taste: state.tasteData, books: state.booksData };
     const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -684,6 +986,20 @@
     markDirty(`Updated email trigger threshold to ${val}/100.`);
     renderTelemetry();
     renderReleases();
+  });
+
+  document.getElementById("openQuizBtn").addEventListener("click", () => startCalibrationQuiz(true));
+  document.getElementById("closeQuizModal").addEventListener("click", closeCalibrationQuiz);
+  document.getElementById("quizAutoToggle").addEventListener("change", e => {
+    localStorage.setItem("perihelion_quiz_auto", String(e.target.checked));
+  });
+
+  document.addEventListener("keydown", e => {
+    if (!state.quiz.open || state.quiz.index >= state.quiz.queue.length) return;
+    if (e.key === "1") applyQuizChoice("pass");
+    else if (e.key === "2") applyQuizChoice("radar");
+    else if (e.key === "3") applyQuizChoice("must");
+    else if (e.key === "Escape") closeCalibrationQuiz();
   });
 
   document.getElementById("demoToggleBtn").addEventListener("click", toggleDemoMode);
