@@ -1,0 +1,120 @@
+"use client"
+
+import * as React from "react"
+import type { TasteData } from "@/lib/types"
+import { getSubgenreStyle } from "@/lib/subgenres"
+
+interface TasteRadarProps {
+  taste: TasteData
+  compact?: boolean
+}
+
+export function TasteRadar({ taste, compact = false }: TasteRadarProps) {
+  const [hoveredKey, setHoveredKey] = React.useState<string | null>(null)
+
+  const axes = React.useMemo(() => {
+    return Object.entries(taste.tag_weights ?? {}).slice(0, 8)
+  }, [taste.tag_weights])
+
+  const size = compact ? 220 : 260
+  const cx = size / 2
+  const cy = size / 2
+  const maxR = compact ? 74 : 90
+  const rings = [0.33, 0.66, 1]
+
+  const points = axes.map(([key, item], i) => {
+    const angle = (Math.PI * 2 * i) / axes.length - Math.PI / 2
+    const norm = Math.max(0.1, Math.min(1, Number(item.weight) / 2.0))
+    const r = norm * maxR
+    const x = cx + Math.cos(angle) * r
+    const y = cy + Math.sin(angle) * r
+    const lx = cx + Math.cos(angle) * (maxR + 18)
+    const ly = cy + Math.sin(angle) * (maxR + 18)
+    const style = getSubgenreStyle(key)
+    const shortLabel = item.label.split(" ")[0]
+    return { key, item, x, y, lx, ly, angle, style, shortLabel }
+  })
+
+  const polygonStr = points
+    .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+    .join(" ")
+
+  const activeAxis = points.find((p) => p.key === hoveredKey)
+
+  return (
+    <div className="flex flex-col items-center">
+      <svg
+        viewBox={`0 0 ${size} ${size}`}
+        className="w-full max-w-[260px] overflow-visible"
+        role="img"
+        aria-label="Sci-fi taste radar chart"
+      >
+        {rings.map((ratio) => (
+          <circle
+            key={ratio}
+            cx={cx}
+            cy={cy}
+            r={maxR * ratio}
+            fill="none"
+            className="stroke-neutral-200 dark:stroke-neutral-800"
+            strokeWidth={1}
+            strokeDasharray={ratio < 1 ? "2 3" : undefined}
+          />
+        ))}
+
+        {points.map((p) => (
+          <line
+            key={`axis-${p.key}`}
+            x1={cx}
+            y1={cy}
+            x2={cx + Math.cos(p.angle) * maxR}
+            y2={cy + Math.sin(p.angle) * maxR}
+            className="stroke-neutral-200 dark:stroke-neutral-800"
+            strokeWidth={1}
+          />
+        ))}
+
+        <polygon
+          points={polygonStr}
+          fill="rgba(99, 102, 241, 0.16)"
+          stroke="#6366f1"
+          strokeWidth={1.75}
+          strokeLinejoin="round"
+          className="transition-all duration-300"
+        />
+
+        {points.map((p) => (
+          <g
+            key={`node-${p.key}`}
+            onMouseEnter={() => setHoveredKey(p.key)}
+            onMouseLeave={() => setHoveredKey(null)}
+            className="cursor-pointer"
+          >
+            <circle
+              cx={p.x}
+              cy={p.y}
+              r={hoveredKey === p.key ? 5 : 3.5}
+              fill={p.style.hex}
+              className="transition-all duration-200"
+            />
+            <text
+              x={p.lx}
+              y={p.ly}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              className="fill-neutral-500 font-mono text-[9px] dark:fill-neutral-400"
+            >
+              {p.shortLabel}
+            </text>
+          </g>
+        ))}
+      </svg>
+
+      <div className="mt-1 h-4 font-mono text-[11px] text-neutral-500">
+        {activeAxis
+          ? `${activeAxis.item.label}: ${Number(activeAxis.item.weight).toFixed(2)}×`
+          : "Hover any vertex to inspect weight"}
+      </div>
+    </div>
+  )
+}

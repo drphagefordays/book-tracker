@@ -24,6 +24,8 @@ import {
 } from "@ui-sdk/react/slider"
 import { CopyIcon, ExternalLinkIcon, PlusIcon } from "lucide-react"
 import type { Author, AuthorTier, TasteData } from "@/lib/types"
+import { getSubgenreStyle } from "@/lib/subgenres"
+import { TasteRadar } from "./taste-radar"
 
 const GITHUB_PAGES_BASE = "https://drphagefordays.github.io/book-tracker/"
 
@@ -202,6 +204,10 @@ export function TasteDrawer({
         </div>
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
+          <div className="rounded-lg border border-neutral-200 bg-neutral-50/60 p-3 dark:border-neutral-800 dark:bg-neutral-900/30">
+            <TasteRadar taste={taste} />
+          </div>
+
           <div className="rounded-lg border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/40">
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="font-medium">Watchlist Email Threshold</span>
@@ -228,32 +234,41 @@ export function TasteDrawer({
           </div>
 
           <div className="space-y-4">
-            {Object.entries(taste.tag_weights).map(([key, item]) => (
-              <div key={key} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium">{item.label}</span>
-                  <span className="font-mono text-neutral-500">
-                    {Number(item.weight).toFixed(2)}×
-                  </span>
+            {Object.entries(taste.tag_weights).map(([key, item]) => {
+              const st = getSubgenreStyle(key)
+              return (
+                <div key={key} className="space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-medium">
+                      <span
+                        className="size-2 rounded-full"
+                        style={{ backgroundColor: st.hex }}
+                      />
+                      {item.label}
+                    </span>
+                    <span className="font-mono text-neutral-500">
+                      {Number(item.weight).toFixed(2)}×
+                    </span>
+                  </div>
+                  <Slider
+                    min={0.2}
+                    max={2.0}
+                    step={0.05}
+                    value={item.weight}
+                    onValueChange={(v) =>
+                      onChangeWeight(key, Array.isArray(v) ? v[0] : v)
+                    }
+                  >
+                    <SliderControl>
+                      <SliderTrack>
+                        <SliderIndicator />
+                        <SliderThumb aria-label={item.label} />
+                      </SliderTrack>
+                    </SliderControl>
+                  </Slider>
                 </div>
-                <Slider
-                  min={0.2}
-                  max={2.0}
-                  step={0.05}
-                  value={item.weight}
-                  onValueChange={(v) =>
-                    onChangeWeight(key, Array.isArray(v) ? v[0] : v)
-                  }
-                >
-                  <SliderControl>
-                    <SliderTrack>
-                      <SliderIndicator />
-                      <SliderThumb aria-label={item.label} />
-                    </SliderTrack>
-                  </SliderControl>
-                </Slider>
-              </div>
-            ))}
+              )
+            })}
           </div>
 
           {taste.feedback_history.length > 0 && (

@@ -55,6 +55,9 @@ import { BookDossier } from "./book-dossier"
 import { CalibrationDeck, TASTE_MATCHUPS, type TasteMatchup } from "./calibration-deck"
 import { CommandPalette } from "./command-palette"
 import { AuthorsDrawer, SyncDrawer, TasteDrawer } from "./drawers"
+import { ReleaseHorizon } from "./release-horizon"
+import { TasteRadar } from "./taste-radar"
+import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 
 const LOCAL_STATE_KEY = "perihelion_local_state_v1"
 
@@ -533,6 +536,13 @@ export function BookRadarWorkspace({
         </div>
       </header>
 
+      {/* 12-Month Release Horizon Strip */}
+      <ReleaseHorizon
+        books={allScoredBooks}
+        selectedBookId={selectedBook?.id ?? null}
+        onSelectBook={(id) => setSelectedBookId(id)}
+      />
+
       {/* Resizable Split Workspace */}
       <div className="min-h-0 flex-1">
         <Resizable className="h-full">
@@ -586,6 +596,7 @@ export function BookRadarWorkspace({
                 <Timeline aria-label="Upcoming book releases" className="space-y-1">
                   {visibleBooks.map((book) => {
                     const active = selectedBook?.id === book.id
+                    const { style: subStyle } = getPrimarySubgenre(book.matched_tags)
                     return (
                       <TimelineItem
                         key={book.id}
@@ -596,12 +607,16 @@ export function BookRadarWorkspace({
                             : "border-transparent hover:bg-neutral-50 dark:hover:bg-neutral-900/50"
                         }`}
                       >
-                        <TimelineMarker />
+                        <TimelineMarker style={{ backgroundColor: subStyle.hex }} />
                         <TimelineConnector />
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <TimelineTitle className="truncate text-sm font-medium">
-                              {book.title}
+                            <TimelineTitle className="flex items-center gap-1.5 truncate text-sm font-medium">
+                              <span
+                                className="size-1.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: subStyle.hex }}
+                              />
+                              <span className="truncate">{book.title}</span>
                             </TimelineTitle>
                             <TimelineDescription className="truncate text-xs text-neutral-500">
                               {book.author}
@@ -676,6 +691,47 @@ export function BookRadarWorkspace({
                 onBoost={handleBoost}
                 onDismiss={handleDismiss}
               />
+
+              {/* Live Taste Silhouette Card */}
+              <div className="grid grid-cols-1 items-center gap-4 rounded-xl border border-neutral-200 bg-neutral-50/50 p-5 dark:border-neutral-800 dark:bg-neutral-900/30 sm:grid-cols-[220px_1fr]">
+                <TasteRadar taste={tasteData} compact />
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-500">
+                      Live Taste Silhouette
+                    </span>
+                    <Button
+                      data-variant="ghost"
+                      className="h-7 px-2 text-xs"
+                      onClick={() => setTasteOpen(true)}
+                    >
+                      Tune sliders →
+                    </Button>
+                  </div>
+                  <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    Your polygon morphs live as you calibrate or boost books.
+                    Tuesday&apos;s Antigravity discovery scan targets your top
+                    three vectors:
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(tasteData.discovery_focus ?? []).map((tag) => {
+                      const st = getSubgenreStyle(tag)
+                      return (
+                        <span
+                          key={tag}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 font-mono text-[11px] dark:border-neutral-800 dark:bg-neutral-950"
+                        >
+                          <span
+                            className="size-1.5 rounded-full"
+                            style={{ backgroundColor: st.hex }}
+                          />
+                          {tasteData.tag_weights[tag]?.label ?? tag}
+                        </span>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
             </div>
           </ResizablePanel>
         </Resizable>

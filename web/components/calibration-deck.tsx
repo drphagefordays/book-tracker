@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import type { ScoredBook, TasteData } from "@/lib/types"
 import { formatRelativeDate } from "@/lib/scoring"
+import { BookCover } from "./book-cover"
 
 export interface TasteMatchup {
   id: string
@@ -181,32 +182,43 @@ export function CalibrationDeck({
           </div>
         ) : mode === "triage" && currentBook ? (
           <div className="space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 font-mono text-[11px] text-neutral-500">
-                  <span className="uppercase">{currentBook.tier}</span>
-                  <span>·</span>
-                  <span>
-                    {formatRelativeDate(
-                      currentBook.days_until_release,
-                      currentBook.release_date
-                    )}
+            <div className="flex items-start gap-3.5">
+              <BookCover
+                bookId={currentBook.id}
+                title={currentBook.title}
+                author={currentBook.author}
+                imprint={currentBook.imprint}
+                releaseDate={currentBook.release_date}
+                tags={currentBook.matched_tags}
+                size="sm"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 font-mono text-[11px] text-neutral-500">
+                    <span className="uppercase">{currentBook.tier}</span>
+                    <span>·</span>
+                    <span>
+                      {formatRelativeDate(
+                        currentBook.days_until_release,
+                        currentBook.release_date
+                      )}
+                    </span>
+                  </div>
+                  <span className="shrink-0 rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold dark:border-neutral-700 dark:bg-neutral-950">
+                    {currentBook.match_score}
                   </span>
                 </div>
                 <h3 className="mt-0.5 text-base font-semibold tracking-tight">
                   {currentBook.title}
                 </h3>
                 <p className="text-xs text-neutral-500">{currentBook.author}</p>
+                {currentBook.synopsis && (
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+                    {currentBook.synopsis}
+                  </p>
+                )}
               </div>
-              <span className="shrink-0 rounded-md border border-neutral-200 bg-white px-2 py-1 font-mono text-xs font-semibold dark:border-neutral-700 dark:bg-neutral-950">
-                {currentBook.match_score}
-              </span>
             </div>
-            {currentBook.synopsis && (
-              <p className="line-clamp-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                {currentBook.synopsis}
-              </p>
-            )}
             <div className="grid grid-cols-3 gap-2">
               <Button
                 data-variant="outline"
