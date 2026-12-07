@@ -7,7 +7,7 @@ X-WR-CALNAME:Perihelion — Upcoming Sci-Fi Releases
 X-WR-TIMEZONE:Europe/Berlin
 BEGIN:VEVENT
 UID:kim-stanley-robinson-the-best-journey-in-the-world-an-antarctic-story@perihelion.local
-DTSTAMP:20261207T165902Z
+DTSTAMP:20261207T181022Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Book Release: The Best Journey in the World: An Antarctic Story — Kim Stanley Robinson
@@ -16,7 +16,7 @@ URL:https://www.kimstanleyrobinson.info/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-grave-of-perfection@perihelion.local
-DTSTAMP:20261207T165902Z
+DTSTAMP:20261207T181022Z
 DTSTART;VALUE=DATE:20270201
 DTEND;VALUE=DATE:20270202
 SUMMARY:Book Release: The Grave of Perfection — Adrian Tchaikovsky
@@ -25,7 +25,7 @@ URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
 END:VEVENT
 BEGIN:VEVENT
 UID:alastair-reynolds-merlin-s-way@perihelion.local
-DTSTAMP:20261207T165902Z
+DTSTAMP:20261207T181022Z
 DTSTART;VALUE=DATE:20270216
 DTEND;VALUE=DATE:20270217
 SUMMARY:Book Release: Merlin's Way — Alastair Reynolds
@@ -34,7 +34,7 @@ URL:https://www.fantasticfiction.com/r/alastair-reynolds/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-eighth-face@perihelion.local
-DTSTAMP:20261207T165902Z
+DTSTAMP:20261207T181022Z
 DTSTART;VALUE=DATE:20270316
 DTEND;VALUE=DATE:20270317
 SUMMARY:Book Release: The Eighth Face — Adrian Tchaikovsky
@@ -43,7 +43,7 @@ URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
 END:VEVENT
 BEGIN:VEVENT
 UID:cory-doctorow-unauthorized-bread-a-radicalized-graphic-novel@perihelion.local
-DTSTAMP:20261207T165902Z
+DTSTAMP:20261207T181022Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:Book Release: Unauthorized Bread: A Radicalized Graphic Novel — Cory Doctorow
@@ -52,7 +52,7 @@ URL:https://pluralistic.net/
 END:VEVENT
 BEGIN:VEVENT
 UID:ian-mcdonald-once-upon-a-time-on-the-moon@perihelion.local
-DTSTAMP:20261207T165902Z
+DTSTAMP:20261207T181022Z
 DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:Book Release: Once Upon a Time on the Moon — Ian McDonald
@@ -61,7 +61,7 @@ URL:https://www.fantasticfiction.com/m/ian-mcdonald/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-last-song-of-ash@perihelion.local
-DTSTAMP:20261207T165902Z
+DTSTAMP:20261207T181022Z
 DTSTART;VALUE=DATE:20270801
 DTEND;VALUE=DATE:20270802
 SUMMARY:Book Release: The Last Song of Ash — Adrian Tchaikovsky
@@ -70,7 +70,7 @@ URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
 END:VEVENT
 BEGIN:VEVENT
 UID:ann-leckie-by-a-whisker@perihelion.local
-DTSTAMP:20261207T165902Z
+DTSTAMP:20261207T181022Z
 DTSTART;VALUE=DATE:20270914
 DTEND;VALUE=DATE:20270915
 SUMMARY:Book Release: By a Whisker — Ann Leckie

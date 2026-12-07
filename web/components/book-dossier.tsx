@@ -60,6 +60,7 @@ export function BookDossier({
             bookId={book.id}
             title={book.title}
             author={book.author}
+            coverUrl={book.cover_url}
             imprint={book.imprint}
             releaseDate={book.release_date}
             tags={book.matched_tags}

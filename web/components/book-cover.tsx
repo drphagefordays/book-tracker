@@ -3,7 +3,7 @@
 import * as React from "react"
 import { getPrimarySubgenre } from "@/lib/subgenres"
 
-const COVER_CACHE_KEY = "perihelion_cover_cache_v1"
+const COVER_CACHE_KEY = "perihelion_cover_cache_v2"
 
 function readCache(): Record<string, string | null> {
   try {
@@ -28,10 +28,10 @@ async function lookupCoverUrl(
   author: string,
   signal: AbortSignal
 ): Promise<string | null> {
-  // 1. Open Library Search API
+  const shortTitle = title.split(":")[0].trim()
   try {
     const olUrl = `https://openlibrary.org/search.json?title=${encodeURIComponent(
-      title
+      shortTitle
     )}&author=${encodeURIComponent(author)}&limit=3&fields=cover_i,title`
     const res = await fetch(olUrl, { signal })
     if (res.ok) {
@@ -44,13 +44,12 @@ async function lookupCoverUrl(
       }
     }
   } catch {
-    // Fall through to Google Books
+    // Fall through
   }
 
-  // 2. Google Books API fallback
   try {
     const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(
-      `intitle:${title} inauthor:${author}`
+      `intitle:${shortTitle} inauthor:${author}`
     )}&maxResults=1`
     const res = await fetch(gbUrl, { signal })
     if (res.ok) {
@@ -63,7 +62,7 @@ async function lookupCoverUrl(
       }
     }
   } catch {
-    // Use typographic proof fallback
+    // Use proof jacket
   }
 
   return null
@@ -73,6 +72,7 @@ interface BookCoverProps {
   bookId: string
   title: string
   author: string
+  coverUrl?: string
   imprint?: string
   releaseDate?: string
   tags?: string[]
@@ -83,44 +83,52 @@ export function BookCover({
   bookId,
   title,
   author,
+  coverUrl: explicitCoverUrl,
   imprint,
   releaseDate,
   tags,
   size = "md",
 }: BookCoverProps) {
-  const [coverUrl, setCoverUrl] = React.useState<string | null>(null)
+  const [resolvedUrl, setResolvedUrl] = React.useState<string | null>(
+    explicitCoverUrl ?? null
+  )
   const [imgFailed, setImgFailed] = React.useState(false)
   const { style } = getPrimarySubgenre(tags)
+  const Icon = style.icon
 
   React.useEffect(() => {
     setImgFailed(false)
-    const cache = readCache()
-    if (bookId in cache) {
-      setCoverUrl(cache[bookId])
+    if (explicitCoverUrl) {
+      setResolvedUrl(explicitCoverUrl)
       return
     }
-    setCoverUrl(null)
+    const cache = readCache()
+    if (bookId in cache) {
+      setResolvedUrl(cache[bookId])
+      return
+    }
+    setResolvedUrl(null)
     const controller = new AbortController()
     lookupCoverUrl(title, author, controller.signal).then((found) => {
       if (!controller.signal.aborted) {
         writeCache(bookId, found)
-        setCoverUrl(found)
+        setResolvedUrl(found)
       }
     })
     return () => controller.abort()
-  }, [bookId, title, author])
+  }, [bookId, title, author, explicitCoverUrl])
 
   const dimensions =
     size === "sm" ? "h-24 w-16 rounded-md" : "h-44 w-30 rounded-lg"
 
-  if (coverUrl && !imgFailed) {
+  if (resolvedUrl && !imgFailed) {
     return (
       <div
-        className={`relative shrink-0 overflow-hidden border border-neutral-200 bg-neutral-100 shadow-sm dark:border-neutral-800 dark:bg-neutral-900 ${dimensions}`}
+        className={`relative shrink-0 overflow-hidden border border-neutral-200 bg-neutral-100 shadow-sm transition-transform duration-300 hover:scale-[1.02] dark:border-neutral-800 dark:bg-neutral-900 ${dimensions}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={coverUrl}
+          src={resolvedUrl}
           alt={`${title} cover`}
           onError={() => setImgFailed(true)}
           className="h-full w-full object-cover"
@@ -129,19 +137,24 @@ export function BookCover({
     )
   }
 
-  // Refined minimalist publisher proof jacket (no clip-art)
   return (
     <div
-      className={`relative flex shrink-0 flex-col justify-between overflow-hidden border p-2.5 shadow-sm ${dimensions}`}
+      className={`relative flex shrink-0 flex-col justify-between overflow-hidden border p-2.5 shadow-sm transition-transform duration-300 hover:scale-[1.02] ${dimensions}`}
       style={{
         background: `linear-gradient(155deg, ${style.softBg}, rgba(15,15,18,0.03))`,
         borderColor: style.border,
       }}
     >
-      <div
-        className="h-1 w-6 rounded-full"
-        style={{ backgroundColor: style.hex }}
-      />
+      <div className="flex items-center justify-between">
+        <div
+          className="h-1 w-5 rounded-full"
+          style={{ backgroundColor: style.hex }}
+        />
+        <Icon
+          className={size === "sm" ? "size-3 opacity-70" : "size-3.5 opacity-75"}
+          style={{ color: style.hex }}
+        />
+      </div>
       <div className="my-auto">
         <div
           className={`font-semibold leading-tight tracking-tight ${

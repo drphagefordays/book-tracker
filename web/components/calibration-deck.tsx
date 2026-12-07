@@ -187,6 +187,7 @@ export function CalibrationDeck({
                 bookId={currentBook.id}
                 title={currentBook.title}
                 author={currentBook.author}
+                coverUrl={currentBook.cover_url}
                 imprint={currentBook.imprint}
                 releaseDate={currentBook.release_date}
                 tags={currentBook.matched_tags}

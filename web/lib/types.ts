@@ -57,6 +57,7 @@ export interface BookRecord {
   source_name?: string
   synopsis?: string
   url?: string
+  cover_url?: string
   last_reported?: string
   tier?: BookTier
   user_signal?: UserSignal

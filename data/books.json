@@ -9,7 +9,11 @@
       "title": "Merlin's Way",
       "release_date": "2027-02-16",
       "status": "New Announcement",
-      "tags": ["hard-sf", "space-opera", "cosmology"],
+      "tags": [
+        "hard-sf",
+        "space-opera",
+        "cosmology"
+      ],
       "awards": [],
       "imprint": "Gollancz",
       "source_name": "Publisher / SFF Catalog",
@@ -24,8 +28,13 @@
       "title": "The Grave of Perfection",
       "release_date": "2027-02-01",
       "status": "New Announcement",
-      "tags": ["political-imperial-sf", "speculative-history"],
-      "awards": ["Arthur C. Clarke"],
+      "tags": [
+        "political-imperial-sf",
+        "speculative-history"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
       "imprint": "Tor",
       "source_name": "Fantastic Fiction",
       "synopsis": "Book 5 in the acclaimed Tyrant Philosophers series, bringing the sprawling political-speculative arc to its climax.",
@@ -39,8 +48,14 @@
       "title": "The Eighth Face",
       "release_date": "2027-03-16",
       "status": "New Announcement",
-      "tags": ["alien-biology-uplift", "hard-sf", "space-opera"],
-      "awards": ["Arthur C. Clarke"],
+      "tags": [
+        "alien-biology-uplift",
+        "hard-sf",
+        "space-opera"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
       "imprint": "Tor",
       "source_name": "Fantastic Fiction",
       "synopsis": "A brand-new standalone speculative novel from Adrian Tchaikovsky scheduled for spring 2027.",
@@ -54,13 +69,17 @@
       "title": "Unauthorized Bread: A Radicalized Graphic Novel",
       "release_date": "2027-04-01",
       "status": "New Announcement",
-      "tags": ["near-future-tech", "political-imperial-sf"],
+      "tags": [
+        "near-future-tech",
+        "political-imperial-sf"
+      ],
       "awards": [],
       "imprint": "First Second",
       "source_name": "Publisher Announcement",
       "synopsis": "Graphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.",
       "url": "https://pluralistic.net/",
-      "last_reported": "2026-12-07"
+      "last_reported": "2026-12-07",
+      "cover_url": "https://covers.openlibrary.org/b/id/15161672-L.jpg"
     },
     {
       "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
@@ -69,8 +88,15 @@
       "title": "Once Upon a Time on the Moon",
       "release_date": "2027-06-01",
       "status": "New Announcement",
-      "tags": ["hard-sf", "near-future-tech", "political-imperial-sf", "space-opera"],
-      "awards": ["BSFA"],
+      "tags": [
+        "hard-sf",
+        "near-future-tech",
+        "political-imperial-sf",
+        "space-opera"
+      ],
+      "awards": [
+        "BSFA"
+      ],
       "imprint": "Gollancz",
       "source_name": "Hachette UK Catalog",
       "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending ruthless lunar-colony politics with tight thriller plotting.",
@@ -84,7 +110,10 @@
       "title": "The Last Song of Ash",
       "release_date": "2027-08-01",
       "status": "New Announcement",
-      "tags": ["space-opera", "alien-biology-uplift"],
+      "tags": [
+        "space-opera",
+        "alien-biology-uplift"
+      ],
       "awards": [],
       "imprint": "Tor",
       "source_name": "Fantastic Fiction",
@@ -99,8 +128,15 @@
       "title": "By a Whisker",
       "release_date": "2027-09-14",
       "status": "New Announcement",
-      "tags": ["space-opera", "post-human-ai", "political-imperial-sf"],
-      "awards": ["Hugo", "Nebula"],
+      "tags": [
+        "space-opera",
+        "post-human-ai",
+        "political-imperial-sf"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula"
+      ],
       "imprint": "Orbit",
       "source_name": "Forthcoming Catalog",
       "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
@@ -114,7 +150,12 @@
       "title": "Heavy Light",
       "release_date": "2027",
       "status": "New Announcement",
-      "tags": ["hard-sf", "space-opera", "post-human-ai", "near-future-tech"],
+      "tags": [
+        "hard-sf",
+        "space-opera",
+        "post-human-ai",
+        "near-future-tech"
+      ],
       "awards": [],
       "imprint": "Pan Macmillan",
       "source_name": "Author Update",
@@ -129,7 +170,11 @@
       "title": "The Smoke of Sacrifice",
       "release_date": "2027",
       "status": "New Announcement",
-      "tags": ["space-opera", "political-imperial-sf", "cosmology"],
+      "tags": [
+        "space-opera",
+        "political-imperial-sf",
+        "cosmology"
+      ],
       "awards": [],
       "imprint": "DAW",
       "source_name": "Author / Publisher News",
@@ -144,8 +189,15 @@
       "title": "Gremlin",
       "release_date": "2027",
       "status": "New Announcement",
-      "tags": ["hard-sf", "post-human-ai", "first-contact", "alien-biology-uplift"],
-      "awards": ["Hugo"],
+      "tags": [
+        "hard-sf",
+        "post-human-ai",
+        "first-contact",
+        "alien-biology-uplift"
+      ],
+      "awards": [
+        "Hugo"
+      ],
       "imprint": "Tachyon",
       "source_name": "Author Delivery Update",
       "synopsis": "Direct sequel to The Freeze-Frame Revolution, returning to the deep-time wormhole-building starship Eriophora and its rebellious human crew.",
@@ -159,8 +211,15 @@
       "title": "The Best Journey in the World: An Antarctic Story",
       "release_date": "2026-12-01",
       "status": "Just Released",
-      "tags": ["climate-sf", "hard-sf", "near-future-tech"],
-      "awards": ["Hugo", "Nebula"],
+      "tags": [
+        "climate-sf",
+        "hard-sf",
+        "near-future-tech"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula"
+      ],
       "imprint": "Little, Brown",
       "source_name": "Kim Stanley Robinson Info",
       "synopsis": "Just released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions, landscape, and climate history.",

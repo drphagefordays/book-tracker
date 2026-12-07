@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T17:59:02+01:00",
+  "generated_at": "2026-12-07T19:10:22+01:00",
   "count": 11,
   "email_threshold": 85,
   "books": [
@@ -297,6 +297,7 @@
       "synopsis": "Graphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.",
       "url": "https://pluralistic.net/",
       "last_reported": "2026-12-07",
+      "cover_url": "https://covers.openlibrary.org/b/id/15161672-L.jpg",
       "match_score": 84,
       "tier": "core",
       "days_until_release": 115,

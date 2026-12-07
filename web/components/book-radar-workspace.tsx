@@ -593,30 +593,73 @@ export function BookRadarWorkspace({
                   No upcoming releases match this filter.
                 </p>
               ) : (
-                <Timeline aria-label="Upcoming book releases" className="space-y-1">
-                  {visibleBooks.map((book) => {
+                <Timeline aria-label="Upcoming book releases" className="relative space-y-1.5">
+                  {visibleBooks.map((book, idx) => {
                     const active = selectedBook?.id === book.id
                     const { style: subStyle } = getPrimarySubgenre(book.matched_tags)
+                    const SubIcon = subStyle.icon
+                    const isLaunchWeek =
+                      book.days_until_release !== null &&
+                      book.days_until_release >= 0 &&
+                      book.days_until_release <= 7
+                    const isLast = idx === visibleBooks.length - 1
                     return (
                       <TimelineItem
                         key={book.id}
                         onClick={() => setSelectedBookId(book.id)}
-                        className={`cursor-pointer rounded-lg border px-3 py-2.5 transition-colors ${
+                        className={`group relative flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 transition-all duration-200 hover:translate-x-0.5 ${
                           active
-                            ? "border-neutral-300 bg-neutral-100/90 dark:border-neutral-700 dark:bg-neutral-900"
-                            : "border-transparent hover:bg-neutral-50 dark:hover:bg-neutral-900/50"
+                            ? "border-neutral-300 bg-neutral-100/95 shadow-xs dark:border-neutral-700 dark:bg-neutral-900"
+                            : "border-transparent hover:border-neutral-200/70 hover:bg-neutral-50/80 dark:hover:border-neutral-800 dark:hover:bg-neutral-900/45"
                         }`}
                       >
-                        <TimelineMarker style={{ backgroundColor: subStyle.hex }} />
-                        <TimelineConnector />
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <TimelineTitle className="flex items-center gap-1.5 truncate text-sm font-medium">
+                        {/* Active left accent bar */}
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-2.5 bottom-2.5 left-0 w-0.5 rounded-r-full transition-all"
+                            style={{ backgroundColor: subStyle.hex }}
+                          />
+                        )}
+
+                        {/* Subgenre Symbol Marker + Connected Vertical Rail */}
+                        <div className="relative flex flex-col items-center pt-0.5">
+                          <TimelineMarker
+                            className="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border bg-white transition-transform duration-200 group-hover:scale-110 dark:bg-neutral-950"
+                            style={{
+                              borderColor: active ? subStyle.hex : subStyle.border,
+                              backgroundColor: active ? subStyle.softBg : undefined,
+                            }}
+                          >
+                            {(active || isLaunchWeek) && (
                               <span
-                                className="size-1.5 shrink-0 rounded-full"
+                                className="pointer-events-none absolute inset-0 animate-ping rounded-full opacity-25"
                                 style={{ backgroundColor: subStyle.hex }}
                               />
-                              <span className="truncate">{book.title}</span>
+                            )}
+                            <SubIcon
+                              className="relative size-3.5"
+                              style={{ color: subStyle.hex }}
+                            />
+                          </TimelineMarker>
+                          {!isLast && (
+                            <TimelineConnector
+                              className="mt-1 w-px flex-1 min-h-6 bg-neutral-200 transition-colors dark:bg-neutral-800"
+                              style={
+                                active
+                                  ? {
+                                      background: `linear-gradient(to bottom, ${subStyle.hex}, transparent)`,
+                                    }
+                                  : undefined
+                              }
+                            />
+                          )}
+                        </div>
+
+                        <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <TimelineTitle className="truncate text-sm font-medium">
+                              {book.title}
                             </TimelineTitle>
                             <TimelineDescription className="truncate text-xs text-neutral-500">
                               {book.author}
@@ -632,11 +675,25 @@ export function BookRadarWorkspace({
                             </TimelineTime>
                           </div>
                           <div className="flex shrink-0 flex-col items-end gap-1">
-                            <span className="rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium dark:border-neutral-700 dark:bg-neutral-950">
+                            <span
+                              className="rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium transition-colors"
+                              style={
+                                active
+                                  ? {
+                                      borderColor: subStyle.border,
+                                      backgroundColor: subStyle.softBg,
+                                      color: subStyle.hex,
+                                    }
+                                  : undefined
+                              }
+                            >
                               {book.match_score}
                             </span>
                             {book.user_signal === "liked" && (
-                              <StarIcon className="size-3 fill-current text-neutral-700 dark:text-neutral-300" />
+                              <StarIcon
+                                className="size-3 fill-current transition-transform duration-200 group-hover:scale-125"
+                                style={{ color: subStyle.hex }}
+                              />
                             )}
                           </div>
                         </div>
