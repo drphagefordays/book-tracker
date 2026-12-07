@@ -33,7 +33,6 @@ export async function loadInitialRadarData(): Promise<{
   booksData: BooksData
   runsData: RunsData
 }> {
-  "use cache"
   const [authorsData, tasteData, booksData, runsData] = await Promise.all([
     readJsonFile<AuthorsData>("authors.json"),
     readJsonFile<TasteData>("taste.json"),
