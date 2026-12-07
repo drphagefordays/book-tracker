@@ -59,15 +59,31 @@ import { CommandPalette } from "./command-palette"
 import {
   AuthorsDrawer,
   LogBookDrawer,
+  ProfileDrawer,
   SyncDrawer,
   TasteDrawer,
   type LogBookInput,
+  type SoftProfileMeta,
 } from "./drawers"
 import { ReleaseHorizon } from "./release-horizon"
 import { TasteRadar } from "./taste-radar"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 
 const LOCAL_STATE_KEY = "perihelion_local_state_v1"
+const PROFILES_INDEX_KEY = "perihelion_profiles_index_v1"
+const ACTIVE_PROFILE_KEY = "perihelion_active_profile_v1"
+
+const DEFAULT_PROFILE: SoftProfileMeta = {
+  id: "default",
+  name: "David",
+  createdAt: "2026-12-07",
+}
+
+function profileStorageKey(profileId: string): string {
+  return profileId === "default"
+    ? LOCAL_STATE_KEY
+    : `perihelion_profile_${profileId}_v1`
+}
 
 interface BookRadarWorkspaceProps {
   initialAuthors: AuthorsData
@@ -108,13 +124,52 @@ export function BookRadarWorkspace({
   const [tasteOpen, setTasteOpen] = React.useState(false)
   const [syncOpen, setSyncOpen] = React.useState(false)
   const [logBookOpen, setLogBookOpen] = React.useState(false)
+  const [profileOpen, setProfileOpen] = React.useState(false)
+
+  const [profiles, setProfiles] = React.useState<SoftProfileMeta[]>([DEFAULT_PROFILE])
+  const [activeProfileId, setActiveProfileId] = React.useState<string>("default")
 
   const [ghRepo, setGhRepo] = React.useState("drphagefordays/book-tracker")
   const [ghBranch, setGhBranch] = React.useState("main")
   const [ghToken, setGhToken] = React.useState("")
   const [todayIso, setTodayIso] = React.useState<string | null>(null)
 
-  // Restore browser localStorage calibration & GitHub settings after mount
+  const loadProfileData = React.useCallback(
+    (profileId: string) => {
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(profileStorageKey(profileId)) || "null"
+        )
+        if (saved?.authorsData && saved?.tasteData && saved?.booksData) {
+          setAuthorsData(saved.authorsData)
+          setTasteData(saved.tasteData)
+          if (profileId === "default") {
+            const savedIds = new Set(
+              (saved.booksData.books ?? []).map((b: { id: string }) => b.id)
+            )
+            const mergedBooks = [...(saved.booksData.books ?? [])]
+            for (const rb of initialBooks.books) {
+              if (!savedIds.has(rb.id)) mergedBooks.push(rb)
+            }
+            setBooksData({ ...saved.booksData, books: mergedBooks })
+          } else {
+            setBooksData(saved.booksData)
+          }
+          setDirty(profileId === "default")
+          return
+        }
+      } catch {
+        // Fall through to initial data
+      }
+      setAuthorsData(initialAuthors)
+      setTasteData(initialTaste)
+      setBooksData(initialBooks)
+      setDirty(false)
+    },
+    [initialAuthors, initialTaste, initialBooks]
+  )
+
+  // Restore browser localStorage profiles, calibration & GitHub settings after mount
   React.useEffect(() => {
     setTodayIso(new Date().toISOString().slice(0, 10))
     try {
@@ -122,30 +177,37 @@ export function BookRadarWorkspace({
       setGhBranch(localStorage.getItem("perihelion_gh_branch") || "main")
       setGhToken(localStorage.getItem("perihelion_gh_token") || "")
 
-      const saved = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || "null")
-      if (saved?.authorsData && saved?.tasteData && saved?.booksData) {
-        setAuthorsData(saved.authorsData)
-        setTasteData(saved.tasteData)
-        const savedIds = new Set(
-          (saved.booksData.books ?? []).map((b: { id: string }) => b.id)
-        )
-        const mergedBooks = [...(saved.booksData.books ?? [])]
-        for (const rb of initialBooks.books) {
-          if (!savedIds.has(rb.id)) mergedBooks.push(rb)
-        }
-        setBooksData({ ...saved.booksData, books: mergedBooks })
-        setDirty(true)
-      }
+      const savedProfiles = JSON.parse(
+        localStorage.getItem(PROFILES_INDEX_KEY) || "null"
+      ) as SoftProfileMeta[] | null
+      const list =
+        Array.isArray(savedProfiles) && savedProfiles.length > 0
+          ? savedProfiles
+          : [DEFAULT_PROFILE]
+      setProfiles(list)
+
+      const savedActive = localStorage.getItem(ACTIVE_PROFILE_KEY) || "default"
+      const validActive = list.some((p) => p.id === savedActive)
+        ? savedActive
+        : "default"
+      setActiveProfileId(validActive)
+      loadProfileData(validActive)
     } catch {
       // Ignore malformed storage
     }
-  }, [initialBooks.books])
+  }, [loadProfileData])
 
   const persistLocal = React.useCallback(
-    (nextAuthors: AuthorsData, nextTaste: TasteData, nextBooks: BooksData) => {
+    (
+      nextAuthors: AuthorsData,
+      nextTaste: TasteData,
+      nextBooks: BooksData,
+      targetProfileId?: string
+    ) => {
+      const pid = targetProfileId ?? activeProfileId
       try {
         localStorage.setItem(
-          LOCAL_STATE_KEY,
+          profileStorageKey(pid),
           JSON.stringify({
             saved_at: new Date().toISOString(),
             authorsData: nextAuthors,
@@ -156,10 +218,119 @@ export function BookRadarWorkspace({
       } catch {
         // Ignore quota errors
       }
-      setDirty(true)
+      if (pid === "default") setDirty(true)
     },
-    []
+    [activeProfileId]
   )
+
+  const handleSwitchProfile = (profileId: string) => {
+    setActiveProfileId(profileId)
+    localStorage.setItem(ACTIVE_PROFILE_KEY, profileId)
+    loadProfileData(profileId)
+    setCalIndex(0)
+    setCalDeltas({})
+    setProfileOpen(false)
+    const found = profiles.find((p) => p.id === profileId)
+    toaster(`Switched to ${found?.name ?? profileId}`)
+  }
+
+  const handleCreateProfile = (name: string, mode: "starter" | "blank") => {
+    const baseId = slugify(name)
+    const id = profiles.some((p) => p.id === baseId)
+      ? `${baseId}-${Date.now().toString(36).slice(-3)}`
+      : baseId
+    const meta: SoftProfileMeta = {
+      id,
+      name,
+      createdAt: new Date().toISOString().slice(0, 10),
+    }
+    const nextProfiles = [...profiles, meta]
+    setProfiles(nextProfiles)
+    localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(nextProfiles))
+    localStorage.setItem(ACTIVE_PROFILE_KEY, id)
+
+    const nextAuthors: AuthorsData =
+      mode === "starter"
+        ? structuredClone(initialAuthors)
+        : { schema_version: 1, updated_at: new Date().toISOString(), authors: [] }
+    const nextBooks: BooksData =
+      mode === "starter"
+        ? structuredClone(initialBooks)
+        : { schema_version: 1, updated_at: new Date().toISOString(), books: [] }
+    const nextTaste: TasteData = structuredClone(initialTaste)
+    nextTaste.feedback_history = [
+      {
+        date: meta.createdAt,
+        action: "init",
+        target: name,
+        note: `Created ${mode} profile for ${name}`,
+      },
+    ]
+
+    setActiveProfileId(id)
+    setAuthorsData(nextAuthors)
+    setTasteData(nextTaste)
+    setBooksData(nextBooks)
+    setDirty(false)
+    persistLocal(nextAuthors, nextTaste, nextBooks, id)
+    setProfileOpen(false)
+    toaster(`Welcome, ${name}!`, {
+      description:
+        mode === "starter"
+          ? "Started with Perihelion's sci-fi starter list"
+          : "Started with a blank library — click Log Book to add titles",
+    })
+  }
+
+  const handleDeleteProfile = (profileId: string) => {
+    if (profileId === "default") return
+    const next = profiles.filter((p) => p.id !== profileId)
+    setProfiles(next)
+    localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(next))
+    localStorage.removeItem(profileStorageKey(profileId))
+    if (activeProfileId === profileId) {
+      handleSwitchProfile("default")
+    } else {
+      toaster("Deleted profile")
+    }
+  }
+
+  const handleExportProfile = () => {
+    const active = profiles.find((p) => p.id === activeProfileId) ?? DEFAULT_PROFILE
+    const payload = {
+      profile: active,
+      exported_at: new Date().toISOString(),
+      authorsData,
+      tasteData,
+      booksData,
+    }
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    })
+    const a = document.createElement("a")
+    a.href = URL.createObjectURL(blob)
+    a.download = `perihelion-${slugify(active.name)}.json`
+    a.click()
+    toaster(`Exported ${active.name}'s profile`)
+  }
+
+  const handleImportProfile = (jsonText: string) => {
+    try {
+      const parsed = JSON.parse(jsonText)
+      if (!parsed?.authorsData || !parsed?.tasteData || !parsed?.booksData) {
+        throw new Error("Invalid Perihelion profile JSON")
+      }
+      setAuthorsData(parsed.authorsData)
+      setTasteData(parsed.tasteData)
+      setBooksData(parsed.booksData)
+      persistLocal(parsed.authorsData, parsed.tasteData, parsed.booksData)
+      toaster("Imported profile data into active session")
+    } catch (err) {
+      toaster("Import failed", {
+        description: err instanceof Error ? err.message : "Invalid file",
+      })
+    }
+  }
 
   const allScoredBooks = React.useMemo<ScoredBook[]>(() => {
     return booksData.books
@@ -690,12 +861,34 @@ export function BookRadarWorkspace({
           </Button>
 
           <Button
-            data-variant={dirty ? "solid" : "outline"}
+            data-variant={dirty && activeProfileId === "default" ? "solid" : "outline"}
             className="h-8 gap-1.5 px-2.5 text-xs"
-            onClick={() => (dirty ? handleCommitGitHub() : setSyncOpen(true))}
+            onClick={() =>
+              dirty && activeProfileId === "default"
+                ? handleCommitGitHub()
+                : setSyncOpen(true)
+            }
           >
             <CloudUploadIcon className="size-3.5" />
-            <span>{dirty ? "Sync Changes" : "Feeds"}</span>
+            <span>
+              {dirty && activeProfileId === "default" ? "Sync Changes" : "Feeds"}
+            </span>
+          </Button>
+
+          <Button
+            data-variant="outline"
+            className="h-8 gap-1.5 px-2 text-xs"
+            onClick={() => setProfileOpen(true)}
+            aria-label="Switch profile"
+          >
+            <span className="flex size-5 items-center justify-center rounded-full bg-neutral-900 font-mono text-[10px] font-semibold text-white dark:bg-neutral-100 dark:text-neutral-950">
+              {(profiles.find((p) => p.id === activeProfileId)?.name ?? "D")
+                .slice(0, 1)
+                .toUpperCase()}
+            </span>
+            <span className="hidden max-w-20 truncate sm:inline">
+              {profiles.find((p) => p.id === activeProfileId)?.name ?? "David"}
+            </span>
           </Button>
         </div>
       </header>
@@ -984,6 +1177,18 @@ export function BookRadarWorkspace({
       />
 
       {/* Draggable Drawers */}
+      <ProfileDrawer
+        open={profileOpen}
+        onOpenChange={setProfileOpen}
+        profiles={profiles}
+        activeProfileId={activeProfileId}
+        onSwitchProfile={handleSwitchProfile}
+        onCreateProfile={handleCreateProfile}
+        onDeleteProfile={handleDeleteProfile}
+        onExportProfile={handleExportProfile}
+        onImportProfile={handleImportProfile}
+      />
+
       <LogBookDrawer
         open={logBookOpen}
         onOpenChange={setLogBookOpen}

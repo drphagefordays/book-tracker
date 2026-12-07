@@ -22,7 +22,16 @@ import {
   SliderThumb,
   SliderTrack,
 } from "@ui-sdk/react/slider"
-import { CopyIcon, ExternalLinkIcon, PlusIcon, StarIcon } from "lucide-react"
+import {
+  CopyIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  PlusIcon,
+  StarIcon,
+  Trash2Icon,
+  UploadIcon,
+  UserCheckIcon,
+} from "lucide-react"
 import { Rating, RatingItem } from "@ui-sdk/react/rating"
 import type { Author, AuthorTier, ReadingStatus, TasteData } from "@/lib/types"
 import { getSubgenreStyle } from "@/lib/subgenres"
@@ -714,6 +723,204 @@ export function LogBookDrawer({
             Save to Reading List
           </Button>
         </form>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+
+export interface SoftProfileMeta {
+  id: string
+  name: string
+  createdAt: string
+}
+
+interface ProfileDrawerProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  profiles: SoftProfileMeta[]
+  activeProfileId: string
+  onSwitchProfile: (profileId: string) => void
+  onCreateProfile: (name: string, mode: "starter" | "blank") => void
+  onDeleteProfile: (profileId: string) => void
+  onExportProfile: () => void
+  onImportProfile: (jsonText: string) => void
+}
+
+export function ProfileDrawer({
+  open,
+  onOpenChange,
+  profiles,
+  activeProfileId,
+  onSwitchProfile,
+  onCreateProfile,
+  onDeleteProfile,
+  onExportProfile,
+  onImportProfile,
+}: ProfileDrawerProps) {
+  const [name, setName] = React.useState("")
+  const [mode, setMode] = React.useState<"starter" | "blank">("starter")
+  const fileRef = React.useRef<HTMLInputElement>(null)
+
+  const handleCreate = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!name.trim()) return
+    onCreateProfile(name.trim(), mode)
+    setName("")
+  }
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange} side="right">
+      <DrawerBackdrop className="bg-black/30" />
+      <DrawerContent className="flex h-full w-full max-w-md flex-col gap-4 border-l border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <DrawerTitle className="text-lg font-semibold">
+              Profiles (Soft Login)
+            </DrawerTitle>
+            <DrawerDescription className="text-xs text-neutral-500">
+              Switch or create a local profile with its own authors, reading
+              list, star ratings, and Taste Radar. No password required.
+            </DrawerDescription>
+          </div>
+          <DrawerClose data-variant="ghost" className="h-8 px-2 text-xs">
+            Done
+          </DrawerClose>
+        </div>
+
+        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
+          <div className="space-y-2">
+            <div className="font-mono text-[10px] uppercase text-neutral-500">
+              Active &amp; Saved Profiles
+            </div>
+            <div className="space-y-1.5">
+              {profiles.map((p) => {
+                const isActive = p.id === activeProfileId
+                return (
+                  <div
+                    key={p.id}
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 ${
+                      isActive
+                        ? "border-neutral-400 bg-neutral-100/80 dark:border-neutral-600 dark:bg-neutral-900"
+                        : "border-neutral-200 dark:border-neutral-800"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => onSwitchProfile(p.id)}
+                      className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                    >
+                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-neutral-900 font-mono text-xs font-semibold text-white dark:bg-neutral-100 dark:text-neutral-950">
+                        {p.name.slice(0, 1).toUpperCase()}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 text-sm font-medium">
+                          <span className="truncate">{p.name}</span>
+                          {p.id === "default" && (
+                            <span className="rounded bg-neutral-200 px-1.5 py-0.5 font-mono text-[9px] uppercase text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400">
+                              Default
+                            </span>
+                          )}
+                        </div>
+                        <div className="font-mono text-[10px] text-neutral-500">
+                          {isActive ? "Active session" : "Click to switch"}
+                        </div>
+                      </div>
+                    </button>
+
+                    {isActive ? (
+                      <UserCheckIcon className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    ) : p.id !== "default" ? (
+                      <Button
+                        data-variant="ghost"
+                        className="h-7 px-1.5 text-neutral-400 hover:text-rose-500"
+                        aria-label={`Delete ${p.name}`}
+                        onClick={() => onDeleteProfile(p.id)}
+                      >
+                        <Trash2Icon className="size-3.5" />
+                      </Button>
+                    ) : null}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleCreate}
+            className="space-y-3 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/40"
+          >
+            <div className="font-mono text-[10px] uppercase text-neutral-500">
+              Create New Profile
+            </div>
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Display name (e.g. Alex, Guest)"
+              className="h-9 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-neutral-500 dark:border-neutral-800 dark:bg-neutral-950"
+            />
+            <SegmentedControl
+              aria-label="Starting library"
+              value={mode}
+              onValueChange={(v) => {
+                if (v) setMode(v as "starter" | "blank")
+              }}
+            >
+              <SegmentedControlIndicator />
+              <SegmentedControlItem value="starter">
+                Sci-Fi Starter List
+              </SegmentedControlItem>
+              <SegmentedControlItem value="blank">
+                Blank Library
+              </SegmentedControlItem>
+            </SegmentedControl>
+            <Button
+              type="submit"
+              data-variant="solid"
+              className="h-8 w-full justify-center text-xs"
+            >
+              <PlusIcon className="size-3.5" />
+              Create &amp; Switch
+            </Button>
+          </form>
+
+          <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
+            <div className="mb-2 font-mono text-[10px] uppercase text-neutral-500">
+              Portability (Export / Import Profile JSON)
+            </div>
+            <div className="flex gap-2">
+              <Button
+                data-variant="outline"
+                className="h-8 flex-1 justify-center gap-1.5 text-xs"
+                onClick={onExportProfile}
+              >
+                <DownloadIcon className="size-3.5" />
+                Export JSON
+              </Button>
+              <Button
+                data-variant="outline"
+                className="h-8 flex-1 justify-center gap-1.5 text-xs"
+                onClick={() => fileRef.current?.click()}
+              >
+                <UploadIcon className="size-3.5" />
+                Import JSON
+              </Button>
+              <input
+                ref={fileRef}
+                type="file"
+                accept="application/json"
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0]
+                  if (!file) return
+                  file.text().then((text) => onImportProfile(text))
+                  e.target.value = ""
+                }}
+              />
+            </div>
+          </div>
+        </div>
       </DrawerContent>
     </Drawer>
   )
