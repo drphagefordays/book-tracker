@@ -372,7 +372,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--site-url",
-        default="https://example.github.io/perihelion/",
+        default="https://drphagefordays.github.io/book-tracker/",
         help="Canonical GitHub Pages URL for RSS metadata",
     )
     args = parser.parse_args()

@@ -569,7 +569,7 @@
   }
 
   async function commitAllToGithub() {
-    const repo = localStorage.getItem("perihelion_gh_repo");
+    const repo = localStorage.getItem("perihelion_gh_repo") || "drphagefordays/book-tracker";
     const branch = localStorage.getItem("perihelion_gh_branch") || "main";
     const token = localStorage.getItem("perihelion_gh_token");
     if (!repo || !token) {
@@ -700,7 +700,7 @@
   });
 
   document.getElementById("syncSettingsBtn").addEventListener("click", () => {
-    document.getElementById("ghRepoInput").value = localStorage.getItem("perihelion_gh_repo") || "";
+    document.getElementById("ghRepoInput").value = localStorage.getItem("perihelion_gh_repo") || "drphagefordays/book-tracker";
     document.getElementById("ghBranchInput").value = localStorage.getItem("perihelion_gh_branch") || "main";
     document.getElementById("ghTokenInput").value = localStorage.getItem("perihelion_gh_token") || "";
     document.getElementById("syncModal").classList.remove("hidden");
