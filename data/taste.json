@@ -81,6 +81,11 @@
     "Del Rey": 3
   },
   "launch_week_boost": 6,
+  "discovery_focus": [
+    "hard-sf",
+    "space-opera",
+    "first-contact"
+  ],
   "feedback_history": [
     {
       "date": "2026-12-07",

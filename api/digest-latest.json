@@ -1,5 +1,407 @@
 {
-  "generated_at": "2026-12-07T17:35:39+01:00",
-  "latest_run": null,
-  "top_upcoming": []
+  "generated_at": "2026-12-07T17:59:02+01:00",
+  "latest_run": {
+    "date": "2026-12-07",
+    "updates_found": 11,
+    "email_sent": false,
+    "notes": "Initial live seed scan populated 11 upcoming/just-released 2026-2027 books across Core and Watchlist authors."
+  },
+  "top_upcoming": [
+    {
+      "id": "kim-stanley-robinson-the-best-journey-in-the-world",
+      "author": "Kim Stanley Robinson",
+      "author_id": "kim-stanley-robinson",
+      "title": "The Best Journey in the World: An Antarctic Story",
+      "release_date": "2026-12-01",
+      "status": "Just Released",
+      "tags": [
+        "climate-sf",
+        "hard-sf",
+        "near-future-tech"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula"
+      ],
+      "imprint": "Little, Brown",
+      "source_name": "Kim Stanley Robinson Info",
+      "synopsis": "Just released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions, landscape, and climate history.",
+      "url": "https://www.kimstanleyrobinson.info/",
+      "last_reported": "2026-12-07",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": -6,
+      "triggers_email": true,
+      "matched_tags": [
+        "climate-sf",
+        "hard-sf",
+        "near-future-tech",
+        "political-imperial-sf"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 23.2,
+        "award_score": 12.0,
+        "imprint_score": 0.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "adrian-tchaikovsky-the-grave-of-perfection",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "The Grave of Perfection",
+      "release_date": "2027-02-01",
+      "status": "New Announcement",
+      "tags": [
+        "political-imperial-sf",
+        "speculative-history"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Tor",
+      "source_name": "Fantastic Fiction",
+      "synopsis": "Book 5 in the acclaimed Tyrant Philosophers series, bringing the sprawling political-speculative arc to its climax.",
+      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "last_reported": "2026-12-07",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": 56,
+      "triggers_email": true,
+      "matched_tags": [
+        "alien-biology-uplift",
+        "first-contact",
+        "hard-sf",
+        "political-imperial-sf",
+        "space-opera",
+        "speculative-history"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 10.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "adrian-tchaikovsky-the-eighth-face",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "The Eighth Face",
+      "release_date": "2027-03-16",
+      "status": "New Announcement",
+      "tags": [
+        "alien-biology-uplift",
+        "hard-sf",
+        "space-opera"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Tor",
+      "source_name": "Fantastic Fiction",
+      "synopsis": "A brand-new standalone speculative novel from Adrian Tchaikovsky scheduled for spring 2027.",
+      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "last_reported": "2026-12-07",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": 99,
+      "triggers_email": true,
+      "matched_tags": [
+        "alien-biology-uplift",
+        "first-contact",
+        "hard-sf",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 10.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+      "author": "Ian McDonald",
+      "author_id": "ian-mcdonald",
+      "title": "Once Upon a Time on the Moon",
+      "release_date": "2027-06-01",
+      "status": "New Announcement",
+      "tags": [
+        "hard-sf",
+        "near-future-tech",
+        "political-imperial-sf",
+        "space-opera"
+      ],
+      "awards": [
+        "BSFA"
+      ],
+      "imprint": "Gollancz",
+      "source_name": "Hachette UK Catalog",
+      "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending ruthless lunar-colony politics with tight thriller plotting.",
+      "url": "https://www.fantasticfiction.com/m/ian-mcdonald/",
+      "last_reported": "2026-12-07",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": 176,
+      "triggers_email": true,
+      "matched_tags": [
+        "climate-sf",
+        "hard-sf",
+        "near-future-tech",
+        "political-imperial-sf",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 8.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "ann-leckie-by-a-whisker",
+      "author": "Ann Leckie",
+      "author_id": "ann-leckie",
+      "title": "By a Whisker",
+      "release_date": "2027-09-14",
+      "status": "New Announcement",
+      "tags": [
+        "space-opera",
+        "post-human-ai",
+        "political-imperial-sf"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula"
+      ],
+      "imprint": "Orbit",
+      "source_name": "Forthcoming Catalog",
+      "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
+      "url": "https://www.fantasticfiction.com/l/ann-leckie/",
+      "last_reported": "2026-12-07",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": 281,
+      "triggers_email": true,
+      "matched_tags": [
+        "political-imperial-sf",
+        "post-human-ai",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 18.0,
+        "award_score": 12.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "alastair-reynolds-merlins-way",
+      "author": "Alastair Reynolds",
+      "author_id": "alastair-reynolds",
+      "title": "Merlin's Way",
+      "release_date": "2027-02-16",
+      "status": "New Announcement",
+      "tags": [
+        "hard-sf",
+        "space-opera",
+        "cosmology"
+      ],
+      "awards": [],
+      "imprint": "Gollancz",
+      "source_name": "Publisher / SFF Catalog",
+      "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
+      "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
+      "last_reported": "2026-12-07",
+      "match_score": 96,
+      "tier": "core",
+      "days_until_release": 71,
+      "triggers_email": true,
+      "matched_tags": [
+        "cosmology",
+        "hard-sf",
+        "post-human-ai",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 0.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "adrian-tchaikovsky-the-last-song-of-ash",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "The Last Song of Ash",
+      "release_date": "2027-08-01",
+      "status": "New Announcement",
+      "tags": [
+        "space-opera",
+        "alien-biology-uplift"
+      ],
+      "awards": [],
+      "imprint": "Tor",
+      "source_name": "Fantastic Fiction",
+      "synopsis": "Summer 2027 speculative release from Adrian Tchaikovsky, part of his packed 2027 publishing slate.",
+      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "last_reported": "2026-12-07",
+      "match_score": 96,
+      "tier": "core",
+      "days_until_release": 237,
+      "triggers_email": true,
+      "matched_tags": [
+        "alien-biology-uplift",
+        "first-contact",
+        "hard-sf",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 0.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "peter-f-hamilton-heavy-light",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "title": "Heavy Light",
+      "release_date": "2027",
+      "status": "New Announcement",
+      "tags": [
+        "hard-sf",
+        "space-opera",
+        "post-human-ai",
+        "near-future-tech"
+      ],
+      "awards": [],
+      "imprint": "Pan Macmillan",
+      "source_name": "Author Update",
+      "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
+      "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
+      "last_reported": "2026-12-07",
+      "match_score": 92,
+      "tier": "core",
+      "days_until_release": 25,
+      "triggers_email": true,
+      "matched_tags": [
+        "hard-sf",
+        "near-future-tech",
+        "post-human-ai",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 0.0,
+        "imprint_score": 0.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "christopher-ruocchio-the-smoke-of-sacrifice",
+      "author": "Christopher Ruocchio",
+      "author_id": "christopher-ruocchio",
+      "title": "The Smoke of Sacrifice",
+      "release_date": "2027",
+      "status": "New Announcement",
+      "tags": [
+        "space-opera",
+        "political-imperial-sf",
+        "cosmology"
+      ],
+      "awards": [],
+      "imprint": "DAW",
+      "source_name": "Author / Publisher News",
+      "synopsis": "Opening volume of the Doomsong Saga, a Mediterranean-inspired epic following the conclusion of the Sun Eater universe.",
+      "url": "https://www.sollanempire.com/",
+      "last_reported": "2026-12-07",
+      "match_score": 88,
+      "tier": "core",
+      "days_until_release": 25,
+      "triggers_email": true,
+      "matched_tags": [
+        "cosmology",
+        "political-imperial-sf",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 17.5,
+        "award_score": 0.0,
+        "imprint_score": 3.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "peter-watts-gremlin",
+      "author": "Peter Watts",
+      "author_id": "peter-watts",
+      "title": "Gremlin",
+      "release_date": "2027",
+      "status": "New Announcement",
+      "tags": [
+        "hard-sf",
+        "post-human-ai",
+        "first-contact",
+        "alien-biology-uplift"
+      ],
+      "awards": [
+        "Hugo"
+      ],
+      "imprint": "Tachyon",
+      "source_name": "Author Delivery Update",
+      "synopsis": "Direct sequel to The Freeze-Frame Revolution, returning to the deep-time wormhole-building starship Eriophora and its rebellious human crew.",
+      "url": "https://www.rifters.com/",
+      "last_reported": "2026-12-07",
+      "match_score": 85,
+      "tier": "watchlist",
+      "days_until_release": 25,
+      "triggers_email": true,
+      "matched_tags": [
+        "alien-biology-uplift",
+        "first-contact",
+        "hard-sf",
+        "post-human-ai"
+      ],
+      "score_breakdown": {
+        "tier_base": 46.0,
+        "affinity_bonus": 3.0,
+        "tag_score": 23.8,
+        "award_score": 12.0,
+        "imprint_score": 0.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    }
+  ]
 }

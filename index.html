@@ -25,14 +25,11 @@
     </div>
 
     <div class="topbar-actions">
-      <button id="openQuizBtn" class="btn btn-amber" title="Run a quick 3-book calibration quiz">
-        ✦ Quick Calibration
-      </button>
-      <button id="demoToggleBtn" class="btn btn-ghost" title="Toggle sample telemetry data">
-        <span class="dot dot-cyan"></span> <span id="demoToggleLabel">Preview Sample Radar</span>
+      <button id="openQuizBtn" class="btn btn-amber" title="Toggle the inline calibration deck">
+        ✦ Calibration Deck
       </button>
       <button id="syncSettingsBtn" class="btn btn-outline">
-        GitHub Sync &amp; Feeds
+        GitHub Sync
       </button>
     </div>
   </header>
@@ -50,6 +47,27 @@
   </div>
 
   <main class="shell">
+    <!-- Inline Hybrid Calibration Deck -->
+    <section id="calibrationDeck" class="panel calibration-deck">
+      <div class="cal-head">
+        <div class="cal-head-left">
+          <span class="mono-label amber">✦ ORBITAL CALIBRATION DECK</span>
+          <span id="calModeBadge" class="badge badge-watchlist">UPCOMING TRIAGE</span>
+          <span id="calProgressText" class="mono-muted">SIGNAL 1 OF 3</span>
+        </div>
+        <div class="cal-head-right">
+          <button id="calSwitchModeBtn" class="btn btn-ghost btn-sm">A vs. B Matchups</button>
+          <button id="calCollapseBtn" class="btn btn-ghost btn-sm" aria-label="Collapse calibration deck">Hide</button>
+        </div>
+      </div>
+
+      <div class="quiz-progress-track" style="margin-bottom: 14px;">
+        <div id="calProgressFill" class="quiz-progress-fill" style="width: 33%"></div>
+      </div>
+
+      <div id="calBody" class="cal-body"></div>
+    </section>
+
     <!-- Hero Telemetry & Orbital Approach Visualizer -->
     <section class="hero-grid">
       <div class="panel telemetry-panel">
@@ -214,32 +232,6 @@ mute Some Author</pre>
     </section>
   </main>
 
-  <!-- Orbital Calibration Quiz Modal -->
-  <div id="quizModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
-    <div class="modal-card quiz-card">
-      <div class="panel-header" style="margin-bottom: 10px;">
-        <div>
-          <span class="mono-label amber">ORBITAL TASTE CALIBRATION</span>
-          <div id="quizProgressText" class="mono-muted" style="margin-top: 2px;">SIGNAL 1 OF 3</div>
-        </div>
-        <button id="closeQuizModal" class="btn-icon" aria-label="Skip quiz">&times;</button>
-      </div>
-      <div class="quiz-progress-track">
-        <div id="quizProgressFill" class="quiz-progress-fill" style="width: 33%"></div>
-      </div>
-
-      <div id="quizBody" class="quiz-body"></div>
-
-      <div id="quizFooter" class="quiz-footer">
-        <label class="quiz-pref">
-          <input id="quizAutoToggle" type="checkbox" checked />
-          <span>Show quick check on open</span>
-        </label>
-        <span class="mono-muted">Keys: 1 Pass · 2 Radar · 3 Must Read</span>
-      </div>
-    </div>
-  </div>
-
   <!-- GitHub Sync Settings Modal -->
   <div id="syncModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
     <div class="modal-card">
@@ -248,19 +240,19 @@ mute Some Author</pre>
         <button id="closeSyncModal" class="btn-icon" aria-label="Close">&times;</button>
       </div>
       <p class="hint">
-        Optional: connect a fine-grained GitHub Personal Access Token (scoped <strong>only</strong> to Contents: Read &amp; Write on this single repo) to save Promote, Mute, Add Author, and Taste Slider changes directly from this page. Your token is stored only in this browser's <code>localStorage</code>.
+        Connect a fine-grained GitHub Personal Access Token (scoped <strong>only</strong> to Contents: Read &amp; Write on <code>drphagefordays/book-tracker</code>) so your Calibration Deck choices sync straight to the repo for Tuesday's Antigravity run. Stored strictly in this browser's <code>localStorage</code>.
       </p>
       <div class="form-stack">
         <label>
-          <span class="mono-label">REPOSITORY (OWNER/REPO)</span>
-          <input id="ghRepoInput" type="text" class="input" placeholder="username/perihelion" />
+          <span class="mono-label">GITHUB REPOSITORY (OWNER/REPO)</span>
+          <input id="ghRepoInput" type="text" class="input" placeholder="drphagefordays/book-tracker" />
         </label>
         <label>
           <span class="mono-label">BRANCH</span>
           <input id="ghBranchInput" type="text" class="input" value="main" />
         </label>
         <label>
-          <span class="mono-label">FINE-GRAINED PERSONAL ACCESS TOKEN</span>
+          <span class="mono-label">FINE-GRAINED GITHUB PAT (CONTENTS: READ &amp; WRITE)</span>
           <input id="ghTokenInput" type="password" class="input" placeholder="github_pat_..." />
         </label>
       </div>

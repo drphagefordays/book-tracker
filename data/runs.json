@@ -1,4 +1,11 @@
 {
   "schema_version": 1,
-  "runs": []
+  "runs": [
+    {
+      "date": "2026-12-07",
+      "updates_found": 11,
+      "email_sent": false,
+      "notes": "Initial live seed scan populated 11 upcoming/just-released 2026-2027 books across Core and Watchlist authors."
+    }
+  ]
 }

@@ -5,4 +5,76 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 X-WR-CALNAME:Perihelion — Upcoming Sci-Fi Releases
 X-WR-TIMEZONE:Europe/Berlin
+BEGIN:VEVENT
+UID:kim-stanley-robinson-the-best-journey-in-the-world-an-antarctic-story@perihelion.local
+DTSTAMP:20261207T165902Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261202
+SUMMARY:Book Release: The Best Journey in the World: An Antarctic Story — Kim Stanley Robinson
+DESCRIPTION:Match Score: 100/100 (CORE)\nJust released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions\, landscape\, and climate history.\nMore info: https://www.kimstanleyrobinson.info/
+URL:https://www.kimstanleyrobinson.info/
+END:VEVENT
+BEGIN:VEVENT
+UID:adrian-tchaikovsky-the-grave-of-perfection@perihelion.local
+DTSTAMP:20261207T165902Z
+DTSTART;VALUE=DATE:20270201
+DTEND;VALUE=DATE:20270202
+SUMMARY:Book Release: The Grave of Perfection — Adrian Tchaikovsky
+DESCRIPTION:Match Score: 100/100 (CORE)\nBook 5 in the acclaimed Tyrant Philosophers series\, bringing the sprawling political-speculative arc to its climax.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+END:VEVENT
+BEGIN:VEVENT
+UID:alastair-reynolds-merlin-s-way@perihelion.local
+DTSTAMP:20261207T165902Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:Book Release: Merlin's Way — Alastair Reynolds
+DESCRIPTION:Match Score: 96/100 (CORE)\nA major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).\nMore info: https://www.fantasticfiction.com/r/alastair-reynolds/
+URL:https://www.fantasticfiction.com/r/alastair-reynolds/
+END:VEVENT
+BEGIN:VEVENT
+UID:adrian-tchaikovsky-the-eighth-face@perihelion.local
+DTSTAMP:20261207T165902Z
+DTSTART;VALUE=DATE:20270316
+DTEND;VALUE=DATE:20270317
+SUMMARY:Book Release: The Eighth Face — Adrian Tchaikovsky
+DESCRIPTION:Match Score: 100/100 (CORE)\nA brand-new standalone speculative novel from Adrian Tchaikovsky scheduled for spring 2027.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+END:VEVENT
+BEGIN:VEVENT
+UID:cory-doctorow-unauthorized-bread-a-radicalized-graphic-novel@perihelion.local
+DTSTAMP:20261207T165902Z
+DTSTART;VALUE=DATE:20270401
+DTEND;VALUE=DATE:20270402
+SUMMARY:Book Release: Unauthorized Bread: A Radicalized Graphic Novel — Cory Doctorow
+DESCRIPTION:Match Score: 84/100 (CORE)\nGraphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.\nMore info: https://pluralistic.net/
+URL:https://pluralistic.net/
+END:VEVENT
+BEGIN:VEVENT
+UID:ian-mcdonald-once-upon-a-time-on-the-moon@perihelion.local
+DTSTAMP:20261207T165902Z
+DTSTART;VALUE=DATE:20270601
+DTEND;VALUE=DATE:20270602
+SUMMARY:Book Release: Once Upon a Time on the Moon — Ian McDonald
+DESCRIPTION:Match Score: 100/100 (CORE)\nBook 5 in Ian McDonald's hard-science corporate-feudal Luna universe\, blending ruthless lunar-colony politics with tight thriller plotting.\nMore info: https://www.fantasticfiction.com/m/ian-mcdonald/
+URL:https://www.fantasticfiction.com/m/ian-mcdonald/
+END:VEVENT
+BEGIN:VEVENT
+UID:adrian-tchaikovsky-the-last-song-of-ash@perihelion.local
+DTSTAMP:20261207T165902Z
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270802
+SUMMARY:Book Release: The Last Song of Ash — Adrian Tchaikovsky
+DESCRIPTION:Match Score: 96/100 (CORE)\nSummer 2027 speculative release from Adrian Tchaikovsky\, part of his packed 2027 publishing slate.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+END:VEVENT
+BEGIN:VEVENT
+UID:ann-leckie-by-a-whisker@perihelion.local
+DTSTAMP:20261207T165902Z
+DTSTART;VALUE=DATE:20270914
+DTEND;VALUE=DATE:20270915
+SUMMARY:Book Release: By a Whisker — Ann Leckie
+DESCRIPTION:Match Score: 100/100 (CORE)\nTentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.\nMore info: https://www.fantasticfiction.com/l/ann-leckie/
+URL:https://www.fantasticfiction.com/l/ann-leckie/
+END:VEVENT
 END:VCALENDAR
