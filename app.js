@@ -1,15 +1,5 @@
 (() => {
   const LOCAL_STATE_KEY = "perihelion_local_state_v1";
-  const THEME_KEY = "perihelion_theme_v1";
-
-  const COVER_PALETTES = [
-    { bg: "#1c2331", fg: "#f4efe4", accent: "#d9481f", sub: "#8fa3bf" }, // Deep slate + vermilion
-    { bg: "#e8dfd0", fg: "#161513", accent: "#c84b24", sub: "#6b6559" }, // Penguin bone + rust
-    { bg: "#162624", fg: "#efe9dc", accent: "#e09f3e", sub: "#7da39b" }, // Observatory pine + ochre
-    { bg: "#211d29", fg: "#f3eee6", accent: "#e06d53", sub: "#a396b5" }, // Dusk violet + coral
-    { bg: "#1c2a3a", fg: "#f2ede2", accent: "#4ea8de", sub: "#8ea8c3" }, // Cobalt night + sky
-    { bg: "#2b211b", fg: "#f5efe6", accent: "#d4a373", sub: "#a68a74" }  // Terracotta umber + sand
-  ];
 
   const TASTE_MATCHUPS = [
     {
@@ -45,21 +35,16 @@
     releaseSort: "date",
     releaseSearch: "",
     authorTierFilter: "all",
-    activeBookId: null,
-    cal: { mode: "triage", queue: [], index: 0, deltas: {}, decisions: [], promoteOffer: null }
+    justBoostedId: null,
+    cal: { mode: "triage", queue: [], index: 0, deltas: {}, decisions: [] }
   };
-
-  function hashStr(s) {
-    let h = 2166136261;
-    for (let i = 0; i < s.length; i++) {
-      h ^= s.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return Math.abs(h);
-  }
 
   function slugify(str) {
     return (str || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "item";
+  }
+
+  function domainFromUrl(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; }
   }
 
   function daysUntil(isoDate) {
@@ -71,105 +56,13 @@
     return Math.round((target - today) / 86400000);
   }
 
-  function formatMonthGroup(isoDate) {
-    if (!isoDate) return { key: "9999", label: "Forthcoming", sub: "Date TBA" };
-    if (isoDate.length === 4) return { key: `${isoDate}-99`, label: `${isoDate} Slate`, sub: "Exact month TBA" };
-    const d = new Date((isoDate.length === 7 ? `${isoDate}-01` : isoDate) + "T00:00:00");
-    if (Number.isNaN(d.getTime())) return { key: "9999", label: isoDate, sub: "Forthcoming" };
-    const month = d.toLocaleString("en-US", { month: "short" });
-    const year = d.getFullYear();
-    return { key: `${year}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: `${month} ${year}`, sub: `${d.toLocaleString("en-US", { month: "long" })}` };
+  function formatTCode(days, isoDate) {
+    if (days === null) return isoDate ? `ETA ${isoDate}` : "ETA TBA";
+    if (days < 0) return `OUT ${isoDate}`;
+    if (days === 0) return "T-000D // TODAY";
+    return `T-${String(days).padStart(3, "0")}D${days <= 7 ? " // LAUNCH" : ""}`;
   }
 
-  function formatCountdown(days, isoDate) {
-    if (days === null) return isoDate || "TBA";
-    if (days < 0) return `Out ${isoDate}`;
-    if (days === 0) return "Out Today";
-    if (days <= 7) return `In ${days}d · Launch Week`;
-    return `In ${days}d · ${isoDate}`;
-  }
-
-  /* ==================== GENERATIVE VINTAGE SF BOOK COVER ==================== */
-  function renderCoverSvg(book) {
-    const seed = hashStr(`${book.id || book.title}-${book.author}`);
-    const pal = COVER_PALETTES[seed % COVER_PALETTES.length];
-    const motif = seed % 5;
-    const shortTitle = (book.title || "Untitled").length > 34 ? book.title.slice(0, 32) + "…" : book.title;
-    const words = shortTitle.split(" ");
-    const lines = [];
-    let cur = "";
-    for (const w of words) {
-      if ((cur + " " + w).trim().length > 15 && cur) {
-        lines.push(cur);
-        cur = w;
-      } else {
-        cur = (cur + " " + w).trim();
-      }
-    }
-    if (cur) lines.push(cur);
-
-    let art = "";
-    if (motif === 0) {
-      // Eclipse & orbital arc
-      art = `
-        <circle cx="135" cy="188" r="64" fill="${pal.accent}" />
-        <circle cx="152" cy="176" r="56" fill="${pal.bg}" />
-        <ellipse cx="100" cy="195" rx="92" ry="26" fill="none" stroke="${pal.fg}" stroke-opacity="0.45" stroke-width="1.2" transform="rotate(-18 100 195)" />
-        <circle cx="48" cy="164" r="4" fill="${pal.fg}" />
-      `;
-    } else if (motif === 1) {
-      // Concentric planetary horizon
-      art = `
-        <circle cx="100" cy="245" r="98" fill="${pal.accent}" fill-opacity="0.92" />
-        <circle cx="100" cy="245" r="70" fill="none" stroke="${pal.bg}" stroke-width="1.5" stroke-opacity="0.6" />
-        <circle cx="100" cy="245" r="42" fill="${pal.bg}" fill-opacity="0.88" />
-        <line x1="18" y1="158" x2="182" y2="158" stroke="${pal.fg}" stroke-opacity="0.3" stroke-width="1" />
-      `;
-    } else if (motif === 2) {
-      // Bauhaus monolith bars + star
-      art = `
-        <rect x="26" y="148" width="22" height="120" fill="${pal.accent}" />
-        <rect x="56" y="168" width="22" height="100" fill="${pal.fg}" fill-opacity="0.22" />
-        <rect x="86" y="190" width="22" height="78" fill="${pal.fg}" fill-opacity="0.12" />
-        <circle cx="148" cy="172" r="24" fill="none" stroke="${pal.fg}" stroke-width="1.4" />
-        <circle cx="148" cy="172" r="7" fill="${pal.accent}" />
-      `;
-    } else if (motif === 3) {
-      // Binary star transit
-      art = `
-        <line x1="20" y1="204" x2="180" y2="204" stroke="${pal.fg}" stroke-opacity="0.28" stroke-dasharray="3 4" />
-        <circle cx="72" cy="204" r="34" fill="${pal.accent}" />
-        <circle cx="136" cy="186" r="18" fill="${pal.fg}" fill-opacity="0.88" />
-        <circle cx="136" cy="186" r="30" fill="none" stroke="${pal.fg}" stroke-opacity="0.3" />
-      `;
-    } else {
-      // Star-chart meridian grid
-      art = `
-        <circle cx="100" cy="196" r="64" fill="none" stroke="${pal.fg}" stroke-opacity="0.32" stroke-width="1.2" />
-        <ellipse cx="100" cy="196" rx="28" ry="64" fill="none" stroke="${pal.fg}" stroke-opacity="0.28" stroke-width="1" />
-        <line x1="36" y1="196" x2="164" y2="196" stroke="${pal.accent}" stroke-width="1.6" />
-        <circle cx="100" cy="196" r="16" fill="${pal.accent}" />
-      `;
-    }
-
-    const titleSvg = lines.slice(0, 3).map((ln, i) =>
-      `<text x="18" y="${62 + i * 24}" fill="${pal.fg}" font-family="Instrument Serif, Georgia, serif" font-size="24">${escapeHtml(ln)}</text>`
-    ).join("");
-
-    return `
-      <svg viewBox="0 0 200 300" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <rect width="200" height="300" fill="${pal.bg}" />
-        <rect x="10" y="10" width="180" height="280" fill="none" stroke="${pal.fg}" stroke-opacity="0.14" />
-        <text x="18" y="30" fill="${pal.sub}" font-family="JetBrains Mono, monospace" font-size="8.5" letter-spacing="1.4">${escapeHtml((book.author || "").toUpperCase().slice(0, 22))}</text>
-        ${titleSvg}
-        ${art}
-        <text x="18" y="280" fill="${pal.sub}" font-family="JetBrains Mono, monospace" font-size="8" letter-spacing="1">${escapeHtml((book.imprint || book.tier || "SF").toUpperCase().slice(0, 18))}</text>
-        <text x="182" y="280" text-anchor="end" fill="${pal.sub}" font-family="JetBrains Mono, monospace" font-size="8">${escapeHtml((book.release_date || "TBA").slice(0, 7))}</text>
-      </svg>
-    `;
-  }
-
-  /* ==================== SCORING & PERSISTENCE ==================== */
   function scoreBook(book) {
     const authors = state.authorsData.authors;
     const taste = state.tasteData;
@@ -182,12 +75,12 @@
     const affinity = author ? Number(author.affinity || 3) : 3;
     const affinityBonus = Math.max(0, affinity - 3) * 3;
     const tagSet = new Set([...(book.tags || []), ...(author ? author.tags || [] : [])]);
-    const tagWeights = taste.tag_weights || {};
+    const tw = taste.tag_weights || {};
     let tagPts = 0;
     const matchedTags = [];
     for (const t of [...tagSet].sort()) {
-      if (tagWeights[t]) {
-        tagPts += Number(tagWeights[t].weight || 1) * 5;
+      if (tw[t]) {
+        tagPts += Number(tw[t].weight || 1) * 5;
         matchedTags.push(t);
       }
     }
@@ -269,7 +162,7 @@
   function markDirty(msg) {
     state.dirty = true;
     persistLocal();
-    document.getElementById("dirtySummary").textContent = msg || "Saved locally";
+    document.getElementById("dirtySummary").textContent = (msg || "CALIBRATION STORED LOCALLY").toUpperCase();
     document.getElementById("dirtyBanner").classList.remove("hidden");
   }
 
@@ -278,8 +171,8 @@
     el.innerHTML = `<span>${escapeHtml(msg)}</span>`;
     if (undoFn) {
       const btn = document.createElement("button");
-      btn.className = "pill-action";
-      btn.textContent = "Undo";
+      btn.className = "keycap keycap-orange keycap-xs";
+      btn.textContent = "UNDO";
       btn.addEventListener("click", () => { undoFn(); el.classList.add("hidden"); });
       el.appendChild(btn);
     }
@@ -288,51 +181,91 @@
     showToast._t = setTimeout(() => el.classList.add("hidden"), undoFn ? 5000 : 3000);
   }
 
-  /* ==================== RENDER HERO SPOTLIGHT ==================== */
-  function renderSpotlight() {
-    const el = document.getElementById("heroSpotlight");
+  /* ==================== BAY 01: OLED ORBITAL RADAR ==================== */
+  function renderRadarAndTelemetry() {
+    const authors = state.authorsData.authors;
     const books = getActiveBooks();
-    if (!books.length) {
-      el.innerHTML = `<div class="spotlight-meta"><div class="eyebrow">NEXT ON THE HORIZON</div><h2 class="spotlight-title">All caught up</h2><p class="spotlight-blurb">Tuesday's Antigravity scan will populate new releases.</p></div>`;
-      return;
-    }
-    // Pick soonest upcoming book (days >= 0) or highest scored
-    const upcoming = books.filter(b => b.days_until_release === null || b.days_until_release >= 0);
-    const featured = (upcoming.length ? upcoming : books).sort((a, b) =>
-      (a.release_date || "9999").localeCompare(b.release_date || "9999") || b.match_score - a.match_score
-    )[0];
+    document.getElementById("kpiCore").textContent = authors.filter(a => a.tier === "core").length;
+    document.getElementById("kpiWatchlist").textContent = authors.filter(a => a.tier === "watchlist").length;
+    document.getElementById("kpiUpcoming").textContent = books.length;
+    document.getElementById("kpiTriggers").textContent = books.filter(b => b.triggers_email).length;
+    document.getElementById("navAuthorCount").textContent = authors.filter(a => a.tier !== "muted").length;
+    document.getElementById("oledThresholdReadout").textContent = `EMAIL ≥ ${state.tasteData.email_threshold || 85}`;
 
-    const isLiked = featured.user_signal === "liked";
-    el.innerHTML = `
-      <div class="spotlight-cover" data-open-book="${escapeAttr(featured.id)}">
-        ${renderCoverSvg(featured)}
-      </div>
-      <div class="spotlight-meta">
-        <div class="eyebrow">NEXT ON THE HORIZON · ${escapeHtml(formatCountdown(featured.days_until_release, featured.release_date))}</div>
-        <h2 class="spotlight-title" data-open-book="${escapeAttr(featured.id)}">${escapeHtml(featured.title)}</h2>
-        <div class="spotlight-author">${escapeHtml(featured.author)} · ${featured.match_score}/100 Match</div>
-        <p class="spotlight-blurb">${escapeHtml(featured.synopsis || "")}</p>
-        <div class="spotlight-foot">
-          <button class="${isLiked ? "btn-accent" : "btn-solid"}" data-boost="${escapeAttr(featured.id)}">${isLiked ? "★ Boosted" : "▲ Boost"}</button>
-          <button class="btn-outline" data-open-book="${escapeAttr(featured.id)}">Read Dossier</button>
-          ${featured.url ? `<a class="text-btn" href="${escapeAttr(featured.url)}" target="_blank" rel="noopener">Source ↗</a>` : ""}
-        </div>
-      </div>
+    const latestRun = (state.runsData.runs || []).slice(-1)[0];
+    document.getElementById("lastScanStamp").textContent = latestRun ? `SCAN ${latestRun.date}` : "STANDBY";
+
+    const svg = document.getElementById("orbitalRadar");
+    const lockLabel = document.getElementById("oledLockLabel");
+    const cx = 56, cy = 99;
+    const rings = [
+      { r: 58, label: "30D" },
+      { r: 138, label: "90D" },
+      { r: 235, label: "180D" },
+      { r: 355, label: "365D" }
+    ];
+
+    let html = `
+      <line x1="${cx}" y1="12" x2="${cx}" y2="186" stroke="rgba(255,255,255,0.06)" />
+      <line x1="16" y1="${cy}" x2="466" y2="${cy}" stroke="rgba(255,255,255,0.06)" />
+      <circle cx="${cx}" cy="${cy}" r="18" fill="rgba(232,93,38,0.18)" />
+      <circle cx="${cx}" cy="${cy}" r="6" fill="#e85d26" />
+      <text x="${cx}" y="${cy + 26}" text-anchor="middle" fill="#e85d26" font-family="JetBrains Mono" font-size="8.5">NOW</text>
     `;
-    el.querySelectorAll("[data-open-book]").forEach(n => n.addEventListener("click", () => openBookDrawer(n.dataset.openBook)));
-    el.querySelectorAll("[data-boost]").forEach(n => n.addEventListener("click", () => handleBoostBook(n.dataset.boost)));
+
+    for (const r of rings) {
+      html += `<circle cx="${cx}" cy="${cy}" r="${r.r}" fill="none" stroke="rgba(255,255,255,0.11)" stroke-dasharray="2 5" />`;
+      html += `<text x="${cx + r.r + 4}" y="${cy - 4}" fill="rgba(147,152,160,0.75)" font-family="JetBrains Mono" font-size="8.5">${r.label}</text>`;
+    }
+
+    books.forEach((b, idx) => {
+      const d = b.days_until_release === null ? 260 : Math.max(0, Math.min(365, b.days_until_release));
+      const dist = 36 + (Math.log1p(d) / Math.log1p(365)) * 345;
+      const angle = (((idx * 137.5) % 66) - 33) * (Math.PI / 180);
+      const x = cx + Math.cos(angle) * dist;
+      const y = cy + Math.sin(angle) * dist;
+      const color = b.tier === "core" ? "#e85d26" : "#38bdf8";
+      const r = 4.5 + (b.match_score / 100) * 4.5;
+      html += `
+        <g class="radar-blip" data-id="${escapeAttr(b.id)}" data-idx="${idx}" style="cursor:pointer">
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 4).toFixed(1)}" fill="${color}" fill-opacity="0.18" />
+          <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${color}" stroke="#111214" stroke-width="1.4" />
+        </g>
+      `;
+    });
+
+    svg.innerHTML = html;
+    svg.querySelectorAll(".radar-blip").forEach(blip => {
+      const b = books[Number(blip.dataset.idx)];
+      blip.addEventListener("mouseenter", () => {
+        lockLabel.textContent = `${b.title.toUpperCase()} · ${b.match_score}/100 · ${formatTCode(b.days_until_release, b.release_date)}`;
+        lockLabel.style.color = "#f59e0b";
+      });
+      blip.addEventListener("mouseleave", () => {
+        lockLabel.textContent = "HOVER OR CLICK SIGNAL";
+        lockLabel.style.color = "";
+      });
+      blip.addEventListener("click", () => {
+        const card = document.querySelector(`[data-card-id="${CSS.escape(b.id)}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.classList.add("just-boosted");
+          setTimeout(() => card.classList.remove("just-boosted"), 600);
+        }
+      });
+    });
   }
 
-  /* ==================== RENDER COMPACT CALIBRATION WIDGET ==================== */
+  /* ==================== BAY 02: OLED CALIBRATION CONSOLE ==================== */
   function initCalibrationRound(preferredMode) {
     const unrated = getActiveBooks().filter(b => !b.user_signal);
     const mode = preferredMode || (unrated.length > 0 ? "triage" : "matchup");
     if (mode === "triage" && unrated.length > 0) {
       unrated.sort((a, b) => b.match_score - a.match_score);
-      state.cal = { mode: "triage", queue: unrated.slice(0, 3), index: 0, deltas: {}, decisions: [], promoteOffer: null };
+      state.cal = { mode: "triage", queue: unrated.slice(0, 3), index: 0, deltas: {}, decisions: [] };
     } else {
       const shuffled = [...TASTE_MATCHUPS].sort(() => Math.random() - 0.5).slice(0, 3);
-      state.cal = { mode: "matchup", queue: shuffled, index: 0, deltas: {}, decisions: [], promoteOffer: null };
+      state.cal = { mode: "matchup", queue: shuffled, index: 0, deltas: {}, decisions: [] };
     }
   }
 
@@ -341,66 +274,85 @@
     const progressText = document.getElementById("calProgressText");
     const progressFill = document.getElementById("calProgressFill");
     const switchBtn = document.getElementById("calSwitchModeBtn");
-    const body = document.getElementById("calBody");
+    const screen = document.getElementById("calScreenBody");
+    const keyRow = document.getElementById("calKeyRow");
 
-    switchBtn.textContent = q.mode === "triage" ? "Switch to A vs. B" : "Switch to Book Triage";
+    switchBtn.textContent = q.mode === "triage" ? "MODE: A/B" : "MODE: TRIAGE";
 
     if (q.index >= q.queue.length) {
-      progressText.textContent = "Calibration complete";
+      progressText.textContent = "COMPLETE";
       progressFill.style.width = "100%";
       const deltas = Object.entries(q.deltas).filter(([, v]) => Math.abs(v) > 0.001);
       const focus = (state.tasteData.discovery_focus || []).map(t => state.tasteData.tag_weights[t]?.label || t);
-      body.innerHTML = `
+      screen.innerHTML = `
         <div>
-          <p class="drawer-note" style="margin-bottom:10px">Updated live. Tuesday's Antigravity scan will steer toward <strong>${escapeHtml(focus.join(", "))}</strong>.</p>
-          ${deltas.length ? `<div class="tag-row">${deltas.map(([t, v]) => `<span class="tag">${escapeHtml(state.tasteData.tag_weights[t]?.label || t)} ${v > 0 ? "+" : ""}${v.toFixed(2)}×</span>`).join("")}</div>` : ""}
+          <div class="oled-author" style="color:#4ade80">● CALIBRATION LOCKED</div>
+          <div class="oled-title">Taste Engine Updated</div>
+          <p class="oled-blurb">Tuesday Antigravity Discovery Focus: <strong style="color:#fff">${escapeHtml(focus.join(" · "))}</strong></p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button id="calMoreBtn" class="btn-outline">Another 3</button>
-          <button id="calSyncBtn" class="btn-accent" style="flex:1">Sync to GitHub</button>
+        <div class="oled-tags">
+          ${deltas.map(([t, v]) => `<span class="oled-chip">${escapeHtml(state.tasteData.tag_weights[t]?.label || t)} ${v > 0 ? "+" : ""}${v.toFixed(2)}×</span>`).join("")}
         </div>
       `;
-      document.getElementById("calMoreBtn").addEventListener("click", () => { initCalibrationRound(); renderCalibration(); });
+      keyRow.className = "cal-key-row two-keys";
+      keyRow.innerHTML = `
+        <button id="calNextBtn" class="keycap">NEXT 3 SIGNALS</button>
+        <button id="calSyncBtn" class="keycap keycap-orange">COMMIT TO GITHUB</button>
+      `;
+      document.getElementById("calNextBtn").addEventListener("click", () => { initCalibrationRound(); renderCalibration(); });
       document.getElementById("calSyncBtn").addEventListener("click", commitAllToGithub);
       return;
     }
 
-    progressText.textContent = `${q.mode === "triage" ? "Release" : "Matchup"} ${q.index + 1} of ${q.queue.length}`;
+    progressText.textContent = `0${q.index + 1} / 0${q.queue.length}`;
     progressFill.style.width = `${Math.round(((q.index + 1) / q.queue.length) * 100)}%`;
 
     if (q.mode === "triage") {
       const b = q.queue[q.index];
-      body.innerHTML = `
-        <div class="cal-mini-book">
-          <div class="cal-mini-cover">${renderCoverSvg(b)}</div>
-          <div>
-            <div class="eyebrow">${escapeHtml(b.author)} · ${b.match_score}/100</div>
-            <div class="cal-mini-title">${escapeHtml(b.title)}</div>
-            <p class="cal-mini-blurb">${escapeHtml(b.synopsis || "")}</p>
+      screen.innerHTML = `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+            <span class="oled-author">${escapeHtml(b.author)}</span>
+            <span class="oled-chip" style="color:#f59e0b">${b.match_score}/100 · ${escapeHtml(formatTCode(b.days_until_release, b.release_date))}</span>
           </div>
+          <div class="oled-title">${escapeHtml(b.title)}</div>
+          <p class="oled-blurb">${escapeHtml(b.synopsis || "")}</p>
         </div>
-        <div class="cal-btn-row">
-          <button class="cal-btn pass" data-triage="pass">Pass</button>
-          <button class="cal-btn keep" data-triage="radar">Keep</button>
-          <button class="cal-btn must" data-triage="must">★ Must Read</button>
+        <div class="oled-tags">
+          ${(b.matched_tags || []).map(t => `<span class="oled-chip">${escapeHtml(t)}</span>`).join("")}
+          <span class="oled-chip">${escapeHtml(b.imprint || b.source_name || "ANNOUNCED")}</span>
         </div>
       `;
-      body.querySelectorAll("[data-triage]").forEach(btn => btn.addEventListener("click", () => applyTriage(btn.dataset.triage)));
+      keyRow.className = "cal-key-row";
+      keyRow.innerHTML = `
+        <button class="keycap keycap-dark" data-triage="pass">[1] ✕ PASS</button>
+        <button class="keycap" data-triage="radar">[2] ◎ RADAR</button>
+        <button class="keycap keycap-orange" data-triage="must">[3] ★ MUST READ</button>
+      `;
+      keyRow.querySelectorAll("[data-triage]").forEach(btn => btn.addEventListener("click", () => applyTriage(btn.dataset.triage)));
     } else {
       const m = q.queue[q.index];
-      body.innerHTML = `
-        <div class="vs-stack">
-          <button class="vs-option" data-vs="a">
-            <strong>${escapeHtml(m.a.title)}</strong>
-            <span>${escapeHtml(m.a.sub)}</span>
-          </button>
-          <button class="vs-option" data-vs="b">
-            <strong>${escapeHtml(m.b.title)}</strong>
-            <span>${escapeHtml(m.b.sub)}</span>
-          </button>
+      screen.innerHTML = `
+        <div class="oled-author">SELECT PREFERRED SIGNAL VECTOR</div>
+        <div class="oled-vs-grid">
+          <div class="oled-vs-panel">
+            <span class="oled-chip" style="align-self:flex-start;color:#f59e0b">OPT A</span>
+            <strong style="font-size:13.5px;color:#fff">${escapeHtml(m.a.title)}</strong>
+            <span style="font-size:11.5px;color:#9ea4ad">${escapeHtml(m.a.sub)}</span>
+          </div>
+          <div class="oled-vs-panel">
+            <span class="oled-chip" style="align-self:flex-start;color:#38bdf8">OPT B</span>
+            <strong style="font-size:13.5px;color:#fff">${escapeHtml(m.b.title)}</strong>
+            <span style="font-size:11.5px;color:#9ea4ad">${escapeHtml(m.b.sub)}</span>
+          </div>
         </div>
       `;
-      body.querySelectorAll("[data-vs]").forEach(btn => btn.addEventListener("click", () => applyMatchup(btn.dataset.vs)));
+      keyRow.className = "cal-key-row two-keys";
+      keyRow.innerHTML = `
+        <button class="keycap keycap-orange" data-vs="a">[1] SELECT A</button>
+        <button class="keycap" data-vs="b">[2] SELECT B</button>
+      `;
+      keyRow.querySelectorAll("[data-vs]").forEach(btn => btn.addEventListener("click", () => applyMatchup(btn.dataset.vs)));
     }
   }
 
@@ -417,7 +369,7 @@
     } else if (choice === "pass") {
       if (raw) raw.user_signal = "dismissed";
       applied = nudgeTags(b.matched_tags || b.tags, -0.04);
-      logFeedback("pass", b.title, `Passed on "${b.title}" (-0.04× tags)`);
+      logFeedback("pass", b.title, `Passed "${b.title}" (-0.04× tags)`);
     } else if (raw) {
       raw.user_signal = "seen";
     }
@@ -441,9 +393,9 @@
     renderAll();
   }
 
-  /* ==================== CHRONOLOGICAL SHELF ==================== */
-  function renderShelf() {
-    const shelf = document.getElementById("timelineShelf");
+  /* ==================== BAY 03: HARDWARE MODULE CARDS ==================== */
+  function renderModules() {
+    const grid = document.getElementById("releasesGrid");
     let books = getActiveBooks();
     if (state.releaseFilter === "triggers") books = books.filter(b => b.triggers_email);
     else if (state.releaseFilter !== "all") books = books.filter(b => b.tier === state.releaseFilter);
@@ -458,139 +410,86 @@
       );
     }
 
+    if (state.releaseSort === "score") books.sort((a, b) => b.match_score - a.match_score);
+    else books.sort((a, b) => (a.release_date || "9999").localeCompare(b.release_date || "9999") || b.match_score - a.match_score);
+
     if (!books.length) {
-      shelf.innerHTML = `<p class="drawer-note">No releases match this filter.</p>`;
+      grid.innerHTML = `<p class="drawer-note">NO SIGNALS MATCH CURRENT FILTER.</p>`;
       return;
     }
 
-    if (state.releaseSort === "score") {
-      books.sort((a, b) => b.match_score - a.match_score);
-      shelf.innerHTML = `
-        <div class="month-group">
-          <div class="month-rail">
-            <div class="month-label">Top Signal</div>
-            <div class="month-sub">${books.length} titles by Match Score</div>
+    const threshold = Number(state.tasteData.email_threshold || 85);
+    grid.innerHTML = books.map(b => {
+      const isLiked = b.user_signal === "liked";
+      const justBoosted = state.justBoostedId === b.id;
+      const ledClass = isLiked ? "led-orange" : (b.tier === "core" ? "led-orange" : "led-cobalt");
+      const sourceLabel = b.source_name || b.imprint || domainFromUrl(b.url) || "WEB CATALOG";
+      const bd = b.breakdown || {};
+      const bdText = `BASE ${bd.tierBase || 0} · AFF +${bd.affinityBonus || 0} · TAGS +${bd.tagScore || 0} · AWARDS +${bd.awardScore || 0} · IMP +${bd.imprintScore || 0}${bd.feedbackBonus ? ` · BOOST +${bd.feedbackBonus}` : ""}`;
+
+      return `
+        <article class="mod-card tier-${b.tier} ${isLiked ? "is-liked" : ""} ${justBoosted ? "just-boosted" : ""}" data-card-id="${escapeAttr(b.id)}">
+          <div class="mod-top">
+            <div class="mod-status">
+              <span class="led ${ledClass}"></span>
+              <span>${escapeHtml(formatTCode(b.days_until_release, b.release_date))}</span>
+              ${b.triggers_email ? `<span class="txt-orange">· EMAIL</span>` : ""}
+            </div>
+            <div class="micro-oled ${b.match_score >= threshold ? "high" : ""}" title="Match Score">${b.match_score}</div>
           </div>
-          <div class="shelf-books">${books.map(renderBookTile).join("")}</div>
-        </div>
+
+          <div>
+            <div class="mod-author">${escapeHtml(b.author)}</div>
+            <h3 class="mod-title">${escapeHtml(b.title)}</h3>
+          </div>
+
+          <p class="mod-synopsis">${escapeHtml(b.synopsis || "")}</p>
+
+          <div class="mod-tags">
+            ${(b.matched_tags || []).map(t => `<span class="mod-chip">${escapeHtml(t)}</span>`).join("")}
+            ${(b.awards || []).map(a => `<span class="mod-chip">★ ${escapeHtml(a)}</span>`).join("")}
+          </div>
+
+          <div class="mod-source">
+            <span>${escapeHtml((b.imprint ? `${b.imprint} · ` : "") + sourceLabel)}</span>
+            ${b.url ? `<a href="${escapeAttr(b.url)}" target="_blank" rel="noopener">SOURCE ↗</a>` : ""}
+          </div>
+
+          <details class="mod-breakdown">
+            <summary>▸ TELEMETRY BREAKDOWN</summary>
+            <div class="mod-breakdown-body">${bdText}</div>
+          </details>
+
+          <div class="mod-keys">
+            <button class="keycap keycap-sm keycap-boost ${isLiked ? "keycap-orange" : ""}" data-boost="${escapeAttr(b.id)}">
+              <span class="led ${isLiked ? "led-mint" : "led-off"}"></span>
+              ${isLiked ? "BOOSTED (+8)" : "▲ BOOST"}
+            </button>
+            <button class="keycap keycap-sm" data-dismiss="${escapeAttr(b.id)}">✕ PASS</button>
+          </div>
+        </article>
       `;
-    } else {
-      books.sort((a, b) => (a.release_date || "9999").localeCompare(b.release_date || "9999") || b.match_score - a.match_score);
-      const groups = new Map();
-      for (const b of books) {
-        const g = formatMonthGroup(b.release_date);
-        if (!groups.has(g.key)) groups.set(g.key, { ...g, items: [] });
-        groups.get(g.key).items.push(b);
-      }
-      shelf.innerHTML = [...groups.values()].map(g => `
-        <div class="month-group">
-          <div class="month-rail">
-            <div class="month-label">${escapeHtml(g.label)}</div>
-            <div class="month-sub">${g.items.length} ${g.items.length === 1 ? "release" : "releases"}</div>
-          </div>
-          <div class="shelf-books">${g.items.map(renderBookTile).join("")}</div>
-        </div>
-      `).join("");
-    }
+    }).join("");
 
-    shelf.querySelectorAll("[data-open-book]").forEach(el => {
-      el.addEventListener("click", () => openBookDrawer(el.dataset.openBook));
-    });
-    shelf.querySelectorAll("[data-boost]").forEach(btn => {
-      btn.addEventListener("click", e => { e.stopPropagation(); handleBoostBook(btn.dataset.boost); });
-    });
-    shelf.querySelectorAll("[data-dismiss]").forEach(btn => {
-      btn.addEventListener("click", e => { e.stopPropagation(); handleDismissBook(btn.dataset.dismiss); });
-    });
-  }
-
-  function renderBookTile(b) {
-    const isLiked = b.user_signal === "liked";
-    return `
-      <article class="book-tile" data-tile-id="${escapeAttr(b.id)}" data-open-book="${escapeAttr(b.id)}">
-        <div class="book-cover-wrap">
-          ${renderCoverSvg(b)}
-          <span class="cover-badge-score">${b.match_score}</span>
-          ${isLiked ? `<span class="cover-boost-mark">★ BOOSTED</span>` : ""}
-        </div>
-        <div class="tile-meta">
-          <div class="tile-date">${escapeHtml(formatCountdown(b.days_until_release, b.release_date))}</div>
-          <div class="tile-title">${escapeHtml(b.title)}</div>
-          <div class="tile-author">${escapeHtml(b.author)}</div>
-          <p class="tile-blurb">${escapeHtml(b.synopsis || "")}</p>
-          <div class="tile-quick-actions">
-            <button class="micro-btn ${isLiked ? "liked" : ""}" data-boost="${escapeAttr(b.id)}">${isLiked ? "★ Boosted" : "▲ Boost"}</button>
-            <button class="micro-btn" data-dismiss="${escapeAttr(b.id)}">Dismiss</button>
-          </div>
-        </div>
-      </article>
-    `;
-  }
-
-  /* ==================== BOOK DOSSIER & UTILITY DRAWERS ==================== */
-  function openDrawer(drawerId) {
-    document.querySelectorAll(".drawer").forEach(d => d.classList.add("hidden"));
-    document.getElementById("drawerBackdrop").classList.remove("hidden");
-    document.getElementById(drawerId).classList.remove("hidden");
-  }
-
-  function closeDrawers() {
-    document.querySelectorAll(".drawer").forEach(d => d.classList.add("hidden"));
-    document.getElementById("drawerBackdrop").classList.add("hidden");
-    state.activeBookId = null;
-  }
-
-  function openBookDrawer(bookId) {
-    const b = getActiveBooks(true).find(x => x.id === bookId);
-    if (!b) return;
-    state.activeBookId = bookId;
-    const isLiked = b.user_signal === "liked";
-    const bd = b.breakdown || {};
-    document.getElementById("bookDrawerBody").innerHTML = `
-      <div class="dossier-hero">
-        <div class="dossier-cover">${renderCoverSvg(b)}</div>
-        <div>
-          <div class="eyebrow">${escapeHtml(b.tier)} · ${b.match_score}/100 MATCH</div>
-          <h2 class="dossier-title">${escapeHtml(b.title)}</h2>
-          <div class="spotlight-author">${escapeHtml(b.author)}</div>
-        </div>
-      </div>
-      <p class="spotlight-blurb">${escapeHtml(b.synopsis || "")}</p>
-      <div class="tag-row">
-        ${(b.matched_tags || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join("")}
-        ${(b.awards || []).map(a => `<span class="tag">★ ${escapeHtml(a)}</span>`).join("")}
-      </div>
-      <div class="dossier-kv">
-        <div><span>RELEASE</span>${escapeHtml(b.release_date || "TBA")}</div>
-        <div><span>STATUS</span>${escapeHtml(b.status || "Announced")}</div>
-        <div><span>IMPRINT</span>${escapeHtml(b.imprint || "—")}</div>
-        <div><span>SOURCE</span>${escapeHtml(b.source_name || "Web Catalog")}</div>
-      </div>
-      <p class="drawer-note" style="font-family:var(--mono);font-size:11px">
-        Score breakdown: Base ${bd.tierBase || 0} + Affinity ${bd.affinityBonus || 0} + Tags ${bd.tagScore || 0} + Awards ${bd.awardScore || 0} + Imprint ${bd.imprintScore || 0}${bd.feedbackBonus ? ` + Boost ${bd.feedbackBonus}` : ""}
-      </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
-        <button id="dossierBoostBtn" class="${isLiked ? "btn-accent" : "btn-solid"}">${isLiked ? "★ Boosted (+8)" : "▲ Boost Signal"}</button>
-        <button id="dossierDismissBtn" class="btn-outline">Dismiss</button>
-        ${b.url ? `<a class="btn-outline" href="${escapeAttr(b.url)}" target="_blank" rel="noopener">Open Source ↗</a>` : ""}
-      </div>
-    `;
-    document.getElementById("dossierBoostBtn").addEventListener("click", () => { handleBoostBook(bookId); openBookDrawer(bookId); });
-    document.getElementById("dossierDismissBtn").addEventListener("click", () => { closeDrawers(); handleDismissBook(bookId); });
-    openDrawer("bookDrawer");
+    state.justBoostedId = null;
+    grid.querySelectorAll("[data-boost]").forEach(btn => btn.addEventListener("click", () => handleBoostBook(btn.dataset.boost)));
+    grid.querySelectorAll("[data-dismiss]").forEach(btn => btn.addEventListener("click", () => handleDismissBook(btn.dataset.dismiss)));
   }
 
   function handleBoostBook(bookId) {
     const raw = (state.booksData.books || []).find(x => x.id === bookId);
     if (!raw) return;
     const enriched = getActiveBooks(true).find(x => x.id === bookId) || raw;
-    const turningOn = raw.user_signal !== "liked";
-    raw.user_signal = turningOn ? "liked" : null;
-    nudgeTags(enriched.matched_tags || enriched.tags, turningOn ? 0.04 : -0.04);
-    if (turningOn) logFeedback("boost", raw.title, `Boosted "${raw.title}" (+8 match)`);
-    markDirty(`${turningOn ? "Boosted" : "Unboosted"} "${raw.title}"`);
+    const on = raw.user_signal !== "liked";
+    raw.user_signal = on ? "liked" : null;
+    nudgeTags(enriched.matched_tags || enriched.tags, on ? 0.04 : -0.04);
+    if (on) {
+      state.justBoostedId = bookId;
+      logFeedback("boost", raw.title, `Boosted "${raw.title}" (+8 match)`);
+    }
+    markDirty(`${on ? "Boosted" : "Unboosted"} "${raw.title}"`);
     renderAll();
-    showToast(turningOn ? `★ Boosted "${raw.title}" (+8 match)` : `Removed boost on "${raw.title}"`);
+    showToast(on ? `★ BOOSTED "${raw.title}" (+8 MATCH)` : `REMOVED BOOST ON "${raw.title}"`);
   }
 
   function handleDismissBook(bookId) {
@@ -598,25 +497,35 @@
     if (!raw) return;
     const prev = raw.user_signal || null;
     const enriched = getActiveBooks(true).find(x => x.id === bookId) || raw;
-    const tile = document.querySelector(`[data-tile-id="${CSS.escape(bookId)}"]`);
-    if (tile) tile.classList.add("is-dismissing");
+    const card = document.querySelector(`[data-card-id="${CSS.escape(bookId)}"]`);
+    if (card) card.classList.add("is-dismissing");
     setTimeout(() => {
       raw.user_signal = "dismissed";
       nudgeTags(enriched.matched_tags || enriched.tags, -0.03);
       logFeedback("dismiss", raw.title, `Dismissed "${raw.title}"`);
       markDirty(`Dismissed "${raw.title}"`);
       renderAll();
-      showToast(`Dismissed "${raw.title}"`, () => {
+      showToast(`DISMISSED "${raw.title}"`, () => {
         raw.user_signal = prev;
         nudgeTags(enriched.matched_tags || enriched.tags, 0.03);
         persistLocal();
         renderAll();
       });
-    }, 220);
+    }, 200);
+  }
+
+  /* ==================== DRAWERS ==================== */
+  function openDrawer(id) {
+    document.querySelectorAll(".drawer").forEach(d => d.classList.add("hidden"));
+    document.getElementById("drawerBackdrop").classList.remove("hidden");
+    document.getElementById(id).classList.remove("hidden");
+  }
+  function closeDrawers() {
+    document.querySelectorAll(".drawer").forEach(d => d.classList.add("hidden"));
+    document.getElementById("drawerBackdrop").classList.add("hidden");
   }
 
   function renderAuthorsDrawer() {
-    document.getElementById("navAuthorCount").textContent = state.authorsData.authors.filter(a => a.tier !== "muted").length;
     let list = [...state.authorsData.authors];
     if (state.authorTierFilter !== "all") list = list.filter(a => a.tier === state.authorTierFilter);
     const order = { core: 0, watchlist: 1, muted: 2 };
@@ -625,12 +534,12 @@
       <div class="author-row">
         <div class="author-row-top">
           <strong>${escapeHtml(a.name)}</strong>
-          <span class="eyebrow">${a.tier}</span>
+          <span class="engraved-muted">${a.tier.toUpperCase()}</span>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          ${a.tier !== "core" ? `<button class="micro-btn" data-move="core" data-aid="${escapeAttr(a.id)}">Promote to Core</button>` : ""}
-          ${a.tier !== "watchlist" ? `<button class="micro-btn" data-move="watchlist" data-aid="${escapeAttr(a.id)}">Watchlist</button>` : ""}
-          ${a.tier !== "muted" ? `<button class="micro-btn" data-move="muted" data-aid="${escapeAttr(a.id)}">Mute</button>` : ""}
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          ${a.tier !== "core" ? `<button class="keycap keycap-orange keycap-xs" data-move="core" data-aid="${escapeAttr(a.id)}">CORE</button>` : ""}
+          ${a.tier !== "watchlist" ? `<button class="keycap keycap-xs" data-move="watchlist" data-aid="${escapeAttr(a.id)}">WATCH</button>` : ""}
+          ${a.tier !== "muted" ? `<button class="keycap keycap-xs" data-move="muted" data-aid="${escapeAttr(a.id)}">MUTE</button>` : ""}
         </div>
       </div>
     `).join("");
@@ -654,10 +563,10 @@
     document.getElementById("thresholdValue").textContent = `${threshold} / 100`;
     const container = document.getElementById("tasteSliders");
     container.innerHTML = Object.entries(state.tasteData.tag_weights || {}).map(([k, v]) => `
-      <div>
-        <div class="slider-meta">
+      <div class="fader-box">
+        <div class="fader-meta">
           <span>${escapeHtml(v.label)}</span>
-          <strong id="tval-${k}">${Number(v.weight).toFixed(2)}×</strong>
+          <strong id="tval-${k}" class="txt-orange">${Number(v.weight).toFixed(2)}×</strong>
         </div>
         <input type="range" min="0.2" max="2.0" step="0.05" value="${v.weight}" data-tag="${k}" />
       </div>
@@ -670,42 +579,42 @@
         updateDiscoveryFocus();
         document.getElementById(`tval-${k}`).textContent = `${val.toFixed(2)}×`;
         markDirty(`Adjusted ${state.tasteData.tag_weights[k].label}`);
-        renderSpotlight();
-        renderShelf();
+        renderRadarAndTelemetry();
+        renderModules();
       });
     });
     document.getElementById("feedbackLog").innerHTML = (state.tasteData.feedback_history || []).slice(0, 10)
-      .map(e => `<div class="log-entry"><strong>${escapeHtml(e.date)}</strong> · ${escapeHtml(e.note || e.target)}</div>`)
+      .map(e => `<div class="log-entry" style="font-family:var(--mono);font-size:11px"><strong>${escapeHtml(e.date)}</strong> · ${escapeHtml(e.note || e.target)}</div>`)
       .join("");
   }
 
   function renderFeedsDrawer() {
     const base = window.location.origin === "null" ? "./" : new URL(".", window.location.href).href;
     const items = [
-      { path: "api/upcoming.json", label: "Upcoming JSON API" },
-      { path: "api/authors.json", label: "Authors JSON API" },
-      { path: "api/taste.json", label: "Taste Profile JSON" },
-      { path: "releases.ics", label: "Calendar Feed (.ics)" },
-      { path: "feed.xml", label: "RSS Feed (.xml)" }
+      { path: "api/upcoming.json", label: "UPCOMING JSON API" },
+      { path: "api/authors.json", label: "AUTHORS JSON API" },
+      { path: "api/taste.json", label: "TASTE PROFILE JSON" },
+      { path: "releases.ics", label: "CALENDAR FEED (.ICS)" },
+      { path: "feed.xml", label: "RSS FEED (.XML)" }
     ];
     document.getElementById("feedsList").innerHTML = items.map(it => `
       <div class="feed-item">
-        <span>${it.label}</span>
+        <span style="font-family:var(--mono);font-size:11px">${it.label}</span>
         <div style="display:flex;gap:6px">
-          <a class="micro-btn" href="${it.path}" target="_blank" style="text-decoration:none">Open</a>
-          <button class="micro-btn" data-copy="${escapeAttr(base + it.path)}">Copy</button>
+          <a class="keycap keycap-xs" href="${it.path}" target="_blank" style="text-decoration:none">OPEN</a>
+          <button class="keycap keycap-xs" data-copy="${escapeAttr(base + it.path)}">COPY</button>
         </div>
       </div>
     `).join("");
     document.getElementById("feedsList").querySelectorAll("[data-copy]").forEach(b => {
-      b.addEventListener("click", () => { navigator.clipboard?.writeText(b.dataset.copy); showToast("Copied URL"); });
+      b.addEventListener("click", () => { navigator.clipboard?.writeText(b.dataset.copy); showToast("COPIED FEED URL"); });
     });
   }
 
   function renderAll() {
-    renderSpotlight();
+    renderRadarAndTelemetry();
     renderCalibration();
-    renderShelf();
+    renderModules();
     renderAuthorsDrawer();
     renderTasteDrawer();
     renderFeedsDrawer();
@@ -728,7 +637,7 @@
     const token = localStorage.getItem("perihelion_gh_token");
     if (!token) {
       openDrawer("feedsDrawer");
-      showToast("Add your GitHub PAT in Feeds & Sync first");
+      showToast("ADD GITHUB PAT IN SYNC & FEEDS FIRST");
       return;
     }
     const now = new Date().toISOString();
@@ -736,16 +645,16 @@
     state.tasteData.updated_at = now;
     state.booksData.updated_at = now;
     try {
-      showToast("Syncing calibration to GitHub…");
+      showToast("TRANSMITTING CALIBRATION TO GITHUB...");
       await commitFileToGithub(repo, branch, token, "data/authors.json", state.authorsData, "Perihelion: update authors");
       await commitFileToGithub(repo, branch, token, "data/taste.json", state.tasteData, "Perihelion: update taste & discovery focus");
       await commitFileToGithub(repo, branch, token, "data/books.json", state.booksData, "Perihelion: update book signals");
       localStorage.removeItem(LOCAL_STATE_KEY);
       state.dirty = false;
       document.getElementById("dirtyBanner").classList.add("hidden");
-      showToast("Synced to GitHub for Tuesday's scan!");
+      showToast("SYNCED TO GITHUB FOR TUESDAY RUN");
     } catch (e) {
-      showToast(`Sync failed: ${e.message}`);
+      showToast(`SYNC FAILED: ${e.message}`);
     }
   }
 
@@ -755,9 +664,6 @@
   function escapeAttr(s) { return escapeHtml(s); }
 
   async function loadAll() {
-    const savedTheme = localStorage.getItem(THEME_KEY) || "paper";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-
     const [authors, taste, books, runs] = await Promise.all([
       fetch("data/authors.json").then(r => r.json()),
       fetch("data/taste.json").then(r => r.json()),
@@ -808,40 +714,48 @@
   document.getElementById("drawerBackdrop").addEventListener("click", closeDrawers);
   document.querySelectorAll("[data-close-drawer]").forEach(b => b.addEventListener("click", closeDrawers));
 
-  document.getElementById("themeToggleBtn").addEventListener("click", () => {
-    const next = document.documentElement.getAttribute("data-theme") === "night" ? "paper" : "night";
-    document.documentElement.setAttribute("data-theme", next);
-    localStorage.setItem(THEME_KEY, next);
-  });
-
   document.getElementById("calSwitchModeBtn").addEventListener("click", () => {
     initCalibrationRound(state.cal.mode === "triage" ? "matchup" : "triage");
     renderCalibration();
   });
 
-  document.querySelectorAll("#releaseTierFilters .filter-chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-      state.releaseFilter = chip.dataset.filter;
-      document.querySelectorAll("#releaseTierFilters .filter-chip").forEach(c => c.classList.toggle("active", c === chip));
-      renderShelf();
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeDrawers(); return; }
+    if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+    if (state.cal.index >= state.cal.queue.length) return;
+    if (state.cal.mode === "triage") {
+      if (e.key === "1") applyTriage("pass");
+      else if (e.key === "2") applyTriage("radar");
+      else if (e.key === "3") applyTriage("must");
+    } else {
+      if (e.key === "1") applyMatchup("a");
+      else if (e.key === "2") applyMatchup("b");
+    }
+  });
+
+  document.querySelectorAll("#releaseTierFilters .switch-key").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.releaseFilter = btn.dataset.filter;
+      document.querySelectorAll("#releaseTierFilters .switch-key").forEach(b => b.classList.toggle("active", b === btn));
+      renderModules();
     });
   });
 
   document.getElementById("releaseSearch").addEventListener("input", e => {
     state.releaseSearch = e.target.value;
-    renderShelf();
+    renderModules();
   });
 
   document.getElementById("sortToggleBtn").addEventListener("click", e => {
     state.releaseSort = state.releaseSort === "date" ? "score" : "date";
-    e.target.textContent = state.releaseSort === "date" ? "Sort: Chronological ↕" : "Sort: Match Score ↕";
-    renderShelf();
+    e.target.textContent = state.releaseSort === "date" ? "SORT: SOONEST" : "SORT: MATCH SCORE";
+    renderModules();
   });
 
-  document.querySelectorAll("#authorTierFilters .filter-chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-      state.authorTierFilter = chip.dataset.tier;
-      document.querySelectorAll("#authorTierFilters .filter-chip").forEach(c => c.classList.toggle("active", c === chip));
+  document.querySelectorAll("#authorTierFilters .switch-key").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.authorTierFilter = btn.dataset.tier;
+      document.querySelectorAll("#authorTierFilters .switch-key").forEach(b => b.classList.toggle("active", b === btn));
       renderAuthorsDrawer();
     });
   });
@@ -864,8 +778,8 @@
     state.tasteData.email_threshold = Number(e.target.value);
     document.getElementById("thresholdValue").textContent = `${e.target.value} / 100`;
     markDirty("Updated email threshold");
-    renderSpotlight();
-    renderShelf();
+    renderRadarAndTelemetry();
+    renderModules();
   });
 
   document.getElementById("commitGithubBtn").addEventListener("click", commitAllToGithub);
@@ -878,20 +792,20 @@
     document.getElementById("dirtyBanner").classList.add("hidden");
     initCalibrationRound();
     renderAll();
-    showToast("Reset to repo snapshot");
+    showToast("RESET TO REPO SNAPSHOT");
   });
 
   document.getElementById("saveGhSettings").addEventListener("click", () => {
     localStorage.setItem("perihelion_gh_repo", document.getElementById("ghRepoInput").value.trim());
     localStorage.setItem("perihelion_gh_branch", document.getElementById("ghBranchInput").value.trim() || "main");
     localStorage.setItem("perihelion_gh_token", document.getElementById("ghTokenInput").value.trim());
-    showToast("Saved GitHub token to this browser");
+    showToast("SAVED GITHUB TOKEN LOCALLY");
   });
   document.getElementById("clearGhSettings").addEventListener("click", () => {
     localStorage.removeItem("perihelion_gh_token");
     document.getElementById("ghTokenInput").value = "";
-    showToast("Cleared saved token");
+    showToast("CLEARED SAVED TOKEN");
   });
 
-  loadAll().catch(() => showToast("Serve over HTTP or GitHub Pages to load data."));
+  loadAll().catch(() => showToast("SERVE OVER HTTP OR GITHUB PAGES TO LOAD DATA."));
 })();

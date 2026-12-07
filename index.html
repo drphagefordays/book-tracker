@@ -1,163 +1,201 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Perihelion — Forthcoming Science Fiction</title>
+  <title>PERIHELION MK-II — Sci-Fi Release Flight Deck</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Minimal Editorial Navigation -->
-  <header class="nav">
-    <div class="nav-inner">
-      <a href="#" class="wordmark" onclick="return false;">
-        <span class="wordmark-serif">Perihelion</span>
-        <span class="wordmark-sub">SF Release Almanac</span>
-      </a>
+  <div class="chassis">
+    <!-- Top Engraved Hardware Strip -->
+    <header class="deck-header">
+      <div class="deck-brand">
+        <span class="led led-orange pulse" aria-hidden="true"></span>
+        <span class="brand-serif">Perihelion</span>
+        <span class="model-tag">MK-II // SF RELEASE INSTRUMENT</span>
+      </div>
 
-      <nav class="nav-links">
-        <button class="nav-link" data-drawer="authors">Authors <span id="navAuthorCount" class="nav-count">28</span></button>
-        <button class="nav-link" data-drawer="taste">Taste Engine</button>
-        <button class="nav-link" data-drawer="feeds">Feeds &amp; Sync</button>
-        <button id="themeToggleBtn" class="nav-icon-btn" title="Switch Paper / Night mode" aria-label="Switch theme">◐</button>
-      </nav>
+      <div class="deck-controls">
+        <button class="keycap" data-drawer="authors">
+          <span class="led led-cobalt"></span>
+          AUTHORS <span id="navAuthorCount" class="key-val">28</span>
+        </button>
+        <button class="keycap" data-drawer="taste">
+          <span class="led led-orange"></span>
+          TASTE ENGINE
+        </button>
+        <button class="keycap" data-drawer="feeds">
+          <span class="led led-mint"></span>
+          SYNC &amp; FEEDS
+        </button>
+      </div>
+    </header>
+
+    <!-- Unsaved Local Calibration Strip -->
+    <div id="dirtyBanner" class="sync-strip hidden">
+      <div class="sync-strip-left">
+        <span class="led led-orange"></span>
+        <span id="dirtySummary">CALIBRATION STORED LOCALLY — READY FOR TUESDAY ANTIGRAVITY RUN</span>
+      </div>
+      <div class="sync-strip-right">
+        <button id="commitGithubBtn" class="keycap keycap-orange keycap-sm">COMMIT TO GITHUB</button>
+        <button id="discardChangesBtn" class="keycap keycap-sm">RESET</button>
+      </div>
     </div>
-  </header>
 
-  <!-- Subtle Floating Sync Pill (only when local edits exist) -->
-  <div id="dirtyBanner" class="sync-pill hidden">
-    <span class="sync-dot"></span>
-    <span id="dirtySummary">Calibration saved locally</span>
-    <button id="commitGithubBtn" class="pill-action">Sync to GitHub</button>
-    <button id="discardChangesBtn" class="pill-ghost">Reset</button>
-  </div>
-
-  <main class="page">
-    <!-- Asymmetric Editorial Hero: Next Spotlight + Compact Calibration Card -->
-    <section class="hero-stage">
-      <div id="heroSpotlight" class="spotlight"></div>
-
-      <aside class="cal-widget">
-        <div class="cal-widget-top">
-          <div>
-            <div class="eyebrow">DAILY CALIBRATION</div>
-            <div id="calProgressText" class="cal-step-label">Card 1 of 3</div>
-          </div>
-          <button id="calSwitchModeBtn" class="text-btn">A vs. B</button>
+    <!-- UPPER INSTRUMENT CONSOLE: OLED Radar + OLED Calibration Console -->
+    <section class="upper-console">
+      <!-- LEFT BAY: Recessed OLED Orbital Radar -->
+      <div class="bay">
+        <div class="bay-label-row">
+          <span class="engraved">BAY 01 // ORBITAL APPROACH RADAR</span>
+          <span id="lastScanStamp" class="engraved-muted">SCAN 2026-12-07</span>
         </div>
 
-        <div class="cal-bar"><div id="calProgressFill" class="cal-bar-fill"></div></div>
-        <div id="calBody" class="cal-widget-body"></div>
-      </aside>
+        <div class="oled-bezel">
+          <div class="oled-screen radar-oled">
+            <div class="oled-hud-top">
+              <span>RANGE: 365D</span>
+              <span id="oledLockLabel">HOVER OR CLICK SIGNAL</span>
+            </div>
+            <svg id="orbitalRadar" viewBox="0 0 480 198" role="img" aria-label="Orbital release radar"></svg>
+            <div id="radarReadout" class="oled-hud-bottom">
+              <span>● CORE</span>
+              <span class="oled-cobalt">● WATCHLIST</span>
+              <span id="oledThresholdReadout">EMAIL ≥ 85</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="telemetry-strip">
+          <div class="tel-cell"><span>CORE</span><strong id="kpiCore">16</strong></div>
+          <div class="tel-cell"><span>WATCH</span><strong id="kpiWatchlist">12</strong></div>
+          <div class="tel-cell"><span>SIGNALS</span><strong id="kpiUpcoming">0</strong></div>
+          <div class="tel-cell"><span>TRIGGERS</span><strong id="kpiTriggers" class="txt-orange">0</strong></div>
+        </div>
+      </div>
+
+      <!-- RIGHT BAY: Recessed OLED Calibration Console -->
+      <div class="bay">
+        <div class="bay-label-row">
+          <span class="engraved">BAY 02 // TASTE CALIBRATION CONSOLE</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="calProgressText" class="engraved-muted">01 / 03</span>
+            <button id="calSwitchModeBtn" class="keycap keycap-xs">MODE: A/B</button>
+          </div>
+        </div>
+
+        <div class="oled-bezel">
+          <div class="oled-screen cal-oled">
+            <div class="oled-progress"><div id="calProgressFill" class="oled-progress-fill" style="width:33%"></div></div>
+            <div id="calScreenBody" class="cal-oled-body"></div>
+          </div>
+        </div>
+
+        <div id="calKeyRow" class="cal-key-row"></div>
+      </div>
     </section>
 
-    <!-- Quiet Filter Strip -->
-    <section class="shelf-controls">
-      <div class="filter-row" id="releaseTierFilters">
-        <button class="filter-chip active" data-filter="all">All Releases</button>
-        <button class="filter-chip" data-filter="core">Core</button>
-        <button class="filter-chip" data-filter="watchlist">Watchlist</button>
-        <button class="filter-chip" data-filter="triggers">Email Triggers</button>
+    <!-- LOWER DECK: Filter Hardware Bar + 2-3 Column Module Cards -->
+    <section class="lower-deck">
+      <div class="manifest-bar">
+        <div class="manifest-bar-left">
+          <span class="engraved">BAY 03 // FORTHCOMING RELEASE MODULES</span>
+          <div class="switch-bank" id="releaseTierFilters">
+            <button class="switch-key active" data-filter="all">ALL</button>
+            <button class="switch-key" data-filter="core">CORE</button>
+            <button class="switch-key" data-filter="watchlist">WATCH</button>
+            <button class="switch-key" data-filter="triggers">EMAIL ≥</button>
+          </div>
+        </div>
+
+        <div class="manifest-bar-right">
+          <input id="releaseSearch" type="search" class="hw-input" placeholder="FILTER TITLE / AUTHOR / TAG..." />
+          <button id="sortToggleBtn" class="keycap keycap-sm">SORT: SOONEST</button>
+        </div>
       </div>
-      <div class="search-wrap">
-        <input id="releaseSearch" type="search" class="quiet-search" placeholder="Filter by title, author, or theme…" />
-        <button id="sortToggleBtn" class="text-btn" data-sort="date">Sort: Chronological ↕</button>
-      </div>
+
+      <div id="releasesGrid" class="modules-grid"></div>
     </section>
+  </div>
 
-    <!-- Month-Grouped Chronological Book Shelf -->
-    <section id="timelineShelf" class="timeline-shelf"></section>
-  </main>
-
-  <!-- Slide-Over Backdrop -->
+  <!-- Slide-Over Backdrop & Hardware Drawers -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
 
-  <!-- Slide-Over: Book Dossier -->
-  <aside id="bookDrawer" class="drawer hidden" aria-label="Book details">
+  <aside id="authorsDrawer" class="drawer hidden" aria-label="Author Roster">
     <div class="drawer-head">
-      <span class="eyebrow">RELEASE DOSSIER</span>
-      <button class="drawer-close" data-close-drawer>&times;</button>
-    </div>
-    <div id="bookDrawerBody" class="drawer-body"></div>
-  </aside>
-
-  <!-- Slide-Over: Author Roster -->
-  <aside id="authorsDrawer" class="drawer hidden" aria-label="Author roster">
-    <div class="drawer-head">
-      <span class="eyebrow">AUTHOR ROSTER</span>
-      <button class="drawer-close" data-close-drawer>&times;</button>
+      <span class="engraved">AUTHOR ROSTER // TIER ROUTING</span>
+      <button class="keycap keycap-xs" data-close-drawer>ESC</button>
     </div>
     <div class="drawer-body">
       <form id="addAuthorForm" class="inline-add">
-        <input id="newAuthorName" type="text" class="drawer-input" placeholder="Add author (e.g. Iain M. Banks)" required />
-        <select id="newAuthorTier" class="drawer-select">
-          <option value="core">Core</option>
-          <option value="watchlist" selected>Watchlist</option>
+        <input id="newAuthorName" type="text" class="hw-input" placeholder="Author name (e.g. Iain M. Banks)" required />
+        <select id="newAuthorTier" class="hw-select">
+          <option value="core">CORE</option>
+          <option value="watchlist" selected>WATCH</option>
         </select>
-        <button type="submit" class="btn-solid">Add</button>
+        <button type="submit" class="keycap keycap-orange keycap-sm">+ ADD</button>
       </form>
-      <div class="filter-row" id="authorTierFilters" style="margin: 14px 0;">
-        <button class="filter-chip active" data-tier="all">All</button>
-        <button class="filter-chip" data-tier="core">Core</button>
-        <button class="filter-chip" data-tier="watchlist">Watchlist</button>
-        <button class="filter-chip" data-tier="muted">Muted</button>
+      <div class="switch-bank" id="authorTierFilters" style="margin: 14px 0;">
+        <button class="switch-key active" data-tier="all">ALL</button>
+        <button class="switch-key" data-tier="core">CORE</button>
+        <button class="switch-key" data-tier="watchlist">WATCH</button>
+        <button class="switch-key" data-tier="muted">MUTED</button>
       </div>
       <div id="authorsList" class="drawer-list"></div>
     </div>
   </aside>
 
-  <!-- Slide-Over: Taste Engine -->
   <aside id="tasteDrawer" class="drawer hidden" aria-label="Taste Engine">
     <div class="drawer-head">
-      <span class="eyebrow">TASTE ENGINE</span>
-      <button class="drawer-close" data-close-drawer>&times;</button>
+      <span class="engraved">TASTE ENGINE // SIGNAL WEIGHTS</span>
+      <button class="keycap keycap-xs" data-close-drawer>ESC</button>
     </div>
     <div class="drawer-body">
-      <p class="drawer-note">Adjusting weights re-scores every book immediately and updates the <strong>Discovery Focus</strong> read by Tuesday's Antigravity run.</p>
-      <div class="threshold-card">
-        <div class="slider-meta">
-          <span>Watchlist Email Threshold</span>
-          <strong id="thresholdValue">85 / 100</strong>
+      <p class="drawer-note">Faders re-score every release module live and update the <strong>Discovery Focus</strong> read by Tuesday's Antigravity run.</p>
+      <div class="fader-box">
+        <div class="fader-meta">
+          <span>WATCHLIST EMAIL THRESHOLD</span>
+          <strong id="thresholdValue" class="txt-orange">85 / 100</strong>
         </div>
         <input id="thresholdSlider" type="range" min="60" max="95" step="1" value="85" />
       </div>
-      <div id="tasteSliders" class="sliders-col"></div>
-      <div class="drawer-divider"></div>
-      <div class="eyebrow" style="margin-bottom: 10px;">RECENT CALIBRATION LOG</div>
+      <div id="tasteSliders" class="faders-col"></div>
+      <hr class="chassis-rule" />
+      <div class="engraved" style="margin-bottom: 10px;">CALIBRATION LOG</div>
       <div id="feedbackLog" class="log-col"></div>
     </div>
   </aside>
 
-  <!-- Slide-Over: Feeds & GitHub Sync -->
-  <aside id="feedsDrawer" class="drawer hidden" aria-label="Feeds and GitHub sync">
+  <aside id="feedsDrawer" class="drawer hidden" aria-label="Feeds and GitHub Sync">
     <div class="drawer-head">
-      <span class="eyebrow">FEEDS &amp; GITHUB SYNC</span>
-      <button class="drawer-close" data-close-drawer>&times;</button>
+      <span class="engraved">GITHUB SYNC &amp; TELEMETRY FEEDS</span>
+      <button class="keycap keycap-xs" data-close-drawer>ESC</button>
     </div>
     <div class="drawer-body">
-      <div class="eyebrow" style="margin-bottom: 8px;">DIRECT GITHUB COMMIT</div>
-      <p class="drawer-note">Save a fine-grained PAT (<code>Contents: Read &amp; Write</code> on <code>drphagefordays/book-tracker</code>) to sync calibration directly into Tuesday's Antigravity run. Stored only in this browser.</p>
+      <div class="engraved" style="margin-bottom: 8px;">DIRECT REPO COMMIT</div>
+      <p class="drawer-note">Fine-grained GitHub PAT (<code>Contents: Read &amp; Write</code> on <code>drphagefordays/book-tracker</code>). Stored strictly in browser <code>localStorage</code>.</p>
       <div class="sync-form">
-        <input id="ghRepoInput" type="text" class="drawer-input" placeholder="drphagefordays/book-tracker" />
-        <input id="ghBranchInput" type="text" class="drawer-input" value="main" />
-        <input id="ghTokenInput" type="password" class="drawer-input" placeholder="github_pat_..." />
+        <input id="ghRepoInput" type="text" class="hw-input" placeholder="drphagefordays/book-tracker" />
+        <input id="ghBranchInput" type="text" class="hw-input" value="main" />
+        <input id="ghTokenInput" type="password" class="hw-input" placeholder="github_pat_..." />
         <div style="display:flex;gap:8px;">
-          <button id="saveGhSettings" class="btn-solid" style="flex:1">Save Token</button>
-          <button id="clearGhSettings" class="btn-outline">Clear</button>
+          <button id="saveGhSettings" class="keycap keycap-orange keycap-sm" style="flex:1;justify-content:center">SAVE TOKEN</button>
+          <button id="clearGhSettings" class="keycap keycap-sm">CLEAR</button>
         </div>
       </div>
 
-      <div class="drawer-divider"></div>
-      <div class="eyebrow" style="margin-bottom: 8px;">API &amp; SUBSCRIPTIONS</div>
+      <hr class="chassis-rule" />
+      <div class="engraved" style="margin-bottom: 8px;">STATIC API &amp; SUBSCRIPTIONS</div>
       <div id="feedsList" class="feeds-col"></div>
 
-      <div class="drawer-divider"></div>
-      <div class="eyebrow" style="margin-bottom: 6px;">GMAIL REPLY COMMANDS</div>
-      <p class="drawer-note">Reply to any Tuesday digest with:</p>
-      <pre class="cmd-sample">promote Martha Wells
+      <hr class="chassis-rule" />
+      <div class="engraved" style="margin-bottom: 6px;">GMAIL REPLY COMMANDS</div>
+      <pre class="oled-cmd">promote Martha Wells
 watch Suzanne Palmer
 add Ted Chiang
 mute Some Author</pre>
