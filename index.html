@@ -1,267 +1,168 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="paper">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PERIHELION — Sci-Fi Book Release Radar</title>
+  <title>Perihelion — Forthcoming Science Fiction</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="starfield" aria-hidden="true"></div>
+  <!-- Minimal Editorial Navigation -->
+  <header class="nav">
+    <div class="nav-inner">
+      <a href="#" class="wordmark" onclick="return false;">
+        <span class="wordmark-serif">Perihelion</span>
+        <span class="wordmark-sub">SF Release Almanac</span>
+      </a>
 
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-glyph" aria-hidden="true">
-        <span class="sun-dot"></span>
-        <span class="orbit-ring"></span>
-      </div>
-      <div>
-        <div class="brand-kicker">DEEP-SPACE SPECULATIVE FICTION TELEMETRY</div>
-        <h1>PERIHELION</h1>
-      </div>
-    </div>
-
-    <div class="topbar-actions">
-      <button id="openQuizBtn" class="btn btn-amber" title="Toggle the inline calibration deck">
-        ✦ Calibration Deck
-      </button>
-      <button id="syncSettingsBtn" class="btn btn-outline">
-        GitHub Sync
-      </button>
+      <nav class="nav-links">
+        <button class="nav-link" data-drawer="authors">Authors <span id="navAuthorCount" class="nav-count">28</span></button>
+        <button class="nav-link" data-drawer="taste">Taste Engine</button>
+        <button class="nav-link" data-drawer="feeds">Feeds &amp; Sync</button>
+        <button id="themeToggleBtn" class="nav-icon-btn" title="Switch Paper / Night mode" aria-label="Switch theme">◐</button>
+      </nav>
     </div>
   </header>
 
-  <div id="dirtyBanner" class="dirty-banner hidden">
-    <div class="dirty-info">
-      <span class="pulse-dot"></span>
-      <span id="dirtySummary">Unsaved changes to your authors or taste weights.</span>
-    </div>
-    <div class="dirty-actions">
-      <button id="commitGithubBtn" class="btn btn-amber">Commit to GitHub</button>
-      <button id="downloadJsonBtn" class="btn btn-ghost">Download JSON</button>
-      <button id="discardChangesBtn" class="btn btn-ghost">Reset</button>
-    </div>
+  <!-- Subtle Floating Sync Pill (only when local edits exist) -->
+  <div id="dirtyBanner" class="sync-pill hidden">
+    <span class="sync-dot"></span>
+    <span id="dirtySummary">Calibration saved locally</span>
+    <button id="commitGithubBtn" class="pill-action">Sync to GitHub</button>
+    <button id="discardChangesBtn" class="pill-ghost">Reset</button>
   </div>
 
-  <main class="shell">
-    <!-- Inline Hybrid Calibration Deck -->
-    <section id="calibrationDeck" class="panel calibration-deck">
-      <div class="cal-head">
-        <div class="cal-head-left">
-          <span class="mono-label amber">✦ ORBITAL CALIBRATION DECK</span>
-          <span id="calModeBadge" class="badge badge-watchlist">UPCOMING TRIAGE</span>
-          <span id="calProgressText" class="mono-muted">SIGNAL 1 OF 3</span>
-        </div>
-        <div class="cal-head-right">
-          <button id="calSwitchModeBtn" class="btn btn-ghost btn-sm">A vs. B Matchups</button>
-          <button id="calCollapseBtn" class="btn btn-ghost btn-sm" aria-label="Collapse calibration deck">Hide</button>
-        </div>
-      </div>
+  <main class="page">
+    <!-- Asymmetric Editorial Hero: Next Spotlight + Compact Calibration Card -->
+    <section class="hero-stage">
+      <div id="heroSpotlight" class="spotlight"></div>
 
-      <div class="quiz-progress-track" style="margin-bottom: 14px;">
-        <div id="calProgressFill" class="quiz-progress-fill" style="width: 33%"></div>
-      </div>
+      <aside class="cal-widget">
+        <div class="cal-widget-top">
+          <div>
+            <div class="eyebrow">DAILY CALIBRATION</div>
+            <div id="calProgressText" class="cal-step-label">Card 1 of 3</div>
+          </div>
+          <button id="calSwitchModeBtn" class="text-btn">A vs. B</button>
+        </div>
 
-      <div id="calBody" class="cal-body"></div>
+        <div class="cal-bar"><div id="calProgressFill" class="cal-bar-fill"></div></div>
+        <div id="calBody" class="cal-widget-body"></div>
+      </aside>
     </section>
 
-    <!-- Hero Telemetry & Orbital Approach Visualizer -->
-    <section class="hero-grid">
-      <div class="panel telemetry-panel">
-        <div class="panel-header">
-          <span class="mono-label">SECTOR STATUS</span>
-          <span id="lastScanStamp" class="mono-muted">AWAITING FIRST SCAN</span>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi">
-            <div class="kpi-value amber" id="kpiCore">0</div>
-            <div class="kpi-label">Core Favorites</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-value cyan" id="kpiWatchlist">0</div>
-            <div class="kpi-label">Watchlist</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-value violet" id="kpiUpcoming">0</div>
-            <div class="kpi-label">Tracked Releases</div>
-          </div>
-          <div class="kpi">
-            <div class="kpi-value emerald" id="kpiTriggers">0</div>
-            <div class="kpi-label">Email Triggers</div>
-          </div>
-        </div>
-        <div class="taste-signature">
-          <div class="mono-label">DOMINANT TASTE SIGNATURE</div>
-          <div id="topTasteChips" class="chip-row"></div>
-        </div>
+    <!-- Quiet Filter Strip -->
+    <section class="shelf-controls">
+      <div class="filter-row" id="releaseTierFilters">
+        <button class="filter-chip active" data-filter="all">All Releases</button>
+        <button class="filter-chip" data-filter="core">Core</button>
+        <button class="filter-chip" data-filter="watchlist">Watchlist</button>
+        <button class="filter-chip" data-filter="triggers">Email Triggers</button>
       </div>
-
-      <div class="panel radar-panel">
-        <div class="panel-header">
-          <span class="mono-label">ORBITAL APPROACH RADAR</span>
-          <span class="mono-muted">DISTANCE = DAYS TO RELEASE · SIZE = MATCH SCORE</span>
-        </div>
-        <div class="radar-stage">
-          <svg id="orbitalRadar" viewBox="0 0 460 220" role="img" aria-label="Orbital release radar"></svg>
-          <div id="radarTooltip" class="radar-tooltip hidden"></div>
-        </div>
+      <div class="search-wrap">
+        <input id="releaseSearch" type="search" class="quiet-search" placeholder="Filter by title, author, or theme…" />
+        <button id="sortToggleBtn" class="text-btn" data-sort="date">Sort: Chronological ↕</button>
       </div>
     </section>
 
-    <!-- Navigation Tabs -->
-    <nav class="tabs" role="tablist">
-      <button class="tab active" data-tab="releases" role="tab">Upcoming Releases</button>
-      <button class="tab" data-tab="authors" role="tab">Author Constellation</button>
-      <button class="tab" data-tab="taste" role="tab">Taste Engine</button>
-      <button class="tab" data-tab="feeds" role="tab">API &amp; Feeds</button>
-    </nav>
+    <!-- Month-Grouped Chronological Book Shelf -->
+    <section id="timelineShelf" class="timeline-shelf"></section>
+  </main>
 
-    <!-- TAB 1: UPCOMING RELEASES -->
-    <section id="tab-releases" class="tab-panel active">
-      <div class="toolbar">
-        <div class="filter-pills" id="releaseTierFilters">
-          <button class="pill active" data-filter="all">All</button>
-          <button class="pill" data-filter="core">Core</button>
-          <button class="pill" data-filter="watchlist">Watchlist</button>
-          <button class="pill" data-filter="discovered">Discovered</button>
-          <button class="pill" data-filter="triggers">Email Triggers</button>
-        </div>
-        <div class="toolbar-right">
-          <input id="releaseSearch" type="search" class="input" placeholder="Search title, author, tag..." />
-          <select id="releaseSort" class="select">
-            <option value="date">Sort: Soonest Release</option>
-            <option value="score">Sort: Highest Match Score</option>
-          </select>
-        </div>
-      </div>
+  <!-- Slide-Over Backdrop -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
 
-      <div id="releasesGrid" class="releases-grid"></div>
-    </section>
+  <!-- Slide-Over: Book Dossier -->
+  <aside id="bookDrawer" class="drawer hidden" aria-label="Book details">
+    <div class="drawer-head">
+      <span class="eyebrow">RELEASE DOSSIER</span>
+      <button class="drawer-close" data-close-drawer>&times;</button>
+    </div>
+    <div id="bookDrawerBody" class="drawer-body"></div>
+  </aside>
 
-    <!-- TAB 2: AUTHOR CONSTELLATION -->
-    <section id="tab-authors" class="tab-panel">
-      <div class="toolbar">
-        <div class="filter-pills" id="authorTierFilters">
-          <button class="pill active" data-tier="all">All</button>
-          <button class="pill" data-tier="core">Core Favorites</button>
-          <button class="pill" data-tier="watchlist">Watchlist</button>
-          <button class="pill" data-tier="muted">Muted</button>
-        </div>
-        <div class="toolbar-right">
-          <input id="authorSearch" type="search" class="input" placeholder="Filter authors or tags..." />
-        </div>
-      </div>
-
-      <form id="addAuthorForm" class="panel add-author-form">
-        <div class="mono-label">ADD AUTHOR TO RADAR</div>
-        <div class="add-author-row">
-          <input id="newAuthorName" type="text" class="input" placeholder="Author name (e.g. Iain M. Banks, N. K. Jemisin)" required />
-          <select id="newAuthorTier" class="select">
-            <option value="core">Core Favorite</option>
-            <option value="watchlist" selected>Watchlist</option>
-          </select>
-          <input id="newAuthorTags" type="text" class="input" placeholder="Tags (comma-separated, e.g. hard-sf, space-opera)" />
-          <button type="submit" class="btn btn-amber">+ Add Author</button>
-        </div>
+  <!-- Slide-Over: Author Roster -->
+  <aside id="authorsDrawer" class="drawer hidden" aria-label="Author roster">
+    <div class="drawer-head">
+      <span class="eyebrow">AUTHOR ROSTER</span>
+      <button class="drawer-close" data-close-drawer>&times;</button>
+    </div>
+    <div class="drawer-body">
+      <form id="addAuthorForm" class="inline-add">
+        <input id="newAuthorName" type="text" class="drawer-input" placeholder="Add author (e.g. Iain M. Banks)" required />
+        <select id="newAuthorTier" class="drawer-select">
+          <option value="core">Core</option>
+          <option value="watchlist" selected>Watchlist</option>
+        </select>
+        <button type="submit" class="btn-solid">Add</button>
       </form>
+      <div class="filter-row" id="authorTierFilters" style="margin: 14px 0;">
+        <button class="filter-chip active" data-tier="all">All</button>
+        <button class="filter-chip" data-tier="core">Core</button>
+        <button class="filter-chip" data-tier="watchlist">Watchlist</button>
+        <button class="filter-chip" data-tier="muted">Muted</button>
+      </div>
+      <div id="authorsList" class="drawer-list"></div>
+    </div>
+  </aside>
 
-      <div id="authorsGrid" class="authors-grid"></div>
-    </section>
-
-    <!-- TAB 3: TASTE ENGINE -->
-    <section id="tab-taste" class="tab-panel">
-      <div class="taste-layout">
-        <div class="panel">
-          <div class="panel-header">
-            <span class="mono-label">SUBGENRE &amp; THEME WEIGHTS</span>
-            <span class="mono-muted">LIVE RE-SCORING (0.2× – 2.0×)</span>
-          </div>
-          <div class="threshold-box">
-            <div class="slider-row-head">
-              <strong>Watchlist / Discovered Email Trigger Threshold</strong>
-              <span class="mono-badge emerald" id="thresholdValue">85 / 100</span>
-            </div>
-            <input id="thresholdSlider" type="range" min="60" max="95" step="1" value="85" />
-            <p class="hint">Core Favorites always trigger an email on updates. Watchlist and Discovered releases trigger an email when their Match Score reaches this threshold.</p>
-          </div>
-          <div id="tasteSliders" class="sliders-list"></div>
+  <!-- Slide-Over: Taste Engine -->
+  <aside id="tasteDrawer" class="drawer hidden" aria-label="Taste Engine">
+    <div class="drawer-head">
+      <span class="eyebrow">TASTE ENGINE</span>
+      <button class="drawer-close" data-close-drawer>&times;</button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-note">Adjusting weights re-scores every book immediately and updates the <strong>Discovery Focus</strong> read by Tuesday's Antigravity run.</p>
+      <div class="threshold-card">
+        <div class="slider-meta">
+          <span>Watchlist Email Threshold</span>
+          <strong id="thresholdValue">85 / 100</strong>
         </div>
+        <input id="thresholdSlider" type="range" min="60" max="95" step="1" value="85" />
+      </div>
+      <div id="tasteSliders" class="sliders-col"></div>
+      <div class="drawer-divider"></div>
+      <div class="eyebrow" style="margin-bottom: 10px;">RECENT CALIBRATION LOG</div>
+      <div id="feedbackLog" class="log-col"></div>
+    </div>
+  </aside>
 
-        <div class="panel">
-          <div class="panel-header">
-            <span class="mono-label">AWARD PEDIGREE &amp; EVOLUTION LOG</span>
-            <span class="mono-muted">AUTOMATIC WEIGHT ADAPTATION</span>
-          </div>
-          <div id="awardBoostsList" class="award-grid"></div>
-          <div class="divider"></div>
-          <div class="mono-label" style="margin-bottom: 10px;">RECENT FEEDBACK EVOLUTION</div>
-          <div id="feedbackLog" class="feedback-log"></div>
+  <!-- Slide-Over: Feeds & GitHub Sync -->
+  <aside id="feedsDrawer" class="drawer hidden" aria-label="Feeds and GitHub sync">
+    <div class="drawer-head">
+      <span class="eyebrow">FEEDS &amp; GITHUB SYNC</span>
+      <button class="drawer-close" data-close-drawer>&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="eyebrow" style="margin-bottom: 8px;">DIRECT GITHUB COMMIT</div>
+      <p class="drawer-note">Save a fine-grained PAT (<code>Contents: Read &amp; Write</code> on <code>drphagefordays/book-tracker</code>) to sync calibration directly into Tuesday's Antigravity run. Stored only in this browser.</p>
+      <div class="sync-form">
+        <input id="ghRepoInput" type="text" class="drawer-input" placeholder="drphagefordays/book-tracker" />
+        <input id="ghBranchInput" type="text" class="drawer-input" value="main" />
+        <input id="ghTokenInput" type="password" class="drawer-input" placeholder="github_pat_..." />
+        <div style="display:flex;gap:8px;">
+          <button id="saveGhSettings" class="btn-solid" style="flex:1">Save Token</button>
+          <button id="clearGhSettings" class="btn-outline">Clear</button>
         </div>
       </div>
-    </section>
 
-    <!-- TAB 4: API & FEEDS -->
-    <section id="tab-feeds" class="tab-panel">
-      <div class="feeds-grid">
-        <div class="panel">
-          <div class="panel-header">
-            <span class="mono-label">STATIC JSON API ENDPOINTS</span>
-            <span class="mono-muted">SERVED BY GITHUB PAGES</span>
-          </div>
-          <div id="apiLinksList" class="endpoint-list"></div>
-        </div>
+      <div class="drawer-divider"></div>
+      <div class="eyebrow" style="margin-bottom: 8px;">API &amp; SUBSCRIPTIONS</div>
+      <div id="feedsList" class="feeds-col"></div>
 
-        <div class="panel">
-          <div class="panel-header">
-            <span class="mono-label">CALENDAR &amp; RSS SUBSCRIPTIONS</span>
-            <span class="mono-muted">AUTO-UPDATED EVERY TUESDAY</span>
-          </div>
-          <div id="feedLinksList" class="endpoint-list"></div>
-          <div class="divider"></div>
-          <div class="mono-label" style="margin-bottom: 8px;">GMAIL REPLY COMMANDS</div>
-          <p class="hint">Reply directly to any Tuesday digest email with one command per line — the next run automatically updates your repo and taste weights:</p>
-          <pre class="code-block">promote Martha Wells
+      <div class="drawer-divider"></div>
+      <div class="eyebrow" style="margin-bottom: 6px;">GMAIL REPLY COMMANDS</div>
+      <p class="drawer-note">Reply to any Tuesday digest with:</p>
+      <pre class="cmd-sample">promote Martha Wells
 watch Suzanne Palmer
 add Ted Chiang
 mute Some Author</pre>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- GitHub Sync Settings Modal -->
-  <div id="syncModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
-    <div class="modal-card">
-      <div class="panel-header">
-        <span id="syncModalTitle" class="mono-label">GITHUB DIRECT-COMMIT CONFIGURATION</span>
-        <button id="closeSyncModal" class="btn-icon" aria-label="Close">&times;</button>
-      </div>
-      <p class="hint">
-        Connect a fine-grained GitHub Personal Access Token (scoped <strong>only</strong> to Contents: Read &amp; Write on <code>drphagefordays/book-tracker</code>) so your Calibration Deck choices sync straight to the repo for Tuesday's Antigravity run. Stored strictly in this browser's <code>localStorage</code>.
-      </p>
-      <div class="form-stack">
-        <label>
-          <span class="mono-label">GITHUB REPOSITORY (OWNER/REPO)</span>
-          <input id="ghRepoInput" type="text" class="input" placeholder="drphagefordays/book-tracker" />
-        </label>
-        <label>
-          <span class="mono-label">BRANCH</span>
-          <input id="ghBranchInput" type="text" class="input" value="main" />
-        </label>
-        <label>
-          <span class="mono-label">FINE-GRAINED GITHUB PAT (CONTENTS: READ &amp; WRITE)</span>
-          <input id="ghTokenInput" type="password" class="input" placeholder="github_pat_..." />
-        </label>
-      </div>
-      <div class="modal-footer">
-        <button id="clearGhSettings" class="btn btn-ghost">Clear Saved Token</button>
-        <button id="saveGhSettings" class="btn btn-amber">Save Settings</button>
-      </div>
     </div>
-  </div>
+  </aside>
 
   <div id="toast" class="toast hidden"></div>
 
