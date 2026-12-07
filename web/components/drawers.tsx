@@ -22,8 +22,9 @@ import {
   SliderThumb,
   SliderTrack,
 } from "@ui-sdk/react/slider"
-import { CopyIcon, ExternalLinkIcon, PlusIcon } from "lucide-react"
-import type { Author, AuthorTier, TasteData } from "@/lib/types"
+import { CopyIcon, ExternalLinkIcon, PlusIcon, StarIcon } from "lucide-react"
+import { Rating, RatingItem } from "@ui-sdk/react/rating"
+import type { Author, AuthorTier, ReadingStatus, TasteData } from "@/lib/types"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { TasteRadar } from "./taste-radar"
 
@@ -474,6 +475,245 @@ mute Some Author`}
             </pre>
           </div>
         </div>
+      </DrawerContent>
+    </Drawer>
+  )
+}
+
+export interface LogBookInput {
+  title: string
+  author: string
+  reading_status: ReadingStatus
+  rating: number
+  tags: string[]
+  user_note: string
+}
+
+interface LogBookDrawerProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  authors: Author[]
+  taste: TasteData
+  onLogBook: (input: LogBookInput) => void
+}
+
+export function LogBookDrawer({
+  open,
+  onOpenChange,
+  authors,
+  taste,
+  onLogBook,
+}: LogBookDrawerProps) {
+  const [title, setTitle] = React.useState("")
+  const [author, setAuthor] = React.useState("")
+  const [status, setStatus] = React.useState<ReadingStatus>("read")
+  const [rating, setRating] = React.useState<number>(4.5)
+  const [selectedTags, setSelectedTags] = React.useState<string[]>([
+    "hard-sf",
+    "space-opera",
+  ])
+  const [note, setNote] = React.useState("")
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag)
+        ? prev.filter((t) => t !== tag)
+        : prev.length < 4
+          ? [...prev, tag]
+          : prev
+    )
+  }
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!title.trim() || !author.trim()) return
+    onLogBook({
+      title: title.trim(),
+      author: author.trim(),
+      reading_status: status,
+      rating,
+      tags: selectedTags,
+      user_note: note.trim(),
+    })
+    setTitle("")
+    setAuthor("")
+    setNote("")
+    setRating(4.5)
+    onOpenChange(false)
+  }
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange} side="right">
+      <DrawerBackdrop className="bg-black/30" />
+      <DrawerContent className="flex h-full w-full max-w-md flex-col gap-4 border-l border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <DrawerTitle className="text-lg font-semibold">
+              Catalog a Book
+            </DrawerTitle>
+            <DrawerDescription className="text-xs text-neutral-500">
+              Log a book you&apos;ve read or are reading. Your star rating feeds
+              directly into your Taste Radar.
+            </DrawerDescription>
+          </div>
+          <DrawerClose data-variant="ghost" className="h-8 px-2 text-xs">
+            Cancel
+          </DrawerClose>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="min-h-0 flex-1 space-y-4 overflow-y-auto pr-1"
+        >
+          <label className="block space-y-1 text-xs">
+            <span className="font-mono text-[10px] uppercase text-neutral-500">
+              Book Title
+            </span>
+            <input
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Children of Time, House of Suns"
+              className="h-9 w-full rounded-md border border-neutral-200 bg-transparent px-3 text-sm outline-none focus:border-neutral-500 dark:border-neutral-800"
+            />
+          </label>
+
+          <label className="block space-y-1 text-xs">
+            <span className="font-mono text-[10px] uppercase text-neutral-500">
+              Author
+            </span>
+            <input
+              type="text"
+              required
+              list="known-authors-datalist"
+              value={author}
+              onChange={(e) => setAuthor(e.target.value)}
+              placeholder="e.g. Adrian Tchaikovsky"
+              className="h-9 w-full rounded-md border border-neutral-200 bg-transparent px-3 text-sm outline-none focus:border-neutral-500 dark:border-neutral-800"
+            />
+            <datalist id="known-authors-datalist">
+              {authors.map((a) => (
+                <option key={a.id} value={a.name} />
+              ))}
+            </datalist>
+          </label>
+
+          <div className="space-y-1.5">
+            <span className="font-mono text-[10px] uppercase text-neutral-500">
+              Shelf Status
+            </span>
+            <div>
+              <SegmentedControl
+                aria-label="Shelf status"
+                value={status}
+                onValueChange={(v) => {
+                  if (v) setStatus(v as ReadingStatus)
+                }}
+              >
+                <SegmentedControlIndicator />
+                <SegmentedControlItem value="read">Read</SegmentedControlItem>
+                <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
+                <SegmentedControlItem value="want">Want to Read</SegmentedControlItem>
+              </SegmentedControl>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-mono text-[10px] uppercase text-neutral-500">
+                Star Rating
+              </span>
+              <span className="font-mono font-semibold text-amber-600 dark:text-amber-400">
+                {rating.toFixed(1)} / 5.0 ★
+              </span>
+            </div>
+            <Rating
+              aria-label="Book rating"
+              step={0.5}
+              value={rating}
+              onValueChange={(val) => {
+                if (typeof val === "number") setRating(val)
+              }}
+              className="flex items-center gap-1"
+            >
+              <RatingItem>
+                {({ fill }) => (
+                  <StarIcon
+                    aria-hidden="true"
+                    className={`size-5 transition-transform hover:scale-110 ${
+                      fill > 0
+                        ? "text-amber-500"
+                        : "text-neutral-300 dark:text-neutral-700"
+                    }`}
+                    fill={fill >= 0.5 ? "currentColor" : "none"}
+                  />
+                )}
+              </RatingItem>
+            </Rating>
+          </div>
+
+          <div className="space-y-1.5">
+            <span className="font-mono text-[10px] uppercase text-neutral-500">
+              Subgenres (pick up to 4 — tunes Taste Radar)
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {Object.entries(taste.tag_weights).map(([key, item]) => {
+                const st = getSubgenreStyle(key)
+                const active = selectedTags.includes(key)
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => toggleTag(key)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                      active
+                        ? "font-medium"
+                        : "border-neutral-200 text-neutral-500 hover:border-neutral-400 dark:border-neutral-800"
+                    }`}
+                    style={
+                      active
+                        ? {
+                            borderColor: st.border,
+                            backgroundColor: st.softBg,
+                            color: st.hex,
+                          }
+                        : undefined
+                    }
+                  >
+                    <span
+                      className="size-1.5 rounded-full"
+                      style={{ backgroundColor: st.hex }}
+                    />
+                    {item.label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <label className="block space-y-1 text-xs">
+            <span className="font-mono text-[10px] uppercase text-neutral-500">
+              Short Note (optional)
+            </span>
+            <textarea
+              rows={2}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="What stood out about it?"
+              className="w-full rounded-md border border-neutral-200 bg-transparent p-2.5 text-sm outline-none focus:border-neutral-500 dark:border-neutral-800"
+            />
+          </label>
+
+          <Button
+            type="submit"
+            data-variant="solid"
+            className="h-9 w-full justify-center text-xs"
+          >
+            <PlusIcon className="size-3.5" />
+            Save to Reading List
+          </Button>
+        </form>
       </DrawerContent>
     </Drawer>
   )

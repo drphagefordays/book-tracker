@@ -8,9 +8,15 @@ import {
   MeterTrack,
   MeterValue,
 } from "@ui-sdk/react/meter"
+import { Rating, RatingItem } from "@ui-sdk/react/rating"
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control"
 import { Toggle } from "@ui-sdk/react/toggle"
-import { ArrowUpRightIcon, BellIcon, StarIcon, XIcon } from "lucide-react"
-import type { ScoredBook } from "@/lib/types"
+import { ArrowUpRightIcon, BellIcon, BookCheckIcon, StarIcon, XIcon } from "lucide-react"
+import type { ReadingStatus, ScoredBook } from "@/lib/types"
 import { formatRelativeDate } from "@/lib/scoring"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 import { BookCover } from "./book-cover"
@@ -20,6 +26,8 @@ interface BookDossierProps {
   emailThreshold: number
   onBoost: (bookId: string) => void
   onDismiss: (bookId: string) => void
+  onSetReadingStatus: (bookId: string, status: ReadingStatus) => void
+  onRateBook: (bookId: string, rating: number) => void
 }
 
 export function BookDossier({
@@ -27,6 +35,8 @@ export function BookDossier({
   emailThreshold,
   onBoost,
   onDismiss,
+  onSetReadingStatus,
+  onRateBook,
 }: BookDossierProps) {
   if (!book) {
     return (
@@ -135,6 +145,65 @@ export function BookDossier({
             </div>
           </div>
         </div>
+
+        {/* Reading List Status & 5-Star Rating Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50/70 px-3.5 py-2.5 dark:border-neutral-800 dark:bg-neutral-900/40">
+          <div className="flex items-center gap-2.5">
+            <BookCheckIcon className="size-4 text-neutral-500" />
+            <SegmentedControl
+              aria-label="Reading status"
+              value={book.reading_status ?? "want"}
+              onValueChange={(v) => {
+                if (v) onSetReadingStatus(book.id, v as ReadingStatus)
+              }}
+            >
+              <SegmentedControlIndicator />
+              <SegmentedControlItem value="want">Want to Read</SegmentedControlItem>
+              <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
+              <SegmentedControlItem value="read">Read</SegmentedControlItem>
+            </SegmentedControl>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-[11px] text-neutral-500">
+              {book.rating ? `${book.rating.toFixed(1)} ★` : "Rate"}
+            </span>
+            <Rating
+              aria-label={`Rate ${book.title}`}
+              step={0.5}
+              value={book.rating ?? 0}
+              onValueChange={(val) => {
+                if (typeof val === "number" && val > 0) {
+                  onRateBook(book.id, val)
+                }
+              }}
+              className="flex items-center gap-0.5 text-amber-500"
+            >
+              <RatingItem>
+                {({ fill }) => (
+                  <StarIcon
+                    aria-hidden="true"
+                    className={`size-4 transition-transform hover:scale-110 ${
+                      fill > 0
+                        ? "text-amber-500"
+                        : "text-neutral-300 dark:text-neutral-700"
+                    }`}
+                    fill={fill >= 0.5 ? "currentColor" : "none"}
+                  />
+                )}
+              </RatingItem>
+            </Rating>
+          </div>
+        </div>
+
+        {book.user_note && (
+          <div className="rounded-lg border border-neutral-200/80 bg-neutral-50/50 px-3.5 py-2.5 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/30 dark:text-neutral-400">
+            <span className="font-mono text-[10px] uppercase text-neutral-400">
+              Your Note:{" "}
+            </span>
+            {book.user_note}
+          </div>
+        )}
 
         <div className="grid grid-cols-2 gap-3 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3.5 text-xs dark:border-neutral-800 dark:bg-neutral-900/40 sm:grid-cols-4">
           <div>

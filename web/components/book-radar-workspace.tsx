@@ -31,6 +31,7 @@ import {
   createToaster,
 } from "@ui-sdk/react/toast"
 import {
+  BookPlusIcon,
   CloudUploadIcon,
   SearchIcon,
   SlidersHorizontalIcon,
@@ -41,6 +42,7 @@ import type {
   AuthorsData,
   AuthorTier,
   BooksData,
+  ReadingStatus,
   RunsData,
   ScoredBook,
   TasteData,
@@ -54,7 +56,13 @@ import {
 import { BookDossier } from "./book-dossier"
 import { CalibrationDeck, TASTE_MATCHUPS, type TasteMatchup } from "./calibration-deck"
 import { CommandPalette } from "./command-palette"
-import { AuthorsDrawer, SyncDrawer, TasteDrawer } from "./drawers"
+import {
+  AuthorsDrawer,
+  LogBookDrawer,
+  SyncDrawer,
+  TasteDrawer,
+  type LogBookInput,
+} from "./drawers"
 import { ReleaseHorizon } from "./release-horizon"
 import { TasteRadar } from "./taste-radar"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
@@ -99,6 +107,7 @@ export function BookRadarWorkspace({
   const [authorsOpen, setAuthorsOpen] = React.useState(false)
   const [tasteOpen, setTasteOpen] = React.useState(false)
   const [syncOpen, setSyncOpen] = React.useState(false)
+  const [logBookOpen, setLogBookOpen] = React.useState(false)
 
   const [ghRepo, setGhRepo] = React.useState("drphagefordays/book-tracker")
   const [ghBranch, setGhBranch] = React.useState("main")
@@ -161,9 +170,17 @@ export function BookRadarWorkspace({
   const visibleBooks = React.useMemo(() => {
     const q = query.trim().toLowerCase()
     const list = allScoredBooks.filter((b) => {
-      if (tierFilter === "triggers" && !b.triggers_email) return false
-      if (tierFilter !== "all" && tierFilter !== "triggers" && b.tier !== tierFilter)
-        return false
+      if (tierFilter === "upcoming") {
+        if (b.reading_status === "read" || b.is_cataloged) return false
+      } else if (tierFilter === "reading") {
+        if (b.reading_status !== "reading") return false
+      } else if (tierFilter === "read") {
+        if (b.reading_status !== "read") return false
+      } else if (tierFilter === "triggers") {
+        if (!b.triggers_email) return false
+      } else if (tierFilter === "core" || tierFilter === "watchlist") {
+        if (b.tier !== tierFilter) return false
+      }
       if (!q) return true
       return (
         b.title.toLowerCase().includes(q) ||
@@ -175,7 +192,7 @@ export function BookRadarWorkspace({
 
     return [...list].sort((a, b) =>
       sortBy === "score"
-        ? b.match_score - a.match_score
+        ? (b.rating ?? 0) * 20 + b.match_score - ((a.rating ?? 0) * 20 + a.match_score)
         : (a.release_date || "9999").localeCompare(b.release_date || "9999") ||
           b.match_score - a.match_score
     )
@@ -378,6 +395,144 @@ export function BookRadarWorkspace({
     setCalIndex((i) => i + 1)
   }
 
+  const handleSetReadingStatus = (bookId: string, status: ReadingStatus) => {
+    const target = booksData.books.find((b) => b.id === bookId)
+    if (!target) return
+    const nextBooks: BooksData = {
+      ...booksData,
+      books: booksData.books.map((b) =>
+        b.id === bookId
+          ? {
+              ...b,
+              reading_status: status,
+              read_date:
+                status === "read"
+                  ? b.read_date ?? new Date().toISOString().slice(0, 10)
+                  : b.read_date,
+            }
+          : b
+      ),
+    }
+    setBooksData(nextBooks)
+    persistLocal(authorsData, tasteData, nextBooks)
+    const label =
+      status === "read" ? "Read" : status === "reading" ? "Reading" : "Want to Read"
+    toaster(`Marked "${target.title}" as ${label}`)
+  }
+
+  const handleRateBook = (bookId: string, rating: number) => {
+    const target = booksData.books.find((b) => b.id === bookId)
+    if (!target) return
+    const scored = scoreBook(target, authorsData.authors, tasteData, todayIso)
+    const nextBooks: BooksData = {
+      ...booksData,
+      books: booksData.books.map((b) =>
+        b.id === bookId
+          ? {
+              ...b,
+              rating,
+              reading_status: b.reading_status ?? "read",
+              read_date: b.read_date ?? new Date().toISOString().slice(0, 10),
+            }
+          : b
+      ),
+    }
+    const delta = rating >= 4 ? 0.06 : rating <= 2 ? -0.04 : 0
+    let nextTaste = tasteData
+    if (delta !== 0) {
+      nextTaste = nudgeTaste(
+        tasteData,
+        scored.matched_tags,
+        delta,
+        "rate",
+        target.title,
+        `Rated "${target.title}" ${rating.toFixed(1)}★`
+      ).nextTaste
+    }
+    setBooksData(nextBooks)
+    setTasteData(nextTaste)
+    persistLocal(authorsData, nextTaste, nextBooks)
+    toaster(`Rated "${target.title}" ${rating.toFixed(1)} ★`, {
+      description:
+        delta > 0
+          ? "Boosted matching subgenres in Taste Radar"
+          : delta < 0
+            ? "Softened matching subgenres in Taste Radar"
+            : undefined,
+    })
+  }
+
+  const handleLogBook = (input: LogBookInput) => {
+    const id = `${slugify(input.author)}-${slugify(input.title)}`
+    const today = new Date().toISOString().slice(0, 10)
+    const existing = booksData.books.find((b) => b.id === id)
+    const nextBooks: BooksData = existing
+      ? {
+          ...booksData,
+          books: booksData.books.map((b) =>
+            b.id === id
+              ? {
+                  ...b,
+                  reading_status: input.reading_status,
+                  rating: input.rating,
+                  tags: input.tags.length ? input.tags : b.tags,
+                  user_note: input.user_note || b.user_note,
+                  read_date: input.reading_status === "read" ? today : b.read_date,
+                }
+              : b
+          ),
+        }
+      : {
+          ...booksData,
+          books: [
+            {
+              id,
+              title: input.title,
+              author: input.author,
+              author_id: slugify(input.author),
+              release_date: today,
+              status:
+                input.reading_status === "read"
+                  ? "Read"
+                  : input.reading_status === "reading"
+                    ? "Currently Reading"
+                    : "Reading List",
+              tags: input.tags,
+              synopsis: input.user_note || "Logged in your personal reading list.",
+              user_note: input.user_note || undefined,
+              reading_status: input.reading_status,
+              rating: input.rating,
+              read_date: input.reading_status === "read" ? today : undefined,
+              is_cataloged: true,
+              source_name: "Personal Library",
+            },
+            ...booksData.books,
+          ],
+        }
+
+    const delta = input.rating >= 4 ? 0.08 : input.rating <= 2 ? -0.05 : 0
+    let nextTaste = tasteData
+    if (delta !== 0 && input.tags.length > 0) {
+      nextTaste = nudgeTaste(
+        tasteData,
+        input.tags,
+        delta,
+        "catalog",
+        input.title,
+        `Logged "${input.title}" (${input.rating.toFixed(1)}★)`
+      ).nextTaste
+    }
+
+    setBooksData(nextBooks)
+    setTasteData(nextTaste)
+    setSelectedBookId(id)
+    if (input.reading_status === "read") setTierFilter("read")
+    else if (input.reading_status === "reading") setTierFilter("reading")
+    else setTierFilter("all")
+    persistLocal(authorsData, nextTaste, nextBooks)
+    toaster(`Cataloged "${input.title}" (${input.rating.toFixed(1)} ★)`)
+  }
+
   const handleAddAuthor = (name: string, tier: AuthorTier) => {
     const id = slugify(name)
     if (authorsData.authors.some((a) => a.id === id)) {
@@ -505,6 +660,15 @@ export function BookRadarWorkspace({
           </Button>
 
           <Button
+            data-variant="outline"
+            className="h-8 gap-1.5 px-2.5 text-xs"
+            onClick={() => setLogBookOpen(true)}
+          >
+            <BookPlusIcon className="size-3.5" />
+            <span className="hidden sm:inline">Log Book</span>
+          </Button>
+
+          <Button
             data-variant="ghost"
             className="h-8 gap-1.5 px-2.5 text-xs"
             onClick={() => setAuthorsOpen(true)}
@@ -561,9 +725,9 @@ export function BookRadarWorkspace({
                 >
                   <SegmentedControlIndicator />
                   <SegmentedControlItem value="all">All</SegmentedControlItem>
-                  <SegmentedControlItem value="core">Core</SegmentedControlItem>
-                  <SegmentedControlItem value="watchlist">Watch</SegmentedControlItem>
-                  <SegmentedControlItem value="triggers">Email</SegmentedControlItem>
+                  <SegmentedControlItem value="upcoming">Upcoming</SegmentedControlItem>
+                  <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
+                  <SegmentedControlItem value="read">Read</SegmentedControlItem>
                 </SegmentedControl>
 
                 <Button
@@ -687,9 +851,19 @@ export function BookRadarWorkspace({
                                   : undefined
                               }
                             >
-                              {book.match_score}
+                              {book.rating ? `${book.rating.toFixed(1)}★` : book.match_score}
                             </span>
-                            {book.user_signal === "liked" && (
+                            {book.reading_status === "read" && (
+                              <span className="font-mono text-[9.5px] uppercase text-emerald-600 dark:text-emerald-400">
+                                Read
+                              </span>
+                            )}
+                            {book.reading_status === "reading" && (
+                              <span className="font-mono text-[9.5px] uppercase text-amber-600 dark:text-amber-400">
+                                Reading
+                              </span>
+                            )}
+                            {book.user_signal === "liked" && !book.reading_status && (
                               <StarIcon
                                 className="size-3 fill-current transition-transform duration-200 group-hover:scale-125"
                                 style={{ color: subStyle.hex }}
@@ -747,6 +921,8 @@ export function BookRadarWorkspace({
                 emailThreshold={tasteData.email_threshold}
                 onBoost={handleBoost}
                 onDismiss={handleDismiss}
+                onSetReadingStatus={handleSetReadingStatus}
+                onRateBook={handleRateBook}
               />
 
               {/* Live Taste Silhouette Card */}
@@ -808,6 +984,14 @@ export function BookRadarWorkspace({
       />
 
       {/* Draggable Drawers */}
+      <LogBookDrawer
+        open={logBookOpen}
+        onOpenChange={setLogBookOpen}
+        authors={authorsData.authors}
+        taste={tasteData}
+        onLogBook={handleLogBook}
+      />
+
       <AuthorsDrawer
         open={authorsOpen}
         onOpenChange={setAuthorsOpen}

@@ -1,6 +1,7 @@
 export type AuthorTier = "core" | "watchlist" | "muted"
 export type BookTier = AuthorTier | "discovered"
 export type UserSignal = "liked" | "seen" | "dismissed" | null | undefined
+export type ReadingStatus = "want" | "reading" | "read"
 
 export interface Author {
   id: string
@@ -61,6 +62,11 @@ export interface BookRecord {
   last_reported?: string
   tier?: BookTier
   user_signal?: UserSignal
+  reading_status?: ReadingStatus
+  rating?: number
+  read_date?: string
+  user_note?: string
+  is_cataloged?: boolean
 }
 
 export interface BooksData {
