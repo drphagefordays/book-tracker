@@ -1,0 +1,771 @@
+"use client"
+
+import * as React from "react"
+import { Button } from "@ui-sdk/react/button"
+import {
+  Resizable,
+  ResizableHandle,
+  ResizablePanel,
+} from "@ui-sdk/react/resizable"
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control"
+import { useShortcut, useShortcutHint } from "@ui-sdk/react/shortcuts"
+import {
+  Timeline,
+  TimelineConnector,
+  TimelineDescription,
+  TimelineItem,
+  TimelineMarker,
+  TimelineTime,
+  TimelineTitle,
+} from "@ui-sdk/react/timeline"
+import {
+  Toast,
+  ToastAction,
+  ToastDescription,
+  ToastRegion,
+  ToastTitle,
+  createToaster,
+} from "@ui-sdk/react/toast"
+import {
+  CloudUploadIcon,
+  SearchIcon,
+  SlidersHorizontalIcon,
+  StarIcon,
+  UsersIcon,
+} from "lucide-react"
+import type {
+  AuthorsData,
+  AuthorTier,
+  BooksData,
+  RunsData,
+  ScoredBook,
+  TasteData,
+} from "@/lib/types"
+import {
+  computeDiscoveryFocus,
+  formatRelativeDate,
+  scoreBook,
+  slugify,
+} from "@/lib/scoring"
+import { BookDossier } from "./book-dossier"
+import { CalibrationDeck, TASTE_MATCHUPS, type TasteMatchup } from "./calibration-deck"
+import { CommandPalette } from "./command-palette"
+import { AuthorsDrawer, SyncDrawer, TasteDrawer } from "./drawers"
+
+const LOCAL_STATE_KEY = "perihelion_local_state_v1"
+
+interface BookRadarWorkspaceProps {
+  initialAuthors: AuthorsData
+  initialTaste: TasteData
+  initialBooks: BooksData
+  initialRuns: RunsData
+}
+
+export function BookRadarWorkspace({
+  initialAuthors,
+  initialTaste,
+  initialBooks,
+  initialRuns,
+}: BookRadarWorkspaceProps) {
+  const [toaster] = React.useState(() => createToaster())
+  React.useEffect(() => () => toaster.dismiss(), [toaster])
+
+  const [authorsData, setAuthorsData] = React.useState<AuthorsData>(initialAuthors)
+  const [tasteData, setTasteData] = React.useState<TasteData>(initialTaste)
+  const [booksData, setBooksData] = React.useState<BooksData>(initialBooks)
+  const [dirty, setDirty] = React.useState(false)
+
+  const [tierFilter, setTierFilter] = React.useState<string>("all")
+  const [sortBy, setSortBy] = React.useState<"date" | "score">("date")
+  const [query, setQuery] = React.useState("")
+  const [selectedBookId, setSelectedBookId] = React.useState<string | null>(
+    initialBooks.books[0]?.id ?? null
+  )
+
+  const [calOpen, setCalOpen] = React.useState(true)
+  const [calMode, setCalMode] = React.useState<"triage" | "matchup">("triage")
+  const [calIndex, setCalIndex] = React.useState(0)
+  const [calDeltas, setCalDeltas] = React.useState<Record<string, number>>({})
+  const [calRoundSeed, setCalRoundSeed] = React.useState(0)
+
+  const [commandOpen, setCommandOpen] = React.useState(false)
+  const [authorsOpen, setAuthorsOpen] = React.useState(false)
+  const [tasteOpen, setTasteOpen] = React.useState(false)
+  const [syncOpen, setSyncOpen] = React.useState(false)
+
+  const [ghRepo, setGhRepo] = React.useState("drphagefordays/book-tracker")
+  const [ghBranch, setGhBranch] = React.useState("main")
+  const [ghToken, setGhToken] = React.useState("")
+  const [todayIso, setTodayIso] = React.useState<string | null>(null)
+
+  // Restore browser localStorage calibration & GitHub settings after mount
+  React.useEffect(() => {
+    setTodayIso(new Date().toISOString().slice(0, 10))
+    try {
+      setGhRepo(localStorage.getItem("perihelion_gh_repo") || "drphagefordays/book-tracker")
+      setGhBranch(localStorage.getItem("perihelion_gh_branch") || "main")
+      setGhToken(localStorage.getItem("perihelion_gh_token") || "")
+
+      const saved = JSON.parse(localStorage.getItem(LOCAL_STATE_KEY) || "null")
+      if (saved?.authorsData && saved?.tasteData && saved?.booksData) {
+        setAuthorsData(saved.authorsData)
+        setTasteData(saved.tasteData)
+        const savedIds = new Set(
+          (saved.booksData.books ?? []).map((b: { id: string }) => b.id)
+        )
+        const mergedBooks = [...(saved.booksData.books ?? [])]
+        for (const rb of initialBooks.books) {
+          if (!savedIds.has(rb.id)) mergedBooks.push(rb)
+        }
+        setBooksData({ ...saved.booksData, books: mergedBooks })
+        setDirty(true)
+      }
+    } catch {
+      // Ignore malformed storage
+    }
+  }, [initialBooks.books])
+
+  const persistLocal = React.useCallback(
+    (nextAuthors: AuthorsData, nextTaste: TasteData, nextBooks: BooksData) => {
+      try {
+        localStorage.setItem(
+          LOCAL_STATE_KEY,
+          JSON.stringify({
+            saved_at: new Date().toISOString(),
+            authorsData: nextAuthors,
+            tasteData: nextTaste,
+            booksData: nextBooks,
+          })
+        )
+      } catch {
+        // Ignore quota errors
+      }
+      setDirty(true)
+    },
+    []
+  )
+
+  const allScoredBooks = React.useMemo<ScoredBook[]>(() => {
+    return booksData.books
+      .map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso))
+      .filter((b) => b.tier !== "muted" && b.user_signal !== "dismissed")
+  }, [booksData.books, authorsData.authors, tasteData, todayIso])
+
+  const visibleBooks = React.useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const list = allScoredBooks.filter((b) => {
+      if (tierFilter === "triggers" && !b.triggers_email) return false
+      if (tierFilter !== "all" && tierFilter !== "triggers" && b.tier !== tierFilter)
+        return false
+      if (!q) return true
+      return (
+        b.title.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        (b.synopsis ?? "").toLowerCase().includes(q) ||
+        b.matched_tags.some((t) => t.includes(q))
+      )
+    })
+
+    return [...list].sort((a, b) =>
+      sortBy === "score"
+        ? b.match_score - a.match_score
+        : (a.release_date || "9999").localeCompare(b.release_date || "9999") ||
+          b.match_score - a.match_score
+    )
+  }, [allScoredBooks, tierFilter, query, sortBy])
+
+  const selectedBook = React.useMemo(() => {
+    return (
+      visibleBooks.find((b) => b.id === selectedBookId) ??
+      visibleBooks[0] ??
+      null
+    )
+  }, [visibleBooks, selectedBookId])
+
+  const triageQueue = React.useMemo(() => {
+    void calRoundSeed
+    const unrated = allScoredBooks
+      .filter((b) => !b.user_signal)
+      .sort((a, b) => b.match_score - a.match_score)
+    return unrated.slice(0, 3)
+  }, [allScoredBooks, calRoundSeed])
+
+  const matchupQueue = React.useMemo(() => {
+    const offset = calRoundSeed % TASTE_MATCHUPS.length
+    return [
+      TASTE_MATCHUPS[offset % TASTE_MATCHUPS.length],
+      TASTE_MATCHUPS[(offset + 1) % TASTE_MATCHUPS.length],
+      TASTE_MATCHUPS[(offset + 2) % TASTE_MATCHUPS.length],
+    ]
+  }, [calRoundSeed])
+
+  useShortcut("mod+k", () => setCommandOpen((o) => !o), {
+    description: "Open Command Palette",
+  })
+  const cmdHint = useShortcutHint("mod+k")
+
+  const nudgeTaste = (
+    baseTaste: TasteData,
+    tags: string[],
+    delta: number,
+    action: string,
+    target: string,
+    note: string
+  ): { nextTaste: TasteData; applied: Record<string, number> } => {
+    const nextWeights = { ...baseTaste.tag_weights }
+    const applied: Record<string, number> = {}
+    for (const tag of tags.slice(0, 3)) {
+      if (nextWeights[tag]) {
+        const prev = Number(nextWeights[tag].weight)
+        const next = Math.round(Math.max(0.2, Math.min(2.0, prev + delta)) * 100) / 100
+        if (next !== prev) {
+          nextWeights[tag] = { ...nextWeights[tag], weight: next }
+          applied[tag] = Math.round((next - prev) * 100) / 100
+        }
+      }
+    }
+    const nextTaste: TasteData = {
+      ...baseTaste,
+      tag_weights: nextWeights,
+      feedback_history: [
+        {
+          date: new Date().toISOString().slice(0, 10),
+          action,
+          target,
+          note,
+        },
+        ...baseTaste.feedback_history,
+      ],
+    }
+    nextTaste.discovery_focus = computeDiscoveryFocus(nextTaste)
+    return { nextTaste, applied }
+  }
+
+  const handleBoost = (bookId: string) => {
+    const target = booksData.books.find((b) => b.id === bookId)
+    if (!target) return
+    const scored = scoreBook(target, authorsData.authors, tasteData)
+    const turningOn = target.user_signal !== "liked"
+    const nextBooks: BooksData = {
+      ...booksData,
+      books: booksData.books.map((b) =>
+        b.id === bookId ? { ...b, user_signal: turningOn ? "liked" : null } : b
+      ),
+    }
+    const { nextTaste } = nudgeTaste(
+      tasteData,
+      scored.matched_tags,
+      turningOn ? 0.04 : -0.04,
+      "boost",
+      target.title,
+      turningOn ? `Boosted "${target.title}" (+8 match)` : `Unboosted "${target.title}"`
+    )
+    setBooksData(nextBooks)
+    setTasteData(nextTaste)
+    persistLocal(authorsData, nextTaste, nextBooks)
+    toaster(turningOn ? `Boosted "${target.title}"` : `Removed boost`, {
+      description: turningOn ? "+8 match score & nudged matching subgenres" : undefined,
+    })
+  }
+
+  const handleDismiss = (bookId: string) => {
+    const target = booksData.books.find((b) => b.id === bookId)
+    if (!target) return
+    const prevSignal = target.user_signal ?? null
+    const scored = scoreBook(target, authorsData.authors, tasteData)
+    const nextBooks: BooksData = {
+      ...booksData,
+      books: booksData.books.map((b) =>
+        b.id === bookId ? { ...b, user_signal: "dismissed" } : b
+      ),
+    }
+    const { nextTaste } = nudgeTaste(
+      tasteData,
+      scored.matched_tags,
+      -0.03,
+      "dismiss",
+      target.title,
+      `Dismissed "${target.title}"`
+    )
+    setBooksData(nextBooks)
+    setTasteData(nextTaste)
+    persistLocal(authorsData, nextTaste, nextBooks)
+    toaster(`Dismissed "${target.title}"`, {
+      action: {
+        label: "Undo",
+        onAction: () => {
+          setBooksData((cur) => ({
+            ...cur,
+            books: cur.books.map((b) =>
+              b.id === bookId ? { ...b, user_signal: prevSignal } : b
+            ),
+          }))
+        },
+      },
+    })
+  }
+
+  const handleCalTriage = (book: ScoredBook, choice: "pass" | "radar" | "must") => {
+    const signal = choice === "must" ? "liked" : choice === "pass" ? "dismissed" : "seen"
+    const nextBooks: BooksData = {
+      ...booksData,
+      books: booksData.books.map((b) =>
+        b.id === book.id ? { ...b, user_signal: signal } : b
+      ),
+    }
+    const delta = choice === "must" ? 0.06 : choice === "pass" ? -0.04 : 0
+    let nextTaste = tasteData
+    if (delta !== 0) {
+      const res = nudgeTaste(
+        tasteData,
+        book.matched_tags,
+        delta,
+        `calibrate-${choice}`,
+        book.title,
+        `Calibration (${choice}): "${book.title}"`
+      )
+      nextTaste = res.nextTaste
+      setCalDeltas((prev) => {
+        const merged = { ...prev }
+        for (const [k, v] of Object.entries(res.applied)) {
+          merged[k] = Math.round(((merged[k] ?? 0) + v) * 100) / 100
+        }
+        return merged
+      })
+    }
+    setBooksData(nextBooks)
+    setTasteData(nextTaste)
+    persistLocal(authorsData, nextTaste, nextBooks)
+    setCalIndex((i) => i + 1)
+  }
+
+  const handleCalMatchup = (matchup: TasteMatchup, side: "a" | "b") => {
+    const winner = side === "a" ? matchup.a : matchup.b
+    const loser = side === "a" ? matchup.b : matchup.a
+    const res1 = nudgeTaste(
+      tasteData,
+      winner.tags,
+      0.07,
+      "matchup",
+      winner.title,
+      `Preferred ${winner.title} over ${loser.title}`
+    )
+    const loserOnly = loser.tags.filter((t) => !winner.tags.includes(t))
+    const res2 = nudgeTaste(
+      res1.nextTaste,
+      loserOnly,
+      -0.03,
+      "matchup-soften",
+      loser.title,
+      `Softened ${loser.title}`
+    )
+    setTasteData(res2.nextTaste)
+    persistLocal(authorsData, res2.nextTaste, booksData)
+    setCalDeltas((prev) => {
+      const merged = { ...prev }
+      for (const [k, v] of [...Object.entries(res1.applied), ...Object.entries(res2.applied)]) {
+        merged[k] = Math.round(((merged[k] ?? 0) + v) * 100) / 100
+      }
+      return merged
+    })
+    setCalIndex((i) => i + 1)
+  }
+
+  const handleAddAuthor = (name: string, tier: AuthorTier) => {
+    const id = slugify(name)
+    if (authorsData.authors.some((a) => a.id === id)) {
+      toaster(`${name} is already in your roster`)
+      return
+    }
+    const nextAuthors: AuthorsData = {
+      ...authorsData,
+      authors: [
+        ...authorsData.authors,
+        {
+          id,
+          name,
+          tier,
+          affinity: tier === "core" ? 5 : 4,
+          tags: ["space-opera", "hard-sf"],
+          notable_works: [],
+          similar_to: [],
+        },
+      ],
+    }
+    setAuthorsData(nextAuthors)
+    persistLocal(nextAuthors, tasteData, booksData)
+    toaster(`Added ${name} to ${tier}`)
+  }
+
+  const handleMoveAuthor = (authorId: string, tier: AuthorTier) => {
+    const target = authorsData.authors.find((a) => a.id === authorId)
+    if (!target) return
+    const nextAuthors: AuthorsData = {
+      ...authorsData,
+      authors: authorsData.authors.map((a) =>
+        a.id === authorId
+          ? { ...a, tier, affinity: tier === "core" ? 5 : tier === "watchlist" ? 4 : 1 }
+          : a
+      ),
+    }
+    const delta = tier === "core" ? 0.08 : tier === "muted" ? -0.08 : 0.02
+    const { nextTaste } = nudgeTaste(
+      tasteData,
+      target.tags,
+      delta,
+      tier,
+      target.name,
+      `Moved ${target.name} to ${tier}`
+    )
+    setAuthorsData(nextAuthors)
+    setTasteData(nextTaste)
+    persistLocal(nextAuthors, nextTaste, booksData)
+    toaster(`Moved ${target.name} to ${tier}`)
+  }
+
+  const handleCommitGitHub = async () => {
+    if (!ghToken) {
+      setSyncOpen(true)
+      toaster("Add your GitHub PAT in Sync & Feeds first")
+      return
+    }
+    const now = new Date().toISOString()
+    const putFile = async (path: string, obj: unknown, message: string) => {
+      const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${path}`
+      const headers = {
+        Authorization: `Bearer ${ghToken}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json",
+      }
+      let sha: string | undefined
+      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghBranch)}`, { headers })
+      if (getRes.ok) sha = (await getRes.json()).sha
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2) + "\n")))
+      const putRes = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({ message, content: encoded, branch: ghBranch, sha }),
+      })
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}))
+        throw new Error(err.message || `HTTP ${putRes.status}`)
+      }
+    }
+
+    try {
+      toaster("Committing calibration to GitHub…")
+      await putFile("data/authors.json", { ...authorsData, updated_at: now }, "Perihelion: update authors")
+      await putFile("data/taste.json", { ...tasteData, updated_at: now }, "Perihelion: update taste & discovery focus")
+      await putFile("data/books.json", { ...booksData, updated_at: now }, "Perihelion: update book signals")
+      localStorage.removeItem(LOCAL_STATE_KEY)
+      setDirty(false)
+      toaster("Synced to GitHub", {
+        description: "Tuesday's Antigravity run will use your latest calibration.",
+      })
+    } catch (err) {
+      toaster("GitHub sync failed", {
+        description: err instanceof Error ? err.message : "Unknown error",
+      })
+    }
+  }
+
+  const latestRun = initialRuns.runs[initialRuns.runs.length - 1]
+  const activeAuthorCount = authorsData.authors.filter((a) => a.tier !== "muted").length
+
+  return (
+    <div className="flex h-dvh flex-col bg-background text-foreground">
+      {/* Minimal Vercel / Geist Header */}
+      <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800">
+        <div className="flex items-center gap-3">
+          <span className="text-sm font-semibold tracking-tight">Perihelion</span>
+          <span className="hidden font-mono text-[11px] text-neutral-500 sm:inline">
+            {allScoredBooks.length} upcoming · {latestRun ? `scan ${latestRun.date}` : "ready"}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <Button
+            data-variant="outline"
+            className="h-8 gap-2 px-2.5 text-xs text-neutral-500"
+            onClick={() => setCommandOpen(true)}
+            aria-keyshortcuts={cmdHint.ariaKeyshortcuts}
+          >
+            <SearchIcon className="size-3.5" />
+            <span className="hidden sm:inline">Search…</span>
+            <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[10px] text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+              {cmdHint.text}
+            </kbd>
+          </Button>
+
+          <Button
+            data-variant="ghost"
+            className="h-8 gap-1.5 px-2.5 text-xs"
+            onClick={() => setAuthorsOpen(true)}
+          >
+            <UsersIcon className="size-3.5" />
+            <span className="hidden sm:inline">Authors</span>
+            <span className="font-mono text-[11px] text-neutral-500">
+              {activeAuthorCount}
+            </span>
+          </Button>
+
+          <Button
+            data-variant="ghost"
+            className="h-8 gap-1.5 px-2.5 text-xs"
+            onClick={() => setTasteOpen(true)}
+          >
+            <SlidersHorizontalIcon className="size-3.5" />
+            <span className="hidden sm:inline">Taste</span>
+          </Button>
+
+          <Button
+            data-variant={dirty ? "solid" : "outline"}
+            className="h-8 gap-1.5 px-2.5 text-xs"
+            onClick={() => (dirty ? handleCommitGitHub() : setSyncOpen(true))}
+          >
+            <CloudUploadIcon className="size-3.5" />
+            <span>{dirty ? "Sync Changes" : "Feeds"}</span>
+          </Button>
+        </div>
+      </header>
+
+      {/* Resizable Split Workspace */}
+      <div className="min-h-0 flex-1">
+        <Resizable className="h-full">
+          {/* LEFT PANE: Filter + Dated Timeline */}
+          <ResizablePanel
+            defaultSize={38}
+            minSize={26}
+            className="flex h-full min-w-0 flex-col border-r border-neutral-200 dark:border-neutral-800"
+          >
+            <div className="space-y-2.5 border-b border-neutral-200 p-3 dark:border-neutral-800">
+              <div className="flex items-center justify-between gap-2">
+                <SegmentedControl
+                  aria-label="Filter releases"
+                  value={tierFilter}
+                  onValueChange={(v) => setTierFilter(v ?? "all")}
+                >
+                  <SegmentedControlIndicator />
+                  <SegmentedControlItem value="all">All</SegmentedControlItem>
+                  <SegmentedControlItem value="core">Core</SegmentedControlItem>
+                  <SegmentedControlItem value="watchlist">Watch</SegmentedControlItem>
+                  <SegmentedControlItem value="triggers">Email</SegmentedControlItem>
+                </SegmentedControl>
+
+                <Button
+                  data-variant="ghost"
+                  className="h-7 px-2 font-mono text-[11px] text-neutral-500"
+                  onClick={() => setSortBy((s) => (s === "date" ? "score" : "date"))}
+                >
+                  {sortBy === "date" ? "Date ↑" : "Score ↓"}
+                </Button>
+              </div>
+
+              <div className="relative">
+                <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-neutral-400" />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Filter timeline…"
+                  className="h-8 w-full rounded-md border border-neutral-200 bg-transparent pr-2.5 pl-8 text-xs outline-none focus:border-neutral-400 dark:border-neutral-800"
+                />
+              </div>
+            </div>
+
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              {visibleBooks.length === 0 ? (
+                <p className="py-10 text-center text-xs text-neutral-500">
+                  No upcoming releases match this filter.
+                </p>
+              ) : (
+                <Timeline aria-label="Upcoming book releases" className="space-y-1">
+                  {visibleBooks.map((book) => {
+                    const active = selectedBook?.id === book.id
+                    return (
+                      <TimelineItem
+                        key={book.id}
+                        onClick={() => setSelectedBookId(book.id)}
+                        className={`cursor-pointer rounded-lg border px-3 py-2.5 transition-colors ${
+                          active
+                            ? "border-neutral-300 bg-neutral-100/90 dark:border-neutral-700 dark:bg-neutral-900"
+                            : "border-transparent hover:bg-neutral-50 dark:hover:bg-neutral-900/50"
+                        }`}
+                      >
+                        <TimelineMarker />
+                        <TimelineConnector />
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <TimelineTitle className="truncate text-sm font-medium">
+                              {book.title}
+                            </TimelineTitle>
+                            <TimelineDescription className="truncate text-xs text-neutral-500">
+                              {book.author}
+                            </TimelineDescription>
+                            <TimelineTime
+                              dateTime={book.release_date}
+                              className="mt-1 block font-mono text-[11px] text-neutral-400"
+                            >
+                              {formatRelativeDate(
+                                book.days_until_release,
+                                book.release_date
+                              )}
+                            </TimelineTime>
+                          </div>
+                          <div className="flex shrink-0 flex-col items-end gap-1">
+                            <span className="rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-mono text-[11px] font-medium dark:border-neutral-700 dark:bg-neutral-950">
+                              {book.match_score}
+                            </span>
+                            {book.user_signal === "liked" && (
+                              <StarIcon className="size-3 fill-current text-neutral-700 dark:text-neutral-300" />
+                            )}
+                          </div>
+                        </div>
+                      </TimelineItem>
+                    )
+                  })}
+                </Timeline>
+              )}
+            </div>
+          </ResizablePanel>
+
+          <ResizableHandle aria-label="Resize release timeline" />
+
+          {/* RIGHT PANE: Collapsible Calibration + Live Book Dossier */}
+          <ResizablePanel
+            defaultSize={62}
+            minSize={40}
+            className="h-full min-w-0 overflow-y-auto"
+          >
+            <div className="mx-auto flex max-w-2xl flex-col gap-5 p-6">
+              <CalibrationDeck
+                open={calOpen}
+                onOpenChange={setCalOpen}
+                mode={
+                  calMode === "triage" && triageQueue.length === 0
+                    ? "matchup"
+                    : calMode
+                }
+                index={calIndex}
+                triageQueue={triageQueue}
+                matchupQueue={matchupQueue}
+                deltas={calDeltas}
+                taste={tasteData}
+                onSwitchMode={() => {
+                  setCalMode((m) => (m === "triage" ? "matchup" : "triage"))
+                  setCalIndex(0)
+                  setCalDeltas({})
+                }}
+                onTriage={handleCalTriage}
+                onMatchup={handleCalMatchup}
+                onNextRound={() => {
+                  setCalRoundSeed((s) => s + 1)
+                  setCalIndex(0)
+                  setCalDeltas({})
+                }}
+                onSyncGitHub={handleCommitGitHub}
+              />
+
+              <BookDossier
+                book={selectedBook}
+                emailThreshold={tasteData.email_threshold}
+                onBoost={handleBoost}
+                onDismiss={handleDismiss}
+              />
+            </div>
+          </ResizablePanel>
+        </Resizable>
+      </div>
+
+      {/* Command Palette (⌘K) */}
+      <CommandPalette
+        open={commandOpen}
+        onOpenChange={setCommandOpen}
+        books={allScoredBooks}
+        onSelectBook={(id) => setSelectedBookId(id)}
+        onOpenAuthors={() => setAuthorsOpen(true)}
+        onOpenTaste={() => setTasteOpen(true)}
+        onOpenSync={() => setSyncOpen(true)}
+        onToggleCalibration={() => setCalOpen((o) => !o)}
+        onCommitGitHub={handleCommitGitHub}
+      />
+
+      {/* Draggable Drawers */}
+      <AuthorsDrawer
+        open={authorsOpen}
+        onOpenChange={setAuthorsOpen}
+        authors={authorsData.authors}
+        onAddAuthor={handleAddAuthor}
+        onMoveAuthor={handleMoveAuthor}
+      />
+
+      <TasteDrawer
+        open={tasteOpen}
+        onOpenChange={setTasteOpen}
+        taste={tasteData}
+        onChangeThreshold={(val) => {
+          const nextTaste = { ...tasteData, email_threshold: val }
+          setTasteData(nextTaste)
+          persistLocal(authorsData, nextTaste, booksData)
+        }}
+        onChangeWeight={(tagKey, val) => {
+          const nextTaste: TasteData = {
+            ...tasteData,
+            tag_weights: {
+              ...tasteData.tag_weights,
+              [tagKey]: { ...tasteData.tag_weights[tagKey], weight: val },
+            },
+          }
+          nextTaste.discovery_focus = computeDiscoveryFocus(nextTaste)
+          setTasteData(nextTaste)
+          persistLocal(authorsData, nextTaste, booksData)
+        }}
+      />
+
+      <SyncDrawer
+        open={syncOpen}
+        onOpenChange={setSyncOpen}
+        initialRepo={ghRepo}
+        initialBranch={ghBranch}
+        initialToken={ghToken}
+        onSaveSettings={(r, b, t) => {
+          setGhRepo(r)
+          setGhBranch(b)
+          setGhToken(t)
+          localStorage.setItem("perihelion_gh_repo", r)
+          localStorage.setItem("perihelion_gh_branch", b)
+          if (t) localStorage.setItem("perihelion_gh_token", t)
+          else localStorage.removeItem("perihelion_gh_token")
+          toaster("Saved GitHub sync settings locally")
+        }}
+        onClearToken={() => {
+          setGhToken("")
+          localStorage.removeItem("perihelion_gh_token")
+          toaster("Cleared saved GitHub token")
+        }}
+        onCommitGitHub={handleCommitGitHub}
+        onCopyUrl={(url) => {
+          navigator.clipboard?.writeText(url)
+          toaster("Copied feed URL")
+        }}
+      />
+
+      {/* Toast Region */}
+      <ToastRegion toaster={toaster}>
+        {() => (
+          <Toast>
+            <div data-slot="stack">
+              <ToastTitle />
+              <ToastDescription />
+            </div>
+            <ToastAction data-variant="solid" />
+          </Toast>
+        )}
+      </ToastRegion>
+    </div>
+  )
+}
