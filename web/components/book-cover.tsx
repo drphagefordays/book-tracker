@@ -139,17 +139,19 @@ export function BookCover({
 
   return (
     <div
-      className={`relative flex shrink-0 flex-col justify-between overflow-hidden border p-2.5 shadow-sm transition-transform duration-300 hover:scale-[1.02] ${dimensions}`}
+      className={`relative flex shrink-0 flex-col justify-between overflow-hidden border border-dashed p-2.5 transition-transform duration-300 hover:scale-[1.02] ${dimensions}`}
       style={{
-        background: `linear-gradient(155deg, ${style.softBg}, rgba(15,15,18,0.03))`,
+        background: `linear-gradient(155deg, ${style.softBg}, rgba(15,15,18,0.02))`,
         borderColor: style.border,
       }}
     >
-      <div className="flex items-center justify-between">
-        <div
-          className="h-1 w-5 rounded-full"
-          style={{ backgroundColor: style.hex }}
-        />
+      <div className="flex items-center justify-between gap-1">
+        <span
+          className="rounded px-1 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-wider"
+          style={{ backgroundColor: style.softBg, color: style.hex }}
+        >
+          Cover TBA
+        </span>
         <Icon
           className={size === "sm" ? "size-3 opacity-70" : "size-3.5 opacity-75"}
           style={{ color: style.hex }}
@@ -158,19 +160,19 @@ export function BookCover({
       <div className="my-auto">
         <div
           className={`font-semibold leading-tight tracking-tight ${
-            size === "sm" ? "line-clamp-3 text-[10px]" : "line-clamp-4 text-xs"
+            size === "sm" ? "line-clamp-2 text-[10px]" : "line-clamp-3 text-xs"
           }`}
         >
           {title}
         </div>
         {size === "md" && (
-          <div className="mt-1 truncate text-[10px] text-neutral-500">
-            {author}
+          <div className="mt-1.5 font-mono text-[9.5px] text-neutral-500">
+            Cover art not yet released
           </div>
         )}
       </div>
       <div className="flex items-center justify-between font-mono text-[8.5px] uppercase text-neutral-500">
-        <span className="truncate">{imprint || "Proof"}</span>
+        <span className="truncate">{imprint || "Forthcoming"}</span>
         <span>{(releaseDate || "TBA").slice(0, 4)}</span>
       </div>
     </div>
