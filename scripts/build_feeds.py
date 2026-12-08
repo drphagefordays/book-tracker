@@ -11,6 +11,7 @@ import argparse
 import datetime as dt
 import html
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -49,6 +50,69 @@ def parse_release_date(value: str | None) -> dt.date | None:
         except ValueError:
             continue
     return None
+
+
+# Imprint fingerprints. Mirrors web/lib/imprints.ts; keep constants in sync.
+IMPRINT_PRIOR_STRENGTH = 3.0
+IMPRINT_POINTS_PER_UNIT = 8.0
+IMPRINT_MAX_BOOST = 4.0
+
+
+def normalize_imprint(name: str | None) -> str:
+    s = (name or "").lower().replace("&", " and ")
+    s = re.sub(r"\b(books?|publishing|publishers?|press|imprint|ltd|inc|llc)\b", " ", s)
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def imprint_fingerprints(
+    books: list[dict[str, Any]],
+    authors_by_id: dict[str, dict[str, Any]],
+    authors_by_name: dict[str, dict[str, Any]],
+    taste: dict[str, Any],
+    today: dt.date,
+) -> dict[str, float]:
+    """Bayesian-average fit per imprint -> capped score boost (normalized imprint key)."""
+    base_taste = {k: v for k, v in taste.items() if k != "learned_imprint_boosts"}
+    content: dict[str, float] = {}
+    for b in books:
+        res = score_book(b, authors_by_id, authors_by_name, base_taste, today)
+        if res["tier"] == "muted":
+            continue
+        bd = res["breakdown"]
+        content[b["id"]] = bd["tier_base"] + bd["affinity_bonus"] + bd["tag_score"] + bd["award_score"]
+    vals = list(content.values())
+    mean = sum(vals) / max(1, len(vals))
+    sd = math.sqrt(sum((v - mean) ** 2 for v in vals) / max(1, len(vals) - 1)) or 1.0
+
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for b in books:
+        key = normalize_imprint(b.get("imprint"))
+        if key:
+            groups.setdefault(key, []).append(b)
+
+    boosts: dict[str, float] = {}
+    for key, group in groups.items():
+        sw = swx = 0.0
+        for b in group:
+            rating = b.get("rating") or 0
+            if rating > 0:
+                sw += 1.0
+                swx += (rating - 3) / 2
+            if b.get("user_signal") == "liked":
+                sw += 0.6
+                swx += 0.6 * 0.5
+            elif b.get("user_signal") == "dismissed":
+                sw += 0.6
+                swx += 0.6 * -0.75
+            if b["id"] in content:
+                x = max(-1.0, min(1.0, (content[b["id"]] - mean) / sd / 2))
+                sw += 0.25
+                swx += 0.25 * x
+        post = swx / (sw + IMPRINT_PRIOR_STRENGTH)
+        boost = round(max(-IMPRINT_MAX_BOOST, min(IMPRINT_MAX_BOOST, post * IMPRINT_POINTS_PER_UNIT)), 1)
+        if boost:
+            boosts[key] = boost
+    return boosts
 
 
 def score_book(
@@ -111,6 +175,9 @@ def score_book(
     for key, pts in imprint_boosts.items():
         if key.lower() in imprint:
             imprint_score = max(imprint_score, float(pts))
+    # Learned imprint fingerprint (see imprint_fingerprints): capped nudge.
+    learned = float((taste.get("learned_imprint_boosts") or {}).get(normalize_imprint(book.get("imprint")), 0.0))
+    imprint_score = round(imprint_score + max(-IMPRINT_MAX_BOOST, min(IMPRINT_MAX_BOOST, learned)), 1)
 
     # Launch-week urgency boost
     rel_date = parse_release_date(book.get("release_date"))
@@ -489,9 +556,15 @@ def main() -> None:
     authors_by_id = {a["id"]: a for a in authors_data["authors"]}
     authors_by_name = {a["name"].lower(): a for a in authors_data["authors"]}
 
+    # Scoring-only copy of taste with learned imprint boosts (never saved).
+    scoring_taste = dict(taste_data)
+    scoring_taste["learned_imprint_boosts"] = imprint_fingerprints(
+        books_data.get("books", []), authors_by_id, authors_by_name, taste_data, today
+    )
+
     scored_books: list[dict[str, Any]] = []
     for raw in books_data.get("books", []):
-        res = score_book(raw, authors_by_id, authors_by_name, taste_data, today)
+        res = score_book(raw, authors_by_id, authors_by_name, scoring_taste, today)
         enriched = dict(raw)
         enriched["match_score"] = res["score"]
         enriched["tier"] = res["tier"]

@@ -76,6 +76,9 @@ import { HonorPip } from "./honor-badge"
 import { AwardWatchDrawer } from "./award-watch"
 import { awardInfo, collectHonorAlerts, honorStageLabel, isWin } from "@/lib/honors"
 import { TasteRadar } from "./taste-radar"
+import { EmergenceRadar, ImprintFingerprints } from "./signal-scopes"
+import { withLearnedImprints } from "@/lib/imprints"
+import { computeEmergence } from "@/lib/emergence"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 
 const LOCAL_STATE_KEY = "perihelion_local_state_v1"
@@ -186,6 +189,20 @@ export function BookRadarWorkspace({
     subscribeToNothing,
     localIsoDate,
     () => null
+  )
+
+  // Imprint fingerprints learned from ratings, Boost/Dismiss and content
+  // match; their capped boosts ride along on a scoring-only copy of taste.
+  const { taste: scoringTaste, fingerprints: imprintFingerprints } = React.useMemo(
+    () =>
+      withLearnedImprints(tasteData, booksData.books, (b, t) =>
+        scoreBook(b, authorsData.authors, t, todayIso)
+      ),
+    [tasteData, booksData.books, authorsData.authors, todayIso]
+  )
+  const emergence = React.useMemo(
+    () => (todayIso ? computeEmergence(booksData.books, todayIso) : null),
+    [booksData.books, todayIso]
   )
 
   const loadProfileData = React.useCallback(
@@ -398,9 +415,9 @@ export function BookRadarWorkspace({
 
   const allScoredBooks = React.useMemo<ScoredBook[]>(() => {
     return booksData.books
-      .map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso))
+      .map((b) => scoreBook(b, authorsData.authors, scoringTaste, todayIso))
       .filter((b) => b.tier !== "muted" && b.user_signal !== "dismissed")
-  }, [booksData.books, authorsData.authors, tasteData, todayIso])
+  }, [booksData.books, authorsData.authors, scoringTaste, todayIso])
 
   const honorAlerts = React.useMemo(
     () => collectHonorAlerts(allScoredBooks),
@@ -491,13 +508,13 @@ export function BookRadarWorkspace({
       return calFrozenIds
         .map((id) => booksData.books.find((b) => b.id === id))
         .filter((b): b is NonNullable<typeof b> => Boolean(b))
-        .map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso))
+        .map((b) => scoreBook(b, authorsData.authors, scoringTaste, todayIso))
     }
     const unrated = allScoredBooks
       .filter((b) => !b.user_signal && b.reading_status !== "read" && !b.is_cataloged)
       .sort((a, b) => b.match_score - a.match_score)
     return unrated.slice(0, 3)
-  }, [allScoredBooks, calRoundSeed, calFrozenIds, booksData.books, authorsData.authors, tasteData, todayIso])
+  }, [allScoredBooks, calRoundSeed, calFrozenIds, booksData.books, authorsData.authors, scoringTaste, todayIso])
 
   const freezeCalRound = () => {
     if (!calFrozenIds) setCalFrozenIds(triageQueue.map((b) => b.id))
@@ -506,8 +523,8 @@ export function BookRadarWorkspace({
   const ratePromptBook = React.useMemo(() => {
     if (!ratePromptId) return null
     const b = booksData.books.find((x) => x.id === ratePromptId)
-    return b ? scoreBook(b, authorsData.authors, tasteData, todayIso) : null
-  }, [ratePromptId, booksData.books, authorsData.authors, tasteData, todayIso])
+    return b ? scoreBook(b, authorsData.authors, scoringTaste, todayIso) : null
+  }, [ratePromptId, booksData.books, authorsData.authors, scoringTaste, todayIso])
 
   const matchupQueue = React.useMemo(() => {
     const offset = calRoundSeed % TASTE_MATCHUPS.length
@@ -563,7 +580,7 @@ export function BookRadarWorkspace({
   const handleBoost = (bookId: string) => {
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target) return
-    const scored = scoreBook(target, authorsData.authors, tasteData)
+    const scored = scoreBook(target, authorsData.authors, scoringTaste)
     const turningOn = target.user_signal !== "liked"
     const nextBooks: BooksData = {
       ...booksData,
@@ -591,7 +608,7 @@ export function BookRadarWorkspace({
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target) return
     const prevSignal = target.user_signal ?? null
-    const scored = scoreBook(target, authorsData.authors, tasteData)
+    const scored = scoreBook(target, authorsData.authors, scoringTaste)
     const nextBooks: BooksData = {
       ...booksData,
       books: booksData.books.map((b) =>
@@ -769,7 +786,7 @@ export function BookRadarWorkspace({
   const handleRateBook = (bookId: string, rating: number) => {
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target) return
-    const scored = scoreBook(target, authorsData.authors, tasteData, todayIso)
+    const scored = scoreBook(target, authorsData.authors, scoringTaste, todayIso)
     const nextBooks: BooksData = {
       ...booksData,
       books: booksData.books.map((b) =>
@@ -1449,6 +1466,18 @@ export function BookRadarWorkspace({
                   </div>
                 </div>
               </div>
+
+              <EmergenceRadar
+                report={emergence}
+                taste={tasteData}
+                books={booksData.books}
+                onOpenBook={(id) => {
+                  const book = allScoredBooks.find((b) => b.id === id)
+                  if (book) handleOpenDossier(book)
+                }}
+              />
+
+              <ImprintFingerprints fingerprints={imprintFingerprints} />
             </div>
           </ResizablePanel>
         </Resizable>
