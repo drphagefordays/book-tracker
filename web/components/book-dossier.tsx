@@ -1,13 +1,8 @@
 "use client"
 
 import { Button } from "@ui-sdk/react/button"
-import {
-  Meter,
-  MeterIndicator,
-  MeterLabel,
-  MeterTrack,
-  MeterValue,
-} from "@ui-sdk/react/meter"
+import * as React from "react"
+import { Meter } from "@ui-sdk/react/meter"
 import { Rating, RatingItem } from "@ui-sdk/react/rating"
 import {
   SegmentedControl,
@@ -15,9 +10,18 @@ import {
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control"
 import { Toggle } from "@ui-sdk/react/toggle"
-import { ArrowUpRightIcon, BellIcon, BookCheckIcon, StarIcon, XIcon } from "lucide-react"
+import {
+  ArrowUpRightIcon,
+  AwardIcon,
+  BellIcon,
+  BookCheckIcon,
+  CalendarClockIcon,
+  LibraryIcon,
+  RadioTowerIcon,
+  StarIcon,
+  XIcon,
+} from "lucide-react"
 import type { ReadingStatus, ScoredBook } from "@/lib/types"
-import { formatRelativeDate } from "@/lib/scoring"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 import { BookCover } from "./book-cover"
 
@@ -52,105 +56,144 @@ export function BookDossier({
   const isLiked = book.user_signal === "liked"
   const bd = book.breakdown
   const { style: primaryStyle } = getPrimarySubgenre(book.matched_tags)
+  const PrimaryIcon = primaryStyle.icon
+  const countdown = describeCountdown(book.days_until_release)
+
+  // Signal composition: the positive parts of the score as one stacked bar.
+  const parts = [
+    { key: "tier", label: "Tier", value: bd.tierBase, color: "#6366f1" },
+    { key: "affinity", label: "Affinity", value: bd.affinityBonus, color: "#8b5cf6" },
+    { key: "tags", label: "Subgenres", value: bd.tagScore, color: primaryStyle.hex },
+    { key: "awards", label: "Awards", value: bd.awardScore, color: "#f59e0b" },
+    { key: "imprint", label: "Imprint", value: bd.imprintScore, color: "#14b8a6" },
+    { key: "launch", label: "Launch", value: bd.launchBonus, color: "#f43f5e" },
+    { key: "boost", label: "Boost", value: Math.max(0, bd.feedbackBonus), color: "#eab308" },
+  ].filter((p) => p.value > 0)
+  const partsTotal = Math.max(100, parts.reduce((sum, p) => sum + p.value, 0))
 
   return (
-    <article id="book-dossier" className="hull scroll-mt-4 relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950">
-      {/* Subtle ambient subgenre tint */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-32 opacity-70"
-        style={{
-          background: `radial-gradient(ellipse at 12% 0%, ${primaryStyle.softBg}, transparent 70%)`,
-        }}
-      />
+    <article
+      id="book-dossier"
+      className="dossier hull scroll-mt-4 relative overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950"
+      style={
+        {
+          "--genre": primaryStyle.hex,
+          "--genre-soft": primaryStyle.softBg,
+        } as React.CSSProperties
+      }
+    >
+      {/* Hero: the book floats over a launch pad in its subgenre's aurora. */}
+      <header className="dossier-hero relative px-6 pt-6 pb-5">
+        <div aria-hidden="true" className="dossier-aurora" />
+        <div aria-hidden="true" className="dossier-stars" />
 
-      <div className="relative flex flex-col gap-6">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <BookCover
-            bookId={book.id}
-            title={book.title}
-            author={book.author}
-            coverUrl={book.cover_url}
-            imprint={book.imprint}
-            releaseDate={book.release_date}
-            tags={book.matched_tags}
-            size="md"
-          />
+        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end">
+          <div className="dossier-pad flex shrink-0 justify-center sm:block">
+            <div className="dossier-float">
+              <BookCover
+                bookId={book.id}
+                title={book.title}
+                author={book.author}
+                coverUrl={book.cover_url}
+                imprint={book.imprint}
+                releaseDate={book.release_date}
+                tags={book.matched_tags}
+                size="md"
+              />
+            </div>
+          </div>
 
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-neutral-500">
-              <span className="inline-flex items-center gap-1.5 rounded bg-neutral-100 px-1.5 py-0.5 uppercase text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
-                <span
-                  className="size-1.5 rounded-full"
-                  style={{ backgroundColor: primaryStyle.hex }}
-                />
-                {book.tier}
-              </span>
-              <span>
-                {formatRelativeDate(book.days_until_release, book.release_date)}
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              <span className="dossier-chip">
+                <PrimaryIcon className="size-3" style={{ color: primaryStyle.hex }} />
+                <span className="uppercase">{book.tier}</span>
               </span>
               {book.triggers_email && (
-                <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                <span className="dossier-chip text-emerald-700 dark:text-emerald-300">
                   <BellIcon className="size-3" />
                   Email trigger
                 </span>
               )}
+              {(book.awards ?? []).map((aw) => (
+                <span key={aw} className="dossier-chip text-amber-700 dark:text-amber-300">
+                  <AwardIcon className="size-3" />
+                  {aw}
+                </span>
+              ))}
             </div>
 
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight">
+              <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-[28px] sm:leading-tight">
                 {book.title}
               </h2>
-              <p className="mt-0.5 text-sm text-neutral-600 dark:text-neutral-400">
+              <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
                 {book.author}
               </p>
             </div>
 
-            {book.synopsis && (
-              <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
-                {book.synopsis}
-              </p>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <Toggle
-                data-variant="outline"
-                pressed={isLiked}
-                onPressedChange={() => onBoost(book.id)}
-                className="h-8 gap-1.5 px-3 text-xs font-medium"
-              >
-                <StarIcon className={`size-3.5 ${isLiked ? "fill-amber-400 text-amber-500" : ""}`} />
-                {/* Label stays the same; aria-pressed carries the state. */}
-                <span>Boost</span>
-                {isLiked && (
-                  <span className="font-mono text-[10px] text-amber-600 dark:text-amber-400">+8</span>
-                )}
-              </Toggle>
-              <Button
-                data-variant="outline"
-                className="h-8 gap-1.5 px-3 text-xs"
-                onClick={() => onDismiss(book.id)}
-              >
-                <XIcon className="size-3.5" />
-                Dismiss
-              </Button>
-              {book.url && (
-                <a
-                  href={book.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-neutral-600 underline underline-offset-4 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
-                >
-                  {book.source_name || "View source"}
-                  <ArrowUpRightIcon className="size-3.5" />
-                </a>
-              )}
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="dossier-countdown" data-phase={countdown.phase}>
+                <span className="dossier-countdown-label">{countdown.label}</span>
+                <span className="dossier-countdown-value">{countdown.value}</span>
+                <span className="dossier-countdown-date">
+                  {book.release_date || "Date to be announced"}
+                </span>
+              </div>
+              <MatchGauge
+                score={book.match_score}
+                threshold={emailThreshold}
+                color={primaryStyle.hex}
+              />
             </div>
           </div>
         </div>
+      </header>
 
-        {/* Reading List Status & 5-Star Rating Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-neutral-50/70 px-3.5 py-2.5 dark:border-neutral-800 dark:bg-neutral-900/40">
+      <div className="relative flex flex-col gap-5 px-6 pb-6">
+        {book.synopsis && (
+          <p className="text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
+            {book.synopsis}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Toggle
+            data-variant="outline"
+            pressed={isLiked}
+            onPressedChange={() => onBoost(book.id)}
+            className="h-8 gap-1.5 px-3 text-xs font-medium"
+          >
+            <StarIcon className={`size-3.5 ${isLiked ? "fill-amber-400 text-amber-500" : ""}`} />
+            {/* Label stays the same; aria-pressed carries the state. */}
+            <span>Boost</span>
+            {isLiked && (
+              <span className="font-mono text-[10px] text-amber-600 dark:text-amber-400">+8</span>
+            )}
+          </Toggle>
+          <Button
+            data-variant="outline"
+            className="h-8 gap-1.5 px-3 text-xs"
+            onClick={() => onDismiss(book.id)}
+          >
+            <XIcon className="size-3.5" />
+            Dismiss
+          </Button>
+          {book.url && (
+            <a
+              href={book.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-auto inline-flex items-center gap-1 text-xs font-medium text-neutral-600 underline underline-offset-4 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+            >
+              {book.source_name || "View source"}
+              <ArrowUpRightIcon className="size-3.5" />
+            </a>
+          )}
+        </div>
+
+        {/* Reading status and rating */}
+        <div className="dossier-console flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <BookCheckIcon className="size-4 text-neutral-500" />
             <SegmentedControl
@@ -200,105 +243,184 @@ export function BookDossier({
         </div>
 
         {book.user_note && (
-          <div className="rounded-lg border border-neutral-200/80 bg-neutral-50/50 px-3.5 py-2.5 text-xs text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900/30 dark:text-neutral-400">
-            <span className="font-mono text-[10px] uppercase text-neutral-400">
-              Your Note:{" "}
+          <blockquote className="dossier-note">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
+              Your log entry
             </span>
-            {book.user_note}
-          </div>
+            <p className="mt-1">{book.user_note}</p>
+          </blockquote>
         )}
 
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3.5 text-xs dark:border-neutral-800 dark:bg-neutral-900/40 sm:grid-cols-4">
-          <div>
-            <div className="font-mono text-[10px] uppercase text-neutral-500">
-              Release Date
-            </div>
-            <div className="mt-0.5 font-medium">{book.release_date || "TBA"}</div>
-          </div>
-          <div>
-            <div className="font-mono text-[10px] uppercase text-neutral-500">
-              Status
-            </div>
-            <div className="mt-0.5 font-medium">{book.status || "Announced"}</div>
-          </div>
-          <div>
-            <div className="font-mono text-[10px] uppercase text-neutral-500">
-              Imprint
-            </div>
-            <div className="mt-0.5 font-medium">{book.imprint || "—"}</div>
-          </div>
-          <div>
-            <div className="font-mono text-[10px] uppercase text-neutral-500">
-              Match Score
-            </div>
-            <div className="mt-0.5 font-mono font-semibold">
-              {book.match_score} / 100
-            </div>
-          </div>
-        </div>
+        {/* Telemetry */}
+        <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <Telemetry icon={CalendarClockIcon} label="Release" value={book.release_date || "TBA"} />
+          <Telemetry icon={RadioTowerIcon} label="Status" value={book.status || "Announced"} />
+          <Telemetry icon={LibraryIcon} label="Imprint" value={book.imprint || "Unknown"} />
+        </dl>
 
-        <div className="space-y-2.5">
-          <Meter value={book.match_score} min={0} max={100} className="w-full">
-            <div className="mb-1.5 flex items-center justify-between text-xs">
-              <MeterLabel className="font-medium">
-                Signal Strength{" "}
-                <span className="font-normal text-neutral-500">
-                  (email threshold {emailThreshold})
-                </span>
-              </MeterLabel>
-              <MeterValue className="font-mono font-semibold" />
-            </div>
-            <MeterTrack className="h-2 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
-              <MeterIndicator
-                className="h-full transition-all duration-300"
-                style={{ backgroundColor: primaryStyle.hex }}
-              />
-            </MeterTrack>
-          </Meter>
-
-          <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-[11px] text-neutral-500">
-            <span>Tier {bd.tierBase}</span>
-            <span>Affinity +{bd.affinityBonus}</span>
-            <span>Tags +{bd.tagScore}</span>
-            <span>Awards +{bd.awardScore}</span>
-            <span>Imprint +{bd.imprintScore}</span>
-            {bd.launchBonus > 0 && <span>Launch +{bd.launchBonus}</span>}
-            {bd.feedbackBonus !== 0 && (
-              <span>
-                Boost {bd.feedbackBonus > 0 ? `+${bd.feedbackBonus}` : bd.feedbackBonus}
+        {/* Signal composition */}
+        <section aria-labelledby="signal-heading" className="space-y-2">
+          <div className="flex items-baseline justify-between">
+            <h3
+              id="signal-heading"
+              className="font-mono text-[11px] uppercase tracking-wider text-neutral-500"
+            >
+              Signal composition
+            </h3>
+            {bd.feedbackBonus < 0 && (
+              <span className="font-mono text-[11px] text-rose-500">
+                Feedback {bd.feedbackBonus}
               </span>
             )}
           </div>
-        </div>
+          <div className="dossier-signal" aria-hidden="true">
+            {parts.map((p, i) => (
+              <span
+                key={p.key}
+                className="dossier-signal-part"
+                style={
+                  {
+                    width: `${(p.value / partsTotal) * 100}%`,
+                    background: p.color,
+                    "--i": i,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
+            <span
+              className="dossier-signal-threshold"
+              style={{ left: `${(emailThreshold / partsTotal) * 100}%` }}
+            />
+          </div>
+          <ul className="flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-[11px] text-neutral-600 dark:text-neutral-400">
+            {parts.map((p) => (
+              <li key={p.key} className="inline-flex items-center gap-1.5">
+                <span className="size-2 rounded-sm" style={{ background: p.color }} />
+                {p.label} +{p.value}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        {(book.matched_tags.length > 0 || (book.awards?.length ?? 0) > 0) && (
-          <div className="flex flex-wrap gap-1.5">
+        {book.matched_tags.length > 0 && (
+          <ul aria-label="Matched subgenres" className="flex flex-wrap gap-1.5">
             {book.matched_tags.map((tag) => {
               const st = getSubgenreStyle(tag)
+              const TagIcon = st.icon
               return (
-                <span
+                <li
                   key={tag}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-2.5 py-0.5 font-mono text-[11px] text-neutral-700 dark:border-neutral-800 dark:text-neutral-300"
+                  className="dossier-tag"
+                  style={{ "--tag": st.hex, "--tag-soft": st.softBg } as React.CSSProperties}
                 >
-                  <span
-                    className="size-1.5 rounded-full"
-                    style={{ backgroundColor: st.hex }}
-                  />
+                  <TagIcon className="size-3" style={{ color: st.hex }} />
                   {tag}
-                </span>
+                </li>
               )
             })}
-            {(book.awards ?? []).map((aw) => (
-              <span
-                key={aw}
-                className="rounded-full bg-neutral-900 px-2.5 py-0.5 font-mono text-[11px] text-white dark:bg-neutral-100 dark:text-neutral-950"
-              >
-                ★ {aw}
-              </span>
-            ))}
-          </div>
+          </ul>
         )}
       </div>
     </article>
+  )
+}
+
+function describeCountdown(days: number | null): {
+  phase: "upcoming" | "launch" | "released" | "tba"
+  label: string
+  value: string
+} {
+  if (days === null) return { phase: "tba", label: "Perihelion", value: "TBA" }
+  if (days === 0) return { phase: "launch", label: "Perihelion", value: "Today" }
+  if (days > 0) {
+    return { phase: days <= 7 ? "launch" : "upcoming", label: "T-minus", value: `${days}d` }
+  }
+  return { phase: "released", label: "Released", value: `${-days}d ago` }
+}
+
+function Telemetry({
+  icon: Icon,
+  label,
+  value,
+}: {
+  icon: React.ComponentType<{ className?: string }>
+  label: string
+  value: string
+}) {
+  return (
+    <div className="dossier-tile">
+      <Icon className="size-4 shrink-0 text-[var(--genre)]" />
+      <div className="min-w-0">
+        <dt className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">{label}</dt>
+        <dd className="truncate text-sm font-medium">{value}</dd>
+      </div>
+    </div>
+  )
+}
+
+/*
+ * Match score as a 270° instrument gauge. The arc length is the score; a
+ * tick marks the email threshold. The ui-sdk Meter supplies role="meter"
+ * and its value attributes.
+ */
+const GAUGE_R = 30
+const GAUGE_SWEEP = 270
+const GAUGE_CIRC = 2 * Math.PI * GAUGE_R
+const GAUGE_ARC = (GAUGE_SWEEP / 360) * GAUGE_CIRC
+
+function MatchGauge({
+  score,
+  threshold,
+  color,
+}: {
+  score: number
+  threshold: number
+  color: string
+}) {
+  const filled = (Math.max(0, Math.min(100, score)) / 100) * GAUGE_ARC
+  // Rotate so the gap sits at the bottom: the arc starts at 135°.
+  const thresholdAngle = 135 + (threshold / 100) * GAUGE_SWEEP
+  const rad = (thresholdAngle * Math.PI) / 180
+  return (
+    <Meter value={score} min={0} max={100} aria-label="Match score" className="dossier-gauge">
+      <svg viewBox="0 0 80 80" className="size-20" aria-hidden="true">
+        <g transform="rotate(135 40 40)">
+          <circle
+            cx="40"
+            cy="40"
+            r={GAUGE_R}
+            fill="none"
+            className="stroke-neutral-200 dark:stroke-neutral-800"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={`${GAUGE_ARC} ${GAUGE_CIRC}`}
+          />
+          <circle
+            cx="40"
+            cy="40"
+            r={GAUGE_R}
+            fill="none"
+            stroke={color}
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={`${filled} ${GAUGE_CIRC}`}
+            className="dossier-gauge-arc"
+            style={{ filter: `drop-shadow(0 0 4px ${color})` }}
+          />
+        </g>
+        <line
+          x1={40 + Math.cos(rad) * 24}
+          y1={40 + Math.sin(rad) * 24}
+          x2={40 + Math.cos(rad) * 37}
+          y2={40 + Math.sin(rad) * 37}
+          className="stroke-neutral-500"
+          strokeWidth="1.5"
+        />
+      </svg>
+      <span className="dossier-gauge-value">
+        <span className="text-xl font-semibold tabular-nums">{score}</span>
+        <span className="font-mono text-[9px] uppercase tracking-wider text-neutral-500">match</span>
+      </span>
+    </Meter>
   )
 }

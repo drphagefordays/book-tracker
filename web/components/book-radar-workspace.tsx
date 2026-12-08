@@ -92,6 +92,16 @@ const subscribeToNothing = () => () => {}
  * The radius shrinks linearly over the last 120 days, and the period follows
  * Kepler's third law, T ∝ r^1.5, so closer releases also orbit faster.
  */
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+function waypointKey(iso?: string): string {
+  return iso && iso.length >= 7 ? iso.slice(0, 7) : "tba"
+}
+function waypointLabel(key: string, todayIso: string | null): string {
+  if (key === "tba") return "Date TBA"
+  const label = `${MONTH_LABELS[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`
+  return todayIso?.startsWith(key) ? `${label} · Now` : label
+}
+
 const PROXIMITY_WINDOW_DAYS = 120
 function orbitalProximity(days: number | null) {
   if (days === null || days < 0 || days > PROXIMITY_WINDOW_DAYS) return null
@@ -923,14 +933,21 @@ export function BookRadarWorkspace({
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
       {/* Minimal Vercel / Geist Header */}
-      <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800">
+      <header className="console-bar flex h-14 shrink-0 items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex items-center gap-2">
             <PerihelionMark className="h-6 w-8 shrink-0 text-indigo-500 dark:text-indigo-300" />
             <span className="text-sm font-semibold tracking-tight max-sm:sr-only">Perihelion</span>
           </span>
-          <span className="hidden font-mono text-[11px] text-neutral-500 sm:inline">
-            {allScoredBooks.length} upcoming · {latestRun ? `scan ${latestRun.date}` : "ready"}
+          <span className="hidden items-center gap-1.5 md:flex">
+            <span className="readout">
+              <span className="readout-k">Tracked</span>
+              <span className="readout-v">{allScoredBooks.length}</span>
+            </span>
+            <span className="readout">
+              <span className="readout-k">Last scan</span>
+              <span className="readout-v">{latestRun ? latestRun.date.slice(5) : "—"}</span>
+            </span>
           </span>
           {nextApproach && (
             <button
@@ -951,7 +968,7 @@ export function BookRadarWorkspace({
           )}
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="instrument-cluster flex items-center gap-1">
           <Button
             data-variant="outline"
             className="h-8 gap-2 px-2.5 text-xs text-neutral-500"
@@ -1016,7 +1033,7 @@ export function BookRadarWorkspace({
             onClick={() => setProfileOpen(true)}
             aria-label="Switch profile"
           >
-            <span className="flex size-5 items-center justify-center rounded-full bg-neutral-900 font-mono text-[10px] font-semibold text-white dark:bg-neutral-100 dark:text-neutral-950">
+            <span className="flex size-5 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-amber-400 font-mono text-[10px] font-semibold text-white shadow-[0_0_10px_-2px_rgba(139,92,246,0.8)]">
               {(profiles.find((p) => p.id === activeProfileId)?.name ?? "D")
                 .slice(0, 1)
                 .toUpperCase()}
@@ -1104,11 +1121,19 @@ export function BookRadarWorkspace({
                       book.days_until_release <= 7
                     const isLast = idx === visibleBooks.length - 1
                     const proximity = orbitalProximity(book.days_until_release)
+                    // Month waypoints divide the date-sorted timeline.
+                    const monthKey = waypointKey(book.release_date)
+                    const waypoint =
+                      sortBy === "date" &&
+                      (idx === 0 || waypointKey(visibleBooks[idx - 1].release_date) !== monthKey)
+                        ? waypointLabel(monthKey, todayIso)
+                        : undefined
                     return (
                       <TimelineItem
                         key={book.id}
                         onClick={() => setSelectedBookId(book.id)}
                         data-active={active || undefined}
+                        data-waypoint={waypoint}
                         className={`timeline-card group relative flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 ${
                           active
                             ? "border-neutral-300 bg-neutral-100/95 shadow-xs dark:border-neutral-700 dark:bg-neutral-900"
