@@ -2,15 +2,15 @@
   "schema_version": 1,
   "dates": {
     "alastair-reynolds-merlins-way": "2027-02-16",
-    "adrian-tchaikovsky-the-grave-of-perfection": "2027-02-01",
+    "adrian-tchaikovsky-the-grave-of-perfection": "2027-02-09",
     "adrian-tchaikovsky-the-eighth-face": "2027-03-16",
-    "cory-doctorow-unauthorized-bread-gn": "2027-04-01",
-    "ian-mcdonald-once-upon-a-time-on-the-moon": "2027-06-01",
+    "cory-doctorow-unauthorized-bread-gn": "2027-04-20",
+    "ian-mcdonald-once-upon-a-time-on-the-moon": "2027-06-17",
     "adrian-tchaikovsky-the-last-song-of-ash": "2027-08-01",
     "ann-leckie-by-a-whisker": "2027-09-14",
     "peter-f-hamilton-heavy-light": "2027",
     "christopher-ruocchio-the-smoke-of-sacrifice": "2027",
-    "peter-watts-gremlin": "2027",
+    "peter-watts-gremlin": "2027-06-15",
     "kim-stanley-robinson-the-best-journey-in-the-world": "2026-12-01",
     "peter-watts-fold-catastrophes": "2026-09-15",
     "neal-stephenson-d-heavy-water": "2026-10-13",
@@ -19,6 +19,15 @@
     "john-scalzi-monsters-of-ohio": "2026-11-03",
     "derek-kunsken-the-quantum-dawn": "2026-11-03",
     "christopher-ruocchio-songs-of-the-sun-eater": "2026-11-24",
-    "gareth-l-powell-downdraft": "2027-10-01"
+    "gareth-l-powell-downdraft": "2027-10-01",
+    "adrian-tchaikovsky-odysseus-rising": "2027-02-25",
+    "james-s-a-corey-silence": "2027-05-18",
+    "ray-nayler-the-disintegration-loops": "2027-05-27",
+    "stephen-baxter-galaxy-engines": "2027-06-24",
+    "adrian-tchaikovsky-reynard-triumphant": "2027-08-05",
+    "christopher-ruocchio-sins-of-the-sun-eater": "2027-08-17",
+    "robert-charles-wilson-forty-million-summers": "2027-05-04",
+    "ken-liu-what-birds-have-vanished": "2027-05-04",
+    "ej-swift-when-there-are-wolves-again": "2027-07-13"
   }
 }

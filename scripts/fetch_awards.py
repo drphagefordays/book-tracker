@@ -32,6 +32,7 @@ import re
 import sys
 import time
 import unicodedata
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -190,7 +191,16 @@ def main() -> None:
                 if author not in by_author:
                     try:
                         by_author[author] = run_query(author)
-                    except Exception as exc:  # network, 429, timeout
+                    except urllib.error.HTTPError as exc:
+                        if exc.code == 429:
+                            print(
+                                f"  ! Wikidata rate-limited (HTTP 429) at {author}; stopping further queries.",
+                                file=sys.stderr,
+                            )
+                            break
+                        print(f"  ! Wikidata lookup failed for {author}: {exc}", file=sys.stderr)
+                        by_author[author] = []
+                    except Exception as exc:  # network, timeout
                         print(f"  ! Wikidata lookup failed for {author}: {exc}", file=sys.stderr)
                         by_author[author] = []
                     time.sleep(1.0)  # be polite to the public endpoint

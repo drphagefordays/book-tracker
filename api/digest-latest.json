@@ -1,14 +1,92 @@
 {
-  "generated_at": "2026-12-08T12:49:44+00:00",
+  "generated_at": "2026-12-08T15:34:30+01:00",
   "latest_run": {
     "date": "2026-12-08",
-    "updates_found": 8,
-    "email_sent": false,
-    "notes": "Added 90-day lookback sweep (Sep-Dec 2026): 7 recent releases plus Gareth L. Powell's Downdraft (Oct 2027)."
+    "updates_found": 13,
+    "email_sent": true,
+    "notes": "Weekly radar scan: added 6 Core/Watchlist 2027 announcements (Galaxy Engines, Silence, Odysseus Rising, Reynard Triumphant, Sins of the Sun Eater, The Disintegration Loops), 4 exact-date updates (The Grave of Perfection, Unauthorized Bread, Once Upon a Time on the Moon, Gremlin), and 3 discovered authors (Robert Charles Wilson, Ken Liu, E.J. Swift) with 2026 Clarke & BSFA honors. Sent digest email."
   },
-  "email_honor_alerts": false,
-  "honor_alerts": [],
-  "release_changes": [],
+  "email_honor_alerts": true,
+  "honor_alerts": [
+    {
+      "key": "ej-swift-when-there-are-wolves-again|clarke||2026|won",
+      "book_id": "ej-swift-when-there-are-wolves-again",
+      "title": "When There Are Wolves Again",
+      "author": "E.J. Swift",
+      "award": "clarke",
+      "award_label": "Arthur C. Clarke Award",
+      "category": null,
+      "year": 2026,
+      "result": "won",
+      "stage": null,
+      "headline": "Won: When There Are Wolves Again — Arthur C. Clarke Award · 2026",
+      "source": "https://www.clarkeaward.com/",
+      "detected": "2026-12-08",
+      "alerted": "2026-12-08"
+    },
+    {
+      "key": "ej-swift-when-there-are-wolves-again|bsfa|Best Novel|2026|won",
+      "book_id": "ej-swift-when-there-are-wolves-again",
+      "title": "When There Are Wolves Again",
+      "author": "E.J. Swift",
+      "award": "bsfa",
+      "award_label": "BSFA Award",
+      "category": "Best Novel",
+      "year": 2026,
+      "result": "won",
+      "stage": null,
+      "headline": "Won: When There Are Wolves Again — BSFA Award · Best Novel · 2026",
+      "source": "https://bsfa.co.uk/",
+      "detected": "2026-12-08",
+      "alerted": "2026-12-08"
+    }
+  ],
+  "release_changes": [
+    {
+      "book_id": "peter-watts-gremlin",
+      "title": "Gremlin",
+      "author": "Peter Watts",
+      "series": "Sunflower Cycle",
+      "from": "2027",
+      "to": "2027-06-15",
+      "slip_days": 165,
+      "changed_on": "2026-12-08",
+      "url": "https://www.rifters.com/"
+    },
+    {
+      "book_id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+      "title": "Once Upon a Time on the Moon",
+      "author": "Ian McDonald",
+      "series": "Luna",
+      "from": "2027-06-01",
+      "to": "2027-06-17",
+      "slip_days": 16,
+      "changed_on": "2026-12-08",
+      "url": "https://www.fantasticfiction.com/m/ian-mcdonald/"
+    },
+    {
+      "book_id": "cory-doctorow-unauthorized-bread-gn",
+      "title": "Unauthorized Bread: A Radicalized Graphic Novel",
+      "author": "Cory Doctorow",
+      "series": null,
+      "from": "2027-04-01",
+      "to": "2027-04-20",
+      "slip_days": 19,
+      "changed_on": "2026-12-08",
+      "url": "https://pluralistic.net/"
+    },
+    {
+      "book_id": "adrian-tchaikovsky-the-grave-of-perfection",
+      "title": "The Grave of Perfection",
+      "author": "Adrian Tchaikovsky",
+      "series": "Tyrant Philosophers",
+      "from": "2027-02-01",
+      "to": "2027-02-09",
+      "slip_days": 8,
+      "changed_on": "2026-12-08",
+      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/"
+    }
+  ],
   "top_upcoming": [
     {
       "id": "becky-chambers-as-you-wake-break-the-shell",
@@ -72,6 +150,7 @@
       "synopsis": "Just released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions, landscape, and climate history.",
       "url": "https://www.kimstanleyrobinson.info/",
       "last_reported": "2026-12-07",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4e/11/93/4e1193d0-0b4f-8f25-98f3-06ddb9509065/9780316570749.jpg/600x600bb.jpg",
       "match_score": 100,
       "tier": "core",
       "days_until_release": -7,
@@ -100,8 +179,8 @@
       "title": "The Grave of Perfection",
       "series": "Tyrant Philosophers",
       "series_number": 5,
-      "release_date": "2027-02-01",
-      "status": "New Announcement",
+      "release_date": "2027-02-09",
+      "status": "Date Updated",
       "tags": [
         "political-imperial-sf",
         "speculative-history"
@@ -109,14 +188,21 @@
       "awards": [
         "Arthur C. Clarke"
       ],
-      "imprint": "Tor",
-      "source_name": "Fantastic Fiction",
-      "synopsis": "Book 5 in the acclaimed Tyrant Philosophers series, bringing the sprawling political-speculative arc to its climax.",
+      "imprint": "Head of Zeus",
+      "source_name": "Retailer / Bloomsbury Catalog",
+      "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet, updated from Feb 1 placeholder to Feb 9, 2027.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
-      "last_reported": "2026-12-07",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/2e/5c/7a/2e5c7aba-918a-aab9-8efd-842c12af30c4/1066900240.jpg/600x600bb.jpg",
+      "release_history": [
+        {
+          "date": "2027-02-01",
+          "changed_on": "2026-12-08"
+        }
+      ],
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 55,
+      "days_until_release": 63,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -131,7 +217,49 @@
         "affinity_bonus": 6.0,
         "tag_score": 24.0,
         "award_score": 10.0,
-        "imprint_score": 4.0,
+        "imprint_score": 0.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "adrian-tchaikovsky-odysseus-rising",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Odysseus Rising",
+      "release_date": "2027-02-25",
+      "status": "New Announcement",
+      "tags": [
+        "space-opera",
+        "cosmology",
+        "hard-sf"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Audible Originals",
+      "source_name": "Audible UK",
+      "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
+      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "last_reported": "2026-12-08",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": 79,
+      "triggers_email": true,
+      "matched_tags": [
+        "alien-biology-uplift",
+        "cosmology",
+        "first-contact",
+        "hard-sf",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 10.0,
+        "imprint_score": 0.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
       },
@@ -153,10 +281,11 @@
         "Arthur C. Clarke"
       ],
       "imprint": "Tor",
-      "source_name": "Fantastic Fiction",
-      "synopsis": "A brand-new standalone speculative novel from Adrian Tchaikovsky scheduled for spring 2027.",
+      "source_name": "Pan Macmillan / Hachette",
+      "synopsis": "On an isolated world, a monastic community of seven clone lineages lives by a wrecked Firstcomers starship—until a corpse washes ashore bearing an eighth, unknown face.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-07",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg",
       "match_score": 100,
       "tier": "core",
       "days_until_release": 98,
@@ -179,14 +308,61 @@
       "honor_alert": false
     },
     {
+      "id": "james-s-a-corey-silence",
+      "author": "James S. A. Corey",
+      "author_id": "james-s-a-corey",
+      "title": "Silence",
+      "series": "The Captive's War",
+      "series_number": 2.5,
+      "release_date": "2027-05-18",
+      "status": "New Announcement",
+      "pages": 90,
+      "isbn": "9780316575331",
+      "tags": [
+        "space-opera",
+        "political-imperial-sf",
+        "first-contact"
+      ],
+      "awards": [
+        "Hugo",
+        "Locus"
+      ],
+      "imprint": "Orbit",
+      "source_name": "Hachette Book Group / Orbit",
+      "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
+      "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": 161,
+      "triggers_email": true,
+      "matched_tags": [
+        "first-contact",
+        "hard-sf",
+        "political-imperial-sf",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 12.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      },
+      "honor_alert": false
+    },
+    {
       "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
       "author": "Ian McDonald",
       "author_id": "ian-mcdonald",
       "title": "Once Upon a Time on the Moon",
       "series": "Luna",
       "series_number": 5,
-      "release_date": "2027-06-01",
-      "status": "New Announcement",
+      "release_date": "2027-06-17",
+      "status": "Date Updated",
       "tags": [
         "hard-sf",
         "near-future-tech",
@@ -200,10 +376,16 @@
       "source_name": "Hachette UK Catalog",
       "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending ruthless lunar-colony politics with tight thriller plotting.",
       "url": "https://www.fantasticfiction.com/m/ian-mcdonald/",
-      "last_reported": "2026-12-07",
+      "last_reported": "2026-12-08",
+      "release_history": [
+        {
+          "date": "2027-06-01",
+          "changed_on": "2026-12-08"
+        }
+      ],
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 175,
+      "days_until_release": 191,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -218,6 +400,101 @@
         "tag_score": 24.0,
         "award_score": 8.0,
         "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "stephen-baxter-galaxy-engines",
+      "author": "Stephen Baxter",
+      "author_id": "stephen-baxter",
+      "title": "Galaxy Engines",
+      "series": "World Engines",
+      "series_number": 3,
+      "release_date": "2027-06-24",
+      "status": "New Announcement",
+      "pages": 480,
+      "isbn": "9781399614719",
+      "tags": [
+        "hard-sf",
+        "space-opera",
+        "cosmology",
+        "post-human-ai"
+      ],
+      "awards": [
+        "BSFA",
+        "Campbell Memorial"
+      ],
+      "imprint": "Gollancz",
+      "source_name": "Gollancz / Orion Catalog",
+      "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
+      "url": "https://www.stephen-baxter.com/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": 198,
+      "triggers_email": true,
+      "matched_tags": [
+        "cosmology",
+        "first-contact",
+        "hard-sf",
+        "post-human-ai",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 8.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "adrian-tchaikovsky-reynard-triumphant",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Reynard Triumphant",
+      "series": "Terrible Worlds",
+      "series_number": 10,
+      "release_date": "2027-08-05",
+      "status": "New Announcement",
+      "isbn": "9781806493807",
+      "tags": [
+        "space-opera",
+        "speculative-history",
+        "alien-biology-uplift"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Solaris",
+      "source_name": "Solaris / Fantastic Fiction",
+      "synopsis": "Book 10 in Adrian Tchaikovsky's Terrible Worlds speculative novella line, published in hardcover by Solaris in August 2027.",
+      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": 240,
+      "triggers_email": true,
+      "matched_tags": [
+        "alien-biology-uplift",
+        "first-contact",
+        "hard-sf",
+        "space-opera",
+        "speculative-history"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 24.0,
+        "award_score": 10.0,
+        "imprint_score": 3.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
       },
@@ -259,165 +536,6 @@
         "tag_score": 18.0,
         "award_score": 12.0,
         "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
-      },
-      "honor_alert": false
-    },
-    {
-      "id": "alastair-reynolds-merlins-way",
-      "author": "Alastair Reynolds",
-      "author_id": "alastair-reynolds",
-      "title": "Merlin's Way",
-      "series": "Merlin",
-      "release_date": "2027-02-16",
-      "status": "New Announcement",
-      "tags": [
-        "hard-sf",
-        "space-opera",
-        "cosmology"
-      ],
-      "awards": [],
-      "imprint": "Gollancz",
-      "source_name": "Publisher / SFF Catalog",
-      "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
-      "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
-      "last_reported": "2026-12-07",
-      "match_score": 96,
-      "tier": "core",
-      "days_until_release": 70,
-      "triggers_email": true,
-      "matched_tags": [
-        "cosmology",
-        "hard-sf",
-        "post-human-ai",
-        "space-opera"
-      ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 0.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
-      },
-      "honor_alert": false
-    },
-    {
-      "id": "adrian-tchaikovsky-the-last-song-of-ash",
-      "author": "Adrian Tchaikovsky",
-      "author_id": "adrian-tchaikovsky",
-      "title": "The Last Song of Ash",
-      "release_date": "2027-08-01",
-      "status": "New Announcement",
-      "tags": [
-        "space-opera",
-        "alien-biology-uplift"
-      ],
-      "awards": [],
-      "imprint": "Tor",
-      "source_name": "Fantastic Fiction",
-      "synopsis": "Summer 2027 speculative release from Adrian Tchaikovsky, part of his packed 2027 publishing slate.",
-      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
-      "last_reported": "2026-12-07",
-      "match_score": 96,
-      "tier": "core",
-      "days_until_release": 236,
-      "triggers_email": true,
-      "matched_tags": [
-        "alien-biology-uplift",
-        "first-contact",
-        "hard-sf",
-        "space-opera"
-      ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 0.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
-      },
-      "honor_alert": false
-    },
-    {
-      "id": "peter-f-hamilton-heavy-light",
-      "author": "Peter F. Hamilton",
-      "author_id": "peter-f-hamilton",
-      "title": "Heavy Light",
-      "release_date": "2027",
-      "status": "New Announcement",
-      "tags": [
-        "hard-sf",
-        "space-opera",
-        "post-human-ai",
-        "near-future-tech"
-      ],
-      "awards": [],
-      "imprint": "Pan Macmillan",
-      "source_name": "Author Update",
-      "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
-      "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
-      "last_reported": "2026-12-07",
-      "match_score": 92,
-      "tier": "core",
-      "days_until_release": 24,
-      "triggers_email": true,
-      "matched_tags": [
-        "hard-sf",
-        "near-future-tech",
-        "post-human-ai",
-        "space-opera"
-      ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 0.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
-      },
-      "honor_alert": false
-    },
-    {
-      "id": "neal-stephenson-d-heavy-water",
-      "author": "Neal Stephenson",
-      "author_id": "neal-stephenson",
-      "title": "D: Heavy Water",
-      "series": "Bomb Light",
-      "series_number": 2,
-      "release_date": "2026-10-13",
-      "status": "Recent (90d)",
-      "tags": [
-        "hard-sf",
-        "speculative-history",
-        "near-future-tech"
-      ],
-      "awards": [],
-      "imprint": "William Morrow",
-      "source_name": "Neal Stephenson / Publisher",
-      "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
-      "url": "https://www.nealstephenson.com/",
-      "last_reported": "2026-12-08",
-      "match_score": 90,
-      "tier": "core",
-      "days_until_release": -56,
-      "triggers_email": true,
-      "matched_tags": [
-        "climate-sf",
-        "hard-sf",
-        "near-future-tech",
-        "speculative-history"
-      ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 21.8,
-        "award_score": 0.0,
-        "imprint_score": 0.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
       },

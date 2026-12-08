@@ -12,6 +12,12 @@
       "updates_found": 8,
       "email_sent": false,
       "notes": "Added 90-day lookback sweep (Sep-Dec 2026): 7 recent releases plus Gareth L. Powell's Downdraft (Oct 2027)."
+    },
+    {
+      "date": "2026-12-08",
+      "updates_found": 13,
+      "email_sent": true,
+      "notes": "Weekly radar scan: added 6 Core/Watchlist 2027 announcements (Galaxy Engines, Silence, Odysseus Rising, Reynard Triumphant, Sins of the Sun Eater, The Disintegration Loops), 4 exact-date updates (The Grave of Perfection, Unauthorized Bread, Once Upon a Time on the Moon, Gremlin), and 3 discovered authors (Robert Charles Wilson, Ken Liu, E.J. Swift) with 2026 Clarke & BSFA honors. Sent digest email."
     }
   ]
 }

@@ -1,4 +1,37 @@
 {
   "schema_version": 1,
-  "alerts": []
+  "alerts": [
+    {
+      "key": "ej-swift-when-there-are-wolves-again|clarke||2026|won",
+      "book_id": "ej-swift-when-there-are-wolves-again",
+      "title": "When There Are Wolves Again",
+      "author": "E.J. Swift",
+      "award": "clarke",
+      "award_label": "Arthur C. Clarke Award",
+      "category": null,
+      "year": 2026,
+      "result": "won",
+      "stage": null,
+      "headline": "Won: When There Are Wolves Again — Arthur C. Clarke Award · 2026",
+      "source": "https://www.clarkeaward.com/",
+      "detected": "2026-12-08",
+      "alerted": "2026-12-08"
+    },
+    {
+      "key": "ej-swift-when-there-are-wolves-again|bsfa|Best Novel|2026|won",
+      "book_id": "ej-swift-when-there-are-wolves-again",
+      "title": "When There Are Wolves Again",
+      "author": "E.J. Swift",
+      "award": "bsfa",
+      "award_label": "BSFA Award",
+      "category": "Best Novel",
+      "year": 2026,
+      "result": "won",
+      "stage": null,
+      "headline": "Won: When There Are Wolves Again — BSFA Award · Best Novel · 2026",
+      "source": "https://bsfa.co.uk/",
+      "detected": "2026-12-08",
+      "alerted": "2026-12-08"
+    }
+  ]
 }

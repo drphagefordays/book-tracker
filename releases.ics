@@ -1,152 +1,242 @@
-BEGIN:VCALENDAR
-VERSION:2.0
-PRODID:-//Perihelion//Sci-Fi Book Radar//EN
-CALSCALE:GREGORIAN
-METHOD:PUBLISH
-X-WR-CALNAME:Perihelion — Upcoming Sci-Fi Releases
-X-WR-TIMEZONE:Europe/Berlin
-BEGIN:VEVENT
-UID:peter-watts-fold-catastrophes@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20260915
-DTEND;VALUE=DATE:20260916
-SUMMARY:Book Release: Fold Catastrophes — Peter Watts
-DESCRIPTION:Match Score: 88/100 (WATCHLIST)\nShort fiction collection gathering eleven hard-SF works by Peter Watts\, anchored by the original novelette Game Theory.\nMore info: https://www.rifters.com/
-URL:https://www.rifters.com/
-END:VEVENT
-BEGIN:VEVENT
-UID:becky-chambers-as-you-wake-break-the-shell@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20261013
-DTEND;VALUE=DATE:20261014
-SUMMARY:Book Release: As You Wake\, Break the Shell — Becky Chambers
-DESCRIPTION:Match Score: 100/100 (CORE)\nA standalone science fiction novel from Becky Chambers released in October 2026.\nMore info: https://www.otherscribbles.com/
-URL:https://www.otherscribbles.com/
-END:VEVENT
-BEGIN:VEVENT
-UID:neal-stephenson-d-heavy-water@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20261013
-DTEND;VALUE=DATE:20261014
-SUMMARY:Book Release: D: Heavy Water — Neal Stephenson
-DESCRIPTION:Match Score: 90/100 (CORE)\nBook 2 of the Bomb Light series following Polostan\, continuing Stephenson's atomic-age historical espionage and scientific thriller.\nMore info: https://www.nealstephenson.com/
-URL:https://www.nealstephenson.com/
-END:VEVENT
-BEGIN:VEVENT
-UID:yoon-ha-lee-code-codex@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20261027
-DTEND;VALUE=DATE:20261028
-SUMMARY:Book Release: Code & Codex — Yoon Ha Lee
-DESCRIPTION:Match Score: 70/100 (WATCHLIST)\nStandalone space opera centering on reality-altering linguistics\, language magic\, and resistance against a totalitarian Censorate.\nMore info: https://www.yoonhalee.com/
-URL:https://www.yoonhalee.com/
-END:VEVENT
-BEGIN:VEVENT
-UID:john-scalzi-monsters-of-ohio@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20261103
-DTEND;VALUE=DATE:20261104
-SUMMARY:Book Release: Monsters of Ohio — John Scalzi
-DESCRIPTION:Match Score: 89/100 (CORE)\nStandalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.\nMore info: https://whatever.scalzi.com/
-URL:https://whatever.scalzi.com/
-END:VEVENT
-BEGIN:VEVENT
-UID:derek-k-nsken-the-quantum-dawn@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20261103
-DTEND;VALUE=DATE:20261104
-SUMMARY:Book Release: The Quantum Dawn — Derek Künsken
-DESCRIPTION:Match Score: 71/100 (WATCHLIST)\nVolume 4 of the Quantum Evolution series\, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.\nMore info: https://www.simonandschuster.com/
-URL:https://www.simonandschuster.com/
-END:VEVENT
-BEGIN:VEVENT
-UID:christopher-ruocchio-songs-of-the-sun-eater@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20261124
-DTEND;VALUE=DATE:20261125
-SUMMARY:Book Release: Songs of the Sun Eater — Christopher Ruocchio
-DESCRIPTION:Match Score: 88/100 (CORE)\nExpanded Sun Eater universe collection bringing together tales set across the Sollan Empire.\nMore info: https://www.sollanempire.com/
-URL:https://www.sollanempire.com/
-END:VEVENT
-BEGIN:VEVENT
-UID:kim-stanley-robinson-the-best-journey-in-the-world-an-antarctic-story@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20261201
-DTEND;VALUE=DATE:20261202
-SUMMARY:Book Release: The Best Journey in the World: An Antarctic Story — Kim Stanley Robinson
-DESCRIPTION:Match Score: 100/100 (CORE)\nJust released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions\, landscape\, and climate history.\nMore info: https://www.kimstanleyrobinson.info/
-URL:https://www.kimstanleyrobinson.info/
-END:VEVENT
-BEGIN:VEVENT
-UID:adrian-tchaikovsky-the-grave-of-perfection@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20270201
-DTEND;VALUE=DATE:20270202
-SUMMARY:Book Release: The Grave of Perfection — Adrian Tchaikovsky
-DESCRIPTION:Match Score: 100/100 (CORE)\nBook 5 in the acclaimed Tyrant Philosophers series\, bringing the sprawling political-speculative arc to its climax.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
-URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
-END:VEVENT
-BEGIN:VEVENT
-UID:alastair-reynolds-merlin-s-way@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20270216
-DTEND;VALUE=DATE:20270217
-SUMMARY:Book Release: Merlin's Way — Alastair Reynolds
-DESCRIPTION:Match Score: 96/100 (CORE)\nA major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).\nMore info: https://www.fantasticfiction.com/r/alastair-reynolds/
-URL:https://www.fantasticfiction.com/r/alastair-reynolds/
-END:VEVENT
-BEGIN:VEVENT
-UID:adrian-tchaikovsky-the-eighth-face@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20270316
-DTEND;VALUE=DATE:20270317
-SUMMARY:Book Release: The Eighth Face — Adrian Tchaikovsky
-DESCRIPTION:Match Score: 100/100 (CORE)\nA brand-new standalone speculative novel from Adrian Tchaikovsky scheduled for spring 2027.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
-URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
-END:VEVENT
-BEGIN:VEVENT
-UID:cory-doctorow-unauthorized-bread-a-radicalized-graphic-novel@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20270401
-DTEND;VALUE=DATE:20270402
-SUMMARY:Book Release: Unauthorized Bread: A Radicalized Graphic Novel — Cory Doctorow
-DESCRIPTION:Match Score: 84/100 (CORE)\nGraphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.\nMore info: https://pluralistic.net/
-URL:https://pluralistic.net/
-END:VEVENT
-BEGIN:VEVENT
-UID:ian-mcdonald-once-upon-a-time-on-the-moon@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20270601
-DTEND;VALUE=DATE:20270602
-SUMMARY:Book Release: Once Upon a Time on the Moon — Ian McDonald
-DESCRIPTION:Match Score: 100/100 (CORE)\nBook 5 in Ian McDonald's hard-science corporate-feudal Luna universe\, blending ruthless lunar-colony politics with tight thriller plotting.\nMore info: https://www.fantasticfiction.com/m/ian-mcdonald/
-URL:https://www.fantasticfiction.com/m/ian-mcdonald/
-END:VEVENT
-BEGIN:VEVENT
-UID:adrian-tchaikovsky-the-last-song-of-ash@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20270801
-DTEND;VALUE=DATE:20270802
-SUMMARY:Book Release: The Last Song of Ash — Adrian Tchaikovsky
-DESCRIPTION:Match Score: 96/100 (CORE)\nSummer 2027 speculative release from Adrian Tchaikovsky\, part of his packed 2027 publishing slate.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
-URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
-END:VEVENT
-BEGIN:VEVENT
-UID:ann-leckie-by-a-whisker@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20270914
-DTEND;VALUE=DATE:20270915
-SUMMARY:Book Release: By a Whisker — Ann Leckie
-DESCRIPTION:Match Score: 100/100 (CORE)\nTentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.\nMore info: https://www.fantasticfiction.com/l/ann-leckie/
-URL:https://www.fantasticfiction.com/l/ann-leckie/
-END:VEVENT
-BEGIN:VEVENT
-UID:gareth-l-powell-downdraft@perihelion.local
-DTSTAMP:20261208T124944Z
-DTSTART;VALUE=DATE:20271001
-DTEND;VALUE=DATE:20271002
-SUMMARY:Book Release: Downdraft — Gareth L. Powell
-DESCRIPTION:Match Score: 72/100 (WATCHLIST)\nForthcoming science fiction novella from BSFA Award winner Gareth L. Powell\, slated for October 2027.\nMore info: https://www.garethlpowell.com/
-URL:https://www.garethlpowell.com/
-END:VEVENT
-END:VCALENDAR
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Perihelion//Sci-Fi Book Radar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Perihelion — Upcoming Sci-Fi Releases
+X-WR-TIMEZONE:Europe/Berlin
+BEGIN:VEVENT
+UID:peter-watts-fold-catastrophes@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20260915
+DTEND;VALUE=DATE:20260916
+SUMMARY:Book Release: Fold Catastrophes — Peter Watts
+DESCRIPTION:Match Score: 88/100 (WATCHLIST)\nShort fiction collection gathering eleven hard-SF works by Peter Watts\, anchored by the original novelette Game Theory.\nMore info: https://www.rifters.com/
+URL:https://www.rifters.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:becky-chambers-as-you-wake-break-the-shell@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20261013
+DTEND;VALUE=DATE:20261014
+SUMMARY:Book Release: As You Wake\, Break the Shell — Becky Chambers
+DESCRIPTION:Match Score: 100/100 (CORE)\nA standalone science fiction novel from Becky Chambers released in October 2026.\nMore info: https://www.otherscribbles.com/
+URL:https://www.otherscribbles.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:neal-stephenson-d-heavy-water@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20261013
+DTEND;VALUE=DATE:20261014
+SUMMARY:Book Release: D: Heavy Water — Neal Stephenson
+DESCRIPTION:Match Score: 90/100 (CORE)\nBook 2 of the Bomb Light series following Polostan\, continuing Stephenson's atomic-age historical espionage and scientific thriller.\nMore info: https://www.nealstephenson.com/
+URL:https://www.nealstephenson.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:yoon-ha-lee-code-codex@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20261027
+DTEND;VALUE=DATE:20261028
+SUMMARY:Book Release: Code & Codex — Yoon Ha Lee
+DESCRIPTION:Match Score: 70/100 (WATCHLIST)\nStandalone space opera centering on reality-altering linguistics\, language magic\, and resistance against a totalitarian Censorate.\nMore info: https://www.yoonhalee.com/
+URL:https://www.yoonhalee.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:john-scalzi-monsters-of-ohio@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20261103
+DTEND;VALUE=DATE:20261104
+SUMMARY:Book Release: Monsters of Ohio — John Scalzi
+DESCRIPTION:Match Score: 89/100 (CORE)\nStandalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.\nMore info: https://whatever.scalzi.com/
+URL:https://whatever.scalzi.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:derek-k-nsken-the-quantum-dawn@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20261103
+DTEND;VALUE=DATE:20261104
+SUMMARY:Book Release: The Quantum Dawn — Derek Künsken
+DESCRIPTION:Match Score: 71/100 (WATCHLIST)\nVolume 4 of the Quantum Evolution series\, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.\nMore info: https://www.simonandschuster.com/
+URL:https://www.simonandschuster.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:christopher-ruocchio-songs-of-the-sun-eater@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20261124
+DTEND;VALUE=DATE:20261125
+SUMMARY:Book Release: Songs of the Sun Eater — Christopher Ruocchio
+DESCRIPTION:Match Score: 88/100 (CORE)\nExpanded Sun Eater universe collection bringing together tales set across the Sollan Empire.\nMore info: https://www.sollanempire.com/
+URL:https://www.sollanempire.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:kim-stanley-robinson-the-best-journey-in-the-world-an-antarctic-story@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20261201
+DTEND;VALUE=DATE:20261202
+SUMMARY:Book Release: The Best Journey in the World: An Antarctic Story — Kim Stanley Robinson
+DESCRIPTION:Match Score: 100/100 (CORE)\nJust released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions\, landscape\, and climate history.\nMore info: https://www.kimstanleyrobinson.info/
+URL:https://www.kimstanleyrobinson.info/
+END:VEVENT
+BEGIN:VEVENT
+UID:adrian-tchaikovsky-the-grave-of-perfection@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270209
+DTEND;VALUE=DATE:20270210
+SUMMARY:Book Release: The Grave of Perfection — Adrian Tchaikovsky
+DESCRIPTION:Match Score: 100/100 (CORE)\nBook 5 and finale of the acclaimed Tyrant Philosophers quintet\, updated from Feb 1 placeholder to Feb 9\, 2027.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+END:VEVENT
+BEGIN:VEVENT
+UID:alastair-reynolds-merlin-s-way@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:Book Release: Merlin's Way — Alastair Reynolds
+DESCRIPTION:Match Score: 96/100 (CORE)\nA major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).\nMore info: https://www.fantasticfiction.com/r/alastair-reynolds/
+URL:https://www.fantasticfiction.com/r/alastair-reynolds/
+END:VEVENT
+BEGIN:VEVENT
+UID:adrian-tchaikovsky-odysseus-rising@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270225
+DTEND;VALUE=DATE:20270226
+SUMMARY:Book Release: Odysseus Rising — Adrian Tchaikovsky
+DESCRIPTION:Match Score: 100/100 (CORE)\nSci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes\, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+END:VEVENT
+BEGIN:VEVENT
+UID:adrian-tchaikovsky-the-eighth-face@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270316
+DTEND;VALUE=DATE:20270317
+SUMMARY:Book Release: The Eighth Face — Adrian Tchaikovsky
+DESCRIPTION:Match Score: 100/100 (CORE)\nOn an isolated world\, a monastic community of seven clone lineages lives by a wrecked Firstcomers starship—until a corpse washes ashore bearing an eighth\, unknown face.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+END:VEVENT
+BEGIN:VEVENT
+UID:cory-doctorow-unauthorized-bread-a-radicalized-graphic-novel@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270420
+DTEND;VALUE=DATE:20270421
+SUMMARY:Book Release: Unauthorized Bread: A Radicalized Graphic Novel — Cory Doctorow
+DESCRIPTION:Match Score: 84/100 (CORE)\nGraphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.\nMore info: https://pluralistic.net/
+URL:https://pluralistic.net/
+END:VEVENT
+BEGIN:VEVENT
+UID:robert-charles-wilson-forty-million-summers@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270504
+DTEND;VALUE=DATE:20270505
+SUMMARY:Book Release: Forty Million Summers — Robert Charles Wilson
+DESCRIPTION:Match Score: 69/100 (DISCOVERED)\nHugo-winning author Robert Charles Wilson's first novel in a decade: fleeing ecological collapse\, a scientist and his community leap 40 million years forward into a world of alien monoliths and interstellar war.\nMore info: https://tachyonpublications.com/
+URL:https://tachyonpublications.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:ken-liu-what-birds-have-vanished@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270504
+DTEND;VALUE=DATE:20270505
+SUMMARY:Book Release: What Birds Have Vanished — Ken Liu
+DESCRIPTION:Match Score: 64/100 (DISCOVERED)\nSequel to 2026 Locus SF finalist All That We See or Seem: former hacker Julia Z infiltrates a fortified genomics corporation to trace a vanished mathematician and save the man she loves.\nMore info: https://www.simonandschuster.com/
+URL:https://www.simonandschuster.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:james-s-a-corey-silence@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270518
+DTEND;VALUE=DATE:20270519
+SUMMARY:Book Release: Silence — James S. A. Corey
+DESCRIPTION:Match Score: 100/100 (CORE)\nThe second novella in The Captive's War space opera saga following The Faith of Beasts\, continuing humanity's struggle inside the Carryx galactic empire.\nMore info: https://www.fantasticfiction.com/c/james-s-a-corey/
+URL:https://www.fantasticfiction.com/c/james-s-a-corey/
+END:VEVENT
+BEGIN:VEVENT
+UID:ray-nayler-the-disintegration-loops@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270527
+DTEND;VALUE=DATE:20270528
+SUMMARY:Book Release: The Disintegration Loops — Ray Nayler
+DESCRIPTION:Match Score: 81/100 (WATCHLIST)\nAlternate 1956 Cold War sci-fi thriller where an OSS operative rides reverse-engineered alien 'Loops' to relive the memories of the dead amid a superpower tech race.\nMore info: https://www.raynayler.net/
+URL:https://www.raynayler.net/
+END:VEVENT
+BEGIN:VEVENT
+UID:peter-watts-gremlin@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270615
+DTEND;VALUE=DATE:20270616
+SUMMARY:Book Release: Gremlin — Peter Watts
+DESCRIPTION:Match Score: 85/100 (WATCHLIST)\nDirect sequel to The Freeze-Frame Revolution\, returning to the deep-time wormhole-building starship Eriophora and its rebellious human crew.\nMore info: https://www.rifters.com/
+URL:https://www.rifters.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:ian-mcdonald-once-upon-a-time-on-the-moon@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270617
+DTEND;VALUE=DATE:20270618
+SUMMARY:Book Release: Once Upon a Time on the Moon — Ian McDonald
+DESCRIPTION:Match Score: 100/100 (CORE)\nBook 5 in Ian McDonald's hard-science corporate-feudal Luna universe\, blending ruthless lunar-colony politics with tight thriller plotting.\nMore info: https://www.fantasticfiction.com/m/ian-mcdonald/
+URL:https://www.fantasticfiction.com/m/ian-mcdonald/
+END:VEVENT
+BEGIN:VEVENT
+UID:stephen-baxter-galaxy-engines@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270624
+DTEND;VALUE=DATE:20270625
+SUMMARY:Book Release: Galaxy Engines — Stephen Baxter
+DESCRIPTION:Match Score: 100/100 (CORE)\nReconstituted by ancient AIs centuries after vanishing while trying to save Earth\, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.\nMore info: https://www.stephen-baxter.com/
+URL:https://www.stephen-baxter.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:e-j-swift-when-there-are-wolves-again@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270713
+DTEND;VALUE=DATE:20270714
+SUMMARY:Book Release: When There Are Wolves Again — E.J. Swift
+DESCRIPTION:Match Score: 68/100 (DISCOVERED)\nNorth American Orbit launch of the 2026 Arthur C. Clarke and BSFA Award-winning speculative climate novel following two women across fifty years of rewilding and Chornobyl's legacy.\nMore info: https://www.hachettebookgroup.com/
+URL:https://www.hachettebookgroup.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:adrian-tchaikovsky-the-last-song-of-ash@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270801
+DTEND;VALUE=DATE:20270802
+SUMMARY:Book Release: The Last Song of Ash — Adrian Tchaikovsky
+DESCRIPTION:Match Score: 96/100 (CORE)\nA debt-juggling performer discovers what her troupe leader has been hiding in a world bordered by the Ash\, where dangerous magic is almost gone.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+END:VEVENT
+BEGIN:VEVENT
+UID:adrian-tchaikovsky-reynard-triumphant@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270805
+DTEND;VALUE=DATE:20270806
+SUMMARY:Book Release: Reynard Triumphant — Adrian Tchaikovsky
+DESCRIPTION:Match Score: 100/100 (CORE)\nBook 10 in Adrian Tchaikovsky's Terrible Worlds speculative novella line\, published in hardcover by Solaris in August 2027.\nMore info: https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
+END:VEVENT
+BEGIN:VEVENT
+UID:christopher-ruocchio-sins-of-the-sun-eater@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270817
+DTEND;VALUE=DATE:20270818
+SUMMARY:Book Release: Sins of the Sun Eater — Christopher Ruocchio
+DESCRIPTION:Match Score: 88/100 (CORE)\nSecond traditional-publishing short-fiction omnibus in the Sun Eater universe from DAW Books\, following November 2026's Songs of the Sun Eater.\nMore info: https://www.sollanempire.com/
+URL:https://www.sollanempire.com/
+END:VEVENT
+BEGIN:VEVENT
+UID:ann-leckie-by-a-whisker@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20270914
+DTEND;VALUE=DATE:20270915
+SUMMARY:Book Release: By a Whisker — Ann Leckie
+DESCRIPTION:Match Score: 100/100 (CORE)\nTentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.\nMore info: https://www.fantasticfiction.com/l/ann-leckie/
+URL:https://www.fantasticfiction.com/l/ann-leckie/
+END:VEVENT
+BEGIN:VEVENT
+UID:gareth-l-powell-downdraft@perihelion.local
+DTSTAMP:20261208T143430Z
+DTSTART;VALUE=DATE:20271001
+DTEND;VALUE=DATE:20271002
+SUMMARY:Book Release: Downdraft — Gareth L. Powell
+DESCRIPTION:Match Score: 69/100 (WATCHLIST)\nForthcoming science fiction thriller novella from BSFA Award winner Gareth L. Powell\, centering on an amnesiac whose forgotten memories hold the key to averting catastrophe.\nMore info: https://www.garethlpowell.com/
+URL:https://www.garethlpowell.com/
+END:VEVENT
+END:VCALENDAR
