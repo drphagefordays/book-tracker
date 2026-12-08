@@ -137,8 +137,13 @@ body {
   box-shadow: inset 0 0 0 2px rgb(var(--horizon-accent) / 0.6);
 }
 
-/* Padding lets the first and last month reach the centre. */
+/* Padding lets the first and last month reach the centre. The track must be
+   as wide as its slots: a flex box that is narrower than its overflowing
+   items leaves its end padding behind them, so the last months could never
+   scroll to the centre and the strip stuck short of the right end. */
 .horizon-track {
+  width: max-content;
+  min-width: 100%;
   gap: 0;
   padding-inline: calc(50% - var(--slot) / 2);
   padding-block: 6px 14px;
