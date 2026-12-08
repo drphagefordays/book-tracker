@@ -768,3 +768,395 @@ body {
     transform: none;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * ui-sdk theme tokens: rounded, indigo-primary controls everywhere.
+ * Unlayered, so they win over @ui-sdk/core/web.css (layer components).
+ * ------------------------------------------------------------------ */
+:root {
+  --ui-radius: 0.5rem;
+  --ui-primary: light-dark(oklch(0.52 0.22 277), oklch(0.7 0.15 277));
+  --ui-primary-foreground: oklch(0.99 0 0);
+  --ui-ring: light-dark(oklch(0.86 0.07 277), oklch(0.42 0.12 277));
+  --ui-ring-border: oklch(0.6 0.18 277);
+  --ui-border: light-dark(oklch(0.91 0.012 277), oklch(0.29 0.02 277));
+  --ui-muted: light-dark(oklch(0.965 0.008 277), oklch(0.22 0.015 277));
+}
+
+[data-slot="button"],
+[data-slot="toggle"] {
+  transition:
+    transform 140ms ease,
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+[data-slot="button"]:active:not([aria-disabled="true"], :disabled),
+[data-slot="toggle"]:active {
+  transform: translateY(1px) scale(0.98);
+}
+[data-slot="button"][data-variant="outline"]:hover,
+[data-slot="toggle"][data-variant="outline"]:hover {
+  border-color: oklch(0.6 0.18 277 / 0.6);
+  box-shadow: 0 6px 14px -10px oklch(0.55 0.2 277 / 0.8);
+}
+[data-slot="button"][data-variant="solid"] {
+  border-color: transparent;
+  color: white;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6 55%, #a855f7);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    0 8px 18px -10px rgba(99, 102, 241, 0.9);
+}
+[data-slot="button"][data-variant="solid"]:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 10px 24px -10px rgba(139, 92, 246, 1);
+}
+[data-slot="toggle"][data-pressed] {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.1);
+}
+[data-slot="segmented-control-indicator"] {
+  box-shadow: 0 4px 12px -6px oklch(0.55 0.2 277 / 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="button"],
+  [data-slot="toggle"] {
+    transition: none;
+  }
+  [data-slot="button"]:active,
+  [data-slot="toggle"]:active {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Book dossier
+ * ------------------------------------------------------------------ */
+.dossier-hero {
+  overflow: hidden;
+  border-bottom: 1px solid color-mix(in srgb, var(--genre) 18%, transparent);
+}
+.dossier-aurora {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(28rem 14rem at 15% 100%, var(--genre-soft), transparent 70%),
+    radial-gradient(22rem 12rem at 85% -10%, color-mix(in srgb, var(--genre) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--genre) 6%, transparent), transparent);
+}
+.dossier-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0.6;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, color-mix(in srgb, var(--genre) 70%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 140px 80px, color-mix(in srgb, var(--genre) 60%, transparent) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 260px 20px, color-mix(in srgb, var(--genre) 50%, transparent) 50%, transparent 51%);
+  background-size: 300px 120px;
+  mask-image: linear-gradient(180deg, black, transparent);
+}
+
+/* The launch pad: a glowing ellipse the book hovers over. */
+.dossier-pad {
+  position: relative;
+  padding-bottom: 14px;
+}
+.dossier-pad::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 150px;
+  height: 22px;
+  margin-left: -75px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--genre) 45%, transparent), transparent);
+  border: 1px solid color-mix(in srgb, var(--genre) 35%, transparent);
+  pointer-events: none;
+}
+.dossier-float {
+  position: relative;
+  z-index: 1;
+  animation: dossier-float 6s ease-in-out infinite;
+}
+@keyframes dossier-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.dossier-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--genre) 30%, transparent);
+  background: color-mix(in srgb, var(--background) 70%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.dossier-countdown {
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: baseline;
+  column-gap: 10px;
+  padding: 8px 14px 8px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--genre) 30%, transparent);
+  background: color-mix(in srgb, var(--background) 65%, transparent);
+  backdrop-filter: blur(6px);
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+.dossier-countdown-label {
+  grid-column: 1 / -1;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #737373;
+}
+.dossier-countdown-value {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--genre);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--genre) 45%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.dossier-countdown-date {
+  font-size: 11px;
+  color: #737373;
+}
+.dossier-countdown[data-phase="launch"] .dossier-countdown-value {
+  color: #f59e0b;
+  text-shadow: 0 0 18px rgba(245, 158, 11, 0.6);
+}
+.dossier-countdown[data-phase="released"] .dossier-countdown-value,
+.dossier-countdown[data-phase="tba"] .dossier-countdown-value {
+  color: inherit;
+  text-shadow: none;
+}
+
+.dossier-gauge {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.dossier-gauge-value {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  gap: 2px;
+}
+.dossier-gauge-arc {
+  transition: stroke-dasharray 700ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+.dossier-console {
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ui-border);
+  background: linear-gradient(180deg, var(--ui-muted), transparent);
+}
+
+.dossier-note {
+  padding: 10px 14px;
+  border-left: 2px solid var(--genre);
+  border-radius: 0 10px 10px 0;
+  background: var(--genre-soft);
+  font-size: 13px;
+}
+
+.dossier-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--ui-border);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--genre) 7%, transparent), transparent 60%),
+    var(--background);
+  box-shadow: 0 8px 18px -16px rgba(49, 46, 129, 0.5);
+}
+
+.dossier-signal {
+  position: relative;
+  display: flex;
+  height: 10px;
+  border-radius: 999px;
+  overflow: visible;
+  background: var(--ui-muted);
+}
+.dossier-signal-part {
+  height: 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform-origin: left;
+  animation: signal-grow 600ms cubic-bezier(0.34, 1.3, 0.64, 1) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+.dossier-signal-part:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.dossier-signal-part:last-of-type {
+  border-radius: 0 999px 999px 0;
+}
+.dossier-signal-threshold {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.55;
+}
+@keyframes signal-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.dossier-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 3px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tag) 30%, transparent);
+  background: var(--tag-soft);
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dossier-float,
+  .dossier-signal-part {
+    animation: none;
+  }
+  .dossier-gauge-arc {
+    transition: none;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Mission console header
+ * ------------------------------------------------------------------ */
+.console-bar {
+  position: relative;
+  z-index: 20;
+  background: color-mix(in srgb, var(--background) 78%, transparent);
+  backdrop-filter: blur(12px) saturate(1.3);
+}
+/* Orbit-coloured rule under the bar: indigo → violet → sun. */
+.console-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(99, 102, 241, 0.7) 20%,
+    rgba(168, 85, 247, 0.6) 55%,
+    rgba(245, 158, 11, 0.6) 85%,
+    transparent
+  );
+}
+
+.readout {
+  display: inline-flex;
+  flex-direction: column;
+  padding: 2px 9px;
+  border-left: 1px solid var(--ui-border);
+  line-height: 1.15;
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+.readout-k {
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a8a99;
+}
+.readout-v {
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header actions sit in one instrument cluster instead of loose buttons. */
+.instrument-cluster {
+  padding: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--ui-border);
+  background: linear-gradient(180deg, var(--ui-muted), transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+@media (prefers-color-scheme: dark) {
+  .instrument-cluster {
+    box-shadow: inset 0 1px 0 rgba(165, 180, 252, 0.08);
+  }
+}
+.instrument-cluster [data-slot="button"]:not([data-variant="solid"]) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.instrument-cluster [data-slot="button"]:not([data-variant="solid"]):hover {
+  background: color-mix(in srgb, var(--background) 80%, transparent);
+  border-color: var(--ui-border);
+}
+
+/* ------------------------------------------------------------------ *
+ * Timeline month waypoints
+ * ------------------------------------------------------------------ */
+.timeline-card[data-waypoint] {
+  margin-top: 30px;
+}
+.timeline-card[data-waypoint]:first-child {
+  margin-top: 22px;
+}
+.timeline-card[data-waypoint]::after {
+  content: attr(data-waypoint);
+  position: absolute;
+  top: -22px;
+  left: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 14px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6366f1;
+  background:
+    radial-gradient(circle at 4px 50%, #6366f1 2.5px, transparent 3px),
+    linear-gradient(90deg, transparent 0, transparent 100%);
+  pointer-events: none;
+}
+.timeline-card[data-waypoint$="Now"]::after {
+  color: #d97706;
+  background: radial-gradient(circle at 4px 50%, #f59e0b 3px, transparent 3.5px);
+  text-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  .timeline-card[data-waypoint]::after {
+    color: #a5b4fc;
+  }
+  .timeline-card[data-waypoint$="Now"]::after {
+    color: #fbbf24;
+  }
+}
