@@ -1,5 +1,6 @@
 :HL["/book-tracker/_next/static/chunks/361w87mea3yxc.css","style"]
-:HL["/book-tracker/_next/static/chunks/38x7xplg8t_7j.css","style"]
+:HL["/book-tracker/_next/static/chunks/3faepfs-byi63.css","style"]
+:HL["/book-tracker/_next/static/chunks/0m4c4qio618p6.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"ACg2Q6gqQG218X7oikiJr","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"UrxxS0R_bHE3b_TGeTYAn","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

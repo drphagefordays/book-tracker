@@ -8,9 +8,11 @@ import { useSpringValues } from "@/lib/use-spring-values"
 interface TasteRadarProps {
   taste: TasteData
   compact?: boolean
+  /** Weights to draw as a faint outline behind the shape (e.g. today's, during drift replay). */
+  ghost?: Record<string, number>
 }
 
-export function TasteRadar({ taste, compact = false }: TasteRadarProps) {
+export function TasteRadar({ taste, compact = false, ghost }: TasteRadarProps) {
   const [hoveredKey, setHoveredKey] = React.useState<string | null>(null)
 
   const axes = React.useMemo(() => {
@@ -47,6 +49,16 @@ export function TasteRadar({ taste, compact = false }: TasteRadarProps) {
     .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
     .join(" ")
 
+  const ghostStr = ghost
+    ? axes
+        .map(([key], i) => {
+          const angle = (Math.PI * 2 * i) / axes.length - Math.PI / 2
+          const r = Math.max(0.1, Math.min(1, (ghost[key] ?? 0) / 2.0)) * maxR
+          return `${(cx + Math.cos(angle) * r).toFixed(1)},${(cy + Math.sin(angle) * r).toFixed(1)}`
+        })
+        .join(" ")
+    : null
+
   const activeAxis = points.find((p) => p.key === hoveredKey)
 
   return (
@@ -81,6 +93,18 @@ export function TasteRadar({ taste, compact = false }: TasteRadarProps) {
             strokeWidth={1}
           />
         ))}
+
+        {ghostStr && (
+          <polygon
+            points={ghostStr}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1}
+            strokeDasharray="3 3"
+            className="text-neutral-400 dark:text-neutral-500"
+            aria-hidden="true"
+          />
+        )}
 
         <polygon
           points={polygonStr}
@@ -124,7 +148,7 @@ export function TasteRadar({ taste, compact = false }: TasteRadarProps) {
         ))}
       </svg>
 
-      <div className="mt-1 h-4 font-mono text-[11px] text-neutral-500">
+      <div className="mt-1 min-h-4 text-center font-mono text-[11px] text-neutral-500">
         {activeAxis
           ? `${activeAxis.item.label}: ${Number(activeAxis.item.weight).toFixed(2)}×`
           : "Hover any vertex to inspect weight"}
