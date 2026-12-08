@@ -96,18 +96,25 @@ export function BookCover({
   const { style } = getPrimarySubgenre(tags)
   const Icon = style.icon
 
-  React.useEffect(() => {
+  // A different book (or explicit cover) resets the image state during render,
+  // rather than in an effect, so the old cover never flashes.
+  const sourceKey = `${bookId}|${explicitCoverUrl ?? ""}`
+  const [prevSourceKey, setPrevSourceKey] = React.useState(sourceKey)
+  if (sourceKey !== prevSourceKey) {
+    setPrevSourceKey(sourceKey)
     setImgFailed(false)
-    if (explicitCoverUrl) {
-      setResolvedUrl(explicitCoverUrl)
-      return
-    }
+    setResolvedUrl(explicitCoverUrl ?? null)
+  }
+
+  React.useEffect(() => {
+    if (explicitCoverUrl) return
     const cache = readCache()
     if (bookId in cache) {
+      // localStorage is only readable after hydration, so this sync is intended.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setResolvedUrl(cache[bookId])
       return
     }
-    setResolvedUrl(null)
     const controller = new AbortController()
     lookupCoverUrl(title, author, controller.signal).then((found) => {
       if (!controller.signal.aborted) {

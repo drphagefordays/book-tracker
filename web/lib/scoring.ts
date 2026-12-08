@@ -16,6 +16,14 @@ export function slugify(text: string): string {
   )
 }
 
+/** Today's date in the reader's own time zone (toISOString() would give UTC). */
+export function localIsoDate(date: Date = new Date()): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, "0")
+  const d = String(date.getDate()).padStart(2, "0")
+  return `${y}-${m}-${d}`
+}
+
 export function daysUntil(isoDate?: string, referenceDateIso?: string | null): number | null {
   if (!isoDate || isoDate.length < 10 || !referenceDateIso) return null
   const target = new Date(`${isoDate}T00:00:00`)

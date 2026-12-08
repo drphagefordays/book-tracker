@@ -27,3 +27,343 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+
+/* ------------------------------------------------------------------ *
+ * Release Horizon
+ * A strip of months bent onto a drum and lit like a planet's limb.
+ * JS (release-horizon.tsx) writes per-slot --d / --ad (signed / absolute
+ * distance from centre, in slot widths) and stage-wide --swing (degrees,
+ * spring-damped) and --scroll (px). Everything else is CSS.
+ * ------------------------------------------------------------------ */
+.horizon {
+  --horizon-accent: 99 102 241; /* indigo-500 */
+  --horizon-bg-top: #f8f9ff;
+  --horizon-bg-bottom: #eceefe;
+  --horizon-star: rgba(79, 70, 229, 0.28);
+  --horizon-plate: rgba(255, 255, 255, 0.72);
+  --horizon-plate-edge: rgba(99, 102, 241, 0.16);
+  --horizon-node-bg: #ffffff;
+  --horizon-label: #737373;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--horizon-bg-top), var(--horizon-bg-bottom));
+}
+
+@media (prefers-color-scheme: dark) {
+  .horizon {
+    --horizon-bg-top: #070814;
+    --horizon-bg-bottom: #0d1024;
+    --horizon-star: rgba(199, 210, 254, 0.55);
+    --horizon-plate: rgba(17, 19, 38, 0.72);
+    --horizon-plate-edge: rgba(129, 140, 248, 0.2);
+    --horizon-node-bg: #0a0a12;
+    --horizon-label: #8b8fa8;
+  }
+}
+
+.horizon-stage {
+  --slot: clamp(76px, 11cqi, 124px);
+  position: relative;
+  container-type: inline-size;
+}
+
+/* Two star layers drift at different rates as the strip scrolls. */
+.horizon-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-repeat: repeat;
+}
+.horizon-stars--far {
+  background-image:
+    radial-gradient(1px 1px at 12px 18px, var(--horizon-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 71px 52px, var(--horizon-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 133px 9px, var(--horizon-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 167px 71px, var(--horizon-star) 50%, transparent 51%);
+  background-size: 190px 96px;
+  background-position-x: calc(var(--scroll, 0px) * -0.08);
+  opacity: 0.7;
+}
+.horizon-stars--near {
+  background-image:
+    radial-gradient(1.5px 1.5px at 40px 30px, var(--horizon-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 210px 64px, var(--horizon-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 305px 14px, var(--horizon-star) 50%, transparent 51%);
+  background-size: 340px 110px;
+  background-position-x: calc(var(--scroll, 0px) * -0.22);
+}
+
+/* The planet's limb: a huge ellipse whose top edge is the horizon line.
+   It banks with the swing, like a ship turning. */
+.horizon-limb {
+  position: absolute;
+  left: -25%;
+  right: -25%;
+  top: 74%;
+  height: 900%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    rgb(var(--horizon-accent) / 0.16),
+    rgb(var(--horizon-accent) / 0.04) 18%,
+    transparent 40%
+  );
+  border-top: 1px solid rgb(var(--horizon-accent) / 0.45);
+  box-shadow: 0 -6px 24px -6px rgb(var(--horizon-accent) / 0.35);
+  transform: rotate(calc(var(--swing, 0) * -0.18deg));
+  transform-origin: 50% 0;
+}
+
+.horizon-carousel {
+  position: relative;
+  display: block;
+  max-width: none;
+}
+
+.horizon-viewport {
+  scrollbar-width: none;
+  cursor: grab;
+  outline: none;
+  border-radius: 8px;
+}
+.horizon-viewport::-webkit-scrollbar {
+  display: none;
+}
+.horizon-viewport[data-dragging] {
+  cursor: grabbing;
+}
+.horizon-viewport:focus-visible {
+  box-shadow: inset 0 0 0 2px rgb(var(--horizon-accent) / 0.6);
+}
+
+/* Padding lets the first and last month reach the centre. */
+.horizon-track {
+  gap: 0;
+  padding-inline: calc(50% - var(--slot) / 2);
+  padding-block: 6px 14px;
+}
+
+.horizon-slot {
+  flex: 0 0 var(--slot);
+  perspective: 560px;
+    perspective-origin: 50% 20%;
+}
+
+.horizon-panel {
+  position: relative;
+  display: flex;
+  height: 86px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 6px;
+  transform-style: preserve-3d;
+  transform:
+    translateX(calc(var(--d, 0) * var(--ad, 0) * -2px))
+    translateY(calc(var(--ad, 0) * var(--ad, 0) * 2.4px))
+    translateZ(calc(var(--ad, 0) * -34px))
+    rotateY(calc(var(--d, 0) * 15deg + var(--swing, 0) * 1deg))
+    rotateZ(calc(var(--d, 0) * 1.4deg));
+  opacity: calc(1 - var(--fade, 0) * 0.75);
+  will-change: transform;
+}
+
+.horizon-plate {
+  position: absolute;
+  inset: 0 3px;
+  border-radius: 12px;
+  background: var(--horizon-plate);
+  border: 1px solid var(--horizon-plate-edge);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 10px 18px -12px rgb(var(--horizon-accent) / 0.45);
+  backdrop-filter: blur(3px);
+  transform: translateZ(-1px);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+.horizon-slot[data-active] .horizon-plate {
+  border-color: rgb(var(--horizon-accent) / 0.45);
+  box-shadow:
+    0 0 0 1px rgb(var(--horizon-accent) / 0.12),
+    0 14px 26px -12px rgb(var(--horizon-accent) / 0.65);
+}
+.horizon-slot[data-now] .horizon-plate {
+  background:
+    linear-gradient(180deg, rgb(var(--horizon-accent) / 0.12), transparent 70%),
+    var(--horizon-plate);
+}
+.horizon-slot[data-past] .horizon-plate {
+  border-style: dashed;
+}
+
+/* Nodes float on a nearer plane and lag behind the swing: parallax. */
+.horizon-nodes {
+  display: flex;
+  min-height: 28px;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transform-style: preserve-3d;
+  transform:
+    translateZ(26px)
+    translateX(calc(var(--swing, 0) * -0.9px));
+}
+
+.horizon-empty {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--horizon-label);
+  opacity: 0.4;
+}
+
+.horizon-node {
+  position: relative;
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1.5px solid var(--node);
+  background: var(--horizon-node-bg);
+  box-shadow:
+    0 6px 12px -6px var(--node),
+    0 0 0 3px var(--node-soft);
+  transition:
+    transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 200ms;
+  cursor: pointer;
+}
+.horizon-node:hover,
+.horizon-node:focus-visible {
+  transform: translateZ(14px) scale(1.14);
+  box-shadow:
+    0 10px 18px -6px var(--node),
+    0 0 0 4px var(--node-soft);
+}
+.horizon-node:focus-visible {
+  outline: 2px solid var(--node);
+  outline-offset: 3px;
+}
+.horizon-node[data-active] {
+  transform: translateZ(10px) scale(1.12);
+  box-shadow:
+    0 10px 20px -6px var(--node),
+    0 0 0 4px var(--node-soft),
+    0 0 18px 2px var(--node-soft);
+}
+
+/* A dashed orbit traces the selected book. */
+.horizon-node-orbit {
+  position: absolute;
+  inset: -7px;
+  border-radius: 999px;
+  border: 1px dashed var(--node);
+  opacity: 0.7;
+  pointer-events: none;
+  animation: horizon-orbit 9s linear infinite;
+}
+.horizon-node-orbit::after {
+  content: "";
+  position: absolute;
+  top: -2.5px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 999px;
+  background: var(--node);
+  box-shadow: 0 0 6px var(--node);
+}
+@keyframes horizon-orbit {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.horizon-month {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--horizon-label);
+  transform: translateZ(8px);
+}
+.horizon-slot[data-now] .horizon-month {
+  font-weight: 600;
+  color: rgb(var(--horizon-accent));
+}
+.horizon-year {
+  font-size: 8.5px;
+  opacity: 0.7;
+}
+
+.horizon-control {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid var(--horizon-plate-edge);
+  background: var(--horizon-plate);
+  color: var(--horizon-label);
+  transition: color 150ms, border-color 150ms, transform 150ms;
+}
+.horizon-control:hover:not([data-disabled], :disabled) {
+  color: rgb(var(--horizon-accent));
+  border-color: rgb(var(--horizon-accent) / 0.5);
+}
+.horizon-control:active:not([data-disabled], :disabled) {
+  transform: scale(0.92);
+}
+.horizon-control:is([data-disabled], :disabled) {
+  opacity: 0.4;
+  cursor: default;
+}
+.horizon-control:focus-visible {
+  outline: 2px solid rgb(var(--horizon-accent));
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the static depth, drop the motion. */
+  .horizon-node,
+  .horizon-plate,
+  .horizon-control {
+    transition: none;
+  }
+  .horizon-node-orbit {
+    animation: none;
+  }
+  .horizon-stars {
+    background-position-x: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ * Perihelion theme: indigo orbit accents, warm "sun" highlights.
+ * ------------------------------------------------------------------ */
+:root {
+  accent-color: #6366f1;
+  color-scheme: light dark;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.22);
+}
+
+:focus-visible {
+  outline-color: #6366f1;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(115, 115, 115, 0.35) transparent;
+}

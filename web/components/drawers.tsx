@@ -334,13 +334,16 @@ export function SyncDrawer({
   const [branch, setBranch] = React.useState(initialBranch)
   const [token, setToken] = React.useState(initialToken)
 
-  React.useEffect(() => {
+  // Reset the form from saved settings each time the drawer opens.
+  const [wasOpen, setWasOpen] = React.useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
     if (open) {
       setRepo(initialRepo)
       setBranch(initialBranch)
       setToken(initialToken)
     }
-  }, [open, initialRepo, initialBranch, initialToken])
+  }
 
   const feeds = [
     { path: "api/upcoming.json", label: "Upcoming Releases JSON" },
