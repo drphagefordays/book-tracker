@@ -3,6 +3,7 @@
 import * as React from "react"
 import type { TasteData } from "@/lib/types"
 import { getSubgenreStyle } from "@/lib/subgenres"
+import { useSpringValues } from "@/lib/use-spring-values"
 
 interface TasteRadarProps {
   taste: TasteData
@@ -22,9 +23,16 @@ export function TasteRadar({ taste, compact = false }: TasteRadarProps) {
   const maxR = compact ? 74 : 90
   const rings = [0.33, 0.66, 1]
 
+  // Each vertex springs to its new weight, so calibration visibly reshapes
+  // the silhouette instead of snapping.
+  const targetNorms = axes.map(([, item]) =>
+    Math.max(0.1, Math.min(1, Number(item.weight) / 2.0))
+  )
+  const norms = useSpringValues(targetNorms)
+
   const points = axes.map(([key, item], i) => {
     const angle = (Math.PI * 2 * i) / axes.length - Math.PI / 2
-    const norm = Math.max(0.1, Math.min(1, Number(item.weight) / 2.0))
+    const norm = Math.max(0.02, norms[i] ?? targetNorms[i])
     const r = norm * maxR
     const x = cx + Math.cos(angle) * r
     const y = cy + Math.sin(angle) * r
@@ -80,8 +88,13 @@ export function TasteRadar({ taste, compact = false }: TasteRadarProps) {
           stroke="#6366f1"
           strokeWidth={1.75}
           strokeLinejoin="round"
-          className="transition-all duration-300"
+          className="radar-shape"
         />
+
+        {/* A satellite orbits the silhouette's outer ring. */}
+        <g className="radar-orbit" style={{ transformOrigin: `${cx}px ${cy}px` }} aria-hidden="true">
+          <circle cx={cx} cy={cy - maxR - 6} r={2.5} className="radar-satellite" />
+        </g>
 
         {points.map((p) => (
           <g
@@ -95,7 +108,8 @@ export function TasteRadar({ taste, compact = false }: TasteRadarProps) {
               cy={p.y}
               r={hoveredKey === p.key ? 5 : 3.5}
               fill={p.style.hex}
-              className="transition-all duration-200"
+              className="radar-node"
+              style={{ filter: `drop-shadow(0 0 3px ${p.style.hex})` }}
             />
             <text
               x={p.lx}

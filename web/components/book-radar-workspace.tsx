@@ -1136,6 +1136,7 @@ export function BookRadarWorkspace({
                         onClick={() => setSelectedBookId(book.id)}
                         data-active={active || undefined}
                         data-waypoint={waypoint}
+                        style={{ "--i": Math.min(idx, 14) } as React.CSSProperties}
                         className={`timeline-card group relative flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 ${
                           active
                             ? "border-neutral-300 bg-neutral-100/95 shadow-xs dark:border-neutral-700 dark:bg-neutral-900"
@@ -1300,6 +1301,7 @@ export function BookRadarWorkspace({
               />
 
               <BookDossier
+                key={selectedBook?.id ?? "none"}
                 book={selectedBook}
                 emailThreshold={tasteData.email_threshold}
                 onBoost={handleBoost}

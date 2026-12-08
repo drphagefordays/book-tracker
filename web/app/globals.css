@@ -1494,3 +1494,211 @@ body::after {
     background-position-x: 0;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Neumorphic controls: soft surfaces raised from, or pressed into, the
+ * page, lit from the top-left. A thin border stays on every control so
+ * edges keep enough contrast (pure neumorphism often fails WCAG 1.4.11).
+ * ------------------------------------------------------------------ */
+:root {
+  --neu-light: rgba(255, 255, 255, 0.95);
+  --neu-dark: rgba(148, 156, 196, 0.45);
+  --neu-raised: -4px -4px 9px var(--neu-light), 4px 4px 10px var(--neu-dark);
+  --neu-raised-sm: -2px -2px 5px var(--neu-light), 2px 2px 6px var(--neu-dark);
+  --neu-inset: inset 3px 3px 6px var(--neu-dark), inset -3px -3px 6px var(--neu-light);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --neu-light: rgba(150, 160, 255, 0.07);
+    --neu-dark: rgba(0, 0, 0, 0.75);
+  }
+}
+
+/* Raised */
+.instrument-cluster,
+.horizon-control,
+[data-slot="button"][data-variant="outline"],
+[data-slot="toggle"][data-variant="outline"] {
+  box-shadow: var(--neu-raised-sm);
+}
+.instrument-cluster {
+  background: var(--background);
+  box-shadow: var(--neu-raised);
+}
+.horizon-control {
+  background: var(--horizon-bg-top);
+}
+
+/* Pressed in: tracks, fields and the reading console */
+[data-slot="segmented-control"],
+.hud-input,
+.dossier-console {
+  box-shadow: var(--neu-inset);
+}
+[data-slot="segmented-control"] {
+  background: var(--background);
+}
+
+/* Pressing a raised control sinks it into the surface. */
+[data-slot="button"][data-variant="outline"]:active:not([aria-disabled="true"], :disabled),
+[data-slot="toggle"][data-variant="outline"]:active,
+[data-slot="toggle"][data-pressed],
+.horizon-control:active:not([data-disabled], :disabled),
+.instrument-cluster [data-slot="button"]:active {
+  box-shadow: var(--neu-inset);
+}
+
+/* Keep the neon hover trace on top of the soft shadow. */
+[data-slot="button"][data-variant="outline"]:hover,
+[data-slot="toggle"][data-variant="outline"]:hover {
+  box-shadow:
+    var(--neu-raised-sm),
+    0 0 0 1px color-mix(in srgb, var(--neon-cyan) 25%, transparent),
+    0 0 14px -4px var(--neon-cyan-glow);
+}
+.hud-input:focus {
+  box-shadow:
+    var(--neu-inset),
+    0 0 0 3px color-mix(in srgb, var(--neon-cyan) 18%, transparent);
+}
+
+/* Timeline score badges become small raised pills. */
+.timeline-card .font-mono.rounded-md.border {
+  box-shadow: var(--neu-raised-sm);
+}
+
+/* ------------------------------------------------------------------ *
+ * Fluid and orbital motion everywhere
+ * Springs are approximated in CSS with an overshooting cubic-bezier
+ * (0.34, 1.4, 0.64, 1). Entrances use fill-mode "backwards" so, once
+ * finished, they hand transform back to the hover/tilt rules.
+ * ------------------------------------------------------------------ */
+:root {
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --spring-soft: cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Panels drift into orbit on load, one after another. */
+  .hull {
+    animation: hull-orbit-in 700ms var(--spring-soft) backwards;
+  }
+  .hull:nth-of-type(2) {
+    animation-delay: 80ms;
+  }
+  .hull:nth-of-type(3) {
+    animation-delay: 160ms;
+  }
+
+  /* Picking another book swings the dossier in from the side. */
+  .dossier {
+    animation: dossier-arrive 620ms var(--spring) backwards;
+    transform-origin: 0% 50%;
+  }
+  .dossier .dossier-float {
+    animation:
+      book-land 800ms var(--spring) backwards,
+      dossier-float 6s ease-in-out 800ms infinite;
+  }
+
+  /* Timeline rows stream in, staggered, whenever they appear. */
+  .timeline-card {
+    animation: row-in 520ms var(--spring) backwards;
+    animation-delay: calc(var(--i, 0) * 32ms);
+  }
+
+  /* Horizon nodes pop onto their plates. */
+  .horizon-node {
+    animation: node-pop 600ms var(--spring) backwards;
+  }
+
+  /* The match gauge sweeps up from zero. */
+  .dossier-gauge-arc {
+    animation: gauge-sweep 1100ms var(--spring-soft) backwards;
+  }
+
+  /* Taste radar: the satellite orbits; the silhouette breathes. */
+  .radar-orbit {
+    animation: horizon-orbit 14s linear infinite;
+  }
+  .radar-shape {
+    animation: radar-breathe 5s ease-in-out infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+
+  /* Solid buttons: a neon sheen orbits across on hover. */
+  [data-slot="button"][data-variant="solid"] {
+    background-size: 200% 100%;
+    transition: background-position 600ms var(--spring-soft), box-shadow 200ms;
+  }
+  [data-slot="button"][data-variant="solid"]:hover {
+    background-position: 100% 0;
+  }
+
+  /* Controls and popups move on springs instead of linear ramps. */
+  [data-slot="segmented-control-indicator"] {
+    transition-timing-function: var(--spring) !important;
+    transition-duration: 420ms !important;
+  }
+  :is([data-slot="drawer-content"], [data-slot="dialog-content"], [data-slot="toast"]) {
+    transition-timing-function: var(--spring-soft) !important;
+    transition-duration: 380ms !important;
+  }
+  [data-slot="collapsible-panel"] {
+    transition-timing-function: var(--spring-soft);
+  }
+}
+
+@keyframes hull-orbit-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) translateY(18px) rotateX(8deg) scale(0.97);
+  }
+}
+@keyframes dossier-arrive {
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translateX(24px) rotateY(-9deg);
+  }
+}
+@keyframes book-land {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) rotate(-6deg) scale(0.9);
+  }
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: perspective(700px) translateX(-14px) rotateY(10deg);
+  }
+}
+@keyframes node-pop {
+  from {
+    opacity: 0;
+    transform: translateZ(26px) scale(0.3);
+  }
+}
+@keyframes gauge-sweep {
+  from {
+    stroke-dasharray: 0 999;
+  }
+}
+@keyframes radar-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+.radar-satellite {
+  fill: var(--neon-cyan);
+  filter: drop-shadow(0 0 4px var(--neon-cyan));
+}
+.radar-node {
+  transition: r 300ms var(--spring);
+}
