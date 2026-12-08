@@ -7,6 +7,7 @@
       "author": "Alastair Reynolds",
       "author_id": "alastair-reynolds",
       "title": "Merlin's Way",
+      "series": "Merlin",
       "release_date": "2027-02-16",
       "status": "New Announcement",
       "tags": [
@@ -26,6 +27,8 @@
       "author": "Adrian Tchaikovsky",
       "author_id": "adrian-tchaikovsky",
       "title": "The Grave of Perfection",
+      "series": "Tyrant Philosophers",
+      "series_number": 5,
       "release_date": "2027-02-01",
       "status": "New Announcement",
       "tags": [
@@ -86,6 +89,8 @@
       "author": "Ian McDonald",
       "author_id": "ian-mcdonald",
       "title": "Once Upon a Time on the Moon",
+      "series": "Luna",
+      "series_number": 5,
       "release_date": "2027-06-01",
       "status": "New Announcement",
       "tags": [
@@ -168,6 +173,8 @@
       "author": "Christopher Ruocchio",
       "author_id": "christopher-ruocchio",
       "title": "The Smoke of Sacrifice",
+      "series": "Doomsong Saga",
+      "series_number": 1,
       "release_date": "2027",
       "status": "New Announcement",
       "tags": [
@@ -187,6 +194,7 @@
       "author": "Peter Watts",
       "author_id": "peter-watts",
       "title": "Gremlin",
+      "series": "Sunflower Cycle",
       "release_date": "2027",
       "status": "New Announcement",
       "tags": [
@@ -253,6 +261,8 @@
       "author": "Neal Stephenson",
       "author_id": "neal-stephenson",
       "title": "D: Heavy Water",
+      "series": "Bomb Light",
+      "series_number": 2,
       "release_date": "2026-10-13",
       "status": "Recent (90d)",
       "tags": [
@@ -333,6 +343,8 @@
       "author": "Derek Künsken",
       "author_id": "derek-kunsken",
       "title": "The Quantum Dawn",
+      "series": "Quantum Evolution",
+      "series_number": 4,
       "release_date": "2026-11-03",
       "status": "Recent (90d)",
       "tags": [
@@ -353,6 +365,7 @@
       "author": "Christopher Ruocchio",
       "author_id": "christopher-ruocchio",
       "title": "Songs of the Sun Eater",
+      "series": "Sun Eater",
       "release_date": "2026-11-24",
       "status": "Recent (90d)",
       "tags": [

@@ -27,6 +27,7 @@ import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { BookCover } from "./book-cover"
 import { HonorChip } from "./honor-badge"
 import { sortHonors } from "@/lib/honors"
+import type { Probe } from "@/lib/taste-uncertainty"
 
 export interface TasteMatchup {
   id: string
@@ -97,6 +98,10 @@ interface CalibrationDeckProps {
   triageQueue: ScoredBook[]
   matchupQueue: TasteMatchup[]
   deltas: Record<string, number>
+  /** Why each card was dealt: the uncertain subgenres it asks about. */
+  probes: Record<string, Probe>
+  /** Share of prior uncertainty about your taste removed so far (0–1). */
+  certainty: number
   taste: TasteData
   onSwitchMode: () => void
   onTriage: (book: ScoredBook, choice: "pass" | "radar" | "must") => void
@@ -115,6 +120,8 @@ export function CalibrationDeck({
   triageQueue,
   matchupQueue,
   deltas,
+  probes,
+  certainty,
   taste,
   onSwitchMode,
   onTriage,
@@ -168,6 +175,7 @@ export function CalibrationDeck({
           <span className="shrink-0 whitespace-nowrap font-mono text-xs text-neutral-500">
             {done ? "Complete" : `${index + 1} / ${total}`}
           </span>
+          <CertaintyGauge value={certainty} />
           <ChevronDownIcon className="ml-auto size-4 text-neutral-400 transition-transform duration-150 [[data-open]_&]:rotate-180" />
         </CollapsibleTrigger>
         <Button
@@ -236,6 +244,7 @@ export function CalibrationDeck({
                 onOpenDossier={() => onOpenDossier(currentBook)}
               />
             </div>
+            <ProbeLine probe={probes[currentBook.id]} taste={taste} />
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Button
                 data-variant="outline"
@@ -276,6 +285,7 @@ export function CalibrationDeck({
             <p className="text-xs text-neutral-500">
               Which sci-fi vector pulls you harder right now?
             </p>
+            <ProbeLine probe={probes[currentMatchup.id]} taste={taste} />
             <div
               className="matchup grid grid-cols-1 gap-2 sm:grid-cols-2"
               data-launch={launch ?? undefined}
@@ -474,5 +484,54 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
         </div>
       )}
     </div>
+  )
+}
+
+/** A small arc showing how much of the prior uncertainty is gone. */
+function CertaintyGauge({ value }: { value: number }) {
+  const pct = Math.round(Math.max(0, Math.min(1, value)) * 100)
+  return (
+    <span
+      className="certainty-gauge hidden items-center gap-1 font-mono text-[10px] text-neutral-500 sm:inline-flex"
+      title="How sure the taste model is, averaged over subgenres. Each answer shrinks the uncertainty of the subgenres it touches."
+    >
+      <svg viewBox="0 0 20 20" className="size-4" aria-hidden="true">
+        <circle cx="10" cy="10" r="8" className="certainty-track" />
+        <circle
+          cx="10"
+          cy="10"
+          r="8"
+          className="certainty-arc"
+          pathLength={100}
+          style={{ strokeDasharray: `${pct} 100` }}
+        />
+      </svg>
+      <span>
+        {pct}%<span className="sr-only"> taste certainty</span>
+      </span>
+    </span>
+  )
+}
+
+/** Why this card: the least-certain subgenres it asks about. */
+function ProbeLine({ probe, taste }: { probe?: Probe; taste: TasteData }) {
+  if (!probe || probe.tags.length === 0) return null
+  return (
+    <p className="probe-line flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] text-neutral-500">
+      <span className="uppercase tracking-wider">Probing</span>
+      {probe.tags.map(({ tag, sd }) => {
+        const st = getSubgenreStyle(tag)
+        return (
+          <span key={tag} className="probe-chip inline-flex items-center gap-1" style={{ "--u": sd / 0.4 } as React.CSSProperties}>
+            <span className="size-1.5 rounded-full" style={{ backgroundColor: st.hex }} />
+            <span className="text-neutral-700 dark:text-neutral-300">{taste.tag_weights[tag]?.label ?? tag}</span>
+            <span title="Uncertainty of this weight (one standard deviation)">±{sd.toFixed(2)}</span>
+          </span>
+        )
+      })}
+      <span className="ml-auto" title="Expected information from your answer, the entropy it removes from the taste model">
+        {probe.bits.toFixed(2)} bits
+      </span>
+    </p>
   )
 }

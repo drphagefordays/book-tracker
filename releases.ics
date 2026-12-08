@@ -7,7 +7,7 @@ X-WR-CALNAME:Perihelion — Upcoming Sci-Fi Releases
 X-WR-TIMEZONE:Europe/Berlin
 BEGIN:VEVENT
 UID:peter-watts-fold-catastrophes@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20260915
 DTEND;VALUE=DATE:20260916
 SUMMARY:Book Release: Fold Catastrophes — Peter Watts
@@ -16,7 +16,7 @@ URL:https://www.rifters.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:becky-chambers-as-you-wake-break-the-shell@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20261013
 DTEND;VALUE=DATE:20261014
 SUMMARY:Book Release: As You Wake\, Break the Shell — Becky Chambers
@@ -25,7 +25,7 @@ URL:https://www.otherscribbles.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:neal-stephenson-d-heavy-water@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20261013
 DTEND;VALUE=DATE:20261014
 SUMMARY:Book Release: D: Heavy Water — Neal Stephenson
@@ -34,7 +34,7 @@ URL:https://www.nealstephenson.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:yoon-ha-lee-code-codex@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20261027
 DTEND;VALUE=DATE:20261028
 SUMMARY:Book Release: Code & Codex — Yoon Ha Lee
@@ -43,7 +43,7 @@ URL:https://www.yoonhalee.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:john-scalzi-monsters-of-ohio@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20261103
 DTEND;VALUE=DATE:20261104
 SUMMARY:Book Release: Monsters of Ohio — John Scalzi
@@ -52,7 +52,7 @@ URL:https://whatever.scalzi.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:derek-k-nsken-the-quantum-dawn@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20261103
 DTEND;VALUE=DATE:20261104
 SUMMARY:Book Release: The Quantum Dawn — Derek Künsken
@@ -61,7 +61,7 @@ URL:https://www.simonandschuster.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:christopher-ruocchio-songs-of-the-sun-eater@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20261124
 DTEND;VALUE=DATE:20261125
 SUMMARY:Book Release: Songs of the Sun Eater — Christopher Ruocchio
@@ -70,7 +70,7 @@ URL:https://www.sollanempire.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:kim-stanley-robinson-the-best-journey-in-the-world-an-antarctic-story@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20261201
 DTEND;VALUE=DATE:20261202
 SUMMARY:Book Release: The Best Journey in the World: An Antarctic Story — Kim Stanley Robinson
@@ -79,7 +79,7 @@ URL:https://www.kimstanleyrobinson.info/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-grave-of-perfection@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20270201
 DTEND;VALUE=DATE:20270202
 SUMMARY:Book Release: The Grave of Perfection — Adrian Tchaikovsky
@@ -88,7 +88,7 @@ URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
 END:VEVENT
 BEGIN:VEVENT
 UID:alastair-reynolds-merlin-s-way@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20270216
 DTEND;VALUE=DATE:20270217
 SUMMARY:Book Release: Merlin's Way — Alastair Reynolds
@@ -97,7 +97,7 @@ URL:https://www.fantasticfiction.com/r/alastair-reynolds/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-eighth-face@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20270316
 DTEND;VALUE=DATE:20270317
 SUMMARY:Book Release: The Eighth Face — Adrian Tchaikovsky
@@ -106,7 +106,7 @@ URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
 END:VEVENT
 BEGIN:VEVENT
 UID:cory-doctorow-unauthorized-bread-a-radicalized-graphic-novel@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
 SUMMARY:Book Release: Unauthorized Bread: A Radicalized Graphic Novel — Cory Doctorow
@@ -115,7 +115,7 @@ URL:https://pluralistic.net/
 END:VEVENT
 BEGIN:VEVENT
 UID:ian-mcdonald-once-upon-a-time-on-the-moon@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20270601
 DTEND;VALUE=DATE:20270602
 SUMMARY:Book Release: Once Upon a Time on the Moon — Ian McDonald
@@ -124,7 +124,7 @@ URL:https://www.fantasticfiction.com/m/ian-mcdonald/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-last-song-of-ash@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20270801
 DTEND;VALUE=DATE:20270802
 SUMMARY:Book Release: The Last Song of Ash — Adrian Tchaikovsky
@@ -133,7 +133,7 @@ URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
 END:VEVENT
 BEGIN:VEVENT
 UID:ann-leckie-by-a-whisker@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20270914
 DTEND;VALUE=DATE:20270915
 SUMMARY:Book Release: By a Whisker — Ann Leckie
@@ -142,7 +142,7 @@ URL:https://www.fantasticfiction.com/l/ann-leckie/
 END:VEVENT
 BEGIN:VEVENT
 UID:gareth-l-powell-downdraft@perihelion.local
-DTSTAMP:20261208T121247Z
+DTSTAMP:20261208T124944Z
 DTSTART;VALUE=DATE:20271001
 DTEND;VALUE=DATE:20271002
 SUMMARY:Book Release: Downdraft — Gareth L. Powell
