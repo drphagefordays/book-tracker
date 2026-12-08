@@ -66,6 +66,7 @@ import {
   type LogBookInput,
   type SoftProfileMeta,
 } from "./drawers"
+import { PerihelionMark } from "./perihelion-mark"
 import { ReleaseHorizon } from "./release-horizon"
 import { TasteRadar } from "./taste-radar"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
@@ -819,17 +820,41 @@ export function BookRadarWorkspace({
   }
 
   const latestRun = initialRuns.runs[initialRuns.runs.length - 1]
+  // "Next perihelion": the soonest dated release that hasn't happened yet.
+  const nextApproach = allScoredBooks
+    .filter((b) => b.days_until_release !== null && b.days_until_release >= 0)
+    .sort((a, b) => (a.days_until_release ?? 0) - (b.days_until_release ?? 0))[0]
   const activeAuthorCount = authorsData.authors.filter((a) => a.tier !== "muted").length
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
       {/* Minimal Vercel / Geist Header */}
       <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-neutral-200 px-4 dark:border-neutral-800">
-        <div className="flex items-center gap-3">
-          <span className="text-sm font-semibold tracking-tight">Perihelion</span>
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="flex items-center gap-2">
+            <PerihelionMark className="h-6 w-8 shrink-0 text-indigo-500 dark:text-indigo-300" />
+            <span className="text-sm font-semibold tracking-tight max-sm:sr-only">Perihelion</span>
+          </span>
           <span className="hidden font-mono text-[11px] text-neutral-500 sm:inline">
             {allScoredBooks.length} upcoming · {latestRun ? `scan ${latestRun.date}` : "ready"}
           </span>
+          {nextApproach && (
+            <button
+              type="button"
+              onClick={() => setSelectedBookId(nextApproach.id)}
+              className="hidden min-w-0 items-center gap-1.5 truncate rounded-full border border-amber-300/60 bg-amber-50/70 px-2.5 py-0.5 font-mono text-[11px] text-amber-800 transition-colors hover:border-amber-400 lg:inline-flex dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+              title="The next release closest to now"
+            >
+              <span className="size-1.5 shrink-0 rounded-full bg-amber-500 shadow-[0_0_6px_1px_rgba(245,158,11,0.7)]" />
+              <span className="shrink-0 uppercase tracking-wider opacity-70">Next perihelion</span>
+              <span className="truncate">
+                {nextApproach.title} ·{" "}
+                {nextApproach.days_until_release === 0
+                  ? "today"
+                  : `${nextApproach.days_until_release}d`}
+              </span>
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-1.5">
@@ -840,8 +865,8 @@ export function BookRadarWorkspace({
             aria-keyshortcuts={cmdHint.ariaKeyshortcuts}
           >
             <SearchIcon className="size-3.5" />
-            <span className="hidden sm:inline">Search…</span>
-            <kbd className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[10px] text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+            <span className="max-sm:sr-only">Search…</span>
+            <kbd className="hidden rounded bg-neutral-100 sm:inline-block px-1.5 py-0.5 font-mono text-[10px] text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
               {cmdHint.text}
             </kbd>
           </Button>
@@ -852,7 +877,7 @@ export function BookRadarWorkspace({
             onClick={() => setLogBookOpen(true)}
           >
             <BookPlusIcon className="size-3.5" />
-            <span className="hidden sm:inline">Log Book</span>
+            <span className="max-sm:sr-only">Log Book</span>
           </Button>
 
           <Button
@@ -861,7 +886,7 @@ export function BookRadarWorkspace({
             onClick={() => setAuthorsOpen(true)}
           >
             <UsersIcon className="size-3.5" />
-            <span className="hidden sm:inline">Authors</span>
+            <span className="max-sm:sr-only">Authors</span>
             <span className="font-mono text-[11px] text-neutral-500">
               {activeAuthorCount}
             </span>
@@ -873,7 +898,7 @@ export function BookRadarWorkspace({
             onClick={() => setTasteOpen(true)}
           >
             <SlidersHorizontalIcon className="size-3.5" />
-            <span className="hidden sm:inline">Taste</span>
+            <span className="max-sm:sr-only">Taste</span>
           </Button>
 
           <Button
@@ -886,7 +911,7 @@ export function BookRadarWorkspace({
             }
           >
             <CloudUploadIcon className="size-3.5" />
-            <span>
+            <span className="max-sm:sr-only">
               {dirty && activeProfileId === "default" ? "Sync Changes" : "Feeds"}
             </span>
           </Button>
@@ -1008,7 +1033,7 @@ export function BookRadarWorkspace({
                           >
                             {(active || isLaunchWeek) && (
                               <span
-                                className="pointer-events-none absolute inset-0 animate-ping rounded-full opacity-25"
+                                className="pointer-events-none absolute inset-0 rounded-full opacity-25 motion-safe:animate-ping"
                                 style={{ backgroundColor: subStyle.hex }}
                               />
                             )}

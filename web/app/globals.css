@@ -346,3 +346,24 @@ body {
     background-position-x: 0;
   }
 }
+
+/* ------------------------------------------------------------------ *
+ * Perihelion theme: indigo orbit accents, warm "sun" highlights.
+ * ------------------------------------------------------------------ */
+:root {
+  accent-color: #6366f1;
+  color-scheme: light dark;
+}
+
+::selection {
+  background: rgba(99, 102, 241, 0.22);
+}
+
+:focus-visible {
+  outline-color: #6366f1;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(115, 115, 115, 0.35) transparent;
+}

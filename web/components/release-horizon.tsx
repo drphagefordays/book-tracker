@@ -13,6 +13,7 @@ import {
 import { ChevronLeftIcon, ChevronRightIcon, CrosshairIcon } from "lucide-react"
 import type { ScoredBook } from "@/lib/types"
 import { getPrimarySubgenre } from "@/lib/subgenres"
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 
 interface ReleaseHorizonProps {
   books: ScoredBook[]
@@ -88,18 +89,6 @@ const SPRING_K = 170
 const SPRING_C = 12
 const SWING_GAIN = 2.4 // degrees per (slots / second)
 const SWING_MAX = 16
-
-function usePrefersReducedMotion(): boolean {
-  return React.useSyncExternalStore(
-    (notify) => {
-      const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-      mq.addEventListener("change", notify)
-      return () => mq.removeEventListener("change", notify)
-    },
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => false
-  )
-}
 
 function useHorizonMotion(
   stageRef: React.RefObject<HTMLDivElement | null>,

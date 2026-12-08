@@ -117,11 +117,14 @@ export function BookDossier({
                 data-variant="outline"
                 pressed={isLiked}
                 onPressedChange={() => onBoost(book.id)}
-                aria-label="Boost book signal"
                 className="h-8 gap-1.5 px-3 text-xs font-medium"
               >
-                <StarIcon className="size-3.5" />
-                {isLiked ? "Boosted (+8)" : "Boost"}
+                <StarIcon className={`size-3.5 ${isLiked ? "fill-amber-400 text-amber-500" : ""}`} />
+                {/* Label stays the same; aria-pressed carries the state. */}
+                <span>Boost</span>
+                {isLiked && (
+                  <span className="font-mono text-[10px] text-amber-600 dark:text-amber-400">+8</span>
+                )}
               </Toggle>
               <Button
                 data-variant="outline"
