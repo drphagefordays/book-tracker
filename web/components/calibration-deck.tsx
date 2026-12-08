@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { Button } from "@ui-sdk/react/button"
 import {
   Collapsible,
@@ -13,9 +14,15 @@ import {
   CheckIcon,
   XIcon,
   RefreshCwIcon,
+  BookCheckIcon,
+  ZoomInIcon,
+  ZoomOutIcon,
+  ArrowUpRightIcon,
+  PanelRightOpenIcon,
 } from "lucide-react"
 import type { ScoredBook, TasteData } from "@/lib/types"
 import { formatRelativeDate } from "@/lib/scoring"
+import { getSubgenreStyle } from "@/lib/subgenres"
 import { BookCover } from "./book-cover"
 
 export interface TasteMatchup {
@@ -90,6 +97,8 @@ interface CalibrationDeckProps {
   taste: TasteData
   onSwitchMode: () => void
   onTriage: (book: ScoredBook, choice: "pass" | "radar" | "must") => void
+  onAlreadyRead: (book: ScoredBook) => void
+  onOpenDossier: (book: ScoredBook) => void
   onMatchup: (matchup: TasteMatchup, side: "a" | "b") => void
   onNextRound: () => void
   onSyncGitHub: () => void
@@ -106,10 +115,14 @@ export function CalibrationDeck({
   taste,
   onSwitchMode,
   onTriage,
+  onAlreadyRead,
+  onOpenDossier,
   onMatchup,
   onNextRound,
   onSyncGitHub,
 }: CalibrationDeckProps) {
+  // Which card is zoomed; a new card always deals in at normal size.
+  const [zoomedId, setZoomedId] = React.useState<string | null>(null)
   const total = mode === "triage" ? triageQueue.length : matchupQueue.length
   const done = index >= total
   const currentBook = mode === "triage" ? triageQueue[index] : undefined
@@ -187,46 +200,18 @@ export function CalibrationDeck({
             <div className="deck" data-remaining={Math.min(2, total - index - 1)}>
               <span aria-hidden="true" className="deck-ghost deck-ghost--2" />
               <span aria-hidden="true" className="deck-ghost deck-ghost--1" />
-              <div key={currentBook.id} className="deck-card flex items-start gap-3.5">
-              <BookCover
-                bookId={currentBook.id}
-                title={currentBook.title}
-                author={currentBook.author}
-                coverUrl={currentBook.cover_url}
-                imprint={currentBook.imprint}
-                releaseDate={currentBook.release_date}
-                tags={currentBook.matched_tags}
-                size="sm"
+              <TriageCard
+                key={currentBook.id}
+                book={currentBook}
+                taste={taste}
+                zoomed={zoomedId === currentBook.id}
+                onToggleZoom={() =>
+                  setZoomedId((z) => (z === currentBook.id ? null : currentBook.id))
+                }
+                onOpenDossier={() => onOpenDossier(currentBook)}
               />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 font-mono text-[11px] text-neutral-500">
-                    <span className="uppercase">{currentBook.tier}</span>
-                    <span>·</span>
-                    <span>
-                      {formatRelativeDate(
-                        currentBook.days_until_release,
-                        currentBook.release_date
-                      )}
-                    </span>
-                  </div>
-                  <span className="shrink-0 rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold dark:border-neutral-700 dark:bg-neutral-950">
-                    {currentBook.match_score}
-                  </span>
-                </div>
-                <h3 className="mt-0.5 text-base font-semibold tracking-tight">
-                  {currentBook.title}
-                </h3>
-                <p className="text-xs text-neutral-500">{currentBook.author}</p>
-                {currentBook.synopsis && (
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                    {currentBook.synopsis}
-                  </p>
-                )}
-              </div>
-              </div>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               <Button
                 data-variant="outline"
                 className="h-8 justify-center text-xs"
@@ -242,6 +227,14 @@ export function CalibrationDeck({
               >
                 <CheckIcon className="size-3.5" />
                 Keep
+              </Button>
+              <Button
+                data-variant="outline"
+                className="h-8 justify-center text-xs"
+                onClick={() => onAlreadyRead(currentBook)}
+              >
+                <BookCheckIcon className="size-3.5" />
+                Already read
               </Button>
               <Button
                 data-variant="solid"
@@ -290,5 +283,158 @@ export function CalibrationDeck({
         ) : null}
       </CollapsiblePanel>
     </Collapsible>
+  )
+}
+
+interface TriageCardProps {
+  book: ScoredBook
+  taste: TasteData
+  zoomed: boolean
+  onToggleZoom: () => void
+  onOpenDossier: () => void
+}
+
+/** One card of the deck. Zooming lifts it toward you and opens the full brief. */
+function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: TriageCardProps) {
+  const bd = book.breakdown
+  return (
+    <div
+      className="deck-card"
+      data-zoomed={zoomed ? "" : undefined}
+    >
+      <div className="flex items-start gap-3.5">
+        <button
+          type="button"
+          onClick={onToggleZoom}
+          aria-label={zoomed ? `Zoom out of ${book.title}` : `Zoom in on ${book.title}`}
+          className="deck-cover shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+        >
+          <BookCover
+            bookId={book.id}
+            title={book.title}
+            author={book.author}
+            coverUrl={book.cover_url}
+            imprint={book.imprint}
+            releaseDate={book.release_date}
+            tags={book.matched_tags}
+            size={zoomed ? "md" : "sm"}
+          />
+        </button>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex min-w-0 items-center gap-2 font-mono text-[11px] text-neutral-500">
+              <span className="uppercase">{book.tier}</span>
+              <span>·</span>
+              <span className="truncate">
+                {formatRelativeDate(book.days_until_release, book.release_date)}
+              </span>
+            </div>
+            <span className="shrink-0 rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold dark:border-neutral-700 dark:bg-neutral-950">
+              {book.match_score}
+            </span>
+          </div>
+          <h3 className="mt-0.5 text-base font-semibold tracking-tight">
+            {book.title}
+          </h3>
+          <p className="text-xs text-neutral-500">{book.author}</p>
+          {book.synopsis && (
+            <p
+              className={`mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 ${
+                zoomed ? "" : "line-clamp-2"
+              }`}
+            >
+              {book.synopsis}
+            </p>
+          )}
+          <Button
+            data-variant="ghost"
+            className="mt-1 h-7 gap-1.5 px-2 text-xs"
+            aria-expanded={zoomed}
+            onClick={onToggleZoom}
+          >
+            {zoomed ? (
+              <ZoomOutIcon className="size-3.5" />
+            ) : (
+              <ZoomInIcon className="size-3.5" />
+            )}
+            <span>{zoomed ? "Zoom out" : "Zoom in"}</span>
+          </Button>
+        </div>
+      </div>
+
+      {zoomed && (
+        <div className="deck-zoom-detail mt-3 space-y-3 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:grid-cols-4">
+            {[
+              ["Release", book.release_date || "TBA"],
+              ["Status", book.status || "Announced"],
+              ["Imprint", book.imprint || "—"],
+              ["Match", `${book.match_score} / 100`],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-mono text-[10px] uppercase text-neutral-500">{k}</dt>
+                <dd className="mt-0.5 font-medium">{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {(book.matched_tags.length > 0 || (book.awards?.length ?? 0) > 0) && (
+            <div className="flex flex-wrap gap-1.5">
+              {book.matched_tags.map((tag) => {
+                const st = getSubgenreStyle(tag)
+                return (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 px-2.5 py-0.5 font-mono text-[11px] text-neutral-700 dark:border-neutral-800 dark:text-neutral-300"
+                  >
+                    <span
+                      className="size-1.5 rounded-full"
+                      style={{ backgroundColor: st.hex }}
+                    />
+                    {taste.tag_weights[tag]?.label ?? tag}
+                  </span>
+                )
+              })}
+              {(book.awards ?? []).map((aw) => (
+                <span
+                  key={aw}
+                  className="rounded-full bg-neutral-900 px-2.5 py-0.5 font-mono text-[11px] text-white dark:bg-neutral-100 dark:text-neutral-950"
+                >
+                  ★ {aw}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <p className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-neutral-500">
+            <span>Why {book.match_score}:</span>
+            <span>Tier {bd.tierBase}</span>
+            <span>Affinity +{bd.affinityBonus}</span>
+            <span>Tags +{bd.tagScore}</span>
+            {bd.awardScore > 0 && <span>Awards +{bd.awardScore}</span>}
+            {bd.imprintScore > 0 && <span>Imprint +{bd.imprintScore}</span>}
+            {bd.launchBonus > 0 && <span>Launch +{bd.launchBonus}</span>}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button data-variant="outline" className="h-7 gap-1.5 px-2.5 text-xs" onClick={onOpenDossier}>
+              <PanelRightOpenIcon className="size-3.5" />
+              <span>Open full dossier</span>
+            </Button>
+            {book.url && (
+              <a
+                href={book.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-neutral-600 underline underline-offset-4 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
+              >
+                {book.source_name || "View source"}
+                <ArrowUpRightIcon className="size-3.5" />
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
   )
 }

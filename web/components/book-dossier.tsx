@@ -54,7 +54,7 @@ export function BookDossier({
   const { style: primaryStyle } = getPrimarySubgenre(book.matched_tags)
 
   return (
-    <article className="hull relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950">
+    <article id="book-dossier" className="hull scroll-mt-4 relative overflow-hidden rounded-xl border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950">
       {/* Subtle ambient subgenre tint */}
       <div
         aria-hidden="true"
