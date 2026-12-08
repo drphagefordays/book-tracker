@@ -1,82 +1,283 @@
 #!/usr/bin/env python3
 """
-Enrich data/books.json with verified cover_url values from Open Library
-and Google Books (only updating entries that don't already have cover_url).
+Find verified covers for data/books.json.
+
+Sources (queried for every book): Open Library (by ISBN when the book has
+one, then by title + author), Apple Books and Google Books. A search hit is
+only used when it passes the same checks as web/lib/covers.ts:
+
+  * title   - normalised titles are equal or share >= 75% of their words,
+              comparing the full title and each side of a "Title: Subtitle"
+              split (the old script searched "D: Heavy Water" as "D");
+  * author  - the author's surname is in the hit's author list;
+  * year    - the hit is not more than a year older than the book's release
+              year (rejects older books with the same name).
+
+Each candidate image is then downloaded and checked: it must be an image of
+at least 2 KB, at least 40x60 px, portrait (height/width 1.15-2.0). That
+rejects Open Library's 1x1 "no cover" pixel and "image not available" art.
+
+Usage:
+  python scripts/fetch_covers.py            # fill books with no cover_url
+  python scripts/fetch_covers.py --refresh  # also re-check stored covers:
+                                            # replace ones that fail the
+                                            # checks or that no source backs
 """
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
+import re
+import struct
+import sys
+import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOKS_PATH = ROOT / "data" / "books.json"
+UA = {"User-Agent": "PerihelionBookRadar/1.1 (+https://github.com/drphagefordays/book-tracker)"}
+STOP = {"the", "a", "an"}
 
 
-def fetch_json(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "PerihelionBookRadar/1.0"})
-    with urllib.request.urlopen(req, timeout=8) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+# --- matching (keep in step with web/lib/covers.ts) -------------------------
+
+def normalize(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    s = s.replace("&", " and ")
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
-def find_cover(title: str, author: str) -> str | None:
-    short_title = title.split(":")[0].strip()
+def words(s: str) -> list[str]:
+    return [w for w in normalize(s).split(" ") if w and w not in STOP]
 
-    # 1. Open Library title + author
-    for t in (title, short_title):
+
+def title_variants(title: str) -> list[str]:
+    out = [title]
+    if ":" in title:
+        head, tail = (p.strip() for p in title.split(":", 1))
+        if len(words(head)) >= 2 or len(normalize(head)) >= 6:
+            out.append(head)
+        if len(words(tail)) >= 2:
+            out.append(tail)
+    return out
+
+
+def jaccard(a: list[str], b: list[str]) -> float:
+    A, B = set(a), set(b)
+    if not A or not B:
+        return 0.0
+    return len(A & B) / len(A | B)
+
+
+def title_matches(mine: str, theirs: str) -> bool:
+    m = [words(v) for v in title_variants(mine)]
+    t = [words(v) for v in title_variants(theirs)]
+    return any(x == y or jaccard(x, y) >= 0.75 for x in m for y in t)
+
+
+def author_matches(mine: str, theirs: list[str]) -> bool:
+    parts = words(mine)
+    return bool(parts) and any(parts[-1] in words(a) for a in theirs)
+
+
+def year_ok(release: str | None, hit: object) -> bool:
+    try:
+        return int(str(hit)[:4]) >= int(str(release)[:4]) - 1
+    except (TypeError, ValueError):
+        return True
+
+
+def accept(book: dict, title: str, authors: list[str], year: object) -> bool:
+    return (
+        title_matches(book["title"], title)
+        and author_matches(book["author"], authors)
+        and year_ok(book.get("release_date"), year)
+    )
+
+
+# --- network ----------------------------------------------------------------
+
+def get(url: str, timeout: int = 12) -> tuple[bytes, str]:
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read(), resp.headers.get("Content-Type", "")
+
+
+def get_json(url: str) -> dict:
+    return json.loads(get(url)[0].decode("utf-8"))
+
+
+def from_open_library(book: dict) -> list[str]:
+    out: list[str] = []
+    for isbn in book.get("isbns") or ([book["isbn"]] if book.get("isbn") else []):
+        out.append(f"https://covers.openlibrary.org/b/isbn/{isbn}-L.jpg?default=false")
+    for t in title_variants(book["title"]):
+        q = urllib.parse.urlencode({
+            "title": t, "author": book["author"], "limit": 10,
+            "fields": "title,subtitle,author_name,cover_i,first_publish_year",
+        })
         try:
-            u = (
-                "https://openlibrary.org/search.json?"
-                f"title={urllib.parse.quote(t)}&author={urllib.parse.quote(author)}"
-                "&limit=3&fields=cover_i,title,author_name"
-            )
-            data = fetch_json(u)
-            for doc in data.get("docs", []):
-                if doc.get("cover_i"):
-                    return f"https://covers.openlibrary.org/b/id/{doc['cover_i']}-L.jpg"
-        except Exception:
-            pass
+            docs = get_json(f"https://openlibrary.org/search.json?{q}").get("docs", [])
+        except Exception as e:  # noqa: BLE001
+            print(f"    open library: {e}", file=sys.stderr)
+            continue
+        for d in docs:
+            if not d.get("cover_i") or d["cover_i"] <= 0:
+                continue
+            full = f"{d.get('title', '')}: {d['subtitle']}" if d.get("subtitle") else d.get("title", "")
+            if accept(book, full, d.get("author_name", []), d.get("first_publish_year")):
+                out.append(f"https://covers.openlibrary.org/b/id/{d['cover_i']}-L.jpg?default=false")
+        if len(out):
+            break
+    return out
 
-    # 2. Google Books API
-    for q in (f'intitle:"{short_title}" inauthor:"{author}"', f"{short_title} {author}"):
+
+def from_google_books(book: dict) -> list[str]:
+    out: list[str] = []
+    surname = (words(book["author"]) or [book["author"]])[-1]
+    for t in title_variants(book["title"]):
+        q = urllib.parse.urlencode({
+            "q": f'intitle:"{t}" inauthor:"{surname}"', "maxResults": 10, "printType": "books",
+        })
         try:
-            u = f"https://www.googleapis.com/books/v1/volumes?q={urllib.parse.quote(q)}&maxResults=3"
-            data = fetch_json(u)
-            for item in data.get("items", []):
-                info = item.get("volumeInfo", {})
-                authors_joined = " ".join(info.get("authors", [])).lower()
-                last_name = author.split()[-1].lower()
-                if last_name not in authors_joined:
-                    continue
-                img = info.get("imageLinks", {}).get("thumbnail") or info.get("imageLinks", {}).get("smallThumbnail")
-                if img:
-                    return img.replace("http://", "https://").replace("zoom=1", "zoom=2")
-        except Exception:
-            pass
+            items = get_json(f"https://www.googleapis.com/books/v1/volumes?{q}").get("items", [])
+        except Exception as e:  # noqa: BLE001
+            print(f"    google books: {e}", file=sys.stderr)
+            continue
+        for it in items:
+            v = it.get("volumeInfo", {})
+            links = v.get("imageLinks", {})
+            img = links.get("thumbnail") or links.get("smallThumbnail")
+            if not img:
+                continue
+            full = f"{v.get('title', '')}: {v['subtitle']}" if v.get("subtitle") else v.get("title", "")
+            if accept(book, full, v.get("authors", []), v.get("publishedDate")):
+                out.append(img.replace("http://", "https://").replace("&edge=curl", ""))
+        if out:
+            break
+    return out
 
+
+def from_apple_books(book: dict) -> list[str]:
+    q = urllib.parse.urlencode({"term": f"{book['title']} {book['author']}", "media": "ebook", "limit": 10})
+    try:
+        results = get_json(f"https://itunes.apple.com/search?{q}").get("results", [])
+    except Exception as e:  # noqa: BLE001
+        print(f"    apple books: {e}", file=sys.stderr)
+        return []
+    return [
+        re.sub(r"/\d+x\d+bb\.", "/600x600bb.", r["artworkUrl100"])
+        for r in results
+        if r.get("artworkUrl100")
+        and accept(book, r.get("trackName", ""), [r.get("artistName", "")], r.get("releaseDate"))
+    ]
+
+
+# --- image validation -------------------------------------------------------
+
+def image_size(data: bytes) -> tuple[int, int] | None:
+    if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) >= 24:
+        return struct.unpack(">II", data[16:24])
+    if data[:6] in (b"GIF87a", b"GIF89a"):
+        return struct.unpack("<HH", data[6:10])
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            length = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                h, w = struct.unpack(">HH", data[i + 5:i + 9])
+                return w, h
+            i += 2 + length
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return None  # treat as unknown; accepted on size alone below
     return None
 
 
+def valid_cover(url: str) -> bool:
+    try:
+        data, ctype = get(url, timeout=15)
+    except Exception:  # noqa: BLE001
+        return False
+    if not ctype.startswith("image/") or len(data) < 2048:
+        return False
+    size = image_size(data)
+    if size is None:
+        return True
+    w, h = size
+    return w >= 40 and h >= 60 and 1.15 <= h / w <= 2.0
+
+
+def find_cover(book: dict) -> tuple[str | None, list[str]]:
+    candidates: list[str] = []
+    for source in (from_open_library, from_apple_books, from_google_books):
+        for url in source(book):
+            if url not in candidates:
+                candidates.append(url)
+        time.sleep(0.3)
+    for url in candidates:
+        if valid_cover(url):
+            return url, candidates
+    return None, candidates
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--refresh", action="store_true", help="re-check covers that are already stored")
+    args = ap.parse_args()
+
     data = json.loads(BOOKS_PATH.read_text(encoding="utf-8"))
-    found_count = 0
-    for book in data.get("books", []):
-        if book.get("cover_url"):
-            found_count += 1
-            print(f"[cached] {book['title']} -> {book['cover_url']}")
+    books = data.get("books", [])
+    tally = {"added": 0, "replaced": 0, "removed": 0, "kept": 0, "unverified": 0, "missing": 0}
+
+    for book in books:
+        current = book.get("cover_url")
+        if current and not args.refresh:
+            tally["kept"] += 1
             continue
-        url = find_cover(book["title"], book["author"])
-        if url:
-            book["cover_url"] = url
-            found_count += 1
-            print(f"[found ] {book['title']} -> {url}")
+        found, candidates = find_cover(book)
+        # Strip our own ?default=false so stored URLs match what the app expects.
+        clean = found.replace("?default=false", "") if found else None
+        current_backed = bool(current) and any(
+            current.split("?")[0] == c.split("?")[0] for c in candidates
+        )
+
+        if current and current_backed and valid_cover(current):
+            tally["kept"] += 1
+            print(f"[kept    ] {book['title']}")
+        elif clean:
+            book["cover_url"] = clean
+            key = "replaced" if current else "added"
+            tally[key] += 1
+            print(f"[{key:8}] {book['title']} -> {clean}" + (f"  (was {current})" if current else ""))
+        elif current and not valid_cover(current):
+            book.pop("cover_url", None)
+            tally["removed"] += 1
+            print(f"[removed ] {book['title']}  (was {current}; image is dead or a placeholder)")
+        elif current:
+            # Loads fine but no source backs it. Keep it rather than wipe covers
+            # on a network hiccup; flag it for a human look.
+            tally["unverified"] += 1
+            print(f"[unverif.] {book['title']} -> {current}")
         else:
-            print(f"[none  ] {book['title']} ({book['release_date']})")
+            tally["missing"] += 1
+            print(f"[missing ] {book['title']} ({book.get('release_date')})")
 
     BOOKS_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Done: {found_count}/{len(data.get('books', []))} books have real cover URLs.")
+    have = sum(1 for b in books if b.get("cover_url"))
+    print(f"Done: {have}/{len(books)} books have covers. " + ", ".join(f"{k} {v}" for k, v in tally.items()))
+    if "GITHUB_STEP_SUMMARY" in os.environ:
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(f"Covers: {have}/{len(books)}. " + ", ".join(f"{k} {v}" for k, v in tally.items()) + "\n")
 
 
 if __name__ == "__main__":
