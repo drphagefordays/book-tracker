@@ -170,3 +170,23 @@ export function computeDiscoveryFocus(taste: TasteData): string[] {
     .slice(0, 3)
     .map(([k]) => k)
 }
+
+/**
+ * How far a star rating moves the subgenre weights of the book's tags.
+ * Linear around a neutral 3 stars: 5★ is +0.08, 1★ is −0.08, half stars in
+ * between. Re-rating applies only the difference from the previous rating, so
+ * changing your mind never counts a book twice.
+ */
+export function ratingTasteDelta(rating?: number | null): number {
+  if (!rating || rating <= 0) return 0
+  return Math.round((rating - 3) * 0.04 * 1000) / 1000
+}
+
+export function ratingWord(rating: number): string {
+  if (rating >= 4.5) return "Loved it"
+  if (rating >= 3.5) return "Liked it"
+  if (rating >= 2.5) return "It was fine"
+  if (rating >= 1.5) return "Not for me"
+  if (rating > 0) return "Disliked it"
+  return "Tap a star"
+}

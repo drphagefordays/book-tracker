@@ -51,12 +51,14 @@ import {
   computeDiscoveryFocus,
   formatRelativeDate,
   localIsoDate,
+  ratingTasteDelta,
   scoreBook,
   slugify,
 } from "@/lib/scoring"
 import { BookDossier } from "./book-dossier"
 import { CalibrationDeck, TASTE_MATCHUPS, type TasteMatchup } from "./calibration-deck"
 import { CommandPalette } from "./command-palette"
+import { RatePrompt } from "./rate-prompt"
 import {
   AuthorsDrawer,
   LogBookDrawer,
@@ -142,6 +144,10 @@ export function BookRadarWorkspace({
   const [calIndex, setCalIndex] = React.useState(0)
   const [calDeltas, setCalDeltas] = React.useState<Record<string, number>>({})
   const [calRoundSeed, setCalRoundSeed] = React.useState(0)
+  // The round's books are frozen at the first answer, so answering a card
+  // (which takes it out of the pool) can't reshuffle the cards still to come.
+  const [calFrozenIds, setCalFrozenIds] = React.useState<string[] | null>(null)
+  const [ratePromptId, setRatePromptId] = React.useState<string | null>(null)
 
   const [commandOpen, setCommandOpen] = React.useState(false)
   const [authorsOpen, setAuthorsOpen] = React.useState(false)
@@ -260,6 +266,7 @@ export function BookRadarWorkspace({
     loadProfileData(profileId)
     setCalIndex(0)
     setCalDeltas({})
+    setCalFrozenIds(null)
     setProfileOpen(false)
     const found = profiles.find((p) => p.id === profileId)
     toaster(`Switched to ${found?.name ?? profileId}`)
@@ -411,11 +418,27 @@ export function BookRadarWorkspace({
 
   const triageQueue = React.useMemo(() => {
     void calRoundSeed
+    if (calFrozenIds) {
+      return calFrozenIds
+        .map((id) => booksData.books.find((b) => b.id === id))
+        .filter((b): b is NonNullable<typeof b> => Boolean(b))
+        .map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso))
+    }
     const unrated = allScoredBooks
-      .filter((b) => !b.user_signal)
+      .filter((b) => !b.user_signal && b.reading_status !== "read" && !b.is_cataloged)
       .sort((a, b) => b.match_score - a.match_score)
     return unrated.slice(0, 3)
-  }, [allScoredBooks, calRoundSeed])
+  }, [allScoredBooks, calRoundSeed, calFrozenIds, booksData.books, authorsData.authors, tasteData, todayIso])
+
+  const freezeCalRound = () => {
+    if (!calFrozenIds) setCalFrozenIds(triageQueue.map((b) => b.id))
+  }
+
+  const ratePromptBook = React.useMemo(() => {
+    if (!ratePromptId) return null
+    const b = booksData.books.find((x) => x.id === ratePromptId)
+    return b ? scoreBook(b, authorsData.authors, tasteData, todayIso) : null
+  }, [ratePromptId, booksData.books, authorsData.authors, tasteData, todayIso])
 
   const matchupQueue = React.useMemo(() => {
     const offset = calRoundSeed % TASTE_MATCHUPS.length
@@ -538,6 +561,7 @@ export function BookRadarWorkspace({
   }
 
   const handleCalTriage = (book: ScoredBook, choice: "pass" | "radar" | "must") => {
+    freezeCalRound()
     const signal = choice === "must" ? "liked" : choice === "pass" ? "dismissed" : "seen"
     const nextBooks: BooksData = {
       ...booksData,
@@ -569,6 +593,46 @@ export function BookRadarWorkspace({
     setTasteData(nextTaste)
     persistLocal(authorsData, nextTaste, nextBooks)
     setCalIndex((i) => i + 1)
+  }
+
+  const handleCalAlreadyRead = (book: ScoredBook) => {
+    freezeCalRound()
+    const nextBooks: BooksData = {
+      ...booksData,
+      books: booksData.books.map((b) =>
+        b.id === book.id
+          ? {
+              ...b,
+              reading_status: "read",
+              read_date: b.read_date ?? localIsoDate(),
+              user_signal: b.user_signal ?? "seen",
+            }
+          : b
+      ),
+    }
+    setBooksData(nextBooks)
+    persistLocal(authorsData, tasteData, nextBooks)
+    setCalIndex((i) => i + 1)
+    if (!book.rating) setRatePromptId(book.id)
+    else toaster(`Marked "${book.title}" as Read`)
+  }
+
+  const handleOpenDossier = (book: ScoredBook) => {
+    // Show it in the list even if a filter would hide it, then bring the
+    // dossier into view.
+    if (!visibleBooks.some((b) => b.id === book.id)) {
+      setTierFilter("all")
+      setQuery("")
+    }
+    setSelectedBookId(book.id)
+    requestAnimationFrame(() => {
+      document.getElementById("book-dossier")?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      })
+    })
   }
 
   const handleCalMatchup = (matchup: TasteMatchup, side: "a" | "b") => {
@@ -623,6 +687,11 @@ export function BookRadarWorkspace({
     }
     setBooksData(nextBooks)
     persistLocal(authorsData, tasteData, nextBooks)
+    // Finishing a book asks for a rating straight away.
+    if (status === "read" && !target.rating) {
+      setRatePromptId(bookId)
+      return
+    }
     const label =
       status === "read" ? "Read" : status === "reading" ? "Reading" : "Want to Read"
     toaster(`Marked "${target.title}" as ${label}`)
@@ -645,7 +714,9 @@ export function BookRadarWorkspace({
           : b
       ),
     }
-    const delta = rating >= 4 ? 0.06 : rating <= 2 ? -0.04 : 0
+    // Proportional to the stars, net of any earlier rating of this book.
+    const delta =
+      Math.round((ratingTasteDelta(rating) - ratingTasteDelta(target.rating)) * 1000) / 1000
     let nextTaste = tasteData
     if (delta !== 0) {
       nextTaste = nudgeTaste(
@@ -718,7 +789,10 @@ export function BookRadarWorkspace({
           ],
         }
 
-    const delta = input.rating >= 4 ? 0.08 : input.rating <= 2 ? -0.05 : 0
+    const delta =
+      Math.round(
+        (ratingTasteDelta(input.rating) - ratingTasteDelta(existing?.rating)) * 1000
+      ) / 1000
     let nextTaste = tasteData
     if (delta !== 0 && input.tags.length > 0) {
       nextTaste = nudgeTaste(
@@ -1183,13 +1257,17 @@ export function BookRadarWorkspace({
                   setCalMode((m) => (m === "triage" ? "matchup" : "triage"))
                   setCalIndex(0)
                   setCalDeltas({})
+                  setCalFrozenIds(null)
                 }}
                 onTriage={handleCalTriage}
+                onAlreadyRead={handleCalAlreadyRead}
+                onOpenDossier={handleOpenDossier}
                 onMatchup={handleCalMatchup}
                 onNextRound={() => {
                   setCalRoundSeed((s) => s + 1)
                   setCalIndex(0)
                   setCalDeltas({})
+                  setCalFrozenIds(null)
                 }}
                 onSyncGitHub={handleCommitGitHub}
               />
@@ -1249,6 +1327,13 @@ export function BookRadarWorkspace({
       </div>
 
       {/* Command Palette (⌘K) */}
+      <RatePrompt
+        book={ratePromptBook}
+        taste={tasteData}
+        onRate={handleRateBook}
+        onClose={() => setRatePromptId(null)}
+      />
+
       <CommandPalette
         open={commandOpen}
         onOpenChange={setCommandOpen}

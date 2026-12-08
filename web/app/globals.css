@@ -653,6 +653,70 @@ body {
   }
 }
 
+/* Zoom: the card lifts toward you and the brief unfolds from the cover. */
+.deck-cover {
+  cursor: zoom-in;
+  transition: transform 360ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.deck-card[data-zoomed] .deck-cover {
+  cursor: zoom-out;
+}
+.deck-cover:hover {
+  transform: translateZ(18px) rotateY(-6deg);
+}
+.deck-card {
+  transition: box-shadow 300ms, border-color 300ms;
+}
+.deck-card[data-zoomed] {
+  border-color: rgba(99, 102, 241, 0.45);
+  box-shadow:
+    0 28px 44px -24px rgba(49, 46, 129, 0.55),
+    0 0 0 4px rgba(99, 102, 241, 0.08);
+}
+.deck-card[data-zoomed] .deck-cover {
+  animation: deck-cover-zoom 460ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.deck-zoom-detail {
+  transform-origin: 0 0;
+  animation: deck-zoom-unfold 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes deck-cover-zoom {
+  from {
+    transform: scale(0.72) translateZ(0);
+  }
+}
+@keyframes deck-zoom-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+/* Rate prompt: a warm sunrise behind the stars. */
+.rate-prompt-glow {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 9rem;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 85% -20%,
+    rgba(245, 158, 11, 0.22),
+    transparent 65%
+  );
+}
+.rate-prompt-stars [data-slot="rating-item"] {
+  width: 1.9rem;
+  height: 1.9rem;
+  --ui-rating-color: #f59e0b;
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.rate-prompt-stars [data-slot="rating-item"][data-highlighted] {
+  --ui-rating-color: #fbbf24;
+}
+.rate-prompt-stars [data-slot="rating-item"]:hover {
+  transform: scale(1.15) rotate(-8deg);
+}
+
 /* A/B matchup: each option leans toward the middle, as if pulled. */
 .matchup {
   perspective: 900px;
@@ -691,7 +755,16 @@ body {
   .proximity-orbit {
     animation: none;
   }
-  .deck-card {
+  .deck-card,
+  .deck-card[data-zoomed] .deck-cover,
+  .deck-zoom-detail {
     animation: none;
+  }
+  .deck-cover,
+  .deck-cover:hover,
+  .rate-prompt-stars [data-slot="rating-item"],
+  .rate-prompt-stars [data-slot="rating-item"]:hover {
+    transition: none;
+    transform: none;
   }
 }
