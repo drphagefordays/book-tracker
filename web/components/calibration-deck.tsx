@@ -125,13 +125,13 @@ export function CalibrationDeck({
     <Collapsible
       open={open}
       onOpenChange={onOpenChange}
-      className="rounded-xl border border-neutral-200 bg-neutral-50/70 dark:border-neutral-800 dark:bg-neutral-900/50"
+      className="hull relative rounded-xl border border-neutral-200 bg-neutral-50/70 dark:border-neutral-800 dark:bg-neutral-900/50"
     >
       <div className="flex items-center justify-between gap-2 px-4 py-3">
         <CollapsibleTrigger className="flex flex-1 items-center gap-2 text-left text-sm font-medium">
           <SparklesIcon className="size-4 text-neutral-500" />
           <span>Taste Calibration</span>
-          <span className="font-mono text-xs text-neutral-500">
+          <span className="shrink-0 whitespace-nowrap font-mono text-xs text-neutral-500">
             {done ? "Complete" : `${index + 1} / ${total}`}
           </span>
           <ChevronDownIcon className="ml-auto size-4 text-neutral-400 transition-transform duration-150 [[data-open]_&]:rotate-180" />
@@ -182,7 +182,12 @@ export function CalibrationDeck({
           </div>
         ) : mode === "triage" && currentBook ? (
           <div className="space-y-3">
-            <div className="flex items-start gap-3.5">
+            {/* A physical deck: the remaining cards sit behind, and each new
+                one is dealt forward from the stack. */}
+            <div className="deck" data-remaining={Math.min(2, total - index - 1)}>
+              <span aria-hidden="true" className="deck-ghost deck-ghost--2" />
+              <span aria-hidden="true" className="deck-ghost deck-ghost--1" />
+              <div key={currentBook.id} className="deck-card flex items-start gap-3.5">
               <BookCover
                 bookId={currentBook.id}
                 title={currentBook.title}
@@ -219,6 +224,7 @@ export function CalibrationDeck({
                   </p>
                 )}
               </div>
+              </div>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <Button
@@ -252,11 +258,12 @@ export function CalibrationDeck({
             <p className="text-xs text-neutral-500">
               Which sci-fi vector pulls you harder right now?
             </p>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="matchup grid grid-cols-1 gap-2 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => onMatchup(currentMatchup, "a")}
-                className="rounded-lg border border-neutral-200 bg-white p-3 text-left transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-neutral-600"
+                data-side="a"
+                className="matchup-card rounded-lg border border-neutral-200 bg-white p-3 text-left dark:border-neutral-800 dark:bg-neutral-950"
               >
                 <div className="text-sm font-medium">
                   {currentMatchup.a.title}
@@ -268,7 +275,8 @@ export function CalibrationDeck({
               <button
                 type="button"
                 onClick={() => onMatchup(currentMatchup, "b")}
-                className="rounded-lg border border-neutral-200 bg-white p-3 text-left transition-colors hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:border-neutral-600"
+                data-side="b"
+                className="matchup-card rounded-lg border border-neutral-200 bg-white p-3 text-left dark:border-neutral-800 dark:bg-neutral-950"
               >
                 <div className="text-sm font-medium">
                   {currentMatchup.b.title}

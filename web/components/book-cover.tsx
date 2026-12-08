@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { getPrimarySubgenre } from "@/lib/subgenres"
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 
 const COVER_CACHE_KEY = "perihelion_cover_cache_v2"
 
@@ -125,63 +126,127 @@ export function BookCover({
     return () => controller.abort()
   }, [bookId, title, author, explicitCoverUrl])
 
-  const dimensions =
-    size === "sm" ? "h-24 w-16 rounded-md" : "h-44 w-30 rounded-lg"
-
-  if (resolvedUrl && !imgFailed) {
-    return (
-      <div
-        className={`relative shrink-0 overflow-hidden border border-neutral-200 bg-neutral-100 shadow-sm transition-transform duration-300 hover:scale-[1.02] dark:border-neutral-800 dark:bg-neutral-900 ${dimensions}`}
-      >
+  const face =
+    resolvedUrl && !imgFailed ? (
+      <div className="book3d-face overflow-hidden bg-neutral-100 dark:bg-neutral-900">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={resolvedUrl}
           alt={`${title} cover`}
           onError={() => setImgFailed(true)}
           className="h-full w-full object-cover"
+          draggable={false}
         />
       </div>
+    ) : (
+      <div
+        className="book3d-face flex flex-col justify-between overflow-hidden border border-dashed p-2.5"
+        style={{
+          background: `linear-gradient(155deg, ${style.softBg}, rgba(15,15,18,0.02)), var(--background)`,
+          borderColor: style.border,
+        }}
+      >
+        <div className="flex items-center justify-between gap-1">
+          <span
+            className="rounded px-1 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-wider"
+            style={{ backgroundColor: style.softBg, color: style.hex }}
+          >
+            Cover TBA
+          </span>
+          <Icon
+            className={size === "sm" ? "size-3 opacity-70" : "size-3.5 opacity-75"}
+            style={{ color: style.hex }}
+          />
+        </div>
+        <div className="my-auto">
+          <div
+            className={`font-semibold leading-tight tracking-tight ${
+              size === "sm" ? "line-clamp-2 text-[10px]" : "line-clamp-3 text-xs"
+            }`}
+          >
+            {title}
+          </div>
+          {size === "md" && (
+            <div className="mt-1.5 font-mono text-[9.5px] text-neutral-500">
+              Cover art not yet released
+            </div>
+          )}
+        </div>
+        <div className="flex items-center justify-between font-mono text-[8.5px] uppercase text-neutral-500">
+          <span className="truncate">{imprint || "Forthcoming"}</span>
+          <span>{(releaseDate || "TBA").slice(0, 4)}</span>
+        </div>
+      </div>
     )
+
+  return (
+    <Book3D size={size} spineColor={style.hex}>
+      {face}
+    </Book3D>
+  )
+}
+
+/*
+ * A book as a small 3D object: front cover, spine (in the subgenre colour),
+ * page block and back, with a glare that follows the pointer. It rests
+ * turned so the spine shows, and tilts toward the pointer; on leave it
+ * springs back (overshooting ease). Reduced motion keeps the rest pose.
+ */
+function Book3D({
+  size,
+  spineColor,
+  children,
+}: {
+  size: "sm" | "md"
+  spineColor: string
+  children: React.ReactNode
+}) {
+  const reducedMotion = usePrefersReducedMotion()
+  const bodyRef = React.useRef<HTMLDivElement>(null)
+
+  const track = (event: React.PointerEvent<HTMLDivElement>) => {
+    const body = bodyRef.current
+    if (reducedMotion || !body || event.pointerType === "touch") return
+    const r = event.currentTarget.getBoundingClientRect()
+    const x = (event.clientX - r.left) / r.width - 0.5 // -0.5 … 0.5
+    const y = (event.clientY - r.top) / r.height - 0.5
+    body.dataset.tracking = ""
+    body.style.setProperty("--book-ry", `${(8 + x * 44).toFixed(1)}deg`)
+    body.style.setProperty("--book-rx", `${(-y * 22).toFixed(1)}deg`)
+    body.style.setProperty("--glare-x", `${((x + 0.5) * 100).toFixed(0)}%`)
+    body.style.setProperty("--glare-y", `${((y + 0.5) * 100).toFixed(0)}%`)
+  }
+  const release = () => {
+    const body = bodyRef.current
+    if (!body) return
+    delete body.dataset.tracking
+    body.style.removeProperty("--book-ry")
+    body.style.removeProperty("--book-rx")
+    body.style.removeProperty("--glare-x")
+    body.style.removeProperty("--glare-y")
   }
 
   return (
     <div
-      className={`relative flex shrink-0 flex-col justify-between overflow-hidden border border-dashed p-2.5 transition-transform duration-300 hover:scale-[1.02] ${dimensions}`}
-      style={{
-        background: `linear-gradient(155deg, ${style.softBg}, rgba(15,15,18,0.02))`,
-        borderColor: style.border,
-      }}
+      className="book3d shrink-0"
+      data-size={size}
+      onPointerMove={track}
+      onPointerLeave={release}
     >
-      <div className="flex items-center justify-between gap-1">
-        <span
-          className="rounded px-1 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-wider"
-          style={{ backgroundColor: style.softBg, color: style.hex }}
-        >
-          Cover TBA
-        </span>
-        <Icon
-          className={size === "sm" ? "size-3 opacity-70" : "size-3.5 opacity-75"}
-          style={{ color: style.hex }}
-        />
-      </div>
-      <div className="my-auto">
-        <div
-          className={`font-semibold leading-tight tracking-tight ${
-            size === "sm" ? "line-clamp-2 text-[10px]" : "line-clamp-3 text-xs"
-          }`}
-        >
-          {title}
+      <div
+        ref={bodyRef}
+        className="book3d-body"
+        style={{ "--spine": spineColor } as React.CSSProperties}
+      >
+        <div className="book3d-back" aria-hidden="true" />
+        <div className="book3d-pages" aria-hidden="true" />
+        <div className="book3d-spine" aria-hidden="true" />
+        <div className="book3d-front">
+          {children}
+          <div className="book3d-glare" aria-hidden="true" />
         </div>
-        {size === "md" && (
-          <div className="mt-1.5 font-mono text-[9.5px] text-neutral-500">
-            Cover art not yet released
-          </div>
-        )}
       </div>
-      <div className="flex items-center justify-between font-mono text-[8.5px] uppercase text-neutral-500">
-        <span className="truncate">{imprint || "Forthcoming"}</span>
-        <span>{(releaseDate || "TBA").slice(0, 4)}</span>
-      </div>
+      <div className="book3d-shadow" aria-hidden="true" />
     </div>
   )
 }
