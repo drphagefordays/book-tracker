@@ -66,6 +66,7 @@ import {
   type LogBookInput,
   type SoftProfileMeta,
 } from "./drawers"
+import { useMediaQuery } from "@/lib/use-media-query"
 import { PerihelionMark } from "./perihelion-mark"
 import { ReleaseHorizon } from "./release-horizon"
 import { TasteRadar } from "./taste-radar"
@@ -82,6 +83,24 @@ const DEFAULT_PROFILE: SoftProfileMeta = {
 }
 
 const subscribeToNothing = () => () => {}
+
+/*
+ * Each upcoming release in the timeline gets a small orbit around its marker
+ * that tightens as the release approaches (perihelion = closest approach).
+ * The radius shrinks linearly over the last 120 days, and the period follows
+ * Kepler's third law, T ∝ r^1.5, so closer releases also orbit faster.
+ */
+const PROXIMITY_WINDOW_DAYS = 120
+function orbitalProximity(days: number | null) {
+  if (days === null || days < 0 || days > PROXIMITY_WINDOW_DAYS) return null
+  const far = days / PROXIMITY_WINDOW_DAYS // 0 at release day … 1 at window edge
+  const radius = 18 + far * 9
+  return {
+    radius: Math.round(radius * 10) / 10,
+    period: Math.round(4 * Math.pow(radius / 18, 1.5) * 100) / 100,
+    strength: Math.round((1 - far * 0.7) * 100) / 100,
+  }
+}
 
 function profileStorageKey(profileId: string): string {
   return profileId === "default"
@@ -103,6 +122,7 @@ export function BookRadarWorkspace({
   initialRuns,
 }: BookRadarWorkspaceProps) {
   const [toaster] = React.useState(() => createToaster())
+  const isPhone = useMediaQuery("(max-width: 767px)")
   React.useEffect(() => () => toaster.dismiss(), [toaster])
 
   const [authorsData, setAuthorsData] = React.useState<AuthorsData>(initialAuthors)
@@ -945,12 +965,18 @@ export function BookRadarWorkspace({
 
       {/* Resizable Split Workspace */}
       <div className="min-h-0 flex-1">
-        <Resizable className="h-full">
+        <Resizable
+          key={isPhone ? "stacked" : "split"}
+          orientation={isPhone ? "vertical" : "horizontal"}
+          className="h-full"
+        >
           {/* LEFT PANE: Filter + Dated Timeline */}
           <ResizablePanel
-            defaultSize={38}
-            minSize={26}
-            className="flex h-full min-w-0 flex-col border-r border-neutral-200 dark:border-neutral-800"
+            defaultSize={isPhone ? 50 : 38}
+            minSize={isPhone ? 20 : 26}
+            className={`flex h-full min-w-0 flex-col border-neutral-200 dark:border-neutral-800 ${
+              isPhone ? "border-b" : "border-r"
+            }`}
           >
             <div className="space-y-2.5 border-b border-neutral-200 p-3 dark:border-neutral-800">
               <div className="flex items-center justify-between gap-2">
@@ -1003,11 +1029,13 @@ export function BookRadarWorkspace({
                       book.days_until_release >= 0 &&
                       book.days_until_release <= 7
                     const isLast = idx === visibleBooks.length - 1
+                    const proximity = orbitalProximity(book.days_until_release)
                     return (
                       <TimelineItem
                         key={book.id}
                         onClick={() => setSelectedBookId(book.id)}
-                        className={`group relative flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 transition-all duration-200 hover:translate-x-0.5 ${
+                        data-active={active || undefined}
+                        className={`timeline-card group relative flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 ${
                           active
                             ? "border-neutral-300 bg-neutral-100/95 shadow-xs dark:border-neutral-700 dark:bg-neutral-900"
                             : "border-transparent hover:border-neutral-200/70 hover:bg-neutral-50/80 dark:hover:border-neutral-800 dark:hover:bg-neutral-900/45"
@@ -1035,6 +1063,20 @@ export function BookRadarWorkspace({
                               <span
                                 className="pointer-events-none absolute inset-0 rounded-full opacity-25 motion-safe:animate-ping"
                                 style={{ backgroundColor: subStyle.hex }}
+                              />
+                            )}
+                            {proximity && (
+                              <span
+                                aria-hidden="true"
+                                className="proximity-orbit"
+                                style={
+                                  {
+                                    "--orbit-r": `${proximity.radius}px`,
+                                    "--orbit-period": `${proximity.period}s`,
+                                    "--orbit-strength": proximity.strength,
+                                    "--orbit-color": subStyle.hex,
+                                  } as React.CSSProperties
+                                }
                               />
                             )}
                             <SubIcon
@@ -1119,11 +1161,11 @@ export function BookRadarWorkspace({
 
           {/* RIGHT PANE: Collapsible Calibration + Live Book Dossier */}
           <ResizablePanel
-            defaultSize={62}
-            minSize={40}
+            defaultSize={isPhone ? 50 : 62}
+            minSize={isPhone ? 30 : 40}
             className="h-full min-w-0 overflow-y-auto"
           >
-            <div className="mx-auto flex max-w-2xl flex-col gap-5 p-6">
+            <div className="mx-auto flex max-w-2xl flex-col gap-5 p-3 sm:p-6">
               <CalibrationDeck
                 open={calOpen}
                 onOpenChange={setCalOpen}
@@ -1162,7 +1204,7 @@ export function BookRadarWorkspace({
               />
 
               {/* Live Taste Silhouette Card */}
-              <div className="grid grid-cols-1 items-center gap-4 rounded-xl border border-neutral-200 bg-neutral-50/50 p-5 dark:border-neutral-800 dark:bg-neutral-900/30 sm:grid-cols-[220px_1fr]">
+              <div className="hull grid grid-cols-1 items-center gap-4 rounded-xl border border-neutral-200 bg-neutral-50/50 p-5 dark:border-neutral-800 dark:bg-neutral-900/30 sm:grid-cols-[220px_1fr]">
                 <TasteRadar taste={tasteData} compact />
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
