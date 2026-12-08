@@ -1160,3 +1160,331 @@ body {
     color: #fbbf24;
   }
 }
+
+/* ================================================================== *
+ * Neon Perihelion: space opera × cyberpunk
+ * Space opera brings the orbits, aurora and sun; cyberpunk brings neon
+ * cyan/magenta edges, chamfered plates, scanlines, a synthwave grid and
+ * chromatic glitches. Everything below layers on the earlier rules.
+ * ================================================================== */
+:root {
+  --neon-cyan: #06b6d4;
+  --neon-magenta: #d946ef;
+  --neon-cyan-glow: rgba(6, 182, 212, 0.45);
+  --neon-magenta-glow: rgba(217, 70, 239, 0.45);
+  --cut: 12px;
+  --ui-radius: 3px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --neon-cyan: #22d3ee;
+    --neon-magenta: #f0abfc;
+    --neon-cyan-glow: rgba(34, 211, 238, 0.55);
+    --neon-magenta-glow: rgba(240, 171, 252, 0.5);
+  }
+}
+
+/* CRT scanlines over the whole app, very faint, never intercepting input. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.035) 0 1px,
+    transparent 1px 3px
+  );
+}
+@media (prefers-color-scheme: dark) {
+  body::after {
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.22) 0 1px,
+      transparent 1px 3px
+    );
+    mix-blend-mode: multiply;
+  }
+}
+
+/* Chamfered hull plates: the top-right and bottom-left corners are cut,
+   each cut traced with a neon line. Faked with corner triangles (rather
+   than clip-path) so the layered shadows survive. */
+.hull {
+  border-radius: 4px !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--neon-cyan) 35%, transparent),
+    0 1px 2px rgba(15, 15, 30, 0.05),
+    0 14px 30px -16px rgba(49, 46, 129, 0.3);
+}
+.hull::before,
+.hull::after {
+  width: var(--cut);
+  height: var(--cut);
+  border: 0;
+  border-radius: 0;
+  z-index: 3;
+}
+.hull::after {
+  top: -1px;
+  right: -1px;
+  bottom: auto;
+  left: auto;
+  background: linear-gradient(
+    225deg,
+    var(--background) calc(50% - 0.5px),
+    var(--neon-magenta) calc(50% - 0.5px) calc(50% + 0.75px),
+    transparent calc(50% + 0.75px)
+  );
+}
+.hull::before {
+  bottom: -1px;
+  left: -1px;
+  top: auto;
+  right: auto;
+  background: linear-gradient(
+    45deg,
+    var(--background) calc(50% - 0.5px),
+    var(--neon-cyan) calc(50% - 0.5px) calc(50% + 0.75px),
+    transparent calc(50% + 0.75px)
+  );
+}
+.hull:hover {
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--neon-cyan) 55%, transparent),
+    0 2px 4px rgba(15, 15, 30, 0.06),
+    0 22px 44px -18px rgba(49, 46, 129, 0.38),
+    0 0 0 1px color-mix(in srgb, var(--neon-magenta) 18%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .hull {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--neon-cyan) 30%, transparent),
+      0 0 0 1px rgba(0, 0, 0, 0.5),
+      0 18px 40px -16px rgba(0, 0, 0, 0.85),
+      0 0 44px -22px var(--neon-magenta-glow);
+  }
+  .hull:hover {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--neon-cyan) 50%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--neon-cyan) 22%, transparent),
+      0 24px 48px -18px rgba(0, 0, 0, 0.9),
+      0 0 60px -20px var(--neon-cyan-glow);
+  }
+}
+
+/* Solid buttons: chamfered neon slabs. */
+[data-slot="button"][data-variant="solid"] {
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  background: linear-gradient(115deg, #7c3aed, #c026d3 55%, #0891b2);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.35);
+  letter-spacing: 0.02em;
+}
+[data-slot="button"][data-variant="outline"]:hover,
+[data-slot="toggle"][data-variant="outline"]:hover {
+  border-color: var(--neon-cyan);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--neon-cyan) 25%, transparent),
+    0 0 14px -4px var(--neon-cyan-glow);
+}
+[data-slot="segmented-control-indicator"] {
+  box-shadow:
+    inset 0 -2px 0 var(--neon-cyan),
+    0 4px 14px -6px var(--neon-cyan-glow);
+}
+
+/* HUD search field: neon caret and focus trace. */
+.hud-input {
+  caret-color: var(--neon-magenta);
+  transition: border-color 150ms, box-shadow 150ms;
+}
+.hud-input:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--neon-cyan) 18%, transparent);
+}
+
+/* Console header: neon rule and cyan telemetry. */
+.console-bar::after {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--neon-cyan) 15%,
+    #8b5cf6 45%,
+    var(--neon-magenta) 70%,
+    #f59e0b 90%,
+    transparent
+  );
+  box-shadow: 0 0 10px var(--neon-magenta-glow);
+}
+@media (prefers-color-scheme: dark) {
+  .readout-v {
+    color: var(--neon-cyan);
+    text-shadow: 0 0 8px var(--neon-cyan-glow);
+  }
+}
+
+/* Wordmark: a permanent faint chromatic split; a glitch burst on hover. */
+.glitch {
+  position: relative;
+  display: inline-block;
+  text-shadow:
+    -0.6px 0 color-mix(in srgb, var(--neon-cyan) 70%, transparent),
+    0.6px 0 color-mix(in srgb, var(--neon-magenta) 70%, transparent);
+}
+.glitch::before,
+.glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.glitch::before {
+  color: var(--neon-cyan);
+}
+.glitch::after {
+  color: var(--neon-magenta);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glitch:hover::before,
+  header:hover .glitch::before {
+    animation: glitch-a 900ms steps(2, end) 1;
+  }
+  .glitch:hover::after,
+  header:hover .glitch::after {
+    animation: glitch-b 900ms steps(2, end) 1;
+  }
+}
+@keyframes glitch-a {
+  0% { opacity: 0.85; clip-path: inset(10% 0 60% 0); transform: translate(-2px, 0); }
+  25% { clip-path: inset(55% 0 20% 0); transform: translate(2px, 0); }
+  50% { clip-path: inset(30% 0 45% 0); transform: translate(-1px, 0); }
+  75% { clip-path: inset(70% 0 5% 0); transform: translate(1px, 0); }
+  100% { opacity: 0; }
+}
+@keyframes glitch-b {
+  0% { opacity: 0.85; clip-path: inset(65% 0 10% 0); transform: translate(2px, 0); }
+  25% { clip-path: inset(15% 0 60% 0); transform: translate(-2px, 0); }
+  50% { clip-path: inset(45% 0 30% 0); transform: translate(1px, 0); }
+  75% { clip-path: inset(5% 0 75% 0); transform: translate(-1px, 0); }
+  100% { opacity: 0; }
+}
+
+/* Horizon: a synthwave grid floor under the planet limb, scrolling with
+   the strip (parallax) and fading toward the horizon line. */
+.horizon-grid {
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  bottom: 0;
+  height: 55%;
+  pointer-events: none;
+  transform: perspective(120px) rotateX(55deg);
+  transform-origin: 50% 100%;
+  background-image:
+    linear-gradient(90deg, color-mix(in srgb, var(--neon-magenta) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(0deg, color-mix(in srgb, var(--neon-cyan) 50%, transparent) 1px, transparent 1px);
+  background-size: 40px 22px;
+  background-position-x: calc(var(--scroll, 0px) * -0.6);
+  mask-image: linear-gradient(0deg, black 15%, transparent 95%);
+  opacity: 0.35;
+}
+@media (prefers-color-scheme: dark) {
+  .horizon-grid {
+    opacity: 0.55;
+  }
+}
+.horizon-limb {
+  border-top-color: color-mix(in srgb, var(--neon-magenta) 70%, transparent);
+  box-shadow:
+    0 -6px 24px -6px var(--neon-magenta-glow),
+    0 -1px 0 color-mix(in srgb, var(--neon-cyan) 40%, transparent);
+}
+.horizon-plate {
+  border-radius: 4px;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.horizon-slot[data-active] .horizon-plate {
+  border-color: var(--neon-cyan);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--neon-cyan) 12%, transparent), transparent 70%),
+    var(--horizon-plate);
+}
+
+/* Dossier: neon chromatic title and a cyan/magenta countdown frame. */
+@media (prefers-color-scheme: dark) {
+  .dossier h2 {
+    text-shadow:
+      -1px 0 color-mix(in srgb, var(--neon-cyan) 45%, transparent),
+      1px 0 color-mix(in srgb, var(--neon-magenta) 45%, transparent);
+  }
+}
+.dossier-countdown,
+.dossier-tile,
+.dossier-console {
+  border-radius: 3px;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.dossier-countdown {
+  border-color: color-mix(in srgb, var(--neon-cyan) 45%, transparent);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 2px, color-mix(in srgb, var(--neon-cyan) 5%, transparent) 2px 3px),
+    color-mix(in srgb, var(--background) 70%, transparent);
+}
+.dossier-countdown-label {
+  color: var(--neon-cyan);
+}
+.timeline-card[data-waypoint]::after {
+  color: var(--neon-cyan);
+  background: radial-gradient(circle at 4px 50%, var(--neon-magenta) 2.5px, transparent 3px);
+  text-shadow: 0 0 8px var(--neon-cyan-glow);
+}
+.timeline-card[data-active] {
+  border-radius: 4px;
+  box-shadow:
+    inset 2px 0 0 var(--neon-magenta),
+    0 10px 22px -16px rgba(49, 46, 129, 0.5);
+}
+
+/* ------------------------------------------------------------------ *
+ * Phones: fit more of the timeline
+ * ------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  .horizon-panel {
+    height: 64px;
+    padding-top: 5px;
+  }
+  .horizon-node {
+    width: 22px;
+    height: 22px;
+  }
+  .horizon-node svg {
+    width: 11px;
+    height: 11px;
+  }
+  .horizon-nodes {
+    min-height: 22px;
+    gap: 3px;
+  }
+  .horizon-track {
+    padding-block: 2px 8px;
+  }
+  .filter-deck {
+    padding: 8px;
+  }
+  .filter-deck > * + * {
+    margin-top: 6px !important;
+  }
+  .timeline-card {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+  }
+  .timeline-card [data-slot="timeline-connector"] {
+    min-height: 8px;
+  }
+  .timeline-card[data-waypoint] {
+    margin-top: 24px;
+  }
+}

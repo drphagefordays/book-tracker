@@ -317,6 +317,7 @@ export function ReleaseHorizon({
       <div ref={stageRef} className="horizon-stage">
         <div aria-hidden="true" className="horizon-stars horizon-stars--far" />
         <div aria-hidden="true" className="horizon-stars horizon-stars--near" />
+        <div aria-hidden="true" className="horizon-grid" />
         <div aria-hidden="true" className="horizon-limb" />
 
         <Carousel
