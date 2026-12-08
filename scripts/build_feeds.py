@@ -12,10 +12,15 @@ import datetime as dt
 import html
 import json
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from award_catalog import BY_KEY as AWARD_BY_KEY, honor_key, honor_title, stage_label  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
+HONOR_ALERT_WINDOW_DAYS = 7  # the digest is weekly
 DATA_DIR = ROOT / "data"
 API_DIR = ROOT / "api"
 
@@ -96,6 +101,9 @@ def score_book(
             if key.lower() in award.lower():
                 award_score = max(award_score, float(pts))
 
+    # The book's own wins and nominations outrank the author's pedigree.
+    award_score = max(award_score, honor_score(book.get("honors") or [], award_boosts))
+
     # Publisher / imprint boost
     imprint_boosts = taste.get("imprint_boosts", {})
     imprint_score = 0.0
@@ -146,6 +154,66 @@ def score_book(
             "feedback_bonus": round(feedback_bonus, 1),
         },
     }
+
+
+def honor_score(honors: list[dict[str, Any]], award_boosts: dict[str, Any]) -> float:
+    """Win = 1.5x the award's boost, finalist/shortlist = 1x, longlist = 0.5x.
+    Mirrors honorScore() in web/lib/honors.ts."""
+    best = 0.0
+    for h in honors:
+        boost_key = AWARD_BY_KEY.get(h.get("award", ""), {}).get("boost", h.get("award", ""))
+        boost = float(award_boosts.get(boost_key, 5))
+        factor = 1.5 if h.get("result") == "won" else (0.5 if h.get("stage") == "longlist" else 1.0)
+        best = max(best, round(boost * factor, 1))
+    return best
+
+
+def update_honor_alerts(
+    books: list[dict[str, Any]],
+    ledger: dict[str, Any],
+    today: dt.date,
+) -> list[dict[str, Any]]:
+    """Add an alert for every honor (at its current result) not yet in the ledger.
+
+    Muted authors and dismissed books are skipped. A nominee that later wins
+    gets a second alert, since the key includes the result. Returns the alerts
+    added this run.
+    """
+    known = {a["key"] for a in ledger.setdefault("alerts", [])}
+    added: list[dict[str, Any]] = []
+    for b in books:
+        if b.get("tier") == "muted" or b.get("user_signal") == "dismissed":
+            continue
+        for h in b.get("honors") or []:
+            key = honor_key(b["id"], h)
+            if key in known:
+                continue
+            alert = {
+                "key": key,
+                "book_id": b["id"],
+                "title": b.get("title", ""),
+                "author": b.get("author", ""),
+                "award": h.get("award"),
+                "award_label": AWARD_BY_KEY.get(h.get("award", ""), {}).get("label", h.get("award")),
+                "category": h.get("category"),
+                "year": h.get("year"),
+                "result": h.get("result"),
+                "stage": h.get("stage"),
+                "headline": f"{stage_label(h)}: {b.get('title', '')} — {honor_title(h)}",
+                "source": h.get("source"),
+                "detected": h.get("detected") or today.isoformat(),
+                "alerted": today.isoformat(),
+            }
+            ledger["alerts"].append(alert)
+            known.add(key)
+            added.append(alert)
+    ledger["alerts"].sort(key=lambda a: (a.get("alerted", ""), a.get("key", "")), reverse=True)
+    return added
+
+
+def recent_honor_alerts(ledger: dict[str, Any], today: dt.date) -> list[dict[str, Any]]:
+    cutoff = (today - dt.timedelta(days=HONOR_ALERT_WINDOW_DAYS)).isoformat()
+    return [a for a in ledger.get("alerts", []) if a.get("alerted", "") >= cutoff]
 
 
 def apply_feedback_command(
@@ -254,9 +322,28 @@ def generate_ics(books: list[dict[str, Any]]) -> str:
     return "\r\n".join(line for line in lines if line != "") + "\r\n"
 
 
-def generate_rss(books: list[dict[str, Any]], site_url: str) -> str:
+def generate_rss(
+    books: list[dict[str, Any]],
+    site_url: str,
+    honor_alerts: list[dict[str, Any]] | None = None,
+) -> str:
     now_rfc822 = dt.datetime.now(dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
     items_xml: list[str] = []
+    # Award alerts first, dated when they were raised, so feed readers notify.
+    for a in (honor_alerts or [])[:20]:
+        when = parse_release_date(a.get("alerted")) or dt.date.today()
+        pub = dt.datetime.combine(when, dt.time(9, 0), dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+        verb = "won" if a.get("result") == "won" else "is a nominee for"
+        items_xml.append(
+            f"""    <item>
+      <title>{html.escape("Award alert — " + a.get("headline", ""))}</title>
+      <link>{html.escape(a.get("source") or site_url)}</link>
+      <guid isPermaLink="false">{html.escape("honor:" + a.get("key", ""))}</guid>
+      <pubDate>{pub}</pubDate>
+      <category>award-alert</category>
+      <description>{html.escape(f"{a.get('title', '')} by {a.get('author', '')} {verb} the {a.get('award_label', '')}" + (f" ({a['category']}, {a['year']})" if a.get("category") and a.get("year") else ""))}</description>
+    </item>"""
+        )
     for b in books[:40]:
         if b.get("tier") == "muted":
             continue
@@ -333,14 +420,19 @@ def sync_markdown(
         "",
         "## Tracked Upcoming Books",
         "",
-        "| Score | Tier | Author | Title | Release Date | Status | Last Reported | Source |",
-        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        "| Score | Tier | Author | Title | Release Date | Status | Honors | Last Reported | Source |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for b in scored_books:
         url = f"[Link]({b['url']})" if b.get("url") else "—"
+        honors = ", ".join(
+            f"{stage_label(h)} {AWARD_BY_KEY.get(h.get('award', ''), {}).get('label', h.get('award', ''))}"
+            + (f" {h['year']}" if h.get("year") else "")
+            for h in b.get("honors") or []
+        ) or "—"
         seen_lines.append(
             f"| {b.get('match_score', 0)} | {b.get('tier', '')} | {b.get('author', '')} | "
-            f"{b.get('title', '')} | {b.get('release_date', 'TBA')} | {b.get('status', '')} | "
+            f"{b.get('title', '')} | {b.get('release_date', 'TBA')} | {b.get('status', '')} | {honors} | "
             f"{b.get('last_reported', '—')} | {url} |"
         )
 
@@ -409,6 +501,17 @@ def main() -> None:
         enriched["score_breakdown"] = res["breakdown"]
         scored_books.append(enriched)
 
+    ledger_path = DATA_DIR / "honor_alerts.json"
+    ledger = load_json(ledger_path) if ledger_path.exists() else {"schema_version": 1, "alerts": []}
+    new_alerts = update_honor_alerts(scored_books, ledger, today)
+    save_json(ledger_path, ledger)
+    weekly_alerts = recent_honor_alerts(ledger, today)
+    alerted_ids = {a["book_id"] for a in weekly_alerts}
+    for b in scored_books:
+        b["honor_alert"] = b["id"] in alerted_ids
+        if b["honor_alert"]:
+            b["triggers_email"] = True
+
     # Sort by soonest valid release date, then highest match score
     def sort_key(b: dict[str, Any]) -> tuple[int, str, int]:
         d = parse_release_date(b.get("release_date"))
@@ -427,24 +530,31 @@ def main() -> None:
         },
     )
     save_json(API_DIR / "authors.json", authors_data)
+    save_json(API_DIR / "honor-alerts.json", {"generated_at": now_iso, **ledger})
     save_json(API_DIR / "taste.json", taste_data)
     save_json(
         API_DIR / "digest-latest.json",
         {
             "generated_at": now_iso,
             "latest_run": runs_data["runs"][-1] if runs_data.get("runs") else None,
+            # Award wins/nominations raised in the last week. The Tuesday email
+            # leads with these whenever email_honor_alerts is true.
+            "email_honor_alerts": bool(weekly_alerts),
+            "honor_alerts": weekly_alerts,
             "top_upcoming": sorted(scored_books, key=lambda b: -b["match_score"])[:10],
         },
     )
 
     (ROOT / "releases.ics").write_text(generate_ics(scored_books), encoding="utf-8")
-    (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url), encoding="utf-8")
+    (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url, ledger["alerts"]), encoding="utf-8")
     sync_markdown(authors_data, scored_books, runs_data)
 
     print(
         f"Built Perihelion feeds: {len(authors_data['authors'])} authors, "
         f"{len(scored_books)} books, {len(runs_data.get('runs', []))} runs."
     )
+    for a in new_alerts:
+        print(f"  Award alert: {a['headline']}")
 
 
 if __name__ == "__main__":

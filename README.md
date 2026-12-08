@@ -38,3 +38,36 @@ mute Some Author
 ```
 
 The next Tuesday run parses your reply, updates `data/authors.json`, nudges `data/taste.json`, rebuilds all feeds, and pushes to GitHub.
+
+## Award & Nomination Alerts
+
+Books carry two kinds of award data:
+
+- `awards`: **author pedigree** (the author has won these for earlier work). Shown as "Author pedigree".
+- `honors`: **this book's own** wins and nominations, shown as distinct badges: a gold sun for **Won**, an indigo orbit for **Nominated** (finalist / shortlist / longlist).
+
+```json
+"honors": [
+  {"award": "hugo", "category": "Best Novel", "year": 2028, "result": "nominated",
+   "stage": "finalist", "announced": "2028-04-02", "source": "https://…", "detected": "2028-04-03"}
+]
+```
+
+Award keys: `hugo`, `nebula`, `clarke`, `bsfa`, `locus`, `pkd`, `campbell`, `world-fantasy`, `british-fantasy`, `kitschies`, `le-guin`, `otherwise`, `booker`, `international-booker`, `womens-prize`, `national-book`, `pulitzer` (see `scripts/award_catalog.py` / `web/lib/honors.ts`).
+
+Collecting honors:
+
+```powershell
+python scripts/fetch_awards.py          # Wikidata lookup (award received / nominated for) for every tracked book
+python scripts/fetch_awards.py --add ann-leckie-by-a-whisker --award hugo --result nominated --stage finalist --year 2028 --category "Best Novel" --source <url>
+python scripts/build_feeds.py           # raises alerts for anything new
+```
+
+Wikidata lags the award bodies, so the weekly scan should also check announcement pages (Hugo, Nebula, Clarke, BSFA, Locus, PKD, World Fantasy, Booker, Women's Prize) and record honors with `--add`.
+
+How alerts reach you:
+
+- **In the app**: the Awards bell in the header shows unread honors; Award Watch lists them and a toast announces new ones on your next visit.
+- **Email**: `api/digest-latest.json` has `email_honor_alerts` and `honor_alerts` (honors raised in the last 7 days). The Tuesday digest should send whenever `email_honor_alerts` is true and lead with those alerts. Books with a fresh honor also get `triggers_email: true`.
+- **RSS**: each alert is an item in `feed.xml` (category `award-alert`), so a feed reader can notify you between visits.
+- `data/honor_alerts.json` is the ledger of alerts already raised (a nominee that later wins alerts again); `api/honor-alerts.json` publishes it.

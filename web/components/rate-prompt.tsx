@@ -75,6 +75,7 @@ function RatePromptBody({
           imprint={book.imprint}
           releaseDate={book.release_date}
           tags={book.matched_tags}
+          honors={book.honors}
           size="sm"
         />
         <div className="min-w-0 flex-1">

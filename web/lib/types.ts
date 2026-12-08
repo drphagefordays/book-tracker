@@ -45,6 +45,25 @@ export interface TasteData {
   feedback_history: FeedbackEntry[]
 }
 
+export type HonorResult = "won" | "nominated"
+export type HonorStage = "finalist" | "shortlist" | "longlist"
+
+/** An award this book itself won or was nominated for (not author pedigree). */
+export interface BookHonor {
+  /** Catalog key, e.g. "hugo" (see lib/honors.ts). */
+  award: string
+  category?: string
+  year?: number
+  result: HonorResult
+  /** For nominations: how far it got. */
+  stage?: HonorStage
+  /** ISO date the award body announced it. */
+  announced?: string
+  /** ISO date the radar first recorded it. */
+  detected?: string
+  source?: string
+}
+
 export interface BookRecord {
   id: string
   author: string
@@ -53,7 +72,9 @@ export interface BookRecord {
   release_date: string
   status?: string
   tags?: string[]
+  /** Author pedigree: awards the author has won for earlier work. */
   awards?: string[]
+  honors?: BookHonor[]
   imprint?: string
   source_name?: string
   synopsis?: string

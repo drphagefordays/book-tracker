@@ -1702,3 +1702,237 @@ body::after {
 .radar-node {
   transition: r 300ms var(--spring);
 }
+
+/* ------------------------------------------------------------------ *
+ * Award honors
+ * Won = a small sun (amber disc, turning corona).
+ * Nominated = a body in orbit (indigo ring, circling satellite).
+ * ------------------------------------------------------------------ */
+:root {
+  /* Theme tokens: a restyle only needs to change these two. */
+  --honor-won: #f59e0b;
+  --honor-nom: var(--neon-cyan, #6366f1);
+}
+.honor-glyph {
+  flex-shrink: 0;
+  overflow: visible;
+}
+.honor-rays,
+.honor-satellite {
+  transform-box: view-box;
+  transform-origin: 8px 8px;
+}
+.honor-rays {
+  animation: honor-spin 14s linear infinite;
+}
+.honor-satellite {
+  animation: honor-spin 5s linear infinite;
+}
+@keyframes honor-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.honor-chip,
+.honor-pip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  font-family: var(--font-mono), ui-monospace, monospace;
+  white-space: nowrap;
+}
+.honor-chip {
+  padding: 2px 8px;
+  font-size: 11px;
+  color: color-mix(in srgb, var(--honor-nom) 75%, #000);
+  border: 1px solid color-mix(in srgb, var(--honor-nom) 40%, transparent);
+  background: color-mix(in srgb, var(--honor-nom) 8%, transparent);
+}
+.honor-chip[data-won] {
+  color: #92400e;
+  border-color: color-mix(in srgb, var(--honor-won) 60%, transparent);
+  background: linear-gradient(120deg, rgba(253, 230, 138, 0.75), color-mix(in srgb, var(--honor-won) 35%, transparent));
+  box-shadow: 0 0 12px -4px color-mix(in srgb, var(--honor-won) 80%, transparent);
+}
+.honor-pip {
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--honor-nom) 80%, #000);
+}
+.honor-pip[data-won] {
+  color: #b45309;
+}
+@media (prefers-color-scheme: dark) {
+  .honor-chip {
+    color: color-mix(in srgb, var(--honor-nom) 55%, #fff);
+    border-color: rgba(129, 140, 248, 0.4);
+    background: color-mix(in srgb, var(--honor-nom) 14%, transparent);
+  }
+  .honor-chip[data-won] {
+    color: #fde68a;
+    border-color: color-mix(in srgb, var(--honor-won) 50%, transparent);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--honor-won) 30%, transparent), rgba(180, 83, 9, 0.18));
+  }
+  .honor-pip {
+    color: color-mix(in srgb, var(--honor-nom) 70%, #fff);
+  }
+  .honor-pip[data-won] {
+    color: #fcd34d;
+  }
+}
+
+/* Medallion on a cover's top-right corner. */
+.honor-seal {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--honor-nom) 60%, #fff);
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--honor-nom) 45%, #0b0b1a), #0b0b1a 75%);
+  border: 1px solid color-mix(in srgb, var(--honor-nom) 70%, transparent);
+  box-shadow:
+    0 0 0 2px rgba(10, 10, 20, 0.35),
+    0 0 14px -2px color-mix(in srgb, var(--honor-nom) 75%, transparent);
+  pointer-events: auto;
+}
+.honor-seal[data-size="sm"] {
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+}
+.honor-seal[data-won] {
+  color: #7c2d12;
+  background: radial-gradient(circle at 35% 30%, #fef3c7, #fbbf24 45%, #b45309 100%);
+  border-color: rgba(255, 237, 160, 0.9);
+  box-shadow:
+    0 0 0 2px rgba(120, 53, 15, 0.25),
+    0 0 18px 0 color-mix(in srgb, var(--honor-won) 75%, transparent);
+  animation: honor-flare 3.2s ease-in-out infinite;
+}
+.honor-seal-glyph {
+  width: 18px;
+  height: 18px;
+}
+.honor-seal[data-size="sm"] .honor-seal-glyph {
+  width: 12px;
+  height: 12px;
+}
+.honor-seal-count {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  font: 600 8.5px/14px var(--font-mono), ui-monospace, monospace;
+  text-align: center;
+  color: #fff;
+  background: var(--honor-nom);
+  box-shadow: 0 0 0 1.5px var(--background);
+}
+.honor-seal[data-won] .honor-seal-count {
+  background: #b45309;
+}
+@keyframes honor-flare {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px rgba(120, 53, 15, 0.25),
+      0 0 14px -2px color-mix(in srgb, var(--honor-won) 60%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(120, 53, 15, 0.25),
+      0 0 22px 2px color-mix(in srgb, var(--honor-won) 90%, transparent);
+  }
+}
+
+/* Small corner pip on a Release Horizon node. */
+.horizon-node-honor {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  border: 1.5px solid var(--honor-nom);
+  background: var(--background);
+  pointer-events: none;
+}
+.horizon-node-honor[data-won] {
+  border-color: #fde68a;
+  background: var(--honor-won);
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--honor-won) 80%, transparent);
+}
+
+/* Header bell: a ring of light sweeps out while alerts are unread. */
+.alert-bell {
+  position: relative;
+}
+.alert-bell-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  font: 600 9.5px/16px var(--font-mono), ui-monospace, monospace;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(135deg, var(--honor-won), color-mix(in srgb, var(--honor-won) 70%, #000));
+  box-shadow: 0 0 0 2px var(--background);
+}
+.alert-bell[data-unread]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--honor-won) 70%, transparent);
+  animation: alert-ring 2.4s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes alert-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+/* Award Watch drawer rows. */
+.alert-row {
+  position: relative;
+  overflow: hidden;
+}
+.alert-row[data-unread]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(to bottom, var(--honor-won), var(--honor-nom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .honor-rays,
+  .honor-satellite,
+  .honor-seal[data-won],
+  .alert-bell[data-unread]::after {
+    animation: none;
+  }
+}

@@ -69,7 +69,18 @@
     "Nebula": 10,
     "Arthur C. Clarke": 10,
     "Locus": 8,
-    "BSFA": 8
+    "BSFA": 8,
+    "Philip K. Dick": 8,
+    "Campbell Memorial": 7,
+    "World Fantasy": 7,
+    "British Fantasy": 6,
+    "Kitschies": 6,
+    "Le Guin": 6,
+    "Otherwise": 5,
+    "Booker": 6,
+    "Women's Prize": 5,
+    "National Book Award": 6,
+    "Pulitzer": 6
   },
   "imprint_boosts": {
     "Tor": 4,
