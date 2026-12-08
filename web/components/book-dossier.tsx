@@ -16,7 +16,9 @@ import {
   BellIcon,
   BookCheckIcon,
   CalendarClockIcon,
+  LibraryBigIcon,
   LibraryIcon,
+  SatelliteDishIcon,
   RadioTowerIcon,
   StarIcon,
   TimerIcon,
@@ -41,6 +43,14 @@ interface BookDossierProps {
   onSetPages?: (bookId: string, pages: number | undefined) => void
   /** Calendar days to finish at your pace (reading-stats estimateFinish). */
   finish?: FinishEstimate | null
+  /** Follow state for this book's author and series. */
+  follow?: {
+    author: boolean
+    series: { name: string; number?: number } | null
+    seriesFollowed: boolean
+  }
+  onToggleFollowAuthor?: (book: ScoredBook) => void
+  onToggleFollowSeries?: (name: string) => void
 }
 
 export function BookDossier({
@@ -52,6 +62,9 @@ export function BookDossier({
   onRateBook,
   onSetPages,
   finish,
+  follow,
+  onToggleFollowAuthor,
+  onToggleFollowSeries,
 }: BookDossierProps) {
   if (!book) {
     return (
@@ -146,7 +159,40 @@ export function BookDossier({
               </h2>
               <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
                 {book.author}
+                {follow?.series && (
+                  <span className="text-neutral-500">
+                    {" · "}
+                    {follow.series.name}
+                    {follow.series.number ? ` #${follow.series.number}` : ""}
+                  </span>
+                )}
               </p>
+              {follow && onToggleFollowAuthor && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <Button
+                    data-variant={follow.author ? "solid" : "outline"}
+                    className="follow-toggle h-7 gap-1.5 px-2.5 text-xs"
+                    aria-pressed={follow.author}
+                    data-on={follow.author || undefined}
+                    onClick={() => onToggleFollowAuthor(book)}
+                  >
+                    <SatelliteDishIcon className="size-3.5" />
+                    <span>{follow.author ? "Following author" : "Follow author"}</span>
+                  </Button>
+                  {follow.series && onToggleFollowSeries && (
+                    <Button
+                      data-variant={follow.seriesFollowed ? "solid" : "outline"}
+                      className="follow-toggle h-7 gap-1.5 px-2.5 text-xs"
+                      aria-pressed={follow.seriesFollowed}
+                      data-on={follow.seriesFollowed || undefined}
+                      onClick={() => onToggleFollowSeries(follow.series!.name)}
+                    >
+                      <LibraryBigIcon className="size-3.5" />
+                      <span>{follow.seriesFollowed ? "Following series" : "Follow series"}</span>
+                    </Button>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -167,6 +213,14 @@ export function BookDossier({
                 </span>
                 <span className="dossier-countdown-date">
                   {book.release_date || "Date to be announced"}
+                  {(book.release_history?.length ?? 0) > 0 && (
+                    <span
+                      className="date-shift ml-1.5"
+                      title={`Earlier dates: ${book.release_history!.map((h) => h.date).join(", ")}`}
+                    >
+                      was <s>{book.release_history![book.release_history!.length - 1].date}</s>
+                    </span>
+                  )}
                 </span>
               </div>
               <MatchGauge

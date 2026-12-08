@@ -10,6 +10,11 @@ import {
   DrawerDescription,
   DrawerTitle,
 } from "@ui-sdk/react/drawer"
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@ui-sdk/react/segmented-control"
 import { CheckCheckIcon, RssIcon } from "lucide-react"
 import { awardInfo, honorStageLabel, isWin, type HonorAlert } from "@/lib/honors"
 import { HonorGlyph } from "./honor-badge"
@@ -23,7 +28,14 @@ interface AwardWatchDrawerProps {
   seen: Set<string>
   onOpenBook: (bookId: string, key: string) => void
   onMarkAllRead: () => void
+  /** The alert bell's second channel: followed authors and series. */
+  tab?: AlertTab
+  onTabChange?: (tab: AlertTab) => void
+  followingUnread?: number
+  following?: React.ReactNode
 }
+
+export type AlertTab = "awards" | "following"
 
 export function AwardWatchDrawer({
   open,
@@ -32,6 +44,10 @@ export function AwardWatchDrawer({
   seen,
   onOpenBook,
   onMarkAllRead,
+  tab = "awards",
+  onTabChange,
+  followingUnread = 0,
+  following,
 }: AwardWatchDrawerProps) {
   const unread = alerts.filter((a) => !seen.has(a.key))
   const earlier = alerts.filter((a) => seen.has(a.key))
@@ -43,11 +59,13 @@ export function AwardWatchDrawer({
       <DrawerContent className="flex h-full w-full max-w-md flex-col gap-4 border-l border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-neutral-950">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <DrawerTitle className="text-lg font-semibold">Award Watch</DrawerTitle>
+            <DrawerTitle className="text-lg font-semibold">
+              {tab === "following" ? "Following" : "Award Watch"}
+            </DrawerTitle>
             <DrawerDescription className="text-xs text-neutral-500">
-              Wins and nominations for books on your radar: Hugo, Nebula,
-              Clarke, BSFA, Locus, Philip K. Dick, World Fantasy and the
-              big literary prizes.
+              {tab === "following"
+                ? "New announcements, preorder dates and release-date slips from the authors and series you follow."
+                : "Wins and nominations for books on your radar: Hugo, Nebula, Clarke, BSFA, Locus, Philip K. Dick, World Fantasy and the big literary prizes."}
             </DrawerDescription>
           </div>
           <DrawerClose data-variant="ghost" className="h-8 px-2 text-xs">
@@ -55,6 +73,28 @@ export function AwardWatchDrawer({
           </DrawerClose>
         </div>
 
+        {following && onTabChange && (
+          <SegmentedControl
+            aria-label="Alert channel"
+            value={tab}
+            onValueChange={(v) => {
+              if (v) onTabChange(v as AlertTab)
+            }}
+          >
+            <SegmentedControlIndicator />
+            <SegmentedControlItem value="awards">
+              Awards{unread.length > 0 ? ` · ${unread.length}` : ""}
+            </SegmentedControlItem>
+            <SegmentedControlItem value="following">
+              Following{followingUnread > 0 ? ` · ${followingUnread}` : ""}
+            </SegmentedControlItem>
+          </SegmentedControl>
+        )}
+
+        {tab === "following" && following ? (
+          <div className="min-h-0 flex-1 overflow-y-auto pr-1">{following}</div>
+        ) : (
+        <>
         <div className="flex items-center gap-2 font-mono text-[11px]">
           <span className="honor-chip" data-won="">
             <HonorGlyph won className="size-3" />
@@ -116,6 +156,8 @@ export function AwardWatchDrawer({
             feed.xml
           </a>
         </div>
+        </>
+        )}
       </DrawerContent>
     </Drawer>
   )

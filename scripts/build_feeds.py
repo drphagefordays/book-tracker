@@ -211,6 +211,74 @@ def update_honor_alerts(
     return added
 
 
+def track_release_dates(
+    books: list[dict[str, Any]],
+    ledger: dict[str, Any],
+    today: dt.date,
+) -> list[dict[str, Any]]:
+    """Record release-date changes between runs.
+
+    The ledger maps book id -> the release date seen last run. When a book's
+    date differs, the old date is appended to the book's ``release_history``
+    (``{"date": old, "changed_on": today}``) so the app can show slips and
+    pull-ins. Mutates ``books`` in place; returns the changes found this run.
+    """
+    seen = ledger.setdefault("dates", {})
+    changes: list[dict[str, Any]] = []
+    for b in books:
+        bid = b.get("id")
+        new = b.get("release_date")
+        if not bid or not new:
+            continue
+        old = seen.get(bid)
+        if old and old != new:
+            history = b.setdefault("release_history", [])
+            if not history or history[-1].get("date") != old:
+                history.append({"date": old, "changed_on": today.isoformat()})
+            old_d, new_d = parse_release_date(old), parse_release_date(new)
+            changes.append(
+                {
+                    "book_id": bid,
+                    "title": b.get("title", ""),
+                    "author": b.get("author", ""),
+                    "from": old,
+                    "to": new,
+                    "slip_days": (new_d - old_d).days if old_d and new_d else None,
+                    "changed_on": today.isoformat(),
+                }
+            )
+        seen[bid] = new
+    return changes
+
+
+def recent_release_changes(books: list[dict[str, Any]], today: dt.date, days: int = 30) -> list[dict[str, Any]]:
+    """Every recorded date change in the last ``days``, newest first."""
+    cutoff = (today - dt.timedelta(days=days)).isoformat()
+    out: list[dict[str, Any]] = []
+    for b in books:
+        history = b.get("release_history") or []
+        for i, h in enumerate(history):
+            if h.get("changed_on", "") < cutoff:
+                continue
+            to = history[i + 1]["date"] if i + 1 < len(history) else b.get("release_date")
+            old_d, new_d = parse_release_date(h.get("date")), parse_release_date(to)
+            out.append(
+                {
+                    "book_id": b.get("id"),
+                    "title": b.get("title", ""),
+                    "author": b.get("author", ""),
+                    "series": b.get("series"),
+                    "from": h.get("date"),
+                    "to": to,
+                    "slip_days": (new_d - old_d).days if old_d and new_d else None,
+                    "changed_on": h.get("changed_on"),
+                    "url": b.get("url"),
+                }
+            )
+    out.sort(key=lambda c: (c.get("changed_on") or "", c.get("book_id") or ""), reverse=True)
+    return out
+
+
 def recent_honor_alerts(ledger: dict[str, Any], today: dt.date) -> list[dict[str, Any]]:
     cutoff = (today - dt.timedelta(days=HONOR_ALERT_WINDOW_DAYS)).isoformat()
     return [a for a in ledger.get("alerts", []) if a.get("alerted", "") >= cutoff]
@@ -326,6 +394,7 @@ def generate_rss(
     books: list[dict[str, Any]],
     site_url: str,
     honor_alerts: list[dict[str, Any]] | None = None,
+    release_changes: list[dict[str, Any]] | None = None,
 ) -> str:
     now_rfc822 = dt.datetime.now(dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
     items_xml: list[str] = []
@@ -342,6 +411,22 @@ def generate_rss(
       <pubDate>{pub}</pubDate>
       <category>award-alert</category>
       <description>{html.escape(f"{a.get('title', '')} by {a.get('author', '')} {verb} the {a.get('award_label', '')}" + (f" ({a['category']}, {a['year']})" if a.get("category") and a.get("year") else ""))}</description>
+    </item>"""
+        )
+    # Release-date slips and pull-ins, so followed books notify too.
+    for c in (release_changes or [])[:20]:
+        when = parse_release_date(c.get("changed_on")) or dt.date.today()
+        pub = dt.datetime.combine(when, dt.time(9, 0), dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+        slip = c.get("slip_days")
+        verb = "slipped" if slip is not None and slip > 0 else "moved up" if slip is not None and slip < 0 else "changed"
+        items_xml.append(
+            f"""    <item>
+      <title>{html.escape(f"Release date {verb} — {c.get('title', '')} ({c.get('from')} → {c.get('to')})")}</title>
+      <link>{html.escape(c.get("url") or site_url)}</link>
+      <guid isPermaLink="false">{html.escape(f"date:{c.get('book_id')}:{c.get('from')}>{c.get('to')}")}</guid>
+      <pubDate>{pub}</pubDate>
+      <category>release-date-change</category>
+      <description>{html.escape(f"{c.get('title', '')} by {c.get('author', '')} {verb}" + (f" by {abs(slip)} days" if slip else "") + f": now {c.get('to')}.")}</description>
     </item>"""
         )
     for b in books[:40]:
@@ -486,6 +571,14 @@ def main() -> None:
         save_json(DATA_DIR / "authors.json", authors_data)
         save_json(DATA_DIR / "taste.json", taste_data)
 
+    dates_path = DATA_DIR / "release_dates.json"
+    dates_ledger = load_json(dates_path) if dates_path.exists() else {"schema_version": 1, "dates": {}}
+    date_changes = track_release_dates(books_data.get("books", []), dates_ledger, today)
+    save_json(dates_path, dates_ledger)
+    if date_changes:
+        books_data["updated_at"] = now_iso
+        save_json(DATA_DIR / "books.json", books_data)
+
     authors_by_id = {a["id"]: a for a in authors_data["authors"]}
     authors_by_name = {a["name"].lower(): a for a in authors_data["authors"]}
 
@@ -541,12 +634,14 @@ def main() -> None:
             # leads with these whenever email_honor_alerts is true.
             "email_honor_alerts": bool(weekly_alerts),
             "honor_alerts": weekly_alerts,
+            # Release-date slips/pull-ins recorded in the last 30 days.
+            "release_changes": recent_release_changes(scored_books, today),
             "top_upcoming": sorted(scored_books, key=lambda b: -b["match_score"])[:10],
         },
     )
 
     (ROOT / "releases.ics").write_text(generate_ics(scored_books), encoding="utf-8")
-    (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url, ledger["alerts"]), encoding="utf-8")
+    (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url, ledger["alerts"], recent_release_changes(scored_books, today)), encoding="utf-8")
     sync_markdown(authors_data, scored_books, runs_data)
 
     print(
@@ -555,6 +650,8 @@ def main() -> None:
     )
     for a in new_alerts:
         print(f"  Award alert: {a['headline']}")
+    for c in date_changes:
+        print(f"  Release date change: {c['title']} {c['from']} -> {c['to']}")
 
 
 if __name__ == "__main__":

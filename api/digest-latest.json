@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T12:12:47+00:00",
+  "generated_at": "2026-12-08T12:49:44+00:00",
   "latest_run": {
     "date": "2026-12-08",
     "updates_found": 8,
@@ -8,6 +8,7 @@
   },
   "email_honor_alerts": false,
   "honor_alerts": [],
+  "release_changes": [],
   "top_upcoming": [
     {
       "id": "becky-chambers-as-you-wake-break-the-shell",
@@ -97,6 +98,8 @@
       "author": "Adrian Tchaikovsky",
       "author_id": "adrian-tchaikovsky",
       "title": "The Grave of Perfection",
+      "series": "Tyrant Philosophers",
+      "series_number": 5,
       "release_date": "2027-02-01",
       "status": "New Announcement",
       "tags": [
@@ -180,6 +183,8 @@
       "author": "Ian McDonald",
       "author_id": "ian-mcdonald",
       "title": "Once Upon a Time on the Moon",
+      "series": "Luna",
+      "series_number": 5,
       "release_date": "2027-06-01",
       "status": "New Announcement",
       "tags": [
@@ -264,6 +269,7 @@
       "author": "Alastair Reynolds",
       "author_id": "alastair-reynolds",
       "title": "Merlin's Way",
+      "series": "Merlin",
       "release_date": "2027-02-16",
       "status": "New Announcement",
       "tags": [
@@ -381,6 +387,8 @@
       "author": "Neal Stephenson",
       "author_id": "neal-stephenson",
       "title": "D: Heavy Water",
+      "series": "Bomb Light",
+      "series_number": 2,
       "release_date": "2026-10-13",
       "status": "Recent (90d)",
       "tags": [

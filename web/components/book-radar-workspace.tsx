@@ -33,6 +33,7 @@ import {
 import {
   BellIcon,
   BookPlusIcon,
+  LibraryIcon,
   CloudUploadIcon,
   SearchIcon,
   SlidersHorizontalIcon,
@@ -74,7 +75,32 @@ import { useMediaQuery } from "@/lib/use-media-query"
 import { PerihelionMark } from "./perihelion-mark"
 import { ReleaseHorizon } from "./release-horizon"
 import { HonorPip } from "./honor-badge"
-import { AwardWatchDrawer } from "./award-watch"
+import { AwardWatchDrawer, type AlertTab } from "./award-watch"
+import { FollowingPanel } from "./following-panel"
+import {
+  EMPTY_FOLLOWS,
+  authorIdOf,
+  collectFollowAlerts,
+  loadFollows,
+  markAlertsSeen,
+  saveFollows,
+  seriesKey,
+  seriesOf,
+  toggleAuthor,
+  toggleSeries,
+  type FollowState,
+} from "@/lib/follows"
+import { ReadingLogDrawer, type ReadingProgressPatch } from "./reading-log"
+import { rankQueue } from "@/lib/reading-stats"
+import {
+  describeProbe,
+  evidenceCounts,
+  matchupTags,
+  overallCertainty,
+  pickMostInformative,
+  probedTags,
+  type Probe,
+} from "@/lib/taste-uncertainty"
 import { awardInfo, collectHonorAlerts, honorStageLabel, isWin } from "@/lib/honors"
 import { TasteDrift } from "./taste-drift"
 import { WildcardCard } from "./wildcard-card"
@@ -168,6 +194,7 @@ export function BookRadarWorkspace({
   // The round's books are frozen at the first answer, so answering a card
   // (which takes it out of the pool) can't reshuffle the cards still to come.
   const [calFrozenIds, setCalFrozenIds] = React.useState<string[] | null>(null)
+  const [calFrozenMatchups, setCalFrozenMatchups] = React.useState<string[] | null>(null)
   const [ratePromptId, setRatePromptId] = React.useState<string | null>(null)
 
   const [commandOpen, setCommandOpen] = React.useState(false)
@@ -175,8 +202,12 @@ export function BookRadarWorkspace({
   const [tasteOpen, setTasteOpen] = React.useState(false)
   const [syncOpen, setSyncOpen] = React.useState(false)
   const [logBookOpen, setLogBookOpen] = React.useState(false)
+  const [readingLogOpen, setReadingLogOpen] = React.useState(false)
   const [profileOpen, setProfileOpen] = React.useState(false)
   const [awardsOpen, setAwardsOpen] = React.useState(false)
+  const [alertTab, setAlertTab] = React.useState<AlertTab>("awards")
+  // Followed authors/series, per profile. Null until localStorage is read.
+  const [follows, setFollows] = React.useState<FollowState | null>(null)
   // Honor alerts already looked at. Null until localStorage is read, so the
   // server render and first paint never count everything as unread.
   const [seenHonors, setSeenHonors] = React.useState<Set<string> | null>(null)
@@ -196,6 +227,7 @@ export function BookRadarWorkspace({
 
   const loadProfileData = React.useCallback(
     (profileId: string) => {
+      setFollows(loadFollows(profileId))
       try {
         const saved = JSON.parse(
           localStorage.getItem(profileStorageKey(profileId)) || "null"
@@ -298,6 +330,7 @@ export function BookRadarWorkspace({
     setCalIndex(0)
     setCalDeltas({})
     setCalFrozenIds(null)
+    setCalFrozenMatchups(null)
     setProfileOpen(false)
     const found = profiles.find((p) => p.id === profileId)
     toaster(`Switched to ${found?.name ?? profileId}`)
@@ -430,6 +463,62 @@ export function BookRadarWorkspace({
     })
   }, [])
 
+  const followAlerts = React.useMemo(
+    () => (follows ? collectFollowAlerts(allScoredBooks, follows) : []),
+    [allScoredBooks, follows]
+  )
+  const unreadFollows = React.useMemo(() => {
+    const seen = new Set(follows?.seen ?? [])
+    return followAlerts.filter((a) => !seen.has(a.key))
+  }, [followAlerts, follows])
+
+  const updateFollows = (next: FollowState) => {
+    setFollows(next)
+    saveFollows(activeProfileId, next)
+  }
+  const handleToggleFollowAuthor = (book: { author: string; author_id?: string }) => {
+    const id = authorIdOf(book as ScoredBook)
+    const base = follows ?? EMPTY_FOLLOWS
+    const on = !base.authors[id]
+    updateFollows(toggleAuthor(base, id, allScoredBooks, localIsoDate()))
+    toaster(on ? `Following ${book.author}` : `Unfollowed ${book.author}`, {
+      description: on ? "New announcements and date changes will ring the alert bell." : undefined,
+    })
+  }
+  const handleToggleFollowSeries = (name: string) => {
+    const base = follows ?? EMPTY_FOLLOWS
+    const on = !base.series[seriesKey(name)]
+    updateFollows(toggleSeries(base, name, allScoredBooks, localIsoDate()))
+    toaster(on ? `Following the ${name} series` : `Unfollowed ${name}`)
+  }
+
+  // Announce unread follow alerts once per visit too.
+  const announcedFollows = React.useRef(false)
+  React.useEffect(() => {
+    if (announcedFollows.current || follows === null) return
+    announcedFollows.current = true
+    if (unreadFollows.length === 0) return
+    const first = unreadFollows[0]
+    const what =
+      first.kind === "announced"
+        ? "New announcement"
+        : first.kind === "slipped"
+          ? "Release date slipped"
+          : first.kind === "moved-up"
+            ? "Release date moved up"
+            : "Release date set"
+    toaster(unreadFollows.length === 1 ? what : `${unreadFollows.length} updates from what you follow`, {
+      description: `"${first.book.title}" via ${first.via}`,
+      action: {
+        label: "View",
+        onAction: () => {
+          setAlertTab("following")
+          setAwardsOpen(true)
+        },
+      },
+    })
+  }, [follows, unreadFollows, toaster])
+
   // Announce unread honors once per visit, as soon as they are known.
   const announcedHonors = React.useRef(false)
   React.useEffect(() => {
@@ -491,25 +580,35 @@ export function BookRadarWorkspace({
     )
   }, [visibleBooks, selectedBookId])
 
-  const triageQueue = React.useMemo(() => {
+  // Observations so far per subgenre, for uncertainty-targeted calibration.
+  const tagEvidence = React.useMemo(
+    () => evidenceCounts(tasteData, allScoredBooks, authorsData.authors, TASTE_MATCHUPS),
+    [tasteData, allScoredBooks, authorsData.authors]
+  )
+
+  // Each round deals the three cards expected to teach the most about the
+  // least certain subgenres (see lib/taste-uncertainty.ts).
+  const triagePicks = React.useMemo(() => {
     void calRoundSeed
     if (calFrozenIds) {
       return calFrozenIds
         .map((id) => booksData.books.find((b) => b.id === id))
         .filter((b): b is NonNullable<typeof b> => Boolean(b))
-        .map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso))
+        .map((b) => {
+          const book = scoreBook(b, authorsData.authors, tasteData, todayIso)
+          return { item: book, probe: describeProbe(probedTags(book), tagEvidence) }
+        })
     }
-    const unrated = allScoredBooks
-      .filter(
-        (b) =>
-          !b.user_signal &&
-          b.reading_status !== "read" &&
-          b.reading_status !== "dnf" &&
-          !b.is_cataloged
-      )
-      .sort((a, b) => b.match_score - a.match_score)
-    return unrated.slice(0, 3)
-  }, [allScoredBooks, calRoundSeed, calFrozenIds, booksData.books, authorsData.authors, tasteData, todayIso])
+    const unrated = allScoredBooks.filter(
+      (b) =>
+        !b.user_signal &&
+        b.reading_status !== "read" &&
+        b.reading_status !== "dnf" &&
+        !b.is_cataloged
+    )
+    return pickMostInformative(unrated, probedTags, tagEvidence, 3, (b) => b.match_score)
+  }, [allScoredBooks, calRoundSeed, calFrozenIds, booksData.books, authorsData.authors, tasteData, todayIso, tagEvidence])
+  const triageQueue = React.useMemo(() => triagePicks.map((p) => p.item), [triagePicks])
 
   const freezeCalRound = () => {
     if (!calFrozenIds) setCalFrozenIds(triageQueue.map((b) => b.id))
@@ -521,14 +620,27 @@ export function BookRadarWorkspace({
     return b ? scoreBook(b, authorsData.authors, tasteData, todayIso) : null
   }, [ratePromptId, booksData.books, authorsData.authors, tasteData, todayIso])
 
-  const matchupQueue = React.useMemo(() => {
+  const matchupPicks = React.useMemo(() => {
+    void calRoundSeed
+    if (calFrozenMatchups) {
+      return calFrozenMatchups
+        .map((id) => TASTE_MATCHUPS.find((m) => m.id === id))
+        .filter((m): m is TasteMatchup => Boolean(m))
+        .map((m) => ({ item: m, probe: describeProbe(matchupTags(m), tagEvidence) }))
+    }
+    // Rotate the start so equally informative pairs take turns.
     const offset = calRoundSeed % TASTE_MATCHUPS.length
-    return [
-      TASTE_MATCHUPS[offset % TASTE_MATCHUPS.length],
-      TASTE_MATCHUPS[(offset + 1) % TASTE_MATCHUPS.length],
-      TASTE_MATCHUPS[(offset + 2) % TASTE_MATCHUPS.length],
-    ]
-  }, [calRoundSeed])
+    const rotated = [...TASTE_MATCHUPS.slice(offset), ...TASTE_MATCHUPS.slice(0, offset)]
+    return pickMostInformative(rotated, matchupTags, tagEvidence, 3, (m) => -rotated.indexOf(m))
+  }, [calRoundSeed, calFrozenMatchups, tagEvidence])
+  const matchupQueue = React.useMemo(() => matchupPicks.map((p) => p.item), [matchupPicks])
+
+  const calProbes = React.useMemo(() => {
+    const out: Record<string, Probe> = {}
+    for (const p of triagePicks) out[p.item.id] = p.probe
+    for (const p of matchupPicks) out[p.item.id] = p.probe
+    return out
+  }, [triagePicks, matchupPicks])
 
   useShortcut("mod+k", () => setCommandOpen((o) => !o), {
     description: "Open Command Palette",
@@ -718,6 +830,7 @@ export function BookRadarWorkspace({
   }
 
   const handleCalMatchup = (matchup: TasteMatchup, side: "a" | "b") => {
+    if (!calFrozenMatchups) setCalFrozenMatchups(matchupQueue.map((m) => m.id))
     const winner = side === "a" ? matchup.a : matchup.b
     const loser = side === "a" ? matchup.b : matchup.a
     const res1 = nudgeTaste(
@@ -827,6 +940,13 @@ export function BookRadarWorkspace({
                 status === "read"
                   ? b.read_date ?? localIsoDate()
                   : b.read_date,
+              // Pace and time-to-finish need to know when reading began.
+              started_date:
+                status === "reading" || status === "read"
+                  ? b.started_date ?? (status === "reading" ? localIsoDate() : undefined)
+                  : b.started_date,
+              // Leaving the queue clears its slot.
+              queue_rank: status === "want" ? b.queue_rank : undefined,
             }
           : b
       ),
@@ -841,6 +961,26 @@ export function BookRadarWorkspace({
     const label =
       status === "read" ? "Read" : status === "reading" ? "Reading" : "Want to Read"
     toaster(`Marked "${target.title}" as ${label}`)
+  }
+
+  const handleReorderQueue = (orderedIds: string[]) => {
+    const nextBooks: BooksData = { ...booksData, books: rankQueue(booksData.books, orderedIds) }
+    setBooksData(nextBooks)
+    persistLocal(authorsData, tasteData, nextBooks)
+  }
+
+  const handleUpdateProgress = (bookId: string, patch: ReadingProgressPatch) => {
+    const nextBooks: BooksData = {
+      ...booksData,
+      books: booksData.books.map((b) => {
+        if (b.id !== bookId) return b
+        const next = { ...b, ...patch }
+        if (next.pages && next.current_page) next.current_page = Math.min(next.current_page, next.pages)
+        return next
+      }),
+    }
+    setBooksData(nextBooks)
+    persistLocal(authorsData, tasteData, nextBooks)
   }
 
   const handleRateBook = (bookId: string, rating: number) => {
@@ -1138,6 +1278,15 @@ export function BookRadarWorkspace({
           <Button
             data-variant="ghost"
             className="h-8 gap-1.5 px-2.5 text-xs"
+            onClick={() => setReadingLogOpen(true)}
+          >
+            <LibraryIcon className="size-3.5" />
+            <span className="max-sm:sr-only">Reading</span>
+          </Button>
+
+          <Button
+            data-variant="ghost"
+            className="h-8 gap-1.5 px-2.5 text-xs"
             onClick={() => setAuthorsOpen(true)}
           >
             <UsersIcon className="size-3.5" />
@@ -1150,14 +1299,19 @@ export function BookRadarWorkspace({
           <Button
             data-variant="ghost"
             className="alert-bell h-8 gap-1.5 px-2.5 text-xs"
-            data-unread={unreadHonors.length > 0 || undefined}
-            onClick={() => setAwardsOpen(true)}
+            data-unread={unreadHonors.length + unreadFollows.length > 0 || undefined}
+            onClick={() => {
+              setAlertTab(
+                unreadHonors.length === 0 && unreadFollows.length > 0 ? "following" : "awards"
+              )
+              setAwardsOpen(true)
+            }}
           >
             <BellIcon className="size-3.5" />
-            <span className="max-sm:sr-only">Awards</span>
-            {unreadHonors.length > 0 && (
+            <span className="max-sm:sr-only">Alerts</span>
+            {unreadHonors.length + unreadFollows.length > 0 && (
               <span className="alert-bell-count">
-                {unreadHonors.length}
+                {unreadHonors.length + unreadFollows.length}
                 <span className="sr-only"> new</span>
               </span>
             )}
@@ -1467,12 +1621,15 @@ export function BookRadarWorkspace({
                 triageQueue={triageQueue}
                 matchupQueue={matchupQueue}
                 deltas={calDeltas}
+                probes={calProbes}
+                certainty={overallCertainty(tagEvidence)}
                 taste={tasteData}
                 onSwitchMode={() => {
                   setCalMode((m) => (m === "triage" ? "matchup" : "triage"))
                   setCalIndex(0)
                   setCalDeltas({})
                   setCalFrozenIds(null)
+                  setCalFrozenMatchups(null)
                 }}
                 onTriage={handleCalTriage}
                 onAlreadyRead={handleCalAlreadyRead}
@@ -1483,6 +1640,7 @@ export function BookRadarWorkspace({
                   setCalIndex(0)
                   setCalDeltas({})
                   setCalFrozenIds(null)
+                  setCalFrozenMatchups(null)
                 }}
                 onSyncGitHub={handleCommitGitHub}
               />
@@ -1501,6 +1659,20 @@ export function BookRadarWorkspace({
                     ? estimateFinish(selectedBook, booksData.books, todayIso)
                     : null
                 }
+                follow={
+                  selectedBook
+                    ? (() => {
+                        const s = seriesOf(selectedBook)
+                        return {
+                          author: Boolean(follows?.authors[authorIdOf(selectedBook)]),
+                          series: s,
+                          seriesFollowed: Boolean(s && follows?.series[seriesKey(s.name)]),
+                        }
+                      })()
+                    : undefined
+                }
+                onToggleFollowAuthor={handleToggleFollowAuthor}
+                onToggleFollowSeries={handleToggleFollowSeries}
               />
 
               <BookConstellation
@@ -1603,6 +1775,49 @@ export function BookRadarWorkspace({
           if (book) handleOpenDossier(book)
         }}
         onMarkAllRead={() => markHonorsSeen(honorAlerts.map((a) => a.key))}
+        tab={alertTab}
+        onTabChange={setAlertTab}
+        followingUnread={unreadFollows.length}
+        following={
+          <FollowingPanel
+            books={allScoredBooks}
+            authors={authorsData.authors}
+            follows={follows ?? EMPTY_FOLLOWS}
+            alerts={followAlerts}
+            onToggleAuthor={(id) => {
+              const a = authorsData.authors.find((x) => x.id === id)
+              handleToggleFollowAuthor({ author: a?.name ?? id, author_id: id })
+            }}
+            onToggleSeries={handleToggleFollowSeries}
+            onOpenBook={(bookId, key) => {
+              if (key && follows) {
+                const alert = followAlerts.find((a) => a.key === key)
+                if (alert) updateFollows(markAlertsSeen(follows, [alert]))
+              }
+              setAwardsOpen(false)
+              const book = allScoredBooks.find((b) => b.id === bookId)
+              if (book) handleOpenDossier(book)
+            }}
+            onMarkAllRead={() => follows && updateFollows(markAlertsSeen(follows, unreadFollows))}
+          />
+        }
+      />
+
+      <ReadingLogDrawer
+        open={readingLogOpen}
+        onOpenChange={setReadingLogOpen}
+        books={allScoredBooks}
+        taste={tasteData}
+        todayIso={todayIso}
+        onReorderQueue={handleReorderQueue}
+        onStartReading={(id) => handleSetReadingStatus(id, "reading")}
+        onFinish={(id) => handleSetReadingStatus(id, "read")}
+        onUpdateProgress={handleUpdateProgress}
+        onOpenBook={(id) => {
+          setReadingLogOpen(false)
+          const book = allScoredBooks.find((b) => b.id === id)
+          if (book) handleOpenDossier(book)
+        }}
       />
 
       {/* Draggable Drawers */}

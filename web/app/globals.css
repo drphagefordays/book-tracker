@@ -2443,3 +2443,206 @@ body::after {
   30% { opacity: 0.4; transform: translateX(3px); }
   40% { opacity: 1; transform: none; }
 }
+
+/* ---------------------------------------------------------------------------
+ * Reading Log: queue, pace telemetry, year in orbit (PR: reading log)
+ * Every animation plays once when the view appears; none loop.
+ * ------------------------------------------------------------------------- */
+.queue-row,
+.reading-row,
+.readout-tile {
+  box-shadow: var(--neu-raised-sm);
+  border-color: transparent;
+}
+.queue-ordinal {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 6px var(--neon-cyan-glow);
+}
+.pace-track {
+  height: 6px;
+  border-radius: 999px;
+  box-shadow: var(--neu-inset);
+  overflow: hidden;
+}
+.pace-fill {
+  display: block;
+  height: 100%;
+  width: calc(var(--p, 0) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+  box-shadow: 0 0 8px var(--neon-cyan-glow);
+  transition: width 600ms var(--spring-soft);
+}
+.pace-chart {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: end;
+  gap: 2px;
+  height: 120px;
+  padding-bottom: 1px;
+  border-bottom: 1px solid var(--ui-border);
+}
+.pace-bar-hit {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  height: 100%;
+}
+.pace-bar {
+  display: block;
+  width: 70%;
+  min-height: 2px;
+  height: calc(var(--h, 0) * 100%);
+  border-radius: 4px 4px 0 0;
+  background: var(--neon-cyan);
+  opacity: 0.75;
+  transform-origin: bottom;
+  transition: opacity 150ms;
+}
+.pace-bar-hit[data-active] .pace-bar {
+  opacity: 1;
+  box-shadow: 0 0 10px var(--neon-cyan-glow);
+}
+.recap-genre-track {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  box-shadow: var(--neu-inset);
+}
+.recap-genre-bar {
+  display: block;
+  height: 100%;
+  width: calc(var(--w, 0) * 100%);
+  border-radius: 999px;
+  transform-origin: left;
+}
+.recap-ring {
+  fill: none;
+  stroke: var(--ui-border);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+.recap-ring--outer {
+  stroke-dasharray: none;
+  stroke: color-mix(in oklab, var(--neon-cyan) 35%, transparent);
+}
+.recap-month {
+  font-family: var(--font-mono);
+  font-size: 8px;
+  fill: currentColor;
+  opacity: 0.45;
+}
+.recap-sun {
+  fill: #f59e0b;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.8));
+}
+.recap-body {
+  cursor: pointer;
+  outline: none;
+}
+.recap-planet {
+  stroke: var(--background);
+  stroke-width: 2;
+}
+.recap-halo {
+  fill: none;
+  stroke: var(--honor-won);
+  stroke-width: 1.5;
+}
+.recap-body:hover .recap-planet,
+.recap-body:focus-visible .recap-planet {
+  stroke: var(--neon-cyan);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pace-bar {
+    animation: pace-rise 620ms var(--spring) backwards;
+    animation-delay: calc(var(--i, 0) * 35ms);
+  }
+  .recap-genre-bar {
+    animation: pace-extend 700ms var(--spring-soft) backwards;
+  }
+  .queue-row {
+    animation: telemetry-in 420ms var(--spring) backwards;
+  }
+  .recap-bodies {
+    /* The whole system swings in from a quarter turn back and settles. */
+    transform-origin: 140px 140px;
+    animation: recap-settle 1100ms var(--spring-soft) backwards;
+  }
+  .recap-body {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: recap-ignite 520ms var(--spring) backwards;
+    animation-delay: calc(300ms + var(--i, 0) * 45ms);
+  }
+}
+@keyframes pace-rise {
+  from { transform: scaleY(0); }
+}
+@keyframes pace-extend {
+  from { transform: scaleX(0); }
+}
+@keyframes recap-settle {
+  from { transform: rotate(-90deg); opacity: 0; }
+}
+@keyframes recap-ignite {
+  from { transform: scale(0); }
+}
+
+/* Calibration certainty: arc gauge and the per-card probe line. */
+.certainty-track {
+  fill: none;
+  stroke: var(--ui-border);
+  stroke-width: 2.5;
+}
+.certainty-arc {
+  fill: none;
+  stroke: var(--neon-cyan);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  filter: drop-shadow(0 0 2px var(--neon-cyan-glow));
+  transition: stroke-dasharray 700ms var(--spring-soft);
+}
+.probe-chip {
+  /* Fuzzier = less certain: the chip's glow widens with its uncertainty. */
+  text-shadow: 0 0 calc(var(--u, 0) * 6px) var(--neon-magenta-glow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .probe-line {
+    animation: telemetry-in 420ms var(--spring) backwards;
+    animation-delay: 160ms;
+  }
+}
+
+/* Following: chips, dossier toggles and the slipped-date mark. */
+.follow-chip {
+  box-shadow: var(--neu-raised-sm);
+}
+.follow-toggle[data-on] svg {
+  filter: drop-shadow(0 0 4px var(--neon-cyan-glow));
+}
+.date-shift {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #b45309;
+}
+@media (prefers-color-scheme: dark) {
+  .date-shift {
+    color: #fcd34d;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Following locks on like a dish acquiring a signal: one sweep, then still. */
+  .follow-toggle[data-on] svg {
+    animation: lock-on 520ms var(--spring) 1;
+  }
+  .follow-chip {
+    animation: telemetry-in 380ms var(--spring) backwards;
+  }
+  .date-shift s {
+    animation: dock-flash 900ms ease-out 1;
+  }
+}
