@@ -23,6 +23,7 @@ import {
 } from "lucide-react"
 import type { ReadingStatus, ScoredBook } from "@/lib/types"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
+import { useDecodeText } from "@/lib/use-decode-text"
 import { BookCover } from "./book-cover"
 import { HonorChip, HonorGlyph } from "./honor-badge"
 import { awardInfo, honorKey, honorStageLabel, honorTitle, isWin, sortHonors } from "@/lib/honors"
@@ -46,10 +47,14 @@ export function BookDossier({
 }: BookDossierProps) {
   if (!book) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-neutral-200 p-10 text-center dark:border-neutral-800">
-        <p className="text-sm font-medium">Select a release from the timeline</p>
+      <div className="empty-orbit flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-neutral-200 p-10 text-center dark:border-neutral-800">
+        <span aria-hidden="true" className="empty-orbit-system">
+          <span className="empty-orbit-sun" />
+          <span className="empty-orbit-ring"><span className="empty-orbit-planet" /></span>
+        </span>
+        <p className="mt-4 text-sm font-medium">No book in orbit</p>
         <p className="mt-1 text-xs text-neutral-500">
-          Use Up/Down arrow keys or press ⌘K to jump to any upcoming book.
+          Pick a release on the timeline or the horizon, or press ⌘K to scan for one.
         </p>
       </div>
     )
@@ -129,7 +134,7 @@ export function BookDossier({
 
             <div>
               <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-[28px] sm:leading-tight">
-                {book.title}
+                <DecodedText text={book.title} />
               </h2>
               <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
                 {book.author}
@@ -139,7 +144,19 @@ export function BookDossier({
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div className="dossier-countdown" data-phase={countdown.phase}>
                 <span className="dossier-countdown-label">{countdown.label}</span>
-                <span className="dossier-countdown-value">{countdown.value}</span>
+                <span className="dossier-countdown-value" aria-label={countdown.value}>
+                  {/* Each character rolls into place like an odometer. */}
+                  {[...countdown.value].map((ch, i) => (
+                    <span
+                      key={i}
+                      aria-hidden="true"
+                      className="odometer-digit"
+                      style={{ "--i": i } as React.CSSProperties}
+                    >
+                      {ch}
+                    </span>
+                  ))}
+                </span>
                 <span className="dossier-countdown-date">
                   {book.release_date || "Date to be announced"}
                 </span>
@@ -197,9 +214,16 @@ export function BookDossier({
         </div>
 
         {/* Reading status and rating */}
-        <div className="dossier-console flex flex-wrap items-center justify-between gap-3">
+        <div
+          className="dossier-console flex flex-wrap items-center justify-between gap-3"
+          data-status={book.reading_status ?? "want"}
+        >
           <div className="flex items-center gap-2.5">
-            <BookCheckIcon className="size-4 text-neutral-500" />
+            {/* Reading: a satellite orbits the icon. Read: a docking shockwave. */}
+            <span className="reading-beacon">
+              <BookCheckIcon className="size-4 text-neutral-500" />
+              <span key={book.reading_status ?? "want"} aria-hidden="true" className="reading-beacon-fx" />
+            </span>
             <SegmentedControl
               aria-label="Reading status"
               value={book.reading_status ?? "want"}
@@ -393,6 +417,16 @@ export function BookDossier({
         )}
       </div>
     </article>
+  )
+}
+
+function DecodedText({ text }: { text: string }) {
+  const shown = useDecodeText(text)
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">{shown}</span>
+    </>
   )
 }
 
