@@ -24,6 +24,8 @@ import type { ScoredBook, TasteData } from "@/lib/types"
 import { formatRelativeDate } from "@/lib/scoring"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { BookCover } from "./book-cover"
+import { HonorChip } from "./honor-badge"
+import { sortHonors } from "@/lib/honors"
 
 export interface TasteMatchup {
   id: string
@@ -317,6 +319,7 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
             imprint={book.imprint}
             releaseDate={book.release_date}
             tags={book.matched_tags}
+            honors={book.honors}
             size={zoomed ? "md" : "sm"}
           />
         </button>
@@ -378,6 +381,14 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
             ))}
           </dl>
 
+          {(book.honors?.length ?? 0) > 0 && (
+            <div className="flex flex-wrap gap-1.5" aria-label="Awards for this book">
+              {sortHonors(book.honors).map((h) => (
+                <HonorChip key={`${h.award}-${h.category}-${h.year}-${h.result}`} honor={h} />
+              ))}
+            </div>
+          )}
+
           {(book.matched_tags.length > 0 || (book.awards?.length ?? 0) > 0) && (
             <div className="flex flex-wrap gap-1.5">
               {book.matched_tags.map((tag) => {
@@ -398,9 +409,10 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
               {(book.awards ?? []).map((aw) => (
                 <span
                   key={aw}
-                  className="rounded-full bg-neutral-900 px-2.5 py-0.5 font-mono text-[11px] text-white dark:bg-neutral-100 dark:text-neutral-950"
+                  title={`${book.author} has won the ${aw} for earlier work`}
+                  className="rounded-full border border-dashed border-neutral-300 px-2.5 py-0.5 font-mono text-[11px] text-neutral-600 dark:border-neutral-700 dark:text-neutral-400"
                 >
-                  ★ {aw}
+                  {aw}-winning author
                 </span>
               ))}
             </div>

@@ -31,6 +31,7 @@ import {
   createToaster,
 } from "@ui-sdk/react/toast"
 import {
+  BellIcon,
   BookPlusIcon,
   CloudUploadIcon,
   SearchIcon,
@@ -71,12 +72,16 @@ import {
 import { useMediaQuery } from "@/lib/use-media-query"
 import { PerihelionMark } from "./perihelion-mark"
 import { ReleaseHorizon } from "./release-horizon"
+import { HonorPip } from "./honor-badge"
+import { AwardWatchDrawer } from "./award-watch"
+import { awardInfo, collectHonorAlerts, honorStageLabel, isWin } from "@/lib/honors"
 import { TasteRadar } from "./taste-radar"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 
 const LOCAL_STATE_KEY = "perihelion_local_state_v1"
 const PROFILES_INDEX_KEY = "perihelion_profiles_index_v1"
 const ACTIVE_PROFILE_KEY = "perihelion_active_profile_v1"
+const HONOR_SEEN_KEY = "perihelion_honor_seen_v1"
 
 const DEFAULT_PROFILE: SoftProfileMeta = {
   id: "default",
@@ -165,6 +170,10 @@ export function BookRadarWorkspace({
   const [syncOpen, setSyncOpen] = React.useState(false)
   const [logBookOpen, setLogBookOpen] = React.useState(false)
   const [profileOpen, setProfileOpen] = React.useState(false)
+  const [awardsOpen, setAwardsOpen] = React.useState(false)
+  // Honor alerts already looked at. Null until localStorage is read, so the
+  // server render and first paint never count everything as unread.
+  const [seenHonors, setSeenHonors] = React.useState<Set<string> | null>(null)
 
   const [profiles, setProfiles] = React.useState<SoftProfileMeta[]>([DEFAULT_PROFILE])
   const [activeProfileId, setActiveProfileId] = React.useState<string>("default")
@@ -223,6 +232,12 @@ export function BookRadarWorkspace({
       setGhRepo(localStorage.getItem("perihelion_gh_repo") || "drphagefordays/book-tracker")
       setGhBranch(localStorage.getItem("perihelion_gh_branch") || "main")
       setGhToken(localStorage.getItem("perihelion_gh_token") || "")
+      try {
+        const seen = JSON.parse(localStorage.getItem(HONOR_SEEN_KEY) || "[]")
+        setSeenHonors(new Set(Array.isArray(seen) ? seen : []))
+      } catch {
+        setSeenHonors(new Set())
+      }
 
       const savedProfiles = JSON.parse(
         localStorage.getItem(PROFILES_INDEX_KEY) || "null"
@@ -386,6 +401,50 @@ export function BookRadarWorkspace({
       .map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso))
       .filter((b) => b.tier !== "muted" && b.user_signal !== "dismissed")
   }, [booksData.books, authorsData.authors, tasteData, todayIso])
+
+  const honorAlerts = React.useMemo(
+    () => collectHonorAlerts(allScoredBooks),
+    [allScoredBooks]
+  )
+  const unreadHonors = React.useMemo(
+    () => (seenHonors ? honorAlerts.filter((a) => !seenHonors.has(a.key)) : []),
+    [honorAlerts, seenHonors]
+  )
+
+  const markHonorsSeen = React.useCallback((keys: string[]) => {
+    setSeenHonors((prev) => {
+      const next = new Set(prev ?? [])
+      for (const k of keys) next.add(k)
+      try {
+        localStorage.setItem(HONOR_SEEN_KEY, JSON.stringify([...next]))
+      } catch {
+        // Ignore storage errors
+      }
+      return next
+    })
+  }, [])
+
+  // Announce unread honors once per visit, as soon as they are known.
+  const announcedHonors = React.useRef(false)
+  React.useEffect(() => {
+    if (announcedHonors.current || seenHonors === null) return
+    announcedHonors.current = true
+    if (unreadHonors.length === 0) return
+    const first = unreadHonors[0]
+    const verb = isWin(first.honor) ? "Won" : honorStageLabel(first.honor)
+    toaster(
+      unreadHonors.length === 1
+        ? `${verb}: ${awardInfo(first.honor.award).label}`
+        : `${unreadHonors.length} new award alerts`,
+      {
+        description:
+          unreadHonors.length === 1
+            ? `"${first.book.title}" by ${first.book.author}`
+            : `Latest: "${first.book.title}", ${verb.toLowerCase()} ${awardInfo(first.honor.award).short}`,
+        action: { label: "View", onAction: () => setAwardsOpen(true) },
+      }
+    )
+  }, [seenHonors, unreadHonors, toaster])
 
   const visibleBooks = React.useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -1005,6 +1064,22 @@ export function BookRadarWorkspace({
 
           <Button
             data-variant="ghost"
+            className="alert-bell h-8 gap-1.5 px-2.5 text-xs"
+            data-unread={unreadHonors.length > 0 || undefined}
+            onClick={() => setAwardsOpen(true)}
+          >
+            <BellIcon className="size-3.5" />
+            <span className="max-sm:sr-only">Awards</span>
+            {unreadHonors.length > 0 && (
+              <span className="alert-bell-count">
+                {unreadHonors.length}
+                <span className="sr-only"> new</span>
+              </span>
+            )}
+          </Button>
+
+          <Button
+            data-variant="ghost"
             className="h-8 gap-1.5 px-2.5 text-xs"
             onClick={() => setTasteOpen(true)}
           >
@@ -1240,6 +1315,7 @@ export function BookRadarWorkspace({
                                 Reading
                               </span>
                             )}
+                            <HonorPip honors={book.honors} />
                             {book.user_signal === "liked" && !book.reading_status && (
                               <StarIcon
                                 className="size-3 fill-current transition-transform duration-200 group-hover:scale-125"
@@ -1369,6 +1445,20 @@ export function BookRadarWorkspace({
         onOpenSync={() => setSyncOpen(true)}
         onToggleCalibration={() => setCalOpen((o) => !o)}
         onCommitGitHub={handleCommitGitHub}
+      />
+
+      <AwardWatchDrawer
+        open={awardsOpen}
+        onOpenChange={setAwardsOpen}
+        alerts={honorAlerts}
+        seen={seenHonors ?? new Set()}
+        onOpenBook={(bookId, key) => {
+          markHonorsSeen([key])
+          setAwardsOpen(false)
+          const book = allScoredBooks.find((b) => b.id === bookId)
+          if (book) handleOpenDossier(book)
+        }}
+        onMarkAllRead={() => markHonorsSeen(honorAlerts.map((a) => a.key))}
       />
 
       {/* Draggable Drawers */}

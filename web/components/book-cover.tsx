@@ -4,6 +4,8 @@ import * as React from "react"
 import { getPrimarySubgenre } from "@/lib/subgenres"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { lookupCoverCandidates, looksLikeCover } from "@/lib/covers"
+import type { BookHonor } from "@/lib/types"
+import { HonorSeal } from "./honor-badge"
 
 // v3: entries hold a candidate list and a timestamp. An empty result is
 // retried after MISS_TTL_MS, so a cover that appears after the first lookup
@@ -50,6 +52,7 @@ interface BookCoverProps {
   imprint?: string
   releaseDate?: string
   tags?: string[]
+  honors?: BookHonor[]
   size?: "sm" | "md"
 }
 
@@ -61,6 +64,7 @@ export function BookCover({
   imprint,
   releaseDate,
   tags,
+  honors,
   size = "md",
 }: BookCoverProps) {
   // Candidates are tried in order: the stored cover first, then verified
@@ -170,7 +174,7 @@ export function BookCover({
     )
 
   return (
-    <Book3D size={size} spineColor={style.hex}>
+    <Book3D size={size} spineColor={style.hex} seal={<HonorSeal honors={honors} size={size} />}>
       {face}
     </Book3D>
   )
@@ -185,10 +189,12 @@ export function BookCover({
 function Book3D({
   size,
   spineColor,
+  seal,
   children,
 }: {
   size: "sm" | "md"
   spineColor: string
+  seal?: React.ReactNode
   children: React.ReactNode
 }) {
   const reducedMotion = usePrefersReducedMotion()
@@ -234,6 +240,7 @@ function Book3D({
         <div className="book3d-front">
           {children}
           <div className="book3d-glare" aria-hidden="true" />
+          {seal}
         </div>
       </div>
       <div className="book3d-shadow" aria-hidden="true" />

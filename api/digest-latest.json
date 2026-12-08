@@ -1,11 +1,13 @@
 {
-  "generated_at": "2026-12-08T10:57:11+01:00",
+  "generated_at": "2026-12-08T12:12:47+00:00",
   "latest_run": {
     "date": "2026-12-08",
     "updates_found": 8,
     "email_sent": false,
     "notes": "Added 90-day lookback sweep (Sep-Dec 2026): 7 recent releases plus Gareth L. Powell's Downdraft (Oct 2027)."
   },
+  "email_honor_alerts": false,
+  "honor_alerts": [],
   "top_upcoming": [
     {
       "id": "becky-chambers-as-you-wake-break-the-shell",
@@ -45,7 +47,8 @@
         "imprint_score": 4.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     },
     {
       "id": "kim-stanley-robinson-the-best-journey-in-the-world",
@@ -86,7 +89,8 @@
         "imprint_score": 0.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     },
     {
       "id": "adrian-tchaikovsky-the-grave-of-perfection",
@@ -127,7 +131,8 @@
         "imprint_score": 4.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     },
     {
       "id": "adrian-tchaikovsky-the-eighth-face",
@@ -167,7 +172,8 @@
         "imprint_score": 4.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     },
     {
       "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
@@ -209,7 +215,8 @@
         "imprint_score": 4.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     },
     {
       "id": "ann-leckie-by-a-whisker",
@@ -249,7 +256,8 @@
         "imprint_score": 4.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     },
     {
       "id": "alastair-reynolds-merlins-way",
@@ -287,7 +295,8 @@
         "imprint_score": 4.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     },
     {
       "id": "adrian-tchaikovsky-the-last-song-of-ash",
@@ -324,7 +333,8 @@
         "imprint_score": 4.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     },
     {
       "id": "peter-f-hamilton-heavy-light",
@@ -363,7 +373,8 @@
         "imprint_score": 0.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     },
     {
       "id": "neal-stephenson-d-heavy-water",
@@ -383,7 +394,6 @@
       "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
       "url": "https://www.nealstephenson.com/",
       "last_reported": "2026-12-08",
-      "cover_url": "https://covers.openlibrary.org/b/id/8441707-L.jpg",
       "match_score": 90,
       "tier": "core",
       "days_until_release": -56,
@@ -402,7 +412,8 @@
         "imprint_score": 0.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
-      }
+      },
+      "honor_alert": false
     }
   ]
 }

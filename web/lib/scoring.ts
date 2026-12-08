@@ -6,6 +6,7 @@ import type {
   ScoredBook,
   TasteData,
 } from "./types"
+import { honorScore } from "./honors"
 
 export function slugify(text: string): string {
   return (
@@ -100,6 +101,9 @@ export function scoreBook(
       }
     }
   }
+
+  // The book's own wins and nominations outrank the author's pedigree.
+  awardScore = Math.max(awardScore, honorScore(book.honors, taste))
 
   let imprintScore = 0
   const imp = (book.imprint ?? "").toLowerCase()

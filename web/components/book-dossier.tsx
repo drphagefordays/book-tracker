@@ -24,6 +24,8 @@ import {
 import type { ReadingStatus, ScoredBook } from "@/lib/types"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 import { BookCover } from "./book-cover"
+import { HonorChip, HonorGlyph } from "./honor-badge"
+import { awardInfo, honorKey, honorStageLabel, honorTitle, isWin, sortHonors } from "@/lib/honors"
 
 interface BookDossierProps {
   book: ScoredBook | null
@@ -58,6 +60,7 @@ export function BookDossier({
   const { style: primaryStyle } = getPrimarySubgenre(book.matched_tags)
   const PrimaryIcon = primaryStyle.icon
   const countdown = describeCountdown(book.days_until_release)
+  const honors = sortHonors(book.honors)
 
   // Signal composition: the positive parts of the score as one stacked bar.
   const parts = [
@@ -98,6 +101,7 @@ export function BookDossier({
                 imprint={book.imprint}
                 releaseDate={book.release_date}
                 tags={book.matched_tags}
+                honors={book.honors}
                 size="md"
               />
             </div>
@@ -115,12 +119,12 @@ export function BookDossier({
                   Email trigger
                 </span>
               )}
-              {(book.awards ?? []).map((aw) => (
-                <span key={aw} className="dossier-chip text-amber-700 dark:text-amber-300">
-                  <AwardIcon className="size-3" />
-                  {aw}
-                </span>
+              {honors.slice(0, 3).map((h) => (
+                <HonorChip key={honorKey(book.id, h)} honor={h} />
               ))}
+              {honors.length > 3 && (
+                <span className="dossier-chip">+{honors.length - 3} more</span>
+              )}
             </div>
 
             <div>
@@ -249,6 +253,73 @@ export function BookDossier({
             </span>
             <p className="mt-1">{book.user_note}</p>
           </blockquote>
+        )}
+
+        {/* Honors: the book's own wins and nominations, then author pedigree */}
+        {(honors.length > 0 || (book.awards?.length ?? 0) > 0) && (
+          <section aria-labelledby="honors-heading" className="space-y-2">
+            <h3
+              id="honors-heading"
+              className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-neutral-500"
+            >
+              <AwardIcon className="size-3.5" />
+              Honors
+            </h3>
+            {honors.length > 0 ? (
+              <ul className="space-y-1.5">
+                {honors.map((h) => {
+                  const won = isWin(h)
+                  return (
+                    <li
+                      key={honorKey(book.id, h)}
+                      className="honor-row flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-neutral-200 px-3 py-2 text-xs dark:border-neutral-800"
+                      data-won={won || undefined}
+                    >
+                      <HonorGlyph
+                        won={won}
+                        className={`size-4 ${won ? "text-[var(--honor-won)]" : "text-[var(--honor-nom)]"}`}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="font-medium">{awardInfo(h.award).label}</span>
+                        <span className="text-neutral-500">
+                          {[h.category, h.year].filter(Boolean).length > 0 &&
+                            ` · ${[h.category, h.year].filter(Boolean).join(" · ")}`}
+                        </span>
+                      </span>
+                      <span
+                        className={`font-mono text-[10.5px] uppercase ${
+                          won ? "text-amber-700 dark:text-amber-300" : "text-indigo-600 dark:text-indigo-300"
+                        }`}
+                      >
+                        {honorStageLabel(h)}
+                      </span>
+                      {h.source && (
+                        <a
+                          href={h.source}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100"
+                          aria-label={`Source for ${honorTitle(h)}`}
+                        >
+                          <ArrowUpRightIcon className="size-3.5" />
+                        </a>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            ) : (
+              <p className="text-xs text-neutral-500">
+                No nominations for this book yet. You&apos;ll get an alert if it
+                makes a longlist, shortlist or wins.
+              </p>
+            )}
+            {(book.awards?.length ?? 0) > 0 && (
+              <p className="font-mono text-[11px] text-neutral-500">
+                Author pedigree: {(book.awards ?? []).join(", ")}
+              </p>
+            )}
+          </section>
         )}
 
         {/* Telemetry */}

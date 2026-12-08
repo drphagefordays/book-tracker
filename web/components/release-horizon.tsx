@@ -11,7 +11,8 @@ import {
   createCarouselController,
 } from "@ui-sdk/react/carousel"
 import { ChevronLeftIcon, ChevronRightIcon, CrosshairIcon } from "lucide-react"
-import type { ScoredBook } from "@/lib/types"
+import type { BookHonor, ScoredBook } from "@/lib/types"
+import { awardInfo, honorStageLabel, summarizeHonors } from "@/lib/honors"
 import { getPrimarySubgenre } from "@/lib/subgenres"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 
@@ -242,6 +243,7 @@ export function ReleaseHorizon({
   }, [todayIso])
 
   const readout = hovered ?? null
+  const readoutHonor = readout ? summarizeHonors(readout.honors).top : null
   const ReadoutIcon = readout ? getPrimarySubgenre(readout.matched_tags).style.icon : null
   const readoutHex = readout ? getPrimarySubgenre(readout.matched_tags).style.hex : undefined
   const centredCount = grouped.get(centred.key)?.length ?? 0
@@ -278,6 +280,8 @@ export function ReleaseHorizon({
               <span className="truncate">
                 {readout.title} — {readout.author} · {readout.release_date || "TBA"} ·{" "}
                 {readout.match_score}
+                {readoutHonor &&
+                  ` · ${honorStageLabel(readoutHonor)} ${awardInfo(readoutHonor.award).short}`}
               </span>
             </>
           ) : (
@@ -354,7 +358,7 @@ export function ReleaseHorizon({
                               <button
                                 key={book.id}
                                 type="button"
-                                aria-label={`${book.title} by ${book.author}`}
+                                aria-label={`${book.title} by ${book.author}${honorAria(book.honors)}`}
                                 aria-pressed={active}
                                 onClick={() => onSelectBook(book.id)}
                                 onPointerEnter={() => setHovered(book)}
@@ -371,6 +375,13 @@ export function ReleaseHorizon({
                                 }
                               >
                                 {active && <span aria-hidden="true" className="horizon-node-orbit" />}
+                                {(book.honors?.length ?? 0) > 0 && (
+                                  <span
+                                    aria-hidden="true"
+                                    className="horizon-node-honor"
+                                    data-won={book.honors?.some((h) => h.result === "won") || undefined}
+                                  />
+                                )}
                                 <Icon className="relative size-3.5" style={{ color: style.hex }} />
                               </button>
                             )
@@ -393,4 +404,12 @@ export function ReleaseHorizon({
       </div>
     </section>
   )
+}
+
+function honorAria(honors: BookHonor[] | undefined): string {
+  const { wins, nominations } = summarizeHonors(honors)
+  const parts = []
+  if (wins) parts.push(`won ${wins} ${wins === 1 ? "award" : "awards"}`)
+  if (nominations) parts.push(`${nominations} ${nominations === 1 ? "nomination" : "nominations"}`)
+  return parts.length ? `, ${parts.join(", ")}` : ""
 }
