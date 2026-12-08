@@ -937,7 +937,9 @@ export function BookRadarWorkspace({
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex items-center gap-2">
             <PerihelionMark className="h-6 w-8 shrink-0 text-indigo-500 dark:text-indigo-300" />
-            <span className="text-sm font-semibold tracking-tight max-sm:sr-only">Perihelion</span>
+            <span className="glitch text-sm font-semibold tracking-tight max-sm:sr-only" data-text="Perihelion">
+              Perihelion
+            </span>
           </span>
           <span className="hidden items-center gap-1.5 md:flex">
             <span className="readout">
@@ -1063,13 +1065,13 @@ export function BookRadarWorkspace({
         >
           {/* LEFT PANE: Filter + Dated Timeline */}
           <ResizablePanel
-            defaultSize={isPhone ? 50 : 38}
+            defaultSize={isPhone ? 60 : 38}
             minSize={isPhone ? 20 : 26}
             className={`flex h-full min-w-0 flex-col border-neutral-200 dark:border-neutral-800 ${
               isPhone ? "border-b" : "border-r"
             }`}
           >
-            <div className="space-y-2.5 border-b border-neutral-200 p-3 dark:border-neutral-800">
+            <div className="filter-deck space-y-2.5 border-b border-neutral-200 p-3 dark:border-neutral-800">
               <div className="flex items-center justify-between gap-2">
                 <SegmentedControl
                   aria-label="Filter releases"
@@ -1099,7 +1101,7 @@ export function BookRadarWorkspace({
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Filter timeline…"
-                  className="h-8 w-full rounded-md border border-neutral-200 bg-transparent pr-2.5 pl-8 text-xs outline-none focus:border-neutral-400 dark:border-neutral-800"
+                  className="hud-input h-8 w-full rounded-md border border-neutral-200 bg-transparent pr-2.5 pl-8 text-xs outline-none dark:border-neutral-800"
                 />
               </div>
             </div>
@@ -1134,6 +1136,7 @@ export function BookRadarWorkspace({
                         onClick={() => setSelectedBookId(book.id)}
                         data-active={active || undefined}
                         data-waypoint={waypoint}
+                        style={{ "--i": Math.min(idx, 14) } as React.CSSProperties}
                         className={`timeline-card group relative flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 ${
                           active
                             ? "border-neutral-300 bg-neutral-100/95 shadow-xs dark:border-neutral-700 dark:bg-neutral-900"
@@ -1260,7 +1263,7 @@ export function BookRadarWorkspace({
 
           {/* RIGHT PANE: Collapsible Calibration + Live Book Dossier */}
           <ResizablePanel
-            defaultSize={isPhone ? 50 : 62}
+            defaultSize={isPhone ? 40 : 62}
             minSize={isPhone ? 30 : 40}
             className="h-full min-w-0 overflow-y-auto"
           >
@@ -1298,6 +1301,7 @@ export function BookRadarWorkspace({
               />
 
               <BookDossier
+                key={selectedBook?.id ?? "none"}
                 book={selectedBook}
                 emailThreshold={tasteData.email_threshold}
                 onBoost={handleBoost}
