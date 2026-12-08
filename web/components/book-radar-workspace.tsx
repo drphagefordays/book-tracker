@@ -582,8 +582,15 @@ export function BookRadarWorkspace({
 
   // Observations so far per subgenre, for uncertainty-targeted calibration.
   const tagEvidence = React.useMemo(
-    () => evidenceCounts(tasteData, allScoredBooks, authorsData.authors, TASTE_MATCHUPS),
-    [tasteData, allScoredBooks, authorsData.authors]
+    // Every book counts here, including dismissed ones: a Pass is evidence too.
+    () =>
+      evidenceCounts(
+        tasteData,
+        booksData.books.map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso)),
+        authorsData.authors,
+        TASTE_MATCHUPS
+      ),
+    [tasteData, booksData.books, authorsData.authors, todayIso]
   )
 
   // Each round deals the three cards expected to teach the most about the
