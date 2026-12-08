@@ -2,7 +2,9 @@
  * Discovery features: taste drift, constellations, weekly wildcard,
  * release-day launch sequence. Uses the shared Neon Perihelion tokens
  * (--neon-cyan, --neon-magenta, --genre, --cut) so restyles carry over.
- * Every animation stops under prefers-reduced-motion (bottom of file).
+ * Animations play once per event (a new book, a new pick, a launch);
+ * only the launch grid runs while its dialog is open. All of them stop
+ * under prefers-reduced-motion (bottom of file).
  * ================================================================== */
 
 /* ---- Taste drift ------------------------------------------------- */
@@ -27,7 +29,7 @@
 .constellation-dust {
   fill: #e0e7ff;
   opacity: 0.45;
-  animation: constellation-twinkle 4s ease-in-out infinite;
+  animation: constellation-twinkle 4s ease-in-out 1;
   animation-delay: var(--twinkle-delay, 0s);
 }
 .constellation-ring {
@@ -57,7 +59,7 @@
   opacity: 0.25;
   transform-box: fill-box;
   transform-origin: center;
-  animation: constellation-pulse 3.2s ease-in-out infinite;
+  animation: constellation-pulse 3.2s ease-in-out 1;
 }
 .constellation-core {
   filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 12px rgba(255, 255, 255, 0.4));
@@ -132,7 +134,7 @@
   filter: drop-shadow(0 0 6px var(--neon-magenta-glow));
   transform: rotate(18deg);
   opacity: 0;
-  animation: wildcard-comet 7s ease-in 1.2s infinite;
+  animation: wildcard-comet 7s ease-in 1.2s 1;
 }
 @keyframes wildcard-comet {
   0% { transform: translate(0, 0) rotate(18deg); opacity: 0; }
