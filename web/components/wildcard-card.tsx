@@ -99,7 +99,7 @@ export function WildcardCard({ books, authors, taste, todayIso, onOpen }: Wildca
       className="wildcard hull relative overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50/50 p-4 dark:border-neutral-800 dark:bg-neutral-900/30"
       style={{ "--genre": style.hex } as React.CSSProperties}
     >
-      <div aria-hidden="true" className="wildcard-comet" />
+      <div key={book.id} aria-hidden="true" className="wildcard-comet" />
       <div className="relative flex gap-4">
         <div className="shrink-0">
           <BookCover
