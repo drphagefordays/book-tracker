@@ -3,10 +3,21 @@
 import * as React from "react"
 import { getPrimarySubgenre } from "@/lib/subgenres"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
+import { lookupCoverCandidates, looksLikeCover } from "@/lib/covers"
 
-const COVER_CACHE_KEY = "perihelion_cover_cache_v2"
+// v3: entries hold a candidate list and a timestamp. An empty result is
+// retried after MISS_TTL_MS, so a cover that appears after the first lookup
+// (common for new releases) is picked up instead of being "TBA" forever.
+const COVER_CACHE_KEY = "perihelion_cover_cache_v3"
+const MISS_TTL_MS = 2 * 24 * 60 * 60 * 1000
+const HIT_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
-function readCache(): Record<string, string | null> {
+interface CacheEntry {
+  urls: string[]
+  at: number
+}
+
+function readCache(): Record<string, CacheEntry> {
   try {
     return JSON.parse(localStorage.getItem(COVER_CACHE_KEY) || "{}")
   } catch {
@@ -14,59 +25,21 @@ function readCache(): Record<string, string | null> {
   }
 }
 
-function writeCache(key: string, url: string | null) {
+function writeCache(key: string, urls: string[]) {
   try {
     const cur = readCache()
-    cur[key] = url
+    cur[key] = { urls, at: Date.now() }
     localStorage.setItem(COVER_CACHE_KEY, JSON.stringify(cur))
   } catch {
     // Ignore storage errors
   }
 }
 
-async function lookupCoverUrl(
-  title: string,
-  author: string,
-  signal: AbortSignal
-): Promise<string | null> {
-  const shortTitle = title.split(":")[0].trim()
-  try {
-    const olUrl = `https://openlibrary.org/search.json?title=${encodeURIComponent(
-      shortTitle
-    )}&author=${encodeURIComponent(author)}&limit=3&fields=cover_i,title`
-    const res = await fetch(olUrl, { signal })
-    if (res.ok) {
-      const data = await res.json()
-      const hit = (data.docs ?? []).find(
-        (d: { cover_i?: number }) => typeof d.cover_i === "number"
-      )
-      if (hit?.cover_i) {
-        return `https://covers.openlibrary.org/b/id/${hit.cover_i}-L.jpg`
-      }
-    }
-  } catch {
-    // Fall through
-  }
-
-  try {
-    const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(
-      `intitle:${shortTitle} inauthor:${author}`
-    )}&maxResults=1`
-    const res = await fetch(gbUrl, { signal })
-    if (res.ok) {
-      const data = await res.json()
-      const thumb: string | undefined =
-        data.items?.[0]?.volumeInfo?.imageLinks?.thumbnail ||
-        data.items?.[0]?.volumeInfo?.imageLinks?.smallThumbnail
-      if (thumb) {
-        return thumb.replace(/^http:/, "https:").replace("zoom=1", "zoom=2")
-      }
-    }
-  } catch {
-    // Use proof jacket
-  }
-
-  return null
+function freshEntry(key: string): CacheEntry | null {
+  const entry = readCache()[key]
+  if (!entry || !Array.isArray(entry.urls)) return null
+  const ttl = entry.urls.length ? HIT_TTL_MS : MISS_TTL_MS
+  return Date.now() - entry.at < ttl ? entry : null
 }
 
 interface BookCoverProps {
@@ -90,10 +63,10 @@ export function BookCover({
   tags,
   size = "md",
 }: BookCoverProps) {
-  const [resolvedUrl, setResolvedUrl] = React.useState<string | null>(
-    explicitCoverUrl ?? null
-  )
-  const [imgFailed, setImgFailed] = React.useState(false)
+  // Candidates are tried in order: the stored cover first, then verified
+  // lookups. A URL that errors or loads as a placeholder moves to the next.
+  const [looked, setLooked] = React.useState<string[] | null>(null)
+  const [index, setIndex] = React.useState(0)
   const { style } = getPrimarySubgenre(tags)
   const Icon = style.icon
 
@@ -103,37 +76,54 @@ export function BookCover({
   const [prevSourceKey, setPrevSourceKey] = React.useState(sourceKey)
   if (sourceKey !== prevSourceKey) {
     setPrevSourceKey(sourceKey)
-    setImgFailed(false)
-    setResolvedUrl(explicitCoverUrl ?? null)
+    setLooked(null)
+    setIndex(0)
   }
 
+  const candidates = React.useMemo(() => {
+    const list = explicitCoverUrl ? [explicitCoverUrl] : []
+    for (const u of looked ?? []) if (!list.includes(u)) list.push(u)
+    return list
+  }, [explicitCoverUrl, looked])
+
+  // Look up only when nothing is left to try: no stored cover, or the
+  // stored cover (and anything after it) failed.
+  const needLookup = looked === null && index >= candidates.length
+
   React.useEffect(() => {
-    if (explicitCoverUrl) return
-    const cache = readCache()
-    if (bookId in cache) {
+    if (!needLookup) return
+    const cached = freshEntry(bookId)
+    if (cached) {
       // localStorage is only readable after hydration, so this sync is intended.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setResolvedUrl(cache[bookId])
+      setLooked(cached.urls)
       return
     }
     const controller = new AbortController()
-    lookupCoverUrl(title, author, controller.signal).then((found) => {
+    lookupCoverCandidates({ title, author, releaseDate }, controller.signal).then((found) => {
       if (!controller.signal.aborted) {
         writeCache(bookId, found)
-        setResolvedUrl(found)
+        setLooked(found)
       }
     })
     return () => controller.abort()
-  }, [bookId, title, author, explicitCoverUrl])
+  }, [needLookup, bookId, title, author, releaseDate])
+
+  const resolvedUrl = candidates[index] ?? null
+  const next = () => setIndex((i) => i + 1)
 
   const face =
-    resolvedUrl && !imgFailed ? (
+    resolvedUrl ? (
       <div className="book3d-face overflow-hidden bg-neutral-100 dark:bg-neutral-900">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
+          key={resolvedUrl}
           src={resolvedUrl}
           alt={`${title} cover`}
-          onError={() => setImgFailed(true)}
+          onError={next}
+          onLoad={(e) => {
+            if (!looksLikeCover(e.currentTarget)) next()
+          }}
           className="h-full w-full object-cover"
           draggable={false}
         />
