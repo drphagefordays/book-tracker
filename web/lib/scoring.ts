@@ -194,3 +194,15 @@ export function ratingWord(rating: number): string {
   if (rating > 0) return "Disliked it"
   return "Tap a star"
 }
+
+/**
+ * Abandoning a book (DNF) nudges the subgenre weights of its top three tags
+ * by −0.02. That is deliberately weaker than any explicit negative here
+ * (dismiss −0.03, a 1★ rating −0.08): giving up is implicit feedback, and
+ * people abandon books for reasons unrelated to taste (timing, mood, prose,
+ * a slow opening), so it is a noisier signal than saying "not for me" (cf.
+ * Hu, Koren & Volinsky 2008 on weighting implicit feedback by confidence).
+ * It is also separate from rating: a DNF book can still be rated, and both
+ * signals then apply. Un-marking DNF reverses the nudge.
+ */
+export const DNF_TASTE_DELTA = -0.02

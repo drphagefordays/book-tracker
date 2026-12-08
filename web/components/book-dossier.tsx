@@ -19,8 +19,11 @@ import {
   LibraryIcon,
   RadioTowerIcon,
   StarIcon,
+  TimerIcon,
   XIcon,
 } from "lucide-react"
+import type { FinishEstimate } from "@/lib/reading-stats"
+import { formatHours, readingHours } from "@/lib/reading-time"
 import type { ReadingStatus, ScoredBook } from "@/lib/types"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 import { useDecodeText } from "@/lib/use-decode-text"
@@ -35,6 +38,9 @@ interface BookDossierProps {
   onDismiss: (bookId: string) => void
   onSetReadingStatus: (bookId: string, status: ReadingStatus) => void
   onRateBook: (bookId: string, rating: number) => void
+  onSetPages?: (bookId: string, pages: number | undefined) => void
+  /** Calendar days to finish at your pace (reading-stats estimateFinish). */
+  finish?: FinishEstimate | null
 }
 
 export function BookDossier({
@@ -44,6 +50,8 @@ export function BookDossier({
   onDismiss,
   onSetReadingStatus,
   onRateBook,
+  onSetPages,
+  finish,
 }: BookDossierProps) {
   if (!book) {
     return (
@@ -235,6 +243,9 @@ export function BookDossier({
               <SegmentedControlItem value="want">Want to Read</SegmentedControlItem>
               <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
               <SegmentedControlItem value="read">Read</SegmentedControlItem>
+              <SegmentedControlItem value="dnf" title="Did not finish: a weak negative signal for its subgenres">
+                DNF
+              </SegmentedControlItem>
             </SegmentedControl>
           </div>
 
@@ -346,6 +357,17 @@ export function BookDossier({
           </section>
         )}
 
+        {onSetPages && (
+          <LengthRow
+            key={book.id}
+            pages={book.pages}
+            status={book.reading_status}
+            currentPage={book.current_page}
+            finish={finish ?? null}
+            onSetPages={(p) => onSetPages(book.id, p)}
+          />
+        )}
+
         {/* Telemetry */}
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Telemetry icon={CalendarClockIcon} label="Release" value={book.release_date || "TBA"} />
@@ -441,6 +463,93 @@ function describeCountdown(days: number | null): {
     return { phase: days <= 7 ? "launch" : "upcoming", label: "T-minus", value: `${days}d` }
   }
   return { phase: "released", label: "Released", value: `${-days}d ago` }
+}
+
+/*
+ * Length: page count (editable), hours of reading at a typical speed, and
+ * calendar days to finish at your own recent pace.
+ */
+function LengthRow({
+  pages,
+  status,
+  currentPage,
+  finish,
+  onSetPages,
+}: {
+  pages?: number
+  status?: ReadingStatus
+  currentPage?: number
+  finish: FinishEstimate | null
+  onSetPages: (pages: number | undefined) => void
+}) {
+  const [editing, setEditing] = React.useState(false)
+  const [draft, setDraft] = React.useState(pages ? String(pages) : "")
+  const commit = () => {
+    const n = Math.round(Number(draft))
+    onSetPages(Number.isFinite(n) && n > 0 && n < 10000 ? n : undefined)
+    setEditing(false)
+  }
+  const remaining = pages ? Math.max(0, pages - (status === "reading" ? currentPage ?? 0 : 0)) : 0
+  const showFinish = finish && status !== "read" && status !== "dnf"
+
+  return (
+    <div className="length-row flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg border border-neutral-200 px-3 py-2 text-xs dark:border-neutral-800">
+      <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-neutral-500">
+        <TimerIcon className="size-3.5 text-[var(--genre)]" />
+        Length
+      </span>
+      {editing || !pages ? (
+        <form
+          className="flex items-center gap-1.5"
+          onSubmit={(e) => {
+            e.preventDefault()
+            commit()
+          }}
+        >
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={9999}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={() => editing && commit()}
+            onFocus={() => setEditing(true)}
+            placeholder="Pages"
+            aria-label="Page count"
+            className="hud-input h-7 w-20 rounded-md border border-neutral-200 bg-transparent px-2 font-mono text-xs outline-none dark:border-neutral-800"
+          />
+          {!pages && !editing && (
+            <span className="text-neutral-500">Add a page count for time-to-finish estimates</span>
+          )}
+        </form>
+      ) : (
+        <button
+          type="button"
+          className="font-mono font-medium underline-offset-4 hover:underline"
+          onClick={() => setEditing(true)}
+          aria-label={`${pages} pages, edit page count`}
+        >
+          {pages} pages
+        </button>
+      )}
+      {pages ? (
+        <span className="text-neutral-600 dark:text-neutral-400" title="At ~260 words a minute, a typical silent-reading speed for fiction">
+          ≈{formatHours(readingHours(status === "reading" ? remaining : pages))}
+          {status === "reading" ? " left" : ""} of reading
+        </span>
+      ) : null}
+      {showFinish && (
+        <span className="text-neutral-600 dark:text-neutral-400">
+          {finish.basis === "pace" ? "At your pace: " : "Your usual book length: "}
+          <span className="font-mono text-neutral-900 dark:text-neutral-100">
+            {finish.days === 0 ? "today" : `${finish.days} day${finish.days === 1 ? "" : "s"}`}
+          </span>
+          {finish.days > 0 && <span className="text-neutral-500"> · done ~{finish.date}</span>}
+        </span>
+      )}
+    </div>
+  )
 }
 
 function Telemetry({

@@ -1,7 +1,8 @@
 export type AuthorTier = "core" | "watchlist" | "muted"
 export type BookTier = AuthorTier | "discovered"
 export type UserSignal = "liked" | "seen" | "dismissed" | null | undefined
-export type ReadingStatus = "want" | "reading" | "read"
+/** "dnf" = did not finish: abandoned, a weak negative taste signal. */
+export type ReadingStatus = "want" | "reading" | "read" | "dnf"
 
 export interface Author {
   id: string
@@ -30,6 +31,8 @@ export interface FeedbackEntry {
   action: string
   target: string
   note?: string
+  /** Subgenre weight changes this entry applied, so taste drift can be replayed. */
+  deltas?: Record<string, number>
 }
 
 export interface TasteData {
@@ -90,6 +93,8 @@ export interface BookRecord {
   started_date?: string
   /** Page count of the edition being read. */
   pages?: number
+  /** ISO date the book was abandoned (reading_status "dnf"). */
+  dnf_date?: string
   /** Last page reached, for a book in progress. */
   current_page?: number
   /** Position in the to-read queue, lower first (Want to Read only). */

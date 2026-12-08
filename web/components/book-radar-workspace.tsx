@@ -49,6 +49,7 @@ import type {
   TasteData,
 } from "@/lib/types"
 import {
+  DNF_TASTE_DELTA,
   computeDiscoveryFocus,
   formatRelativeDate,
   localIsoDate,
@@ -75,7 +76,12 @@ import { ReleaseHorizon } from "./release-horizon"
 import { HonorPip } from "./honor-badge"
 import { AwardWatchDrawer } from "./award-watch"
 import { awardInfo, collectHonorAlerts, honorStageLabel, isWin } from "@/lib/honors"
-import { TasteRadar } from "./taste-radar"
+import { TasteDrift } from "./taste-drift"
+import { WildcardCard } from "./wildcard-card"
+import { BookConstellation } from "./book-constellation"
+import { LaunchSequence } from "./launch-sequence"
+import { estimateFinish } from "@/lib/reading-stats"
+import { recordTune } from "@/lib/taste-history"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 
 const LOCAL_STATE_KEY = "perihelion_local_state_v1"
@@ -450,7 +456,7 @@ export function BookRadarWorkspace({
     const q = query.trim().toLowerCase()
     const list = allScoredBooks.filter((b) => {
       if (tierFilter === "upcoming") {
-        if (b.reading_status === "read" || b.is_cataloged) return false
+        if (b.reading_status === "read" || b.reading_status === "dnf" || b.is_cataloged) return false
       } else if (tierFilter === "reading") {
         if (b.reading_status !== "reading") return false
       } else if (tierFilter === "read") {
@@ -494,7 +500,13 @@ export function BookRadarWorkspace({
         .map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso))
     }
     const unrated = allScoredBooks
-      .filter((b) => !b.user_signal && b.reading_status !== "read" && !b.is_cataloged)
+      .filter(
+        (b) =>
+          !b.user_signal &&
+          b.reading_status !== "read" &&
+          b.reading_status !== "dnf" &&
+          !b.is_cataloged
+      )
       .sort((a, b) => b.match_score - a.match_score)
     return unrated.slice(0, 3)
   }, [allScoredBooks, calRoundSeed, calFrozenIds, booksData.books, authorsData.authors, tasteData, todayIso])
@@ -552,6 +564,7 @@ export function BookRadarWorkspace({
           action,
           target,
           note,
+          ...(Object.keys(applied).length ? { deltas: applied } : {}),
         },
         ...baseTaste.feedback_history,
       ],
@@ -736,9 +749,73 @@ export function BookRadarWorkspace({
     setCalIndex((i) => i + 1)
   }
 
+  // Entering or leaving DNF also moves taste, so it has its own path.
+  const handleDnfChange = (bookId: string, status: ReadingStatus) => {
+    const target = booksData.books.find((b) => b.id === bookId)
+    if (!target || target.reading_status === status) return
+    const entering = status === "dnf"
+    const today = localIsoDate()
+    const scored = scoreBook(target, authorsData.authors, tasteData, todayIso)
+    const nextBooks: BooksData = {
+      ...booksData,
+      books: booksData.books.map((b) =>
+        b.id === bookId
+          ? {
+              ...b,
+              reading_status: status,
+              dnf_date: entering ? today : undefined,
+              started_date:
+                status === "reading" ? b.started_date ?? today : b.started_date,
+              read_date: status === "read" ? b.read_date ?? today : b.read_date,
+            }
+          : b
+      ),
+    }
+    const { nextTaste, applied } = nudgeTaste(
+      tasteData,
+      scored.matched_tags,
+      entering ? DNF_TASTE_DELTA : -DNF_TASTE_DELTA,
+      entering ? "dnf" : "un-dnf",
+      target.title,
+      entering ? `Did not finish "${target.title}"` : `Un-marked DNF on "${target.title}"`
+    )
+    setBooksData(nextBooks)
+    setTasteData(nextTaste)
+    persistLocal(authorsData, nextTaste, nextBooks)
+    if (!entering) {
+      if (status === "read" && !target.rating) setRatePromptId(bookId)
+      else toaster(`"${target.title}" is back on your list`)
+      return
+    }
+    const softened = Object.keys(applied).map((t) => tasteData.tag_weights[t]?.label ?? t)
+    toaster(`Did not finish "${target.title}"`, {
+      description: softened.length
+        ? `Slightly softened ${softened.join(", ")} (weaker than a low rating)`
+        : undefined,
+      action: {
+        label: "Undo",
+        onAction: () => {
+          setBooksData(booksData)
+          setTasteData(tasteData)
+          persistLocal(authorsData, tasteData, booksData)
+        },
+      },
+    })
+  }
+
+  const handleSetPages = (bookId: string, pages: number | undefined) => {
+    const nextBooks: BooksData = {
+      ...booksData,
+      books: booksData.books.map((b) => (b.id === bookId ? { ...b, pages } : b)),
+    }
+    setBooksData(nextBooks)
+    persistLocal(authorsData, tasteData, nextBooks)
+  }
+
   const handleSetReadingStatus = (bookId: string, status: ReadingStatus) => {
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target) return
+    if (status === "dnf" || target.reading_status === "dnf") return handleDnfChange(bookId, status)
     const nextBooks: BooksData = {
       ...booksData,
       books: booksData.books.map((b) =>
@@ -981,6 +1058,12 @@ export function BookRadarWorkspace({
       })
     }
   }
+
+  const tagLabels = React.useMemo(() => {
+    const out: Record<string, string> = {}
+    for (const [k, w] of Object.entries(tasteData.tag_weights ?? {})) out[k] = w.label
+    return out
+  }, [tasteData.tag_weights])
 
   const latestRun = initialRuns.runs[initialRuns.runs.length - 1]
   // "Next perihelion": the soonest dated release that hasn't happened yet.
@@ -1336,6 +1419,11 @@ export function BookRadarWorkspace({
                                 Read
                               </span>
                             )}
+                            {book.reading_status === "dnf" && (
+                              <span className="font-mono text-[9.5px] uppercase text-rose-600 dark:text-rose-400" title="Did not finish">
+                                DNF
+                              </span>
+                            )}
                             {book.reading_status === "reading" && (
                               <span className="font-mono text-[9.5px] uppercase text-amber-600 dark:text-amber-400">
                                 Reading
@@ -1407,11 +1495,33 @@ export function BookRadarWorkspace({
                 onDismiss={handleDismiss}
                 onSetReadingStatus={handleSetReadingStatus}
                 onRateBook={handleRateBook}
+                onSetPages={handleSetPages}
+                finish={
+                  selectedBook && todayIso
+                    ? estimateFinish(selectedBook, booksData.books, todayIso)
+                    : null
+                }
+              />
+
+              <BookConstellation
+                book={selectedBook}
+                books={allScoredBooks}
+                authors={authorsData.authors}
+                tagLabels={tagLabels}
+                onSelectBook={handleOpenDossier}
+              />
+
+              <WildcardCard
+                books={allScoredBooks}
+                authors={authorsData.authors}
+                taste={tasteData}
+                todayIso={todayIso}
+                onOpen={handleOpenDossier}
               />
 
               {/* Live Taste Silhouette Card */}
               <div className="hull grid grid-cols-1 items-center gap-4 rounded-xl border border-neutral-200 bg-neutral-50/50 p-5 dark:border-neutral-800 dark:bg-neutral-900/30 sm:grid-cols-[220px_1fr]">
-                <TasteRadar taste={tasteData} compact />
+                <TasteDrift taste={tasteData} todayIso={todayIso} />
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-500">
@@ -1453,6 +1563,13 @@ export function BookRadarWorkspace({
           </ResizablePanel>
         </Resizable>
       </div>
+
+      <LaunchSequence
+        books={allScoredBooks}
+        todayIso={todayIso}
+        onOpenBook={handleOpenDossier}
+        onWantToRead={(book) => handleSetReadingStatus(book.id, "want")}
+      />
 
       {/* Command Palette (⌘K) */}
       <RatePrompt
@@ -1527,8 +1644,16 @@ export function BookRadarWorkspace({
           persistLocal(authorsData, nextTaste, booksData)
         }}
         onChangeWeight={(tagKey, val) => {
+          const prevWeight = Number(tasteData.tag_weights[tagKey]?.weight ?? val)
           const nextTaste: TasteData = {
             ...tasteData,
+            feedback_history: recordTune(
+              tasteData.feedback_history,
+              tagKey,
+              tasteData.tag_weights[tagKey]?.label ?? tagKey,
+              Math.round((val - prevWeight) * 1000) / 1000,
+              localIsoDate()
+            ),
             tag_weights: {
               ...tasteData.tag_weights,
               [tagKey]: { ...tasteData.tag_weights[tagKey], weight: val },

@@ -57,6 +57,14 @@ export function pageSpans(books: BookRecord[], todayIso: string): PagesSpan[] {
       const start = parseIso(b.started_date) ?? end
       const s = Math.min(dayIndex(start), dayIndex(end))
       spans.push({ bookId: b.id, startDay: s, endDay: dayIndex(end), pages: b.pages })
+    } else if (b.reading_status === "dnf") {
+      // Pages read before abandoning still count toward pace.
+      const start = parseIso(b.started_date)
+      const end = parseIso(b.dnf_date)
+      const done = Math.min(b.current_page ?? 0, b.pages ?? Infinity)
+      if (!start || !end || done <= 0) continue
+      const s = Math.min(dayIndex(start), dayIndex(end))
+      spans.push({ bookId: b.id, startDay: s, endDay: dayIndex(end), pages: done })
     } else if (b.reading_status === "reading") {
       const start = parseIso(b.started_date)
       const done = Math.min(b.current_page ?? 0, b.pages ?? Infinity)
