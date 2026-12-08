@@ -40,6 +40,8 @@ export interface TasteData {
   tag_weights: Record<string, TagWeight>
   award_boosts: Record<string, number>
   imprint_boosts: Record<string, number>
+  /** Derived from imprint fingerprints at load time; never saved. Keyed by normalizeImprint(). */
+  learned_imprint_boosts?: Record<string, number>
   launch_week_boost: number
   discovery_focus?: string[]
   feedback_history: FeedbackEntry[]
@@ -136,6 +138,8 @@ export interface ScoreBreakdown {
   tagScore: number
   awardScore: number
   imprintScore: number
+  /** The learned (fingerprint) part of imprintScore. */
+  imprintLearned?: number
   launchBonus: number
   feedbackBonus: number
 }

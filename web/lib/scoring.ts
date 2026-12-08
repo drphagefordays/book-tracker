@@ -7,6 +7,7 @@ import type {
   TasteData,
 } from "./types"
 import { honorScore } from "./honors"
+import { MAX_BOOST, normalizeImprint } from "./imprints"
 
 export function slugify(text: string): string {
   return (
@@ -112,6 +113,12 @@ export function scoreBook(
       imprintScore = Math.max(imprintScore, Number(v))
     }
   }
+  // Learned imprint fingerprint (lib/imprints.ts): a modest, capped nudge.
+  const imprintLearned = Math.max(
+    -MAX_BOOST,
+    Math.min(MAX_BOOST, Number(taste.learned_imprint_boosts?.[normalizeImprint(book.imprint)] ?? 0))
+  )
+  imprintScore = Math.round((imprintScore + imprintLearned) * 10) / 10
 
   const days_until_release = daysUntil(book.release_date, referenceDateIso)
   const launchBonus =
@@ -153,6 +160,7 @@ export function scoreBook(
     tagScore,
     awardScore,
     imprintScore,
+    imprintLearned,
     launchBonus,
     feedbackBonus,
   }
