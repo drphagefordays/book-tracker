@@ -10,7 +10,10 @@ interface ReleaseHorizonProps {
   onSelectBook: (bookId: string) => void
 }
 
-const MONTHS = [
+const MONTHS: { key: string; label: string; isNow?: boolean; isPast?: boolean }[] = [
+  { key: "2026-09", label: "Sep", isPast: true },
+  { key: "2026-10", label: "Oct", isPast: true },
+  { key: "2026-11", label: "Nov", isPast: true },
   { key: "2026-12", label: "Dec", isNow: true },
   { key: "2027-01", label: "Jan" },
   { key: "2027-02", label: "Feb" },
@@ -22,8 +25,6 @@ const MONTHS = [
   { key: "2027-08", label: "Aug" },
   { key: "2027-09", label: "Sep" },
   { key: "2027-10", label: "Oct" },
-  { key: "2027-11", label: "Nov" },
-  { key: "2027-12", label: "Dec" },
   { key: "tba", label: "TBA" },
 ]
 
@@ -66,7 +67,7 @@ export function ReleaseHorizon({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-60" />
             <span className="relative inline-flex size-2 rounded-full bg-indigo-500" />
           </span>
-          Release Horizon · 2026–2027
+          Release Horizon · -90d to 2027
         </span>
         <span className="flex items-center gap-1.5 truncate font-mono text-neutral-600 dark:text-neutral-300">
           {hovered && HoveredIcon ? (
@@ -90,13 +91,15 @@ export function ReleaseHorizon({
           className="pointer-events-none absolute top-[15px] right-4 left-4 border-t border-dashed border-neutral-300 dark:border-neutral-700"
         />
 
-        <div className="relative grid grid-cols-7 gap-1 sm:grid-cols-14">
+        <div className="relative grid grid-cols-5 gap-1 sm:grid-cols-15">
           {MONTHS.map((m) => {
             const items = grouped.get(m.key) ?? []
             return (
               <div
                 key={m.key}
-                className="flex flex-col items-center justify-between rounded-md px-1 py-0.5"
+                className={`flex flex-col items-center justify-between rounded-md px-1 py-0.5 ${
+                  m.isPast ? "opacity-80" : ""
+                }`}
               >
                 <div className="flex min-h-6 flex-wrap items-center justify-center gap-1.5">
                   {items.length === 0 ? (

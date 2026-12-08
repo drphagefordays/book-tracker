@@ -6,6 +6,12 @@
       "updates_found": 11,
       "email_sent": false,
       "notes": "Initial live seed scan populated 11 upcoming/just-released 2026-2027 books across Core and Watchlist authors."
+    },
+    {
+      "date": "2026-12-08",
+      "updates_found": 8,
+      "email_sent": false,
+      "notes": "Added 90-day lookback sweep (Sep-Dec 2026): 7 recent releases plus Gareth L. Powell's Downdraft (Oct 2027)."
     }
   ]
 }

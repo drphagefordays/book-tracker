@@ -1,8 +1,277 @@
 {
-  "generated_at": "2026-12-07T19:10:22+01:00",
-  "count": 11,
+  "generated_at": "2026-12-08T10:57:11+01:00",
+  "count": 19,
   "email_threshold": 85,
   "books": [
+    {
+      "id": "peter-watts-fold-catastrophes",
+      "author": "Peter Watts",
+      "author_id": "peter-watts",
+      "title": "Fold Catastrophes",
+      "release_date": "2026-09-15",
+      "status": "Recent (90d)",
+      "tags": [
+        "hard-sf",
+        "first-contact",
+        "post-human-ai",
+        "alien-biology-uplift"
+      ],
+      "awards": [
+        "Hugo"
+      ],
+      "imprint": "Subterranean",
+      "source_name": "90-Day Sweep",
+      "synopsis": "Short fiction collection gathering eleven hard-SF works by Peter Watts, anchored by the original novelette Game Theory.",
+      "url": "https://www.rifters.com/",
+      "last_reported": "2026-12-08",
+      "match_score": 88,
+      "tier": "watchlist",
+      "days_until_release": -84,
+      "triggers_email": true,
+      "matched_tags": [
+        "alien-biology-uplift",
+        "first-contact",
+        "hard-sf",
+        "post-human-ai"
+      ],
+      "score_breakdown": {
+        "tier_base": 46.0,
+        "affinity_bonus": 3.0,
+        "tag_score": 23.8,
+        "award_score": 12.0,
+        "imprint_score": 3.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "becky-chambers-as-you-wake-break-the-shell",
+      "author": "Becky Chambers",
+      "author_id": "becky-chambers",
+      "title": "As You Wake, Break the Shell",
+      "release_date": "2026-10-13",
+      "status": "Recent (90d)",
+      "tags": [
+        "cozy-humanist-sf",
+        "space-opera",
+        "first-contact"
+      ],
+      "awards": [
+        "Hugo"
+      ],
+      "imprint": "Tor",
+      "source_name": "90-Day Sweep",
+      "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026.",
+      "url": "https://www.otherscribbles.com/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": -56,
+      "triggers_email": true,
+      "matched_tags": [
+        "cozy-humanist-sf",
+        "first-contact",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 17.5,
+        "award_score": 12.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "neal-stephenson-d-heavy-water",
+      "author": "Neal Stephenson",
+      "author_id": "neal-stephenson",
+      "title": "D: Heavy Water",
+      "release_date": "2026-10-13",
+      "status": "Recent (90d)",
+      "tags": [
+        "hard-sf",
+        "speculative-history",
+        "near-future-tech"
+      ],
+      "awards": [],
+      "imprint": "William Morrow",
+      "source_name": "Neal Stephenson / Publisher",
+      "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
+      "url": "https://www.nealstephenson.com/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://covers.openlibrary.org/b/id/8441707-L.jpg",
+      "match_score": 90,
+      "tier": "core",
+      "days_until_release": -56,
+      "triggers_email": true,
+      "matched_tags": [
+        "climate-sf",
+        "hard-sf",
+        "near-future-tech",
+        "speculative-history"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 21.8,
+        "award_score": 0.0,
+        "imprint_score": 0.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "yoon-ha-lee-code-and-codex",
+      "author": "Yoon Ha Lee",
+      "author_id": "yoon-ha-lee",
+      "title": "Code & Codex",
+      "release_date": "2026-10-27",
+      "status": "Recent (90d)",
+      "tags": [
+        "space-opera",
+        "political-imperial-sf"
+      ],
+      "awards": [
+        "Locus"
+      ],
+      "imprint": "Saga Press",
+      "source_name": "Yoon Ha Lee / Saga Press",
+      "synopsis": "Standalone space opera centering on reality-altering linguistics, language magic, and resistance against a totalitarian Censorate.",
+      "url": "https://www.yoonhalee.com/",
+      "last_reported": "2026-12-08",
+      "match_score": 70,
+      "tier": "watchlist",
+      "days_until_release": -42,
+      "triggers_email": false,
+      "matched_tags": [
+        "political-imperial-sf",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 46.0,
+        "affinity_bonus": 3.0,
+        "tag_score": 12.5,
+        "award_score": 8.0,
+        "imprint_score": 0.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "john-scalzi-monsters-of-ohio",
+      "author": "John Scalzi",
+      "author_id": "john-scalzi",
+      "title": "Monsters of Ohio",
+      "release_date": "2026-11-03",
+      "status": "Recent (90d)",
+      "tags": [
+        "cozy-humanist-sf",
+        "near-future-tech",
+        "space-opera"
+      ],
+      "awards": [],
+      "imprint": "Tor",
+      "source_name": "Pan Macmillan / Tor",
+      "synopsis": "Standalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.",
+      "url": "https://whatever.scalzi.com/",
+      "last_reported": "2026-12-08",
+      "match_score": 89,
+      "tier": "core",
+      "days_until_release": -35,
+      "triggers_email": true,
+      "matched_tags": [
+        "cozy-humanist-sf",
+        "near-future-tech",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 17.0,
+        "award_score": 0.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "derek-kunsken-the-quantum-dawn",
+      "author": "Derek Künsken",
+      "author_id": "derek-kunsken",
+      "title": "The Quantum Dawn",
+      "release_date": "2026-11-03",
+      "status": "Recent (90d)",
+      "tags": [
+        "hard-sf",
+        "space-opera",
+        "post-human-ai"
+      ],
+      "awards": [],
+      "imprint": "Solaris",
+      "source_name": "Simon & Schuster / Solaris",
+      "synopsis": "Volume 4 of the Quantum Evolution series, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.",
+      "url": "https://www.simonandschuster.com/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://covers.openlibrary.org/b/id/15271185-L.jpg",
+      "match_score": 71,
+      "tier": "watchlist",
+      "days_until_release": -35,
+      "triggers_email": false,
+      "matched_tags": [
+        "hard-sf",
+        "post-human-ai",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 46.0,
+        "affinity_bonus": 3.0,
+        "tag_score": 19.2,
+        "award_score": 0.0,
+        "imprint_score": 3.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "christopher-ruocchio-songs-of-the-sun-eater",
+      "author": "Christopher Ruocchio",
+      "author_id": "christopher-ruocchio",
+      "title": "Songs of the Sun Eater",
+      "release_date": "2026-11-24",
+      "status": "Recent (90d)",
+      "tags": [
+        "space-opera",
+        "political-imperial-sf",
+        "cosmology"
+      ],
+      "awards": [],
+      "imprint": "DAW",
+      "source_name": "Penguin Random House",
+      "synopsis": "Expanded Sun Eater universe collection bringing together tales set across the Sollan Empire.",
+      "url": "https://www.sollanempire.com/",
+      "last_reported": "2026-12-08",
+      "match_score": 88,
+      "tier": "core",
+      "days_until_release": -14,
+      "triggers_email": true,
+      "matched_tags": [
+        "cosmology",
+        "political-imperial-sf",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 17.5,
+        "award_score": 0.0,
+        "imprint_score": 3.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
     {
       "id": "kim-stanley-robinson-the-best-journey-in-the-world",
       "author": "Kim Stanley Robinson",
@@ -26,7 +295,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": -6,
+      "days_until_release": -7,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -65,7 +334,7 @@
       "last_reported": "2026-12-07",
       "match_score": 92,
       "tier": "core",
-      "days_until_release": 25,
+      "days_until_release": 24,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -103,7 +372,7 @@
       "last_reported": "2026-12-07",
       "match_score": 88,
       "tier": "core",
-      "days_until_release": 25,
+      "days_until_release": 24,
       "triggers_email": true,
       "matched_tags": [
         "cosmology",
@@ -143,7 +412,7 @@
       "last_reported": "2026-12-07",
       "match_score": 85,
       "tier": "watchlist",
-      "days_until_release": 25,
+      "days_until_release": 24,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -182,7 +451,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 56,
+      "days_until_release": 55,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -222,7 +491,7 @@
       "last_reported": "2026-12-07",
       "match_score": 96,
       "tier": "core",
-      "days_until_release": 71,
+      "days_until_release": 70,
       "triggers_email": true,
       "matched_tags": [
         "cosmology",
@@ -262,7 +531,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 99,
+      "days_until_release": 98,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -300,7 +569,7 @@
       "cover_url": "https://covers.openlibrary.org/b/id/15161672-L.jpg",
       "match_score": 84,
       "tier": "core",
-      "days_until_release": 115,
+      "days_until_release": 114,
       "triggers_email": true,
       "matched_tags": [
         "near-future-tech",
@@ -340,7 +609,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 176,
+      "days_until_release": 175,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -378,7 +647,7 @@
       "last_reported": "2026-12-07",
       "match_score": 96,
       "tier": "core",
-      "days_until_release": 237,
+      "days_until_release": 236,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -419,7 +688,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 281,
+      "days_until_release": 280,
       "triggers_email": true,
       "matched_tags": [
         "political-imperial-sf",
@@ -432,6 +701,43 @@
         "tag_score": 18.0,
         "award_score": 12.0,
         "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
+    {
+      "id": "gareth-l-powell-downdraft",
+      "author": "Gareth L. Powell",
+      "author_id": "gareth-l-powell",
+      "title": "Downdraft",
+      "release_date": "2027-10-01",
+      "status": "New Announcement",
+      "tags": [
+        "space-opera",
+        "post-human-ai"
+      ],
+      "awards": [
+        "BSFA"
+      ],
+      "imprint": "Solaris",
+      "source_name": "Author Announcement",
+      "synopsis": "Forthcoming science fiction novella from BSFA Award winner Gareth L. Powell, slated for October 2027.",
+      "url": "https://www.garethlpowell.com/",
+      "last_reported": "2026-12-08",
+      "match_score": 72,
+      "tier": "watchlist",
+      "days_until_release": 297,
+      "triggers_email": false,
+      "matched_tags": [
+        "post-human-ai",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 46.0,
+        "affinity_bonus": 3.0,
+        "tag_score": 12.2,
+        "award_score": 8.0,
+        "imprint_score": 3.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
       }

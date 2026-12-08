@@ -1,12 +1,52 @@
 {
-  "generated_at": "2026-12-07T19:10:22+01:00",
+  "generated_at": "2026-12-08T10:57:11+01:00",
   "latest_run": {
-    "date": "2026-12-07",
-    "updates_found": 11,
+    "date": "2026-12-08",
+    "updates_found": 8,
     "email_sent": false,
-    "notes": "Initial live seed scan populated 11 upcoming/just-released 2026-2027 books across Core and Watchlist authors."
+    "notes": "Added 90-day lookback sweep (Sep-Dec 2026): 7 recent releases plus Gareth L. Powell's Downdraft (Oct 2027)."
   },
   "top_upcoming": [
+    {
+      "id": "becky-chambers-as-you-wake-break-the-shell",
+      "author": "Becky Chambers",
+      "author_id": "becky-chambers",
+      "title": "As You Wake, Break the Shell",
+      "release_date": "2026-10-13",
+      "status": "Recent (90d)",
+      "tags": [
+        "cozy-humanist-sf",
+        "space-opera",
+        "first-contact"
+      ],
+      "awards": [
+        "Hugo"
+      ],
+      "imprint": "Tor",
+      "source_name": "90-Day Sweep",
+      "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026.",
+      "url": "https://www.otherscribbles.com/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg",
+      "match_score": 100,
+      "tier": "core",
+      "days_until_release": -56,
+      "triggers_email": true,
+      "matched_tags": [
+        "cozy-humanist-sf",
+        "first-contact",
+        "space-opera"
+      ],
+      "score_breakdown": {
+        "tier_base": 62.0,
+        "affinity_bonus": 6.0,
+        "tag_score": 17.5,
+        "award_score": 12.0,
+        "imprint_score": 4.0,
+        "launch_bonus": 0.0,
+        "feedback_bonus": 0.0
+      }
+    },
     {
       "id": "kim-stanley-robinson-the-best-journey-in-the-world",
       "author": "Kim Stanley Robinson",
@@ -30,7 +70,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": -6,
+      "days_until_release": -7,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -69,7 +109,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 56,
+      "days_until_release": 55,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -111,7 +151,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 99,
+      "days_until_release": 98,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -152,7 +192,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 176,
+      "days_until_release": 175,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -194,7 +234,7 @@
       "last_reported": "2026-12-07",
       "match_score": 100,
       "tier": "core",
-      "days_until_release": 281,
+      "days_until_release": 280,
       "triggers_email": true,
       "matched_tags": [
         "political-imperial-sf",
@@ -231,7 +271,7 @@
       "last_reported": "2026-12-07",
       "match_score": 96,
       "tier": "core",
-      "days_until_release": 71,
+      "days_until_release": 70,
       "triggers_email": true,
       "matched_tags": [
         "cosmology",
@@ -268,7 +308,7 @@
       "last_reported": "2026-12-07",
       "match_score": 96,
       "tier": "core",
-      "days_until_release": 237,
+      "days_until_release": 236,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -307,7 +347,7 @@
       "last_reported": "2026-12-07",
       "match_score": 92,
       "tier": "core",
-      "days_until_release": 25,
+      "days_until_release": 24,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -326,78 +366,39 @@
       }
     },
     {
-      "id": "christopher-ruocchio-the-smoke-of-sacrifice",
-      "author": "Christopher Ruocchio",
-      "author_id": "christopher-ruocchio",
-      "title": "The Smoke of Sacrifice",
-      "release_date": "2027",
-      "status": "New Announcement",
+      "id": "neal-stephenson-d-heavy-water",
+      "author": "Neal Stephenson",
+      "author_id": "neal-stephenson",
+      "title": "D: Heavy Water",
+      "release_date": "2026-10-13",
+      "status": "Recent (90d)",
       "tags": [
-        "space-opera",
-        "political-imperial-sf",
-        "cosmology"
+        "hard-sf",
+        "speculative-history",
+        "near-future-tech"
       ],
       "awards": [],
-      "imprint": "DAW",
-      "source_name": "Author / Publisher News",
-      "synopsis": "Opening volume of the Doomsong Saga, a Mediterranean-inspired epic following the conclusion of the Sun Eater universe.",
-      "url": "https://www.sollanempire.com/",
-      "last_reported": "2026-12-07",
-      "match_score": 88,
+      "imprint": "William Morrow",
+      "source_name": "Neal Stephenson / Publisher",
+      "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
+      "url": "https://www.nealstephenson.com/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://covers.openlibrary.org/b/id/8441707-L.jpg",
+      "match_score": 90,
       "tier": "core",
-      "days_until_release": 25,
+      "days_until_release": -56,
       "triggers_email": true,
       "matched_tags": [
-        "cosmology",
-        "political-imperial-sf",
-        "space-opera"
+        "climate-sf",
+        "hard-sf",
+        "near-future-tech",
+        "speculative-history"
       ],
       "score_breakdown": {
         "tier_base": 62.0,
         "affinity_bonus": 6.0,
-        "tag_score": 17.5,
+        "tag_score": 21.8,
         "award_score": 0.0,
-        "imprint_score": 3.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
-      }
-    },
-    {
-      "id": "peter-watts-gremlin",
-      "author": "Peter Watts",
-      "author_id": "peter-watts",
-      "title": "Gremlin",
-      "release_date": "2027",
-      "status": "New Announcement",
-      "tags": [
-        "hard-sf",
-        "post-human-ai",
-        "first-contact",
-        "alien-biology-uplift"
-      ],
-      "awards": [
-        "Hugo"
-      ],
-      "imprint": "Tachyon",
-      "source_name": "Author Delivery Update",
-      "synopsis": "Direct sequel to The Freeze-Frame Revolution, returning to the deep-time wormhole-building starship Eriophora and its rebellious human crew.",
-      "url": "https://www.rifters.com/",
-      "last_reported": "2026-12-07",
-      "match_score": 85,
-      "tier": "watchlist",
-      "days_until_release": 25,
-      "triggers_email": true,
-      "matched_tags": [
-        "alien-biology-uplift",
-        "first-contact",
-        "hard-sf",
-        "post-human-ai"
-      ],
-      "score_breakdown": {
-        "tier_base": 46.0,
-        "affinity_bonus": 3.0,
-        "tag_score": 23.8,
-        "award_score": 12.0,
         "imprint_score": 0.0,
         "launch_bonus": 0.0,
         "feedback_bonus": 0.0
