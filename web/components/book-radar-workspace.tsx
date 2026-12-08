@@ -50,6 +50,7 @@ import type {
 import {
   computeDiscoveryFocus,
   formatRelativeDate,
+  localIsoDate,
   scoreBook,
   slugify,
 } from "@/lib/scoring"
@@ -78,6 +79,8 @@ const DEFAULT_PROFILE: SoftProfileMeta = {
   name: "David",
   createdAt: "2026-12-07",
 }
+
+const subscribeToNothing = () => () => {}
 
 function profileStorageKey(profileId: string): string {
   return profileId === "default"
@@ -132,7 +135,12 @@ export function BookRadarWorkspace({
   const [ghRepo, setGhRepo] = React.useState("drphagefordays/book-tracker")
   const [ghBranch, setGhBranch] = React.useState("main")
   const [ghToken, setGhToken] = React.useState("")
-  const [todayIso, setTodayIso] = React.useState<string | null>(null)
+  // Null on the server (static export), the reader's local date on the client.
+  const todayIso = React.useSyncExternalStore(
+    subscribeToNothing,
+    localIsoDate,
+    () => null
+  )
 
   const loadProfileData = React.useCallback(
     (profileId: string) => {
@@ -170,9 +178,11 @@ export function BookRadarWorkspace({
   )
 
   // Restore browser localStorage profiles, calibration & GitHub settings after mount
+  // localStorage is only readable after hydration (the page is a static
+  // export), so restoring from it in an effect is the intended sync.
   React.useEffect(() => {
-    setTodayIso(new Date().toISOString().slice(0, 10))
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setGhRepo(localStorage.getItem("perihelion_gh_repo") || "drphagefordays/book-tracker")
       setGhBranch(localStorage.getItem("perihelion_gh_branch") || "main")
       setGhToken(localStorage.getItem("perihelion_gh_token") || "")
@@ -242,7 +252,7 @@ export function BookRadarWorkspace({
     const meta: SoftProfileMeta = {
       id,
       name,
-      createdAt: new Date().toISOString().slice(0, 10),
+      createdAt: localIsoDate(),
     }
     const nextProfiles = [...profiles, meta]
     setProfiles(nextProfiles)
@@ -311,6 +321,7 @@ export function BookRadarWorkspace({
     a.href = URL.createObjectURL(blob)
     a.download = `perihelion-${slugify(active.name)}.json`
     a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 0)
     toaster(`Exported ${active.name}'s profile`)
   }
 
@@ -424,7 +435,7 @@ export function BookRadarWorkspace({
       tag_weights: nextWeights,
       feedback_history: [
         {
-          date: new Date().toISOString().slice(0, 10),
+          date: localIsoDate(),
           action,
           target,
           note,
@@ -489,12 +500,17 @@ export function BookRadarWorkspace({
       action: {
         label: "Undo",
         onAction: () => {
-          setBooksData((cur) => ({
-            ...cur,
-            books: cur.books.map((b) =>
+          // Restore both the signal and the taste nudge, and persist it, so
+          // the undo survives a reload.
+          const restoredBooks: BooksData = {
+            ...nextBooks,
+            books: nextBooks.books.map((b) =>
               b.id === bookId ? { ...b, user_signal: prevSignal } : b
             ),
-          }))
+          }
+          setBooksData(restoredBooks)
+          setTasteData(tasteData)
+          persistLocal(authorsData, tasteData, restoredBooks)
         },
       },
     })
@@ -578,7 +594,7 @@ export function BookRadarWorkspace({
               reading_status: status,
               read_date:
                 status === "read"
-                  ? b.read_date ?? new Date().toISOString().slice(0, 10)
+                  ? b.read_date ?? localIsoDate()
                   : b.read_date,
             }
           : b
@@ -603,7 +619,7 @@ export function BookRadarWorkspace({
               ...b,
               rating,
               reading_status: b.reading_status ?? "read",
-              read_date: b.read_date ?? new Date().toISOString().slice(0, 10),
+              read_date: b.read_date ?? localIsoDate(),
             }
           : b
       ),
@@ -635,7 +651,7 @@ export function BookRadarWorkspace({
 
   const handleLogBook = (input: LogBookInput) => {
     const id = `${slugify(input.author)}-${slugify(input.title)}`
-    const today = new Date().toISOString().slice(0, 10)
+    const today = localIsoDate()
     const existing = booksData.books.find((b) => b.id === id)
     const nextBooks: BooksData = existing
       ? {
@@ -893,11 +909,13 @@ export function BookRadarWorkspace({
         </div>
       </header>
 
-      {/* 12-Month Release Horizon Strip */}
+      {/* Release Horizon: rolling months on a swingable 3D drum */}
       <ReleaseHorizon
         books={allScoredBooks}
         selectedBookId={selectedBook?.id ?? null}
         onSelectBook={(id) => setSelectedBookId(id)}
+        todayIso={todayIso}
+        fallbackIso={booksData.updated_at || "2026-12-01"}
       />
 
       {/* Resizable Split Workspace */}
