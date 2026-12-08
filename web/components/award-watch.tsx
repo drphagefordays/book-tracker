@@ -159,7 +159,7 @@ function AlertList({
                       className={
                         won
                           ? "font-medium text-amber-700 dark:text-amber-300"
-                          : "font-medium text-indigo-600 dark:text-indigo-300"
+                          : "font-medium text-[var(--honor-nom)]"
                       }
                     >
                       {won ? "Won" : honorStageLabel(a.honor)}

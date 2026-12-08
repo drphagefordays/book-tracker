@@ -288,7 +288,7 @@ export function BookDossier({
                       </span>
                       <span
                         className={`font-mono text-[10.5px] uppercase ${
-                          won ? "text-amber-700 dark:text-amber-300" : "text-indigo-600 dark:text-indigo-300"
+                          won ? "text-amber-700 dark:text-amber-300" : "text-[var(--honor-nom)]"
                         }`}
                       >
                         {honorStageLabel(h)}
