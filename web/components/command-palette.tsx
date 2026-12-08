@@ -1,5 +1,7 @@
 "use client"
 
+import * as React from "react"
+
 import {
   Command,
   CommandEmpty,
@@ -69,7 +71,7 @@ export function CommandPalette({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogBackdrop className="bg-black/40" />
-      <DialogContent className="w-full max-w-lg overflow-hidden rounded-xl border border-neutral-200 bg-white p-0 shadow-2xl dark:border-neutral-800 dark:bg-neutral-950">
+      <DialogContent className="scanner w-full max-w-lg overflow-hidden rounded-xl border border-neutral-200 bg-white p-0 shadow-2xl dark:border-neutral-800 dark:bg-neutral-950">
         <DialogTitle className="sr-only">Command Palette</DialogTitle>
         <Command onAction={handleAction} className="w-full">
           <div className="flex items-center gap-2 border-b border-neutral-200 px-3.5 py-2.5 dark:border-neutral-800">
@@ -114,11 +116,12 @@ export function CommandPalette({
               <CommandGroupLabel className="px-2 py-1 font-mono text-[10px] uppercase text-neutral-500">
                 Upcoming Releases
               </CommandGroupLabel>
-              {books.map((book) => (
+              {books.map((book, i) => (
                 <CommandItem
                   key={book.id}
                   value={`book:${book.id}`}
                   className="justify-between gap-2"
+                  style={{ "--i": Math.min(i + 5, 16) } as React.CSSProperties}
                 >
                   <span className="flex min-w-0 items-center gap-2">
                     <BookOpenIcon className="size-3.5 shrink-0 text-neutral-400" />

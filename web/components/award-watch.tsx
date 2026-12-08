@@ -78,7 +78,8 @@ export function AwardWatchDrawer({
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
           {alerts.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-neutral-200 p-6 text-center text-xs text-neutral-500 dark:border-neutral-800">
+            <div className="radar-dish-empty rounded-lg border border-dashed border-neutral-200 p-6 text-center text-xs text-neutral-500 dark:border-neutral-800">
+              <span aria-hidden="true" className="radar-dish" />
               <p className="font-medium text-neutral-700 dark:text-neutral-300">
                 No honors yet
               </p>
@@ -137,10 +138,10 @@ function AlertList({
         {title} · {alerts.length}
       </h3>
       <ul className="space-y-1.5">
-        {alerts.map((a) => {
+        {alerts.map((a, i) => {
           const won = isWin(a.honor)
           return (
-            <li key={a.key}>
+            <li key={a.key} style={{ "--i": Math.min(i, 10) } as React.CSSProperties}>
               <button
                 type="button"
                 onClick={() => onOpenBook(a.book.id, a.key)}

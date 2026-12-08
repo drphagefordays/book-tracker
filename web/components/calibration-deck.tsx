@@ -23,6 +23,7 @@ import {
 import type { ScoredBook, TasteData } from "@/lib/types"
 import { formatRelativeDate } from "@/lib/scoring"
 import { getSubgenreStyle } from "@/lib/subgenres"
+import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { BookCover } from "./book-cover"
 import { HonorChip } from "./honor-badge"
 import { sortHonors } from "@/lib/honors"
@@ -125,6 +126,24 @@ export function CalibrationDeck({
 }: CalibrationDeckProps) {
   // Which card is zoomed; a new card always deals in at normal size.
   const [zoomedId, setZoomedId] = React.useState<string | null>(null)
+
+  // Each answer plays out before the next card deals: Pass falls into a
+  // gravity well, Keep docks into the stack, Already read files away, and
+  // Must Read launches on a thruster burn. Reduced motion answers at once.
+  const reducedMotion = usePrefersReducedMotion()
+  const [launch, setLaunch] = React.useState<string | null>(null)
+  const launchThen = (kind: string, act: () => void) => {
+    if (launch) return
+    if (reducedMotion) {
+      act()
+      return
+    }
+    setLaunch(kind)
+    window.setTimeout(() => {
+      setLaunch(null)
+      act()
+    }, 460)
+  }
   const total = mode === "triage" ? triageQueue.length : matchupQueue.length
   const done = index >= total
   const currentBook = mode === "triage" ? triageQueue[index] : undefined
@@ -199,7 +218,11 @@ export function CalibrationDeck({
           <div className="space-y-3">
             {/* A physical deck: the remaining cards sit behind, and each new
                 one is dealt forward from the stack. */}
-            <div className="deck" data-remaining={Math.min(2, total - index - 1)}>
+            <div
+              className="deck"
+              data-remaining={Math.min(2, total - index - 1)}
+              data-launch={launch ?? undefined}
+            >
               <span aria-hidden="true" className="deck-ghost deck-ghost--2" />
               <span aria-hidden="true" className="deck-ghost deck-ghost--1" />
               <TriageCard
@@ -217,7 +240,7 @@ export function CalibrationDeck({
               <Button
                 data-variant="outline"
                 className="h-8 justify-center text-xs"
-                onClick={() => onTriage(currentBook, "pass")}
+                onClick={() => launchThen("pass", () => onTriage(currentBook, "pass"))}
               >
                 <XIcon className="size-3.5" />
                 Pass
@@ -225,7 +248,7 @@ export function CalibrationDeck({
               <Button
                 data-variant="outline"
                 className="h-8 justify-center text-xs"
-                onClick={() => onTriage(currentBook, "radar")}
+                onClick={() => launchThen("keep", () => onTriage(currentBook, "radar"))}
               >
                 <CheckIcon className="size-3.5" />
                 Keep
@@ -233,7 +256,7 @@ export function CalibrationDeck({
               <Button
                 data-variant="outline"
                 className="h-8 justify-center text-xs"
-                onClick={() => onAlreadyRead(currentBook)}
+                onClick={() => launchThen("read", () => onAlreadyRead(currentBook))}
               >
                 <BookCheckIcon className="size-3.5" />
                 Already read
@@ -241,7 +264,7 @@ export function CalibrationDeck({
               <Button
                 data-variant="solid"
                 className="h-8 justify-center text-xs"
-                onClick={() => onTriage(currentBook, "must")}
+                onClick={() => launchThen("must", () => onTriage(currentBook, "must"))}
               >
                 <StarIcon className="size-3.5" />
                 Must Read
@@ -253,10 +276,13 @@ export function CalibrationDeck({
             <p className="text-xs text-neutral-500">
               Which sci-fi vector pulls you harder right now?
             </p>
-            <div className="matchup grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div
+              className="matchup grid grid-cols-1 gap-2 sm:grid-cols-2"
+              data-launch={launch ?? undefined}
+            >
               <button
                 type="button"
-                onClick={() => onMatchup(currentMatchup, "a")}
+                onClick={() => launchThen("a", () => onMatchup(currentMatchup, "a"))}
                 data-side="a"
                 className="matchup-card rounded-lg border border-neutral-200 bg-white p-3 text-left dark:border-neutral-800 dark:bg-neutral-950"
               >
@@ -269,7 +295,7 @@ export function CalibrationDeck({
               </button>
               <button
                 type="button"
-                onClick={() => onMatchup(currentMatchup, "b")}
+                onClick={() => launchThen("b", () => onMatchup(currentMatchup, "b"))}
                 data-side="b"
                 className="matchup-card rounded-lg border border-neutral-200 bg-white p-3 text-left dark:border-neutral-800 dark:bg-neutral-950"
               >

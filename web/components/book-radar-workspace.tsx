@@ -1165,7 +1165,10 @@ export function BookRadarWorkspace({
                   className="h-7 px-2 font-mono text-[11px] text-neutral-500"
                   onClick={() => setSortBy((s) => (s === "date" ? "score" : "date"))}
                 >
-                  {sortBy === "date" ? "Date ↑" : "Score ↓"}
+                  {/* The label flips over like a gyroscope when the order changes. */}
+                  <span key={sortBy} className="gyro-flip inline-block">
+                    {sortBy === "date" ? "Date ↑" : "Score ↓"}
+                  </span>
                 </Button>
               </div>
 
@@ -1181,13 +1184,33 @@ export function BookRadarWorkspace({
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+            <div className="timeline-scroll relative min-h-0 flex-1 overflow-y-auto p-3">
+              {/* A scan beam sweeps the list each time the filter or order changes. */}
+              <span
+                key={`${tierFilter}|${sortBy}|${query.trim() ? "q" : ""}`}
+                aria-hidden="true"
+                className="warp-sweep"
+              />
               {visibleBooks.length === 0 ? (
-                <p className="py-10 text-center text-xs text-neutral-500">
-                  No upcoming releases match this filter.
-                </p>
+                <div className="sonar-empty py-10 text-center">
+                  <span aria-hidden="true" className="sonar">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                  <p className="mt-4 text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                    No signals in range
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    Nothing matches this filter. Widen the scan or clear the search.
+                  </p>
+                </div>
               ) : (
-                <Timeline aria-label="Upcoming book releases" className="relative space-y-1.5">
+                <Timeline
+                  key={`${tierFilter}|${sortBy}`}
+                  aria-label="Upcoming book releases"
+                  className="relative space-y-1.5"
+                >
                   {visibleBooks.map((book, idx) => {
                     const active = selectedBook?.id === book.id
                     const { style: subStyle } = getPrimarySubgenre(book.matched_tags)

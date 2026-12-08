@@ -118,15 +118,22 @@ export function BookCover({
 
   const face =
     resolvedUrl ? (
-      <div className="book3d-face overflow-hidden bg-neutral-100 dark:bg-neutral-900">
+      <div key={resolvedUrl} className="book3d-face docking overflow-hidden bg-neutral-100 dark:bg-neutral-900">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           key={resolvedUrl}
           src={resolvedUrl}
           alt={`${title} cover`}
           onError={next}
+          ref={(img) => {
+            // Already decoded before hydration: dock at once.
+            if (img?.complete && img.naturalWidth > 0 && looksLikeCover(img)) {
+              img.parentElement?.setAttribute("data-docked", "")
+            }
+          }}
           onLoad={(e) => {
             if (!looksLikeCover(e.currentTarget)) next()
+            else e.currentTarget.parentElement?.setAttribute("data-docked", "")
           }}
           className="h-full w-full object-cover"
           draggable={false}
