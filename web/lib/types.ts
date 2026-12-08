@@ -86,8 +86,30 @@ export interface BookRecord {
   reading_status?: ReadingStatus
   rating?: number
   read_date?: string
+  /** ISO date the reader started it (pace and time-to-finish use it). */
+  started_date?: string
+  /** Page count of the edition being read. */
+  pages?: number
+  /** Last page reached, for a book in progress. */
+  current_page?: number
+  /** Position in the to-read queue, lower first (Want to Read only). */
+  queue_rank?: number
+  /** Series this book belongs to, e.g. "Tyrant Philosophers". */
+  series?: string
+  /** Its number in the series (may be fractional for novellas, e.g. 2.5). */
+  series_number?: number
+  /** Earlier announced release dates, oldest first, when the date moved. */
+  release_history?: ReleaseDateChange[]
   user_note?: string
   is_cataloged?: boolean
+}
+
+/** One earlier release date of a book, recorded when the date changed. */
+export interface ReleaseDateChange {
+  /** The release date that was announced before. */
+  date: string
+  /** ISO date the scan noticed the change. */
+  changed_on: string
 }
 
 export interface BooksData {
