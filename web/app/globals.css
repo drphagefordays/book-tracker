@@ -1488,3 +1488,9 @@ body::after {
     margin-top: 24px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .horizon-grid {
+    background-position-x: 0;
+  }
+}
