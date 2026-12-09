@@ -72,7 +72,8 @@ import {
   type SoftProfileMeta,
 } from "./drawers"
 import { useMediaQuery } from "@/lib/use-media-query"
-import { PerihelionMark } from "./perihelion-mark"
+import { patchSrcById, spritePath } from "@/lib/assets"
+import { SpriteAnimation } from "./sprite-animation"
 import { ReleaseHorizon } from "./release-horizon"
 import { HonorPip } from "./honor-badge"
 import { AwardWatchDrawer, type AlertTab } from "./award-watch"
@@ -119,6 +120,7 @@ const DEFAULT_PROFILE: SoftProfileMeta = {
   id: "default",
   name: "David",
   createdAt: "2026-12-07",
+  patchId: "patch-1",
 }
 
 const subscribeToNothing = () => () => {}
@@ -336,7 +338,11 @@ export function BookRadarWorkspace({
     toaster(`Switched to ${found?.name ?? profileId}`)
   }
 
-  const handleCreateProfile = (name: string, mode: "starter" | "blank") => {
+  const handleCreateProfile = (
+    name: string,
+    mode: "starter" | "blank",
+    patchId = "patch-1"
+  ) => {
     const baseId = slugify(name)
     const id = profiles.some((p) => p.id === baseId)
       ? `${baseId}-${Date.now().toString(36).slice(-3)}`
@@ -345,6 +351,7 @@ export function BookRadarWorkspace({
       id,
       name,
       createdAt: localIsoDate(),
+      patchId,
     }
     const nextProfiles = [...profiles, meta]
     setProfiles(nextProfiles)
@@ -382,6 +389,19 @@ export function BookRadarWorkspace({
           ? "Started with Perihelion's sci-fi starter list"
           : "Started with a blank library — click Log Book to add titles",
     })
+  }
+
+  const handleUpdateProfilePatch = (profileId: string, patchId: string) => {
+    const next = profiles.map((p) =>
+      p.id === profileId ? { ...p, patchId } : p
+    )
+    setProfiles(next)
+    try {
+      localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(next))
+    } catch {
+      // Ignore storage errors
+    }
+    toaster("Updated mission insignia")
   }
 
   const handleDeleteProfile = (profileId: string) => {
@@ -1218,6 +1238,7 @@ export function BookRadarWorkspace({
     .filter((b) => b.days_until_release !== null && b.days_until_release >= 0)
     .sort((a, b) => (a.days_until_release ?? 0) - (b.days_until_release ?? 0))[0]
   const activeAuthorCount = authorsData.authors.filter((a) => a.tier !== "muted").length
+  const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? DEFAULT_PROFILE
 
   return (
     <div className="flex h-dvh flex-col bg-background text-foreground">
@@ -1225,7 +1246,16 @@ export function BookRadarWorkspace({
       <header className="console-bar flex h-14 shrink-0 items-center justify-between gap-3 px-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex items-center gap-2">
-            <PerihelionMark className="h-6 w-8 shrink-0 text-indigo-500 dark:text-indigo-300" />
+            <span className="neuro-socket inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg p-0.5">
+              <SpriteAnimation
+                src={spritePath("perihelion-emblem.webp")}
+                alt="Perihelion orbital emblem"
+                frames={8}
+                durationMs={1400}
+                mode="loop"
+                className="size-7 rounded-md"
+              />
+            </span>
             <span className="glitch text-sm font-semibold tracking-tight max-sm:sr-only" data-text="Perihelion">
               Perihelion
             </span>
@@ -1350,17 +1380,21 @@ export function BookRadarWorkspace({
 
           <Button
             data-variant="outline"
-            className="h-8 gap-1.5 px-2 text-xs"
+            className="h-8 gap-1.5 px-1.5 pr-2.5 text-xs"
             onClick={() => setProfileOpen(true)}
             aria-label="Switch profile"
           >
-            <span className="flex size-5 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 via-violet-500 to-amber-400 font-mono text-[10px] font-semibold text-white shadow-[0_0_10px_-2px_rgba(139,92,246,0.8)]">
-              {(profiles.find((p) => p.id === activeProfileId)?.name ?? "D")
-                .slice(0, 1)
-                .toUpperCase()}
+            <span className="neuro-socket inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md p-0.5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={patchSrcById(activeProfile.patchId)}
+                alt=""
+                aria-hidden="true"
+                className="size-full object-contain"
+              />
             </span>
             <span className="hidden max-w-20 truncate sm:inline">
-              {profiles.find((p) => p.id === activeProfileId)?.name ?? "David"}
+              {activeProfile.name}
             </span>
           </Button>
         </div>
@@ -1835,6 +1869,7 @@ export function BookRadarWorkspace({
         activeProfileId={activeProfileId}
         onSwitchProfile={handleSwitchProfile}
         onCreateProfile={handleCreateProfile}
+        onUpdateProfilePatch={handleUpdateProfilePatch}
         onDeleteProfile={handleDeleteProfile}
         onExportProfile={handleExportProfile}
         onImportProfile={handleImportProfile}

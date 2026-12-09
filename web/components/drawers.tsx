@@ -35,6 +35,7 @@ import {
 import { Rating, RatingItem } from "@ui-sdk/react/rating"
 import type { Author, AuthorTier, ReadingStatus, TasteData } from "@/lib/types"
 import { getSubgenreStyle } from "@/lib/subgenres"
+import { REBEL_PATCHES, patchSrcById } from "@/lib/assets"
 import { TasteRadar } from "./taste-radar"
 
 const GITHUB_PAGES_BASE = "https://drphagefordays.github.io/book-tracker/"
@@ -735,6 +736,7 @@ export interface SoftProfileMeta {
   id: string
   name: string
   createdAt: string
+  patchId?: string
 }
 
 interface ProfileDrawerProps {
@@ -743,7 +745,8 @@ interface ProfileDrawerProps {
   profiles: SoftProfileMeta[]
   activeProfileId: string
   onSwitchProfile: (profileId: string) => void
-  onCreateProfile: (name: string, mode: "starter" | "blank") => void
+  onCreateProfile: (name: string, mode: "starter" | "blank", patchId: string) => void
+  onUpdateProfilePatch?: (profileId: string, patchId: string) => void
   onDeleteProfile: (profileId: string) => void
   onExportProfile: () => void
   onImportProfile: (jsonText: string) => void
@@ -756,18 +759,21 @@ export function ProfileDrawer({
   activeProfileId,
   onSwitchProfile,
   onCreateProfile,
+  onUpdateProfilePatch,
   onDeleteProfile,
   onExportProfile,
   onImportProfile,
 }: ProfileDrawerProps) {
   const [name, setName] = React.useState("")
   const [mode, setMode] = React.useState<"starter" | "blank">("starter")
+  const [newPatchId, setNewPatchId] = React.useState<string>("patch-2")
   const fileRef = React.useRef<HTMLInputElement>(null)
+  const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? profiles[0]
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault()
     if (!name.trim()) return
-    onCreateProfile(name.trim(), mode)
+    onCreateProfile(name.trim(), mode, newPatchId)
     setName("")
   }
 
@@ -812,8 +818,14 @@ export function ProfileDrawer({
                       onClick={() => onSwitchProfile(p.id)}
                       className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                     >
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-neutral-900 font-mono text-xs font-semibold text-white dark:bg-neutral-100 dark:text-neutral-950">
-                        {p.name.slice(0, 1).toUpperCase()}
+                      <span className="neuro-socket inline-flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg p-0.5">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={patchSrcById(p.patchId)}
+                          alt=""
+                          aria-hidden="true"
+                          className="size-full object-contain"
+                        />
                       </span>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 text-sm font-medium">
@@ -848,6 +860,41 @@ export function ProfileDrawer({
             </div>
           </div>
 
+          {activeProfile && onUpdateProfilePatch && (
+            <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-900/40">
+              <div className="font-mono text-[10px] uppercase text-neutral-500">
+                Mission Insignia ({activeProfile.name})
+              </div>
+              <div className="grid grid-cols-6 gap-1.5">
+                {REBEL_PATCHES.map((patch) => {
+                  const selected = (activeProfile.patchId ?? "patch-1") === patch.id
+                  return (
+                    <button
+                      key={patch.id}
+                      type="button"
+                      title={patch.label}
+                      aria-label={`Select ${patch.label} insignia`}
+                      aria-pressed={selected}
+                      onClick={() => onUpdateProfilePatch(activeProfile.id, patch.id)}
+                      className={`neuro-socket flex aspect-square items-center justify-center overflow-hidden rounded-lg p-1 transition-all ${
+                        selected
+                          ? "ring-2 ring-cyan-400 ring-offset-1 ring-offset-background"
+                          : "opacity-75 hover:opacity-100"
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={patch.src}
+                        alt={patch.label}
+                        className="size-full object-contain"
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          )}
+
           <form
             onSubmit={handleCreate}
             className="space-y-3 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/40"
@@ -863,6 +910,38 @@ export function ProfileDrawer({
               placeholder="Display name (e.g. Alex, Guest)"
               className="h-9 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm outline-none focus:border-neutral-500 dark:border-neutral-800 dark:bg-neutral-950"
             />
+            <div className="space-y-1.5">
+              <span className="font-mono text-[10px] uppercase text-neutral-500">
+                Choose Rebel Patch
+              </span>
+              <div className="grid grid-cols-6 gap-1.5">
+                {REBEL_PATCHES.map((patch) => {
+                  const selected = newPatchId === patch.id
+                  return (
+                    <button
+                      key={patch.id}
+                      type="button"
+                      title={patch.label}
+                      aria-label={patch.label}
+                      aria-pressed={selected}
+                      onClick={() => setNewPatchId(patch.id)}
+                      className={`neuro-socket flex aspect-square items-center justify-center overflow-hidden rounded-lg p-1 transition-all ${
+                        selected
+                          ? "ring-2 ring-amber-400 ring-offset-1 ring-offset-background"
+                          : "opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={patch.src}
+                        alt={patch.label}
+                        className="size-full object-contain"
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
             <SegmentedControl
               aria-label="Starting library"
               value={mode}

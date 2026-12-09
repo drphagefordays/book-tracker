@@ -22,6 +22,7 @@ import {
 } from "lucide-react"
 import type { ScoredBook, TasteData } from "@/lib/types"
 import { formatRelativeDate } from "@/lib/scoring"
+import { firstSubgenreEmblem } from "@/lib/assets"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { BookCover } from "./book-cover"
@@ -290,32 +291,35 @@ export function CalibrationDeck({
               className="matchup grid grid-cols-1 gap-2 sm:grid-cols-2"
               data-launch={launch ?? undefined}
             >
-              <button
-                type="button"
-                onClick={() => launchThen("a", () => onMatchup(currentMatchup, "a"))}
-                data-side="a"
-                className="matchup-card rounded-lg border border-neutral-200 bg-white p-3 text-left dark:border-neutral-800 dark:bg-neutral-950"
-              >
-                <div className="text-sm font-medium">
-                  {currentMatchup.a.title}
-                </div>
-                <div className="mt-0.5 text-xs text-neutral-500">
-                  {currentMatchup.a.sub}
-                </div>
-              </button>
-              <button
-                type="button"
-                onClick={() => launchThen("b", () => onMatchup(currentMatchup, "b"))}
-                data-side="b"
-                className="matchup-card rounded-lg border border-neutral-200 bg-white p-3 text-left dark:border-neutral-800 dark:bg-neutral-950"
-              >
-                <div className="text-sm font-medium">
-                  {currentMatchup.b.title}
-                </div>
-                <div className="mt-0.5 text-xs text-neutral-500">
-                  {currentMatchup.b.sub}
-                </div>
-              </button>
+              {(["a", "b"] as const).map((side) => {
+                const opt = currentMatchup[side]
+                const emblem = firstSubgenreEmblem(opt.tags)
+                return (
+                  <button
+                    key={side}
+                    type="button"
+                    onClick={() => launchThen(side, () => onMatchup(currentMatchup, side))}
+                    data-side={side}
+                    className="matchup-card flex items-center gap-3 rounded-lg border border-neutral-200 bg-white p-3 text-left dark:border-neutral-800 dark:bg-neutral-950"
+                  >
+                    {emblem && (
+                      <span className="neuro-socket inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg p-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={emblem}
+                          alt=""
+                          aria-hidden="true"
+                          className="size-full object-contain"
+                        />
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium">{opt.title}</div>
+                      <div className="mt-0.5 text-xs text-neutral-500">{opt.sub}</div>
+                    </div>
+                  </button>
+                )
+              })}
             </div>
           </div>
         ) : null}

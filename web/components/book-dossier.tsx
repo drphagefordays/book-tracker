@@ -28,8 +28,10 @@ import type { FinishEstimate } from "@/lib/reading-stats"
 import { formatHours, readingHours } from "@/lib/reading-time"
 import type { ReadingStatus, ScoredBook } from "@/lib/types"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
+import { firstSubgenreEmblem, spritePath } from "@/lib/assets"
 import { useDecodeText } from "@/lib/use-decode-text"
 import { BookCover } from "./book-cover"
+import { SpriteAnimation } from "./sprite-animation"
 import { HonorChip, HonorGlyph } from "./honor-badge"
 import { awardInfo, honorKey, honorStageLabel, honorTitle, isWin, sortHonors } from "@/lib/honors"
 
@@ -66,6 +68,15 @@ export function BookDossier({
   onToggleFollowAuthor,
   onToggleFollowSeries,
 }: BookDossierProps) {
+  const [boostBurstKey, setBoostBurstKey] = React.useState(0)
+  const [animatingBoostId, setAnimatingBoostId] = React.useState<string | null>(null)
+
+  React.useEffect(() => {
+    if (!animatingBoostId) return
+    const timer = window.setTimeout(() => setAnimatingBoostId(null), 680)
+    return () => window.clearTimeout(timer)
+  }, [animatingBoostId, boostBurstKey])
+
   if (!book) {
     return (
       <div className="empty-orbit flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-neutral-200 p-10 text-center dark:border-neutral-800">
@@ -82,9 +93,11 @@ export function BookDossier({
   }
 
   const isLiked = book.user_signal === "liked"
+  const isPlayingBoostBurst = animatingBoostId === book.id
   const bd = book.breakdown
   const { style: primaryStyle } = getPrimarySubgenre(book.matched_tags)
   const PrimaryIcon = primaryStyle.icon
+  const primaryEmblem = firstSubgenreEmblem(book.matched_tags)
   const countdown = describeCountdown(book.days_until_release)
   const honors = sortHonors(book.honors)
 
@@ -135,6 +148,20 @@ export function BookDossier({
 
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+              {primaryEmblem && (
+                <span
+                  className="neuro-socket inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md p-0.5"
+                  title="Primary subgenre sigil"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={primaryEmblem}
+                    alt=""
+                    aria-hidden="true"
+                    className="size-full object-contain"
+                  />
+                </span>
+              )}
               <span className="dossier-chip">
                 <PrimaryIcon className="size-3" style={{ color: primaryStyle.hex }} />
                 <span className="uppercase">{book.tier}</span>
@@ -244,14 +271,33 @@ export function BookDossier({
           <Toggle
             data-variant="outline"
             pressed={isLiked}
-            onPressedChange={() => onBoost(book.id)}
-            className="h-8 gap-1.5 px-3 text-xs font-medium"
+            onPressedChange={() => {
+              if (!isLiked) {
+                setAnimatingBoostId(book.id)
+                setBoostBurstKey((k) => k + 1)
+              } else {
+                setAnimatingBoostId(null)
+              }
+              onBoost(book.id)
+            }}
+            className="neuro-btn h-9 gap-2 rounded-md pl-1.5 pr-3 text-xs font-medium"
           >
-            <StarIcon className={`size-3.5 ${isLiked ? "fill-amber-400 text-amber-500" : ""}`} />
+            <span className="neuro-socket inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded">
+              <SpriteAnimation
+                src={spritePath("boost-ignition.webp")}
+                alt="Boost ignition signal"
+                frames={8}
+                durationMs={620}
+                mode={isPlayingBoostBurst ? "once" : "static"}
+                frameIndex={isLiked ? 7 : 0}
+                playKey={boostBurstKey}
+                className="size-6"
+              />
+            </span>
             {/* Label stays the same; aria-pressed carries the state. */}
             <span>Boost</span>
             {isLiked && (
-              <span className="font-mono text-[10px] text-amber-600 dark:text-amber-400">+8</span>
+              <span className="font-mono text-[10px] text-amber-400">+8</span>
             )}
           </Toggle>
           <Button

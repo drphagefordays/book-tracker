@@ -2,6 +2,8 @@
 
 import * as React from "react"
 import { getPrimarySubgenre } from "@/lib/subgenres"
+import { spritePath } from "@/lib/assets"
+import { SpriteAnimation } from "./sprite-animation"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { lookupCoverCandidates, looksLikeCover } from "@/lib/covers"
 import type { BookHonor } from "@/lib/types"
@@ -141,41 +143,56 @@ export function BookCover({
       </div>
     ) : (
       <div
-        className="book3d-face flex flex-col justify-between overflow-hidden border border-dashed p-2.5"
+        className="book3d-face neuro-socket relative flex flex-col justify-between overflow-hidden border"
         style={{
-          background: `linear-gradient(155deg, ${style.softBg}, rgba(15,15,18,0.02)), var(--background)`,
           borderColor: style.border,
         }}
       >
-        <div className="flex items-center justify-between gap-1">
+        <SpriteAnimation
+          src={spritePath("cover-tba-3d-codex.webp")}
+          alt={`${title} cover TBA holographic scanner`}
+          frames={8}
+          durationMs={1400}
+          mode="loop"
+          className="pointer-events-none absolute inset-0 h-full w-full"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-8 bg-gradient-to-b from-black/80 via-black/40 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-black/95 via-black/70 to-transparent"
+        />
+        <div className="relative z-10 flex items-center justify-between gap-1 p-2">
           <span
-            className="rounded px-1 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-wider"
-            style={{ backgroundColor: style.softBg, color: style.hex }}
+            className="rounded border border-white/15 bg-black/75 px-1.5 py-0.5 font-mono text-[8px] font-semibold uppercase tracking-wider backdrop-blur-[2px]"
+            style={{ color: style.hex }}
           >
             Cover TBA
           </span>
           <Icon
-            className={size === "sm" ? "size-3 opacity-70" : "size-3.5 opacity-75"}
+            className={size === "sm" ? "size-3 opacity-85" : "size-3.5 opacity-90"}
             style={{ color: style.hex }}
           />
         </div>
-        <div className="my-auto">
+        <div className="relative z-10 mt-auto p-2 pt-0">
           <div
-            className={`font-semibold leading-tight tracking-tight ${
-              size === "sm" ? "line-clamp-2 text-[10px]" : "line-clamp-3 text-xs"
+            className={`font-semibold leading-tight tracking-tight text-neutral-50 drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] ${
+              size === "sm" ? "line-clamp-2 text-[9.5px]" : "line-clamp-3 text-xs"
             }`}
           >
             {title}
           </div>
           {size === "md" && (
-            <div className="mt-1.5 font-mono text-[9.5px] text-neutral-500">
-              Cover art not yet released
+            <div className="mt-1 font-mono text-[9px] uppercase tracking-wider text-cyan-300/80">
+              Art scan pending
             </div>
           )}
-        </div>
-        <div className="flex items-center justify-between font-mono text-[8.5px] uppercase text-neutral-500">
-          <span className="truncate">{imprint || "Forthcoming"}</span>
-          <span>{(releaseDate || "TBA").slice(0, 4)}</span>
+          <div className="mt-1 flex items-center justify-between gap-1 font-mono text-[8px] uppercase text-neutral-300/80">
+            <span className="truncate">{imprint || "Forthcoming"}</span>
+            <span>{(releaseDate || "TBA").slice(0, 4)}</span>
+          </div>
         </div>
       </div>
     )

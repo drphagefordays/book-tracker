@@ -14,6 +14,8 @@ import { ChevronLeftIcon, ChevronRightIcon, CrosshairIcon } from "lucide-react"
 import type { BookHonor, ScoredBook } from "@/lib/types"
 import { awardInfo, honorStageLabel, summarizeHonors } from "@/lib/honors"
 import { getPrimarySubgenre } from "@/lib/subgenres"
+import { firstSubgenreEmblem, spritePath } from "@/lib/assets"
+import { SpriteAnimation } from "./sprite-animation"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 
 interface ReleaseHorizonProps {
@@ -245,6 +247,7 @@ export function ReleaseHorizon({
   const readout = hovered ?? null
   const readoutHonor = readout ? summarizeHonors(readout.honors).top : null
   const ReadoutIcon = readout ? getPrimarySubgenre(readout.matched_tags).style.icon : null
+  const readoutEmblem = readout ? firstSubgenreEmblem(readout.matched_tags) : null
   const readoutHex = readout ? getPrimarySubgenre(readout.matched_tags).style.hex : undefined
   const centredCount = grouped.get(centred.key)?.length ?? 0
 
@@ -259,9 +262,15 @@ export function ReleaseHorizon({
           id="horizon-heading"
           className="flex shrink-0 items-center gap-2 font-mono uppercase tracking-wider text-neutral-500 dark:text-neutral-400"
         >
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-60 motion-safe:animate-ping" />
-            <span className="relative inline-flex size-2 rounded-full bg-indigo-500" />
+          <span className="neuro-socket inline-flex size-5 shrink-0 items-center justify-center rounded-full p-0.5">
+            <SpriteAnimation
+              src={spritePath("uplink-beacon.webp")}
+              alt="Live orbital radar"
+              frames={8}
+              durationMs={1200}
+              mode="loop"
+              className="size-4 rounded-full"
+            />
           </span>
           Release Horizon
           <span className="hidden text-neutral-400 sm:inline dark:text-neutral-500">
@@ -276,7 +285,19 @@ export function ReleaseHorizon({
         >
           {readout && ReadoutIcon ? (
             <>
-              <ReadoutIcon className="size-3.5 shrink-0" style={{ color: readoutHex }} />
+              {readoutEmblem ? (
+                <span className="neuro-socket inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={readoutEmblem}
+                    alt=""
+                    aria-hidden="true"
+                    className="size-full object-contain"
+                  />
+                </span>
+              ) : (
+                <ReadoutIcon className="size-3.5 shrink-0" style={{ color: readoutHex }} />
+              )}
               <span className="truncate">
                 {readout.title} — {readout.author} · {readout.release_date || "TBA"} ·{" "}
                 {readout.match_score}
