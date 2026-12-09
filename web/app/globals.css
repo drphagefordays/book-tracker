@@ -1,5 +1,6 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 @import "@ui-sdk/core/web.css" layer(components);
 
 :root {

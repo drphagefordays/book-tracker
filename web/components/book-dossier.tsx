@@ -28,7 +28,7 @@ import type { FinishEstimate } from "@/lib/reading-stats"
 import { formatHours, readingHours } from "@/lib/reading-time"
 import type { ReadingStatus, ScoredBook } from "@/lib/types"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
-import { firstSubgenreEmblem, spritePath } from "@/lib/assets"
+import { firstSubgenreEmblem, spritePath, subgenreEmblemPath } from "@/lib/assets"
 import { useDecodeText } from "@/lib/use-decode-text"
 import { BookCover } from "./book-cover"
 import { SpriteAnimation } from "./sprite-animation"
@@ -147,41 +147,47 @@ export function BookDossier({
           </div>
 
           <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+            <div className="flex items-center gap-3">
               {primaryEmblem && (
                 <span
-                  className="neuro-socket inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md p-0.5"
-                  title="Primary subgenre sigil"
+                  className="neuro-socket inline-flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full p-1"
+                  style={{
+                    borderColor: primaryStyle.border,
+                    boxShadow: `0 0 22px -6px ${primaryStyle.hex}`,
+                  }}
+                  title="Primary subgenre relic"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={primaryEmblem}
                     alt=""
                     aria-hidden="true"
-                    className="size-full object-contain"
+                    className="size-full rounded-full object-contain"
                   />
                 </span>
               )}
-              <span className="dossier-chip">
-                <PrimaryIcon className="size-3" style={{ color: primaryStyle.hex }} />
-                <span className="uppercase">{book.tier}</span>
-              </span>
-              {book.triggers_email && (
-                <span className="dossier-chip text-emerald-700 dark:text-emerald-300">
-                  <BellIcon className="size-3" />
-                  Email trigger
+              <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10.5px]">
+                <span className="dossier-chip">
+                  <PrimaryIcon className="size-3" style={{ color: primaryStyle.hex }} />
+                  <span className="uppercase">{book.tier}</span>
                 </span>
-              )}
-              {honors.slice(0, 3).map((h) => (
-                <HonorChip key={honorKey(book.id, h)} honor={h} />
-              ))}
-              {honors.length > 3 && (
-                <span className="dossier-chip">+{honors.length - 3} more</span>
-              )}
+                {book.triggers_email && (
+                  <span className="dossier-chip text-emerald-300">
+                    <BellIcon className="size-3" />
+                    Email trigger
+                  </span>
+                )}
+                {honors.slice(0, 3).map((h) => (
+                  <HonorChip key={honorKey(book.id, h)} honor={h} />
+                ))}
+                {honors.length > 3 && (
+                  <span className="dossier-chip">+{honors.length - 3} more</span>
+                )}
+              </div>
             </div>
 
             <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-balance sm:text-[28px] sm:leading-tight">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-balance text-white sm:text-[26px] sm:leading-tight">
                 <DecodedText text={book.title} />
               </h2>
               <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
@@ -267,7 +273,7 @@ export function BookDossier({
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Toggle
             data-variant="outline"
             pressed={isLiked}
@@ -280,29 +286,36 @@ export function BookDossier({
               }
               onBoost(book.id)
             }}
-            className="neuro-btn h-9 gap-2 rounded-md pl-1.5 pr-3 text-xs font-medium"
+            className="boost-reactor-btn"
           >
-            <span className="neuro-socket inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded">
+            <span className="neuro-socket inline-flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md p-0.5">
               <SpriteAnimation
                 src={spritePath("boost-ignition.webp")}
-                alt="Boost ignition signal"
+                alt="3D Boost Reactor Core"
                 frames={8}
-                durationMs={620}
+                durationMs={640}
                 mode={isPlayingBoostBurst ? "once" : "static"}
                 frameIndex={isLiked ? 7 : 0}
                 playKey={boostBurstKey}
-                className="size-6"
+                className="size-11"
               />
             </span>
-            {/* Label stays the same; aria-pressed carries the state. */}
-            <span>Boost</span>
-            {isLiked && (
-              <span className="font-mono text-[10px] text-amber-400">+8</span>
-            )}
+            <span className="flex flex-col items-start text-left leading-tight">
+              <span className="font-display text-xs font-bold tracking-[0.12em] uppercase">
+                Boost Signal
+              </span>
+              <span
+                className={`font-mono text-[10px] tracking-wider uppercase ${
+                  isLiked ? "text-amber-300" : "text-slate-400"
+                }`}
+              >
+                {isLiked ? "Reactor Locked · +8" : "Arm Core · +8"}
+              </span>
+            </span>
           </Toggle>
           <Button
             data-variant="outline"
-            className="h-8 gap-1.5 px-3 text-xs"
+            className="h-10 gap-1.5 px-3 text-xs"
             onClick={() => onDismiss(book.id)}
           >
             <XIcon className="size-3.5" />
@@ -520,17 +533,25 @@ export function BookDossier({
         </section>
 
         {book.matched_tags.length > 0 && (
-          <ul aria-label="Matched subgenres" className="flex flex-wrap gap-1.5">
+          <ul aria-label="Matched subgenres" className="flex flex-wrap gap-2">
             {book.matched_tags.map((tag) => {
               const st = getSubgenreStyle(tag)
               const TagIcon = st.icon
+              const relic = subgenreEmblemPath(tag)
               return (
                 <li
                   key={tag}
                   className="dossier-tag"
                   style={{ "--tag": st.hex, "--tag-soft": st.softBg } as React.CSSProperties}
                 >
-                  <TagIcon className="size-3" style={{ color: st.hex }} />
+                  {relic ? (
+                    <span className="neuro-socket inline-flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={relic} alt="" aria-hidden="true" className="size-full object-contain" />
+                    </span>
+                  ) : (
+                    <TagIcon className="size-3" style={{ color: st.hex }} />
+                  )}
                   {tag}
                 </li>
               )

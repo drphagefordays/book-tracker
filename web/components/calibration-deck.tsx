@@ -303,19 +303,21 @@ export function CalibrationDeck({
                     className="matchup-card flex items-center gap-3 rounded-lg border border-neutral-200 bg-white p-3 text-left dark:border-neutral-800 dark:bg-neutral-950"
                   >
                     {emblem && (
-                      <span className="neuro-socket inline-flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-lg p-1">
+                      <span className="neuro-socket inline-flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full p-1">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={emblem}
                           alt=""
                           aria-hidden="true"
-                          className="size-full object-contain"
+                          className="size-full rounded-full object-contain"
                         />
                       </span>
                     )}
                     <div className="min-w-0">
-                      <div className="text-sm font-medium">{opt.title}</div>
-                      <div className="mt-0.5 text-xs text-neutral-500">{opt.sub}</div>
+                      <div className="font-display text-sm font-semibold tracking-wide text-slate-100">
+                        {opt.title}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[11px] text-slate-400">{opt.sub}</div>
                     </div>
                   </button>
                 )

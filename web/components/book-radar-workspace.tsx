@@ -3,10 +3,13 @@
 import * as React from "react"
 import { Button } from "@ui-sdk/react/button"
 import {
-  Resizable,
-  ResizableHandle,
-  ResizablePanel,
-} from "@ui-sdk/react/resizable"
+  Drawer,
+  DrawerBackdrop,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+} from "@ui-sdk/react/drawer"
 import {
   SegmentedControl,
   SegmentedControlIndicator,
@@ -34,11 +37,16 @@ import {
   BellIcon,
   BookPlusIcon,
   LibraryIcon,
+  ListIcon,
+  OrbitIcon,
   CloudUploadIcon,
   SearchIcon,
   SlidersHorizontalIcon,
+  SparklesIcon,
   StarIcon,
   UsersIcon,
+  WaypointsIcon,
+  XIcon,
 } from "lucide-react"
 import type {
   AuthorsData,
@@ -71,10 +79,9 @@ import {
   type LogBookInput,
   type SoftProfileMeta,
 } from "./drawers"
-import { useMediaQuery } from "@/lib/use-media-query"
-import { patchSrcById, spritePath } from "@/lib/assets"
+import { firstSubgenreEmblem, patchSrcById, spritePath } from "@/lib/assets"
 import { SpriteAnimation } from "./sprite-animation"
-import { ReleaseHorizon } from "./release-horizon"
+import { OrbitalBridge, type BridgeLens } from "./orbital-bridge"
 import { HonorPip } from "./honor-badge"
 import { AwardWatchDrawer, type AlertTab } from "./award-watch"
 import { FollowingPanel } from "./following-panel"
@@ -173,7 +180,6 @@ export function BookRadarWorkspace({
   initialRuns,
 }: BookRadarWorkspaceProps) {
   const [toaster] = React.useState(() => createToaster())
-  const isPhone = useMediaQuery("(max-width: 767px)")
   React.useEffect(() => () => toaster.dismiss(), [toaster])
 
   const [authorsData, setAuthorsData] = React.useState<AuthorsData>(initialAuthors)
@@ -188,7 +194,12 @@ export function BookRadarWorkspace({
     initialBooks.books[0]?.id ?? null
   )
 
-  const [calOpen, setCalOpen] = React.useState(true)
+  const [calOpen, setCalOpen] = React.useState(false)
+  const [dossierOpen, setDossierOpen] = React.useState(false)
+  const [manifestOpen, setManifestOpen] = React.useState(false)
+  const [lens, setLens] = React.useState<BridgeLens>("orbital")
+  const [activeSector, setActiveSector] = React.useState<string | null>(null)
+  const [boostWave, setBoostWave] = React.useState<{ bookId: string; seq: number } | null>(null)
   const [calMode, setCalMode] = React.useState<"triage" | "matchup">("triage")
   const [calIndex, setCalIndex] = React.useState(0)
   const [calDeltas, setCalDeltas] = React.useState<Record<string, number>>({})
@@ -674,6 +685,16 @@ export function BookRadarWorkspace({
   })
   const cmdHint = useShortcutHint("mod+k")
 
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      if (calOpen) setCalOpen(false)
+      else if (dossierOpen) setDossierOpen(false)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [calOpen, dossierOpen])
+
   const nudgeTaste = (
     baseTaste: TasteData,
     tags: string[],
@@ -734,6 +755,9 @@ export function BookRadarWorkspace({
     setBooksData(nextBooks)
     setTasteData(nextTaste)
     persistLocal(authorsData, nextTaste, nextBooks)
+    if (turningOn) {
+      setBoostWave({ bookId, seq: Date.now() })
+    }
     toaster(turningOn ? `Boosted "${target.title}"` : `Removed boost`, {
       description: turningOn ? "+8 match score & nudged matching subgenres" : undefined,
     })
@@ -839,21 +863,14 @@ export function BookRadarWorkspace({
   }
 
   const handleOpenDossier = (book: ScoredBook) => {
-    // Show it in the list even if a filter would hide it, then bring the
-    // dossier into view.
     if (!visibleBooks.some((b) => b.id === book.id)) {
       setTierFilter("all")
       setQuery("")
     }
     setSelectedBookId(book.id)
-    requestAnimationFrame(() => {
-      document.getElementById("book-dossier")?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-        block: "start",
-      })
-    })
+    setDossierOpen(true)
+    setCalOpen(false)
+    setManifestOpen(false)
   }
 
   const handleCalMatchup = (matchup: TasteMatchup, side: "a" | "b") => {
@@ -1240,102 +1257,128 @@ export function BookRadarWorkspace({
   const activeAuthorCount = authorsData.authors.filter((a) => a.tier !== "muted").length
   const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? DEFAULT_PROFILE
 
+  const certaintyPct = Math.round(overallCertainty(tagEvidence) * 100)
+
   return (
-    <div className="flex h-dvh flex-col bg-background text-foreground">
-      {/* Minimal Vercel / Geist Header */}
-      <header className="console-bar flex h-14 shrink-0 items-center justify-between gap-3 px-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <span className="flex items-center gap-2">
-            <span className="neuro-socket inline-flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-lg p-0.5">
+    <div className="relative h-dvh w-screen overflow-hidden bg-[#04060b] text-foreground">
+      {/* FULL-VIEWPORT INTERACTIVE ORBITAL STAR CHART */}
+      <OrbitalBridge
+        books={visibleBooks}
+        authors={authorsData.authors}
+        selectedBookId={selectedBook?.id ?? null}
+        dossierOpen={dossierOpen}
+        lens={lens}
+        activeSector={activeSector}
+        boostWave={boostWave}
+        onSelectBook={(id) => {
+          setSelectedBookId(id)
+          setDossierOpen(true)
+          setCalOpen(false)
+        }}
+        onDismissDossier={() => setDossierOpen(false)}
+        onToggleSector={setActiveSector}
+      />
+
+      {/* FLOATING TOP BRIDGE TELEMETRY HEADER */}
+      <header className="bridge-topbar pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-3 px-4">
+        <div className="pointer-events-auto flex min-w-0 items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="neuro-socket inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-amber-400/35 p-0.5 shadow-[0_0_20px_-4px_rgba(249,115,22,0.5)]">
               <SpriteAnimation
                 src={spritePath("perihelion-emblem.webp")}
-                alt="Perihelion orbital emblem"
+                alt="Perihelion 3D Orbital Orrery"
                 frames={8}
                 durationMs={1400}
                 mode="loop"
-                className="size-7 rounded-md"
+                className="size-9 rounded-full"
               />
             </span>
-            <span className="glitch text-sm font-semibold tracking-tight max-sm:sr-only" data-text="Perihelion">
-              Perihelion
-            </span>
-          </span>
-          <span className="hidden items-center gap-1.5 md:flex">
-            <span className="readout">
-              <span className="readout-k">Tracked</span>
-              <span className="readout-v">{allScoredBooks.length}</span>
-            </span>
-            <span className="readout">
-              <span className="readout-k">Last scan</span>
-              <span className="readout-v">{latestRun ? latestRun.date.slice(5) : "—"}</span>
-            </span>
-          </span>
+            <div className="max-sm:sr-only">
+              <div
+                className="glitch font-display text-base font-bold tracking-[0.14em] text-white uppercase"
+                data-text="PERIHELION"
+              >
+                PERIHELION
+              </div>
+              <div className="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.16em] text-slate-400 uppercase">
+                <span className="size-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316]" />
+                <span>{allScoredBooks.length} SIGNALS</span>
+                <span className="opacity-45">·</span>
+                <span>SCAN {latestRun ? latestRun.date.slice(5) : "—"}</span>
+              </div>
+            </div>
+          </div>
+
           {nextApproach && (
             <button
               type="button"
-              onClick={() => setSelectedBookId(nextApproach.id)}
-              className="hidden min-w-0 items-center gap-1.5 truncate rounded-full border border-amber-300/60 bg-amber-50/70 px-2.5 py-0.5 font-mono text-[11px] text-amber-800 transition-colors hover:border-amber-400 lg:inline-flex dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
-              title="The next release closest to now"
+              onClick={() => handleOpenDossier(nextApproach)}
+              className="hidden min-w-0 items-center gap-2 truncate rounded border border-amber-400/35 bg-[#0c111d]/85 px-2.5 py-1 font-mono text-[10.5px] text-amber-200 backdrop-blur-md transition-all hover:border-amber-400/80 hover:bg-amber-500/15 lg:inline-flex"
+              title="Lock onto the next upcoming release"
             >
-              <span className="size-1.5 shrink-0 rounded-full bg-amber-500 shadow-[0_0_6px_1px_rgba(245,158,11,0.7)]" />
-              <span className="shrink-0 uppercase tracking-wider opacity-70">Next perihelion</span>
-              <span className="truncate">
-                {nextApproach.title} ·{" "}
+              <span className="neuro-socket inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                <SpriteAnimation
+                  src={spritePath("uplink-beacon.webp")}
+                  alt=""
+                  frames={8}
+                  durationMs={1200}
+                  mode="loop"
+                  className="size-3.5 rounded-full"
+                />
+              </span>
+              <span className="shrink-0 tracking-[0.14em] text-amber-400/85 uppercase">
+                Next Perihelion
+              </span>
+              <span className="truncate font-semibold text-white">
+                {nextApproach.title}
+              </span>
+              <span className="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
                 {nextApproach.days_until_release === 0
-                  ? "today"
-                  : `${nextApproach.days_until_release}d`}
+                  ? "TODAY"
+                  : `T-${nextApproach.days_until_release}D`}
               </span>
             </button>
           )}
         </div>
 
-        <div className="instrument-cluster flex items-center gap-1">
+        <div className="bridge-cluster pointer-events-auto flex items-center gap-1">
           <Button
-            data-variant="outline"
-            className="h-8 gap-2 px-2.5 text-xs text-neutral-500"
+            data-variant="ghost"
+            className="h-8 gap-1.5 px-2.5 text-xs text-slate-300 hover:text-cyan-200"
             onClick={() => setCommandOpen(true)}
             aria-keyshortcuts={cmdHint.ariaKeyshortcuts}
           >
             <SearchIcon className="size-3.5" />
-            <span className="max-sm:sr-only">Search…</span>
-            <kbd className="hidden rounded bg-neutral-100 sm:inline-block px-1.5 py-0.5 font-mono text-[10px] text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+            <span className="max-sm:sr-only">Scan</span>
+            <kbd className="hidden rounded border border-slate-700/80 bg-slate-900/90 px-1.5 py-0.5 font-mono text-[10px] text-slate-400 sm:inline-block">
               {cmdHint.text}
             </kbd>
           </Button>
 
           <Button
-            data-variant="outline"
-            className="h-8 gap-1.5 px-2.5 text-xs"
-            onClick={() => setLogBookOpen(true)}
-          >
-            <BookPlusIcon className="size-3.5" />
-            <span className="max-sm:sr-only">Log Book</span>
-          </Button>
-
-          <Button
             data-variant="ghost"
-            className="h-8 gap-1.5 px-2.5 text-xs"
+            className="h-8 gap-1.5 px-2 text-xs text-slate-300 hover:text-cyan-200"
             onClick={() => setReadingLogOpen(true)}
           >
             <LibraryIcon className="size-3.5" />
-            <span className="max-sm:sr-only">Reading</span>
+            <span className="max-md:sr-only">Log</span>
           </Button>
 
           <Button
             data-variant="ghost"
-            className="h-8 gap-1.5 px-2.5 text-xs"
+            className="h-8 gap-1.5 px-2 text-xs text-slate-300 hover:text-cyan-200"
             onClick={() => setAuthorsOpen(true)}
           >
             <UsersIcon className="size-3.5" />
-            <span className="max-sm:sr-only">Authors</span>
-            <span className="font-mono text-[11px] text-neutral-500">
+            <span className="max-md:sr-only">Authors</span>
+            <span className="font-mono text-[10.5px] text-slate-400">
               {activeAuthorCount}
             </span>
           </Button>
 
           <Button
             data-variant="ghost"
-            className="alert-bell h-8 gap-1.5 px-2.5 text-xs"
+            className="alert-bell h-8 gap-1.5 px-2 text-xs text-slate-300 hover:text-amber-200"
             data-unread={unreadHonors.length + unreadFollows.length > 0 || undefined}
             onClick={() => {
               setAlertTab(
@@ -1345,7 +1388,7 @@ export function BookRadarWorkspace({
             }}
           >
             <BellIcon className="size-3.5" />
-            <span className="max-sm:sr-only">Alerts</span>
+            <span className="max-md:sr-only">Alerts</span>
             {unreadHonors.length + unreadFollows.length > 0 && (
               <span className="alert-bell-count">
                 {unreadHonors.length + unreadFollows.length}
@@ -1356,11 +1399,11 @@ export function BookRadarWorkspace({
 
           <Button
             data-variant="ghost"
-            className="h-8 gap-1.5 px-2.5 text-xs"
+            className="h-8 gap-1.5 px-2 text-xs text-slate-300 hover:text-cyan-200"
             onClick={() => setTasteOpen(true)}
           >
             <SlidersHorizontalIcon className="size-3.5" />
-            <span className="max-sm:sr-only">Taste</span>
+            <span className="max-md:sr-only">Taste</span>
           </Button>
 
           <Button
@@ -1374,7 +1417,7 @@ export function BookRadarWorkspace({
           >
             <CloudUploadIcon className="size-3.5" />
             <span className="max-sm:sr-only">
-              {dirty && activeProfileId === "default" ? "Sync Changes" : "Feeds"}
+              {dirty && activeProfileId === "default" ? "Sync" : "Feeds"}
             </span>
           </Button>
 
@@ -1384,7 +1427,7 @@ export function BookRadarWorkspace({
             onClick={() => setProfileOpen(true)}
             aria-label="Switch profile"
           >
-            <span className="neuro-socket inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-md p-0.5">
+            <span className="neuro-socket inline-flex size-6 shrink-0 items-center justify-center overflow-hidden rounded-full p-0.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={patchSrcById(activeProfile.patchId)}
@@ -1393,329 +1436,75 @@ export function BookRadarWorkspace({
                 className="size-full object-contain"
               />
             </span>
-            <span className="hidden max-w-20 truncate sm:inline">
+            <span className="hidden max-w-20 truncate font-display text-[11px] font-semibold tracking-wider uppercase sm:inline">
               {activeProfile.name}
             </span>
           </Button>
         </div>
       </header>
 
-      {/* Release Horizon: rolling months on a swingable 3D drum */}
-      <ReleaseHorizon
-        books={allScoredBooks}
-        selectedBookId={selectedBook?.id ?? null}
-        onSelectBook={(id) => setSelectedBookId(id)}
-        todayIso={todayIso}
-        fallbackIso={booksData.updated_at || "2026-12-01"}
-      />
-
-      {/* Resizable Split Workspace */}
-      <div className="min-h-0 flex-1">
-        <Resizable
-          key={isPhone ? "stacked" : "split"}
-          orientation={isPhone ? "vertical" : "horizontal"}
-          className="h-full"
+      {/* FLOATING SLIDE-OVER HOLOGRAPHIC DOSSIER HUD */}
+      {dossierOpen && selectedBook && (
+        <aside
+          aria-label="Holographic Book Dossier"
+          className="dossier-hud-shell"
         >
-          {/* LEFT PANE: Filter + Dated Timeline */}
-          <ResizablePanel
-            defaultSize={isPhone ? 60 : 38}
-            minSize={isPhone ? 20 : 26}
-            className={`flex h-full min-w-0 flex-col border-neutral-200 dark:border-neutral-800 ${
-              isPhone ? "border-b" : "border-r"
-            }`}
-          >
-            <div className="filter-deck space-y-2.5 border-b border-neutral-200 p-3 dark:border-neutral-800">
-              <div className="flex items-center justify-between gap-2">
-                <SegmentedControl
-                  aria-label="Filter releases"
-                  value={tierFilter}
-                  onValueChange={(v) => setTierFilter(v ?? "all")}
-                >
-                  <SegmentedControlIndicator />
-                  <SegmentedControlItem value="all">All</SegmentedControlItem>
-                  <SegmentedControlItem value="upcoming">Upcoming</SegmentedControlItem>
-                  <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
-                  <SegmentedControlItem value="read">Read</SegmentedControlItem>
-                </SegmentedControl>
-
-                <Button
-                  data-variant="ghost"
-                  className="h-7 px-2 font-mono text-[11px] text-neutral-500"
-                  onClick={() => setSortBy((s) => (s === "date" ? "score" : "date"))}
-                >
-                  {/* The label flips over like a gyroscope when the order changes. */}
-                  <span key={sortBy} className="gyro-flip inline-block">
-                    {sortBy === "date" ? "Date ↑" : "Score ↓"}
-                  </span>
-                </Button>
-              </div>
-
-              <div className="relative">
-                <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-neutral-400" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter timeline…"
-                  className="hud-input h-8 w-full rounded-md border border-neutral-200 bg-transparent pr-2.5 pl-8 text-xs outline-none dark:border-neutral-800"
+          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-800/90 px-4 py-2.5">
+            <div className="flex items-center gap-2 font-mono text-[10.5px] tracking-[0.16em] text-cyan-300 uppercase">
+              <span className="neuro-socket inline-flex size-5 items-center justify-center overflow-hidden rounded-full p-0.5">
+                <SpriteAnimation
+                  src={spritePath("uplink-beacon.webp")}
+                  alt=""
+                  frames={8}
+                  durationMs={1200}
+                  mode="loop"
+                  className="size-4 rounded-full"
                 />
-              </div>
+              </span>
+              <span>TARGET LOCK // {selectedBook.tier}</span>
             </div>
+            <button
+              type="button"
+              onClick={() => setDossierOpen(false)}
+              aria-label="Close Dossier HUD"
+              className="inline-flex h-7 items-center gap-1 rounded border border-slate-700/80 bg-slate-900/90 px-2 font-mono text-[10px] tracking-wider text-slate-300 uppercase transition-colors hover:border-amber-400/60 hover:text-white"
+            >
+              <span>ESC</span>
+              <XIcon className="size-3.5" />
+            </button>
+          </div>
 
-            <div className="timeline-scroll relative min-h-0 flex-1 overflow-y-auto p-3">
-              {/* A scan beam sweeps the list each time the filter or order changes. */}
-              <span
-                key={`${tierFilter}|${sortBy}|${query.trim() ? "q" : ""}`}
-                aria-hidden="true"
-                className="warp-sweep"
-              />
-              {visibleBooks.length === 0 ? (
-                <div className="sonar-empty py-10 text-center">
-                  <span aria-hidden="true" className="sonar">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                  <p className="mt-4 text-xs font-medium text-neutral-700 dark:text-neutral-300">
-                    No signals in range
-                  </p>
-                  <p className="mt-1 text-xs text-neutral-500">
-                    Nothing matches this filter. Widen the scan or clear the search.
-                  </p>
-                </div>
-              ) : (
-                <Timeline
-                  key={`${tierFilter}|${sortBy}`}
-                  aria-label="Upcoming book releases"
-                  className="relative space-y-1.5"
-                >
-                  {visibleBooks.map((book, idx) => {
-                    const active = selectedBook?.id === book.id
-                    const { style: subStyle } = getPrimarySubgenre(book.matched_tags)
-                    const SubIcon = subStyle.icon
-                    const isLaunchWeek =
-                      book.days_until_release !== null &&
-                      book.days_until_release >= 0 &&
-                      book.days_until_release <= 7
-                    const isLast = idx === visibleBooks.length - 1
-                    const proximity = orbitalProximity(book.days_until_release)
-                    // Month waypoints divide the date-sorted timeline.
-                    const monthKey = waypointKey(book.release_date)
-                    const waypoint =
-                      sortBy === "date" &&
-                      (idx === 0 || waypointKey(visibleBooks[idx - 1].release_date) !== monthKey)
-                        ? waypointLabel(monthKey, todayIso)
-                        : undefined
-                    return (
-                      <TimelineItem
-                        key={book.id}
-                        onClick={() => setSelectedBookId(book.id)}
-                        data-active={active || undefined}
-                        data-waypoint={waypoint}
-                        style={{ "--i": Math.min(idx, 14) } as React.CSSProperties}
-                        className={`timeline-card group relative flex cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 ${
-                          active
-                            ? "border-neutral-300 bg-neutral-100/95 shadow-xs dark:border-neutral-700 dark:bg-neutral-900"
-                            : "border-transparent hover:border-neutral-200/70 hover:bg-neutral-50/80 dark:hover:border-neutral-800 dark:hover:bg-neutral-900/45"
-                        }`}
-                      >
-                        {/* Active left accent bar */}
-                        {active && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute top-2.5 bottom-2.5 left-0 w-0.5 rounded-r-full transition-all"
-                            style={{ backgroundColor: subStyle.hex }}
-                          />
-                        )}
-
-                        {/* Subgenre Symbol Marker + Connected Vertical Rail */}
-                        <div className="relative flex flex-col items-center pt-0.5">
-                          <TimelineMarker
-                            className="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border bg-white transition-transform duration-200 group-hover:scale-110 dark:bg-neutral-950"
-                            style={{
-                              borderColor: active ? subStyle.hex : subStyle.border,
-                              backgroundColor: active ? subStyle.softBg : undefined,
-                            }}
-                          >
-                            {(active || isLaunchWeek) && (
-                              <span
-                                className="pointer-events-none absolute inset-0 rounded-full opacity-25 motion-safe:animate-ping"
-                                style={{ backgroundColor: subStyle.hex }}
-                              />
-                            )}
-                            {proximity && (
-                              <span
-                                aria-hidden="true"
-                                className="proximity-orbit"
-                                style={
-                                  {
-                                    "--orbit-r": `${proximity.radius}px`,
-                                    "--orbit-period": `${proximity.period}s`,
-                                    "--orbit-strength": proximity.strength,
-                                    "--orbit-color": subStyle.hex,
-                                  } as React.CSSProperties
-                                }
-                              />
-                            )}
-                            <SubIcon
-                              className="relative size-3.5"
-                              style={{ color: subStyle.hex }}
-                            />
-                          </TimelineMarker>
-                          {!isLast && (
-                            <TimelineConnector
-                              className="mt-1 w-px flex-1 min-h-6 bg-neutral-200 transition-colors dark:bg-neutral-800"
-                              style={
-                                active
-                                  ? {
-                                      background: `linear-gradient(to bottom, ${subStyle.hex}, transparent)`,
-                                    }
-                                  : undefined
-                              }
-                            />
-                          )}
-                        </div>
-
-                        <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <TimelineTitle className="truncate text-sm font-medium">
-                              {book.title}
-                            </TimelineTitle>
-                            <TimelineDescription className="truncate text-xs text-neutral-500">
-                              {book.author}
-                            </TimelineDescription>
-                            <TimelineTime
-                              dateTime={book.release_date}
-                              className="mt-1 block font-mono text-[11px] text-neutral-400"
-                            >
-                              {formatRelativeDate(
-                                book.days_until_release,
-                                book.release_date
-                              )}
-                            </TimelineTime>
-                          </div>
-                          <div className="flex shrink-0 flex-col items-end gap-1">
-                            <span
-                              className="rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-medium transition-colors"
-                              style={
-                                active
-                                  ? {
-                                      borderColor: subStyle.border,
-                                      backgroundColor: subStyle.softBg,
-                                      color: subStyle.hex,
-                                    }
-                                  : undefined
-                              }
-                            >
-                              {book.rating ? `${book.rating.toFixed(1)}★` : book.match_score}
-                            </span>
-                            {book.reading_status === "read" && (
-                              <span className="font-mono text-[9.5px] uppercase text-emerald-600 dark:text-emerald-400">
-                                Read
-                              </span>
-                            )}
-                            {book.reading_status === "dnf" && (
-                              <span className="font-mono text-[9.5px] uppercase text-rose-600 dark:text-rose-400" title="Did not finish">
-                                DNF
-                              </span>
-                            )}
-                            {book.reading_status === "reading" && (
-                              <span className="font-mono text-[9.5px] uppercase text-amber-600 dark:text-amber-400">
-                                Reading
-                              </span>
-                            )}
-                            <HonorPip honors={book.honors} />
-                            {book.user_signal === "liked" && !book.reading_status && (
-                              <StarIcon
-                                className="size-3 fill-current transition-transform duration-200 group-hover:scale-125"
-                                style={{ color: subStyle.hex }}
-                              />
-                            )}
-                          </div>
-                        </div>
-                      </TimelineItem>
-                    )
-                  })}
-                </Timeline>
-              )}
-            </div>
-          </ResizablePanel>
-
-          <ResizableHandle aria-label="Resize release timeline" />
-
-          {/* RIGHT PANE: Collapsible Calibration + Live Book Dossier */}
-          <ResizablePanel
-            defaultSize={isPhone ? 40 : 62}
-            minSize={isPhone ? 30 : 40}
-            className="h-full min-w-0 overflow-y-auto"
-          >
-            <div className="mx-auto flex max-w-2xl flex-col gap-5 p-3 sm:p-6">
-              <CalibrationDeck
-                open={calOpen}
-                onOpenChange={setCalOpen}
-                mode={
-                  calMode === "triage" && triageQueue.length === 0
-                    ? "matchup"
-                    : calMode
+          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-1 pb-6">
+            <BookDossier
+              key={selectedBook.id}
+              book={selectedBook}
+              emailThreshold={tasteData.email_threshold}
+              onBoost={handleBoost}
+              onDismiss={(id) => {
+                handleDismiss(id)
+                setDossierOpen(false)
+              }}
+              onSetReadingStatus={handleSetReadingStatus}
+              onRateBook={handleRateBook}
+              onSetPages={handleSetPages}
+              finish={
+                todayIso
+                  ? estimateFinish(selectedBook, booksData.books, todayIso)
+                  : null
+              }
+              follow={(() => {
+                const s = seriesOf(selectedBook)
+                return {
+                  author: Boolean(follows?.authors[authorIdOf(selectedBook)]),
+                  series: s,
+                  seriesFollowed: Boolean(s && follows?.series[seriesKey(s.name)]),
                 }
-                index={calIndex}
-                triageQueue={triageQueue}
-                matchupQueue={matchupQueue}
-                deltas={calDeltas}
-                probes={calProbes}
-                certainty={overallCertainty(tagEvidence)}
-                taste={tasteData}
-                onSwitchMode={() => {
-                  setCalMode((m) => (m === "triage" ? "matchup" : "triage"))
-                  setCalIndex(0)
-                  setCalDeltas({})
-                  setCalFrozenIds(null)
-                  setCalFrozenMatchups(null)
-                }}
-                onTriage={handleCalTriage}
-                onAlreadyRead={handleCalAlreadyRead}
-                onOpenDossier={handleOpenDossier}
-                onMatchup={handleCalMatchup}
-                onNextRound={() => {
-                  setCalRoundSeed((s) => s + 1)
-                  setCalIndex(0)
-                  setCalDeltas({})
-                  setCalFrozenIds(null)
-                  setCalFrozenMatchups(null)
-                }}
-                onSyncGitHub={handleCommitGitHub}
-              />
+              })()}
+              onToggleFollowAuthor={handleToggleFollowAuthor}
+              onToggleFollowSeries={handleToggleFollowSeries}
+            />
 
-              <BookDossier
-                key={selectedBook?.id ?? "none"}
-                book={selectedBook}
-                emailThreshold={tasteData.email_threshold}
-                onBoost={handleBoost}
-                onDismiss={handleDismiss}
-                onSetReadingStatus={handleSetReadingStatus}
-                onRateBook={handleRateBook}
-                onSetPages={handleSetPages}
-                finish={
-                  selectedBook && todayIso
-                    ? estimateFinish(selectedBook, booksData.books, todayIso)
-                    : null
-                }
-                follow={
-                  selectedBook
-                    ? (() => {
-                        const s = seriesOf(selectedBook)
-                        return {
-                          author: Boolean(follows?.authors[authorIdOf(selectedBook)]),
-                          series: s,
-                          seriesFollowed: Boolean(s && follows?.series[seriesKey(s.name)]),
-                        }
-                      })()
-                    : undefined
-                }
-                onToggleFollowAuthor={handleToggleFollowAuthor}
-                onToggleFollowSeries={handleToggleFollowSeries}
-              />
-
+            <div className="space-y-4 px-5">
               <BookConstellation
                 book={selectedBook}
                 books={allScoredBooks}
@@ -1731,51 +1520,405 @@ export function BookRadarWorkspace({
                 todayIso={todayIso}
                 onOpen={handleOpenDossier}
               />
+            </div>
+          </div>
+        </aside>
+      )}
 
-              {/* Live Taste Silhouette Card */}
-              <div className="hull grid grid-cols-1 items-center gap-4 rounded-xl border border-neutral-200 bg-neutral-50/50 p-5 dark:border-neutral-800 dark:bg-neutral-900/30 sm:grid-cols-[220px_1fr]">
-                <TasteDrift taste={tasteData} todayIso={todayIso} />
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-neutral-500">
-                      Live Taste Silhouette
-                    </span>
-                    <Button
-                      data-variant="ghost"
-                      className="h-7 px-2 text-xs"
-                      onClick={() => setTasteOpen(true)}
-                    >
-                      Tune sliders →
-                    </Button>
-                  </div>
-                  <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-                    Your polygon morphs live as you calibrate or boost books.
-                    Tuesday&apos;s Antigravity discovery scan targets your top
-                    three vectors:
-                  </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {(tasteData.discovery_focus ?? []).map((tag) => {
-                      const st = getSubgenreStyle(tag)
-                      return (
-                        <span
-                          key={tag}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 font-mono text-[11px] dark:border-neutral-800 dark:bg-neutral-950"
-                        >
-                          <span
-                            className="size-1.5 rounded-full"
-                            style={{ backgroundColor: st.hex }}
-                          />
-                          {tasteData.tag_weights[tag]?.label ?? tag}
-                        </span>
-                      )
-                    })}
-                  </div>
+      {/* FLOATING SIGNAL CALIBRATION POP-UP (ANCHORED ABOVE COMMAND DOCK) */}
+      {calOpen && (
+        <section
+          aria-label="Signal Calibration Deck"
+          className="calibration-popover p-4"
+        >
+          <div className="mb-3 flex items-center justify-between border-b border-slate-800/80 pb-2.5">
+            <div className="flex items-center gap-2 font-display text-xs font-bold tracking-[0.16em] text-amber-300 uppercase">
+              <SparklesIcon className="size-3.5 text-orange-400" />
+              <span>Signal Calibration · {certaintyPct}% Certainty</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCalOpen(false)}
+              aria-label="Close Calibration Deck"
+              className="inline-flex size-6 items-center justify-center rounded border border-slate-700/80 text-slate-400 hover:border-cyan-400/60 hover:text-white"
+            >
+              <XIcon className="size-3.5" />
+            </button>
+          </div>
+
+          <div className="space-y-4">
+            <CalibrationDeck
+              open={true}
+              onOpenChange={(next) => {
+                if (!next) setCalOpen(false)
+              }}
+              mode={
+                calMode === "triage" && triageQueue.length === 0
+                  ? "matchup"
+                  : calMode
+              }
+              index={calIndex}
+              triageQueue={triageQueue}
+              matchupQueue={matchupQueue}
+              deltas={calDeltas}
+              probes={calProbes}
+              certainty={overallCertainty(tagEvidence)}
+              taste={tasteData}
+              onSwitchMode={() => {
+                setCalMode((m) => (m === "triage" ? "matchup" : "triage"))
+                setCalIndex(0)
+                setCalDeltas({})
+                setCalFrozenIds(null)
+                setCalFrozenMatchups(null)
+              }}
+              onTriage={handleCalTriage}
+              onAlreadyRead={handleCalAlreadyRead}
+              onOpenDossier={handleOpenDossier}
+              onMatchup={handleCalMatchup}
+              onNextRound={() => {
+                setCalRoundSeed((s) => s + 1)
+                setCalIndex(0)
+                setCalDeltas({})
+                setCalFrozenIds(null)
+                setCalFrozenMatchups(null)
+              }}
+              onSyncGitHub={handleCommitGitHub}
+            />
+
+            <div className="grid grid-cols-1 items-center gap-4 rounded-lg border border-slate-800/90 bg-[#070b14]/90 p-4 sm:grid-cols-[200px_1fr]">
+              <TasteDrift taste={tasteData} todayIso={todayIso} />
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10.5px] tracking-wider text-slate-400 uppercase">
+                    Live Taste Vector
+                  </span>
+                  <Button
+                    data-variant="ghost"
+                    className="h-7 px-2 text-xs text-cyan-300"
+                    onClick={() => {
+                      setCalOpen(false)
+                      setTasteOpen(true)
+                    }}
+                  >
+                    Tune sliders →
+                  </Button>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-400">
+                  Your polygon updates live as you triage or boost releases. Tuesday&apos;s scan focuses on:
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {(tasteData.discovery_focus ?? []).map((tag) => {
+                    const st = getSubgenreStyle(tag)
+                    return (
+                      <span
+                        key={tag}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-[#0b101d] px-2.5 py-0.5 font-mono text-[10.5px] text-slate-200"
+                      >
+                        <span className="size-1.5 rounded-full" style={{ backgroundColor: st.hex }} />
+                        {tasteData.tag_weights[tag]?.label ?? tag}
+                      </span>
+                    )
+                  })}
                 </div>
               </div>
             </div>
-          </ResizablePanel>
-        </Resizable>
-      </div>
+          </div>
+        </section>
+      )}
+
+      {/* FLOATING BOTTOM TACTICAL COMMAND DOCK */}
+      <nav aria-label="Orbital Bridge Controls" className="command-dock">
+        <div className="flex items-center rounded border border-slate-800 bg-[#060912] p-0.5">
+          <button
+            type="button"
+            onClick={() => setLens("orbital")}
+            aria-pressed={lens === "orbital"}
+            className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 font-display text-[11px] font-semibold tracking-wider uppercase transition-all ${
+              lens === "orbital"
+                ? "bg-orange-500/20 text-amber-300 shadow-[inset_0_-2px_0_#f97316]"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <OrbitIcon className="size-3.5" />
+            <span>Orbital</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setLens("cluster")}
+            aria-pressed={lens === "cluster"}
+            className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 font-display text-[11px] font-semibold tracking-wider uppercase transition-all ${
+              lens === "cluster"
+                ? "bg-cyan-500/20 text-cyan-300 shadow-[inset_0_-2px_0_#22d3ee]"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <WaypointsIcon className="size-3.5" />
+            <span>Cluster</span>
+          </button>
+        </div>
+
+        <div className="hidden h-5 w-px bg-slate-800 sm:block" />
+
+        <div className="hidden sm:block">
+          <SegmentedControl
+            aria-label="Filter orbital releases"
+            value={tierFilter}
+            onValueChange={(v) => setTierFilter(v ?? "all")}
+          >
+            <SegmentedControlIndicator />
+            <SegmentedControlItem value="all">All</SegmentedControlItem>
+            <SegmentedControlItem value="upcoming">Upcoming</SegmentedControlItem>
+            <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
+            <SegmentedControlItem value="read">Read</SegmentedControlItem>
+          </SegmentedControl>
+        </div>
+
+        <div className="h-5 w-px bg-slate-800" />
+
+        <Button
+          data-variant={calOpen ? "solid" : "outline"}
+          className="h-8 gap-1.5 px-2.5 text-xs"
+          onClick={() => {
+            setCalOpen((o) => !o)
+            setDossierOpen(false)
+          }}
+        >
+          <SparklesIcon className="size-3.5" />
+          <span>Calibrate</span>
+          <span className="hidden font-mono text-[10px] opacity-80 md:inline">
+            {certaintyPct}%
+          </span>
+        </Button>
+
+        <Button
+          data-variant={manifestOpen ? "solid" : "outline"}
+          className="h-8 gap-1.5 px-2.5 text-xs"
+          onClick={() => setManifestOpen(true)}
+        >
+          <ListIcon className="size-3.5" />
+          <span className="max-sm:sr-only">Manifest</span>
+          <span className="font-mono text-[10px] opacity-80">{visibleBooks.length}</span>
+        </Button>
+
+        <Button
+          data-variant="outline"
+          className="h-8 gap-1 px-2.5 text-xs"
+          onClick={() => setLogBookOpen(true)}
+          title="Log a book you read or want to track"
+        >
+          <BookPlusIcon className="size-3.5" />
+          <span className="hidden md:inline">Log</span>
+        </Button>
+      </nav>
+
+      {/* SLIDE-OVER MANIFEST / TIMELINE DRAWER (WITH 36PX 3D SUBGENRE MEDALLIONS) */}
+      <Drawer open={manifestOpen} onOpenChange={setManifestOpen} side="left">
+        <DrawerBackdrop className="bg-black/55 backdrop-blur-[2px]" />
+        <DrawerContent className="flex h-full w-full max-w-md flex-col gap-3 border-r border-slate-800 p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <DrawerTitle className="font-display text-base font-bold tracking-[0.12em] text-white uppercase">
+                Signal Manifest
+              </DrawerTitle>
+              <DrawerDescription className="font-mono text-[11px] text-slate-400">
+                Chronological feed &amp; rapid filter across {visibleBooks.length} releases
+              </DrawerDescription>
+            </div>
+            <DrawerClose data-variant="ghost" className="h-7 px-2 text-xs">
+              Done
+            </DrawerClose>
+          </div>
+
+          <div className="space-y-2 border-b border-slate-800/90 pb-3">
+            <div className="flex items-center justify-between gap-2">
+              <SegmentedControl
+                aria-label="Filter releases"
+                value={tierFilter}
+                onValueChange={(v) => setTierFilter(v ?? "all")}
+              >
+                <SegmentedControlIndicator />
+                <SegmentedControlItem value="all">All</SegmentedControlItem>
+                <SegmentedControlItem value="upcoming">Upcoming</SegmentedControlItem>
+                <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
+                <SegmentedControlItem value="read">Read</SegmentedControlItem>
+              </SegmentedControl>
+
+              <Button
+                data-variant="ghost"
+                className="h-7 px-2 font-mono text-[11px] text-slate-400"
+                onClick={() => setSortBy((s) => (s === "date" ? "score" : "date"))}
+              >
+                <span key={sortBy} className="gyro-flip inline-block">
+                  {sortBy === "date" ? "Date ↑" : "Score ↓"}
+                </span>
+              </Button>
+            </div>
+
+            <div className="relative">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-slate-500" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter manifest by title, author, tag…"
+                className="hud-input h-8 w-full rounded-md border border-slate-800 bg-[#060912] pr-2.5 pl-8 text-xs text-slate-100 outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="timeline-scroll relative min-h-0 flex-1 overflow-y-auto pr-1">
+            {visibleBooks.length === 0 ? (
+              <div className="sonar-empty py-10 text-center">
+                <span aria-hidden="true" className="sonar">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <p className="mt-4 text-xs font-medium text-slate-300">No signals in range</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Widen the filter or clear search terms.
+                </p>
+              </div>
+            ) : (
+              <Timeline
+                key={`${tierFilter}|${sortBy}`}
+                aria-label="Upcoming book releases"
+                className="relative space-y-1.5"
+              >
+                {visibleBooks.map((book, idx) => {
+                  const active = selectedBook?.id === book.id
+                  const { style: subStyle } = getPrimarySubgenre(book.matched_tags)
+                  const SubIcon = subStyle.icon
+                  const relic = firstSubgenreEmblem(book.matched_tags)
+                  const isLast = idx === visibleBooks.length - 1
+                  const proximity = orbitalProximity(book.days_until_release)
+                  const monthKey = waypointKey(book.release_date)
+                  const waypoint =
+                    sortBy === "date" &&
+                    (idx === 0 || waypointKey(visibleBooks[idx - 1].release_date) !== monthKey)
+                      ? waypointLabel(monthKey, todayIso)
+                      : undefined
+                  return (
+                    <TimelineItem
+                      key={book.id}
+                      onClick={() => handleOpenDossier(book)}
+                      data-active={active || undefined}
+                      data-waypoint={waypoint}
+                      style={{ "--i": Math.min(idx, 14) } as React.CSSProperties}
+                      className={`timeline-card group relative flex cursor-pointer items-start gap-3 rounded-lg border px-2.5 py-2.5 ${
+                        active
+                          ? "border-cyan-500/45 bg-[#101829]"
+                          : "border-transparent hover:border-slate-800 hover:bg-[#0d1422]/85"
+                      }`}
+                    >
+                      <div className="relative flex flex-col items-center pt-0.5">
+                        <TimelineMarker
+                          className="neuro-socket relative z-10 flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full p-0.5 transition-transform duration-200 group-hover:scale-110"
+                          style={{
+                            borderColor: active ? subStyle.hex : subStyle.border,
+                          }}
+                        >
+                          {proximity && (
+                            <span
+                              aria-hidden="true"
+                              className="proximity-orbit"
+                              style={
+                                {
+                                  "--orbit-r": `${proximity.radius}px`,
+                                  "--orbit-period": `${proximity.period}s`,
+                                  "--orbit-strength": proximity.strength,
+                                  "--orbit-color": subStyle.hex,
+                                } as React.CSSProperties
+                              }
+                            />
+                          )}
+                          {relic ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={relic}
+                              alt=""
+                              aria-hidden="true"
+                              className="size-full rounded-full object-contain"
+                            />
+                          ) : (
+                            <SubIcon className="relative size-4" style={{ color: subStyle.hex }} />
+                          )}
+                        </TimelineMarker>
+                        {!isLast && (
+                          <TimelineConnector
+                            className="mt-1 min-h-6 w-px flex-1 bg-slate-800 transition-colors"
+                            style={
+                              active
+                                ? {
+                                    background: `linear-gradient(to bottom, ${subStyle.hex}, transparent)`,
+                                  }
+                                : undefined
+                            }
+                          />
+                        )}
+                      </div>
+
+                      <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <TimelineTitle className="font-display truncate text-sm font-semibold text-slate-100">
+                            {book.title}
+                          </TimelineTitle>
+                          <TimelineDescription className="truncate text-xs text-slate-400">
+                            {book.author}
+                          </TimelineDescription>
+                          <TimelineTime
+                            dateTime={book.release_date}
+                            className="mt-1 block font-mono text-[10.5px] text-slate-400"
+                          >
+                            {formatRelativeDate(book.days_until_release, book.release_date)}
+                          </TimelineTime>
+                        </div>
+                        <div className="flex shrink-0 flex-col items-end gap-1">
+                          <span
+                            className="rounded border border-slate-700/80 bg-[#080d18] px-1.5 py-0.5 font-mono text-[11px] font-semibold"
+                            style={
+                              active
+                                ? {
+                                    borderColor: subStyle.border,
+                                    color: subStyle.hex,
+                                  }
+                                : undefined
+                            }
+                          >
+                            {book.rating ? `${book.rating.toFixed(1)}★` : book.match_score}
+                          </span>
+                          {book.reading_status === "read" && (
+                            <span className="font-mono text-[9.5px] text-emerald-400 uppercase">
+                              Read
+                            </span>
+                          )}
+                          {book.reading_status === "dnf" && (
+                            <span className="font-mono text-[9.5px] text-rose-400 uppercase">
+                              DNF
+                            </span>
+                          )}
+                          {book.reading_status === "reading" && (
+                            <span className="font-mono text-[9.5px] text-cyan-400 uppercase">
+                              Reading
+                            </span>
+                          )}
+                          <HonorPip honors={book.honors} />
+                          {book.user_signal === "liked" && !book.reading_status && (
+                            <StarIcon
+                              className="size-3 fill-current"
+                              style={{ color: "#fb923c" }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </TimelineItem>
+                  )
+                })}
+              </Timeline>
+            )}
+          </div>
+        </DrawerContent>
+      </Drawer>
 
       <LaunchSequence
         books={allScoredBooks}
@@ -1796,7 +1939,10 @@ export function BookRadarWorkspace({
         open={commandOpen}
         onOpenChange={setCommandOpen}
         books={allScoredBooks}
-        onSelectBook={(id) => setSelectedBookId(id)}
+        onSelectBook={(id) => {
+          setSelectedBookId(id)
+          setDossierOpen(true)
+        }}
         onOpenAuthors={() => setAuthorsOpen(true)}
         onOpenTaste={() => setTasteOpen(true)}
         onOpenSync={() => setSyncOpen(true)}
