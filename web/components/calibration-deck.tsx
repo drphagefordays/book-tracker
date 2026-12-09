@@ -26,6 +26,7 @@ import { firstSubgenreEmblem } from "@/lib/assets"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
 import { BookCover } from "./book-cover"
+import { DecodedText } from "./decoded-text"
 import { HonorChip } from "./honor-badge"
 import { sortHonors } from "@/lib/honors"
 import type { Probe } from "@/lib/taste-uncertainty"
@@ -315,7 +316,11 @@ export function CalibrationDeck({
                     )}
                     <div className="min-w-0">
                       <div className="font-display text-sm font-semibold tracking-wide text-slate-100">
-                        {opt.title}
+                        <DecodedText
+                          text={opt.title}
+                          durationMs={420}
+                          triggerKey={`${currentMatchup.id}-${side}`}
+                        />
                       </div>
                       <div className="mt-0.5 font-mono text-[11px] text-slate-400">{opt.sub}</div>
                     </div>
@@ -378,8 +383,8 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
               {book.match_score}
             </span>
           </div>
-          <h3 className="mt-0.5 text-base font-semibold tracking-tight">
-            {book.title}
+          <h3 className="font-display mt-0.5 text-base font-semibold tracking-tight text-slate-100">
+            <DecodedText text={book.title} durationMs={440} triggerKey={book.id} />
           </h3>
           <p className="text-xs text-neutral-500">{book.author}</p>
           {book.synopsis && (

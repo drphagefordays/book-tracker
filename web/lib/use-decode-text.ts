@@ -3,21 +3,26 @@
 import * as React from "react"
 import { usePrefersReducedMotion } from "./use-reduced-motion"
 
-const GLYPHS = "▓▒░<>/\\|[]{}=+*#%01アイウエオカキクケコ"
+// Multi-script cyberpunk cipher pool: Katakana, Cyrillic, Greek, Hangul & terminal blocks
+const GLYPHS =
+  "アイウエオカキクケコサシスセソЖДФЯБГЛПЧШЮΩΨΔΛΣΦΘΞ가나다라마바사자차▓▒░╱╲◈"
 
-/*
- * "Decrypting" text: characters resolve left to right out of glyph noise,
- * like a cyberpunk terminal locking onto a signal. Each character settles
- * after its own short delay, so the whole string lands in `durationMs`.
- * Reduced motion returns the text at once. Screen readers should read the
- * real text, so render the result aria-hidden next to an sr-only copy.
- */
-export function useDecodeText(text: string, durationMs = 650): string {
+export function useDecodeTextState(
+  text: string,
+  durationMs = 650,
+  triggerKey?: string | number
+): { shown: string; decoding: boolean } {
   const reducedMotion = usePrefersReducedMotion()
-  const [shown, setShown] = React.useState(text)
+  const [state, setState] = React.useState<{ shown: string; decoding: boolean }>({
+    shown: text,
+    decoding: false,
+  })
 
   React.useEffect(() => {
-    if (reducedMotion) return
+    if (reducedMotion || !text) {
+      setState({ shown: text, decoding: false })
+      return
+    }
     let frame = 0
     const start = performance.now()
     const tick = (now: number) => {
@@ -25,14 +30,33 @@ export function useDecodeText(text: string, durationMs = 650): string {
       const settled = Math.floor(t * text.length)
       let out = text.slice(0, settled)
       for (let i = settled; i < text.length; i++) {
-        out += text[i] === " " ? " " : GLYPHS[(Math.random() * GLYPHS.length) | 0]
+        const ch = text[i]
+        out +=
+          ch === " " || ch === "/" || ch === "·" || ch === "—"
+            ? ch
+            : GLYPHS[(Math.random() * GLYPHS.length) | 0]
       }
-      setShown(out)
-      if (t < 1) frame = requestAnimationFrame(tick)
+      if (t < 1) {
+        setState({ shown: out, decoding: true })
+        frame = requestAnimationFrame(tick)
+      } else {
+        setState({ shown: text, decoding: false })
+      }
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [text, durationMs, reducedMotion])
+  }, [text, durationMs, triggerKey, reducedMotion])
 
-  return reducedMotion ? text : shown
+  return reducedMotion ? { shown: text, decoding: false } : state
+}
+
+/*
+ * Backwards-compatible hook returning only the decoded string.
+ */
+export function useDecodeText(
+  text: string,
+  durationMs = 650,
+  triggerKey?: string | number
+): string {
+  return useDecodeTextState(text, durationMs, triggerKey).shown
 }

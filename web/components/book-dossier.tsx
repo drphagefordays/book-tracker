@@ -29,8 +29,8 @@ import { formatHours, readingHours } from "@/lib/reading-time"
 import type { ReadingStatus, ScoredBook } from "@/lib/types"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 import { firstSubgenreEmblem, spritePath, subgenreEmblemPath } from "@/lib/assets"
-import { useDecodeText } from "@/lib/use-decode-text"
 import { BookCover } from "./book-cover"
+import { DecodedText } from "./decoded-text"
 import { SpriteAnimation } from "./sprite-animation"
 import { HonorChip, HonorGlyph } from "./honor-badge"
 import { awardInfo, honorKey, honorStageLabel, honorTitle, isWin, sortHonors } from "@/lib/honors"
@@ -188,10 +188,10 @@ export function BookDossier({
 
             <div>
               <h2 className="font-display text-2xl font-bold tracking-tight text-balance text-white sm:text-[26px] sm:leading-tight">
-                <DecodedText text={book.title} />
+                <DecodedText text={book.title} durationMs={650} triggerKey={book.id} />
               </h2>
               <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-                {book.author}
+                <DecodedText text={book.author} durationMs={500} triggerKey={book.id} />
                 {follow?.series && (
                   <span className="text-neutral-500">
                     {" · "}
@@ -560,16 +560,6 @@ export function BookDossier({
         )}
       </div>
     </article>
-  )
-}
-
-function DecodedText({ text }: { text: string }) {
-  const shown = useDecodeText(text)
-  return (
-    <>
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{shown}</span>
-    </>
   )
 }
 

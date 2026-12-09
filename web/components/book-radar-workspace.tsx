@@ -39,6 +39,7 @@ import {
   LibraryIcon,
   ListIcon,
   OrbitIcon,
+  PlusIcon,
   CloudUploadIcon,
   SearchIcon,
   SlidersHorizontalIcon,
@@ -80,8 +81,11 @@ import {
   type SoftProfileMeta,
 } from "./drawers"
 import { firstSubgenreEmblem, patchSrcById, spritePath } from "@/lib/assets"
+import { buildDynamicThemes, slugifyTheme } from "@/lib/themes"
 import { SpriteAnimation } from "./sprite-animation"
-import { OrbitalBridge, type BridgeLens } from "./orbital-bridge"
+import { DecodedText } from "./decoded-text"
+import { OrbitalBridge } from "./orbital-bridge"
+import { OrbitalTrajectory } from "./orbital-trajectory"
 import { HonorPip } from "./honor-badge"
 import { AwardWatchDrawer, type AlertTab } from "./award-watch"
 import { FollowingPanel } from "./following-panel"
@@ -197,8 +201,11 @@ export function BookRadarWorkspace({
   const [calOpen, setCalOpen] = React.useState(false)
   const [dossierOpen, setDossierOpen] = React.useState(false)
   const [manifestOpen, setManifestOpen] = React.useState(false)
-  const [lens, setLens] = React.useState<BridgeLens>("orbital")
-  const [activeSector, setActiveSector] = React.useState<string | null>(null)
+  const [lens, setLens] = React.useState<"trajectory" | "galaxy">("trajectory")
+  const [activeThemeKey, setActiveThemeKey] = React.useState<string | null>(null)
+  const [addingTheme, setAddingTheme] = React.useState(false)
+  const [newThemeName, setNewThemeName] = React.useState("")
+  const [brandDecodeKey, setBrandDecodeKey] = React.useState(0)
   const [boostWave, setBoostWave] = React.useState<{ bookId: string; seq: number } | null>(null)
   const [calMode, setCalMode] = React.useState<"triage" | "matchup">("triage")
   const [calIndex, setCalIndex] = React.useState(0)
@@ -1243,11 +1250,55 @@ export function BookRadarWorkspace({
     }
   }
 
+  const dynamicThemes = React.useMemo(
+    () => buildDynamicThemes(tasteData, allScoredBooks),
+    [tasteData, allScoredBooks]
+  )
+
+  const handleAddCustomTheme = (e: React.FormEvent) => {
+    e.preventDefault()
+    const clean = newThemeName.trim()
+    if (!clean) return
+    const key = slugifyTheme(clean)
+    if (!key) return
+    if (tasteData.tag_weights[key]) {
+      setActiveThemeKey(key)
+      setAddingTheme(false)
+      setNewThemeName("")
+      return
+    }
+    const nextTaste: TasteData = {
+      ...tasteData,
+      tag_weights: {
+        ...tasteData.tag_weights,
+        [key]: { label: clean, weight: 1.25 },
+      },
+      feedback_history: [
+        {
+          date: localIsoDate(),
+          action: "theme_add",
+          target: clean,
+          note: `Added custom discovery theme "${clean}" (1.25×)`,
+        },
+        ...tasteData.feedback_history,
+      ],
+    }
+    nextTaste.discovery_focus = computeDiscoveryFocus(nextTaste)
+    setTasteData(nextTaste)
+    persistLocal(authorsData, nextTaste, booksData)
+    setActiveThemeKey(key)
+    setAddingTheme(false)
+    setNewThemeName("")
+    toaster(`Tracking new theme "${clean}"`, {
+      description: "Added to Taste Engine — sync to include in Tuesday's scan.",
+    })
+  }
+
   const tagLabels = React.useMemo(() => {
     const out: Record<string, string> = {}
-    for (const [k, w] of Object.entries(tasteData.tag_weights ?? {})) out[k] = w.label
+    for (const t of dynamicThemes) out[t.key] = t.label
     return out
-  }, [tasteData.tag_weights])
+  }, [dynamicThemes])
 
   const latestRun = initialRuns.runs[initialRuns.runs.length - 1]
   // "Next perihelion": the soonest dated release that hasn't happened yet.
@@ -1261,23 +1312,45 @@ export function BookRadarWorkspace({
 
   return (
     <div className="relative h-dvh w-screen overflow-hidden bg-[#04060b] text-foreground">
-      {/* FULL-VIEWPORT INTERACTIVE ORBITAL STAR CHART */}
-      <OrbitalBridge
-        books={visibleBooks}
-        authors={authorsData.authors}
-        selectedBookId={selectedBook?.id ?? null}
-        dossierOpen={dossierOpen}
-        lens={lens}
-        activeSector={activeSector}
-        boostWave={boostWave}
-        onSelectBook={(id) => {
-          setSelectedBookId(id)
-          setDossierOpen(true)
-          setCalOpen(false)
-        }}
-        onDismissDossier={() => setDossierOpen(false)}
-        onToggleSector={setActiveSector}
-      />
+      {/* MAIN SPATIAL STAGE: LINEAR ORBITAL TRAJECTORY (DEFAULT) OR DYNAMIC THEME GALAXY */}
+      <main className="fixed inset-0 pt-[104px] pb-[64px]">
+        {lens === "trajectory" ? (
+          <OrbitalTrajectory
+            books={visibleBooks}
+            authors={authorsData.authors}
+            themes={dynamicThemes}
+            selectedBookId={selectedBook?.id ?? null}
+            dossierOpen={dossierOpen}
+            activeThemeKey={activeThemeKey}
+            todayIso={todayIso}
+            fallbackIso={booksData.updated_at || "2026-12-09"}
+            boostWave={boostWave}
+            onSelectBook={(id) => {
+              setSelectedBookId(id)
+              setDossierOpen(true)
+              setCalOpen(false)
+            }}
+            onDismissDossier={() => setDossierOpen(false)}
+          />
+        ) : (
+          <OrbitalBridge
+            books={visibleBooks}
+            authors={authorsData.authors}
+            themes={dynamicThemes}
+            selectedBookId={selectedBook?.id ?? null}
+            dossierOpen={dossierOpen}
+            activeSector={activeThemeKey}
+            boostWave={boostWave}
+            onSelectBook={(id) => {
+              setSelectedBookId(id)
+              setDossierOpen(true)
+              setCalOpen(false)
+            }}
+            onDismissDossier={() => setDossierOpen(false)}
+            onToggleSector={setActiveThemeKey}
+          />
+        )}
+      </main>
 
       {/* FLOATING TOP BRIDGE TELEMETRY HEADER */}
       <header className="bridge-topbar pointer-events-none fixed inset-x-0 top-0 z-30 flex h-16 items-center justify-between gap-3 px-4">
@@ -1293,12 +1366,15 @@ export function BookRadarWorkspace({
                 className="size-9 rounded-full"
               />
             </span>
-            <div className="max-sm:sr-only">
+            <div
+              className="max-sm:sr-only cursor-default"
+              onPointerEnter={() => setBrandDecodeKey((k) => k + 1)}
+            >
               <div
                 className="glitch font-display text-base font-bold tracking-[0.14em] text-white uppercase"
                 data-text="PERIHELION"
               >
-                PERIHELION
+                <DecodedText text="PERIHELION" durationMs={700} triggerKey={brandDecodeKey} />
               </div>
               <div className="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.16em] text-slate-400 uppercase">
                 <span className="size-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316]" />
@@ -1443,6 +1519,86 @@ export function BookRadarWorkspace({
         </div>
       </header>
 
+      {/* DYNAMIC SELF-EXPANDING THEME RIBBON (UNDER TOPBAR) */}
+      <div
+        aria-label="Dynamic sci-fi themes"
+        className="theme-ribbon fixed inset-x-0 top-16 z-25 flex h-10 items-center gap-2 px-4"
+      >
+        <div className="theme-ribbon-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1">
+          <button
+            type="button"
+            data-active={activeThemeKey === null || undefined}
+            onClick={() => setActiveThemeKey(null)}
+            className="theme-pill pl-2.5"
+          >
+            <span>All Themes</span>
+            <span className="font-mono text-[9.5px] opacity-70">{visibleBooks.length}</span>
+          </button>
+
+          {dynamicThemes.map((t) => {
+            const active = activeThemeKey === t.key
+            const ThemeIcon = t.style.icon
+            return (
+              <button
+                key={t.key}
+                type="button"
+                data-active={active || undefined}
+                style={{ "--pill-hex": t.hex } as React.CSSProperties}
+                onClick={() => setActiveThemeKey(active ? null : t.key)}
+                title={`${t.label} · taste weight ${t.weight.toFixed(2)}× · ${t.count} releases`}
+                className="theme-pill"
+              >
+                <span className="neuro-socket inline-flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                  {t.emblemSrc ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={t.emblemSrc} alt="" aria-hidden="true" className="size-full object-contain" />
+                  ) : (
+                    <ThemeIcon className="size-3" style={{ color: t.hex }} />
+                  )}
+                </span>
+                <span>{t.label}</span>
+                <span className="font-mono text-[9.5px] opacity-65">{t.count}</span>
+              </button>
+            )
+          })}
+
+          {addingTheme ? (
+            <form onSubmit={handleAddCustomTheme} className="inline-flex shrink-0 items-center gap-1">
+              <input
+                type="text"
+                autoFocus
+                value={newThemeName}
+                onChange={(e) => setNewThemeName(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setAddingTheme(false)
+                    setNewThemeName("")
+                  }
+                }}
+                placeholder="e.g. Science Fantasy, Biopunk…"
+                className="h-7 w-44 rounded border border-cyan-400/60 bg-[#060a14] px-2 font-mono text-[11px] text-white outline-none"
+              />
+              <button
+                type="submit"
+                className="h-7 rounded bg-amber-500/25 px-2 font-mono text-[10px] font-semibold text-amber-200 uppercase hover:bg-amber-500/40"
+              >
+                Add
+              </button>
+            </form>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAddingTheme(true)}
+              className="theme-pill border-dashed border-slate-700/90 pl-2 text-slate-400 hover:border-amber-400/60 hover:text-amber-200"
+              title="Track an emerging sci-fi theme or motif"
+            >
+              <PlusIcon className="size-3" />
+              <span>Theme</span>
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* FLOATING SLIDE-OVER HOLOGRAPHIC DOSSIER HUD */}
       {dossierOpen && selectedBook && (
         <aside
@@ -1461,7 +1617,13 @@ export function BookRadarWorkspace({
                   className="size-4 rounded-full"
                 />
               </span>
-              <span>TARGET LOCK // {selectedBook.tier}</span>
+              <span>
+                <DecodedText
+                  text={`TARGET LOCK // ${selectedBook.tier.toUpperCase()}`}
+                  durationMs={380}
+                  triggerKey={selectedBook.id}
+                />
+              </span>
             </div>
             <button
               type="button"
@@ -1631,29 +1793,29 @@ export function BookRadarWorkspace({
         <div className="flex items-center rounded border border-slate-800 bg-[#060912] p-0.5">
           <button
             type="button"
-            onClick={() => setLens("orbital")}
-            aria-pressed={lens === "orbital"}
+            onClick={() => setLens("trajectory")}
+            aria-pressed={lens === "trajectory"}
             className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 font-display text-[11px] font-semibold tracking-wider uppercase transition-all ${
-              lens === "orbital"
+              lens === "trajectory"
                 ? "bg-orange-500/20 text-amber-300 shadow-[inset_0_-2px_0_#f97316]"
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
             <OrbitIcon className="size-3.5" />
-            <span>Orbital</span>
+            <span>Trajectory</span>
           </button>
           <button
             type="button"
-            onClick={() => setLens("cluster")}
-            aria-pressed={lens === "cluster"}
+            onClick={() => setLens("galaxy")}
+            aria-pressed={lens === "galaxy"}
             className={`inline-flex h-7 items-center gap-1.5 rounded px-2.5 font-display text-[11px] font-semibold tracking-wider uppercase transition-all ${
-              lens === "cluster"
+              lens === "galaxy"
                 ? "bg-cyan-500/20 text-cyan-300 shadow-[inset_0_-2px_0_#22d3ee]"
                 : "text-slate-400 hover:text-slate-200"
             }`}
           >
             <WaypointsIcon className="size-3.5" />
-            <span>Cluster</span>
+            <span>Galaxy</span>
           </button>
         </div>
 

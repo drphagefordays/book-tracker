@@ -19,33 +19,33 @@
 
   --ember: #f97316;
   --solar: #fbbf24;
-  --insurgent: #f43f5e;
+  --insurgent: #d946ef;
   --ion: #22d3ee;
-  --brass: #d4a359;
 
-  /* Lock global & @ui-sdk tokens into the obsidian-titanium world */
-  --background: #04060b;
+  /* Lock global & @ui-sdk tokens into the obsidian-titanium cyberpunk world */
+  --background: #04060c;
   --foreground: #eef2f8;
-  --ui-background: #0b101b;
+  --ui-background: #0b0f1b;
   --ui-foreground: #eef2f8;
-  --ui-muted: #121928;
-  --ui-muted-foreground: #8f9db6;
-  --ui-border: rgba(148, 174, 214, 0.2);
-  --ui-input: rgba(148, 174, 214, 0.28);
-  --ui-primary: #f97316;
+  --ui-muted: #13192b;
+  --ui-muted-foreground: #92a0bc;
+  --ui-border: rgba(148, 174, 214, 0.22);
+  --ui-input: rgba(148, 174, 214, 0.3);
+  --ui-primary: #22d3ee;
   --ui-primary-foreground: #05070d;
-  --ui-ring: rgba(34, 211, 238, 0.35);
+  --ui-ring: rgba(34, 211, 238, 0.4);
   --ui-ring-border: #22d3ee;
-  --ui-overlay: rgba(2, 4, 10, 0.78);
+  --ui-overlay: rgba(2, 4, 12, 0.8);
   --ui-font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --ui-font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  /* Replace old synthwave purple/magenta tokens with Insurgent Crimson + Ion Cyan */
+  /* Restored Neon Cyberpunk hardware tension: electric cyan + neon magenta/violet */
   --neon-cyan: #22d3ee;
-  --neon-magenta: #f43f5e;
-  --neon-cyan-glow: rgba(34, 211, 238, 0.48);
-  --neon-magenta-glow: rgba(244, 63, 94, 0.48);
-  --ember-glow: rgba(249, 115, 22, 0.55);
+  --neon-magenta: #d946ef;
+  --neon-magenta-hi: #f0abfc;
+  --neon-cyan-glow: rgba(34, 211, 238, 0.55);
+  --neon-magenta-glow: rgba(217, 70, 239, 0.5);
+  --ember-glow: rgba(249, 115, 22, 0.58);
 
   /* Dark anodized titanium neumorphism */
   --neu-light: rgba(186, 212, 255, 0.08);
@@ -61,41 +61,64 @@ body {
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Faint revolutionary pirate-broadcast scanlines (kept whisper-subtle) */
+/* Tactile CRT scanlines across the cyberpunk bridge */
 body::after {
   background: repeating-linear-gradient(
     180deg,
-    rgba(0, 0, 0, 0.16) 0 1px,
+    rgba(0, 0, 0, 0.22) 0 1px,
     transparent 1px 3px
   );
   mix-blend-mode: normal;
-  opacity: 0.45;
+  opacity: 0.85;
 }
 
 .font-display {
   font-family: var(--font-display), var(--font-geist-sans), sans-serif;
 }
 
+/* Chromatic split on cyberpunk display callsigns, dossier titles & countdowns */
+.glitch {
+  text-shadow:
+    -1px 0 rgba(34, 211, 238, 0.78),
+    1px 0 rgba(217, 70, 239, 0.78);
+}
+.dossier h2,
+.dossier-countdown-value {
+  text-shadow:
+    -1px 0 rgba(34, 211, 238, 0.55),
+    1px 0 rgba(217, 70, 239, 0.55);
+}
+
+.decoded-text[data-decoding="true"] {
+  color: #e0f2fe;
+  text-shadow:
+    -1.2px 0 rgba(34, 211, 238, 0.9),
+    1.2px 0 rgba(217, 70, 239, 0.85),
+    0 0 12px rgba(34, 211, 238, 0.45);
+}
+
 /* ---- Global Hardware Button & Control Overhaul ------------------- */
 [data-slot="button"][data-variant="solid"] {
   clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
-  background: linear-gradient(115deg, #ea580c 0%, #e11d48 52%, #f59e0b 100%);
-  color: #fff7ed;
+  background: linear-gradient(115deg, #7c3aed 0%, #c026d3 55%, #0891b2 100%);
+  color: #f8fafc;
   font-family: var(--font-display), sans-serif;
   font-weight: 600;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.35);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.28),
-    0 6px 20px -4px rgba(249, 115, 22, 0.55);
+    0 6px 22px -4px rgba(192, 38, 211, 0.55),
+    0 0 18px -6px rgba(34, 211, 238, 0.45);
 }
 
 [data-slot="button"][data-variant="solid"]:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.1);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 8px 26px -4px rgba(244, 63, 94, 0.65);
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 8px 28px -4px rgba(217, 70, 239, 0.68),
+    0 0 22px -4px rgba(34, 211, 238, 0.55);
 }
 
 [data-slot="button"][data-variant="outline"],
@@ -132,14 +155,15 @@ body::after {
 [data-slot="drawer-content"],
 [data-slot="dialog-content"] {
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(249, 115, 22, 0.08), transparent 48%),
-    radial-gradient(ellipse at 0% 100%, rgba(34, 211, 238, 0.07), transparent 45%),
-    linear-gradient(180deg, #0b101b 0%, #060911 100%) !important;
-  border-color: rgba(148, 174, 214, 0.22) !important;
+    radial-gradient(ellipse at 100% 0%, rgba(217, 70, 239, 0.11), transparent 48%),
+    radial-gradient(ellipse at 0% 100%, rgba(34, 211, 238, 0.09), transparent 46%),
+    linear-gradient(180deg, #0b0f1c 0%, #050812 100%) !important;
+  border-color: rgba(34, 211, 238, 0.26) !important;
   color: #eef2f8;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    -18px 0 60px rgba(0, 0, 0, 0.82);
+    inset 0 1px 0 rgba(34, 211, 238, 0.22),
+    -18px 0 60px rgba(0, 0, 0, 0.85),
+    0 0 38px -18px rgba(217, 70, 239, 0.45);
 }
 
 /* ---- Recessed 3D Hardware Sockets -------------------------------- */
@@ -166,18 +190,20 @@ body::after {
 .bridge-topbar::after {
   content: "";
   position: absolute;
-  left: 16px;
-  right: 16px;
+  left: 0;
+  right: 0;
   bottom: 0;
   height: 1px;
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(249, 115, 22, 0.55) 14%,
-    rgba(212, 163, 89, 0.32) 48%,
-    rgba(34, 211, 238, 0.5) 84%,
+    var(--neon-cyan) 15%,
+    #8b5cf6 45%,
+    var(--neon-magenta) 72%,
+    #f59e0b 90%,
     transparent
   );
+  box-shadow: 0 0 12px var(--neon-magenta-glow);
 }
 
 .bridge-cluster {
@@ -195,10 +221,10 @@ body::after {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 50% 50%, rgba(249, 115, 22, 0.11) 0%, rgba(244, 63, 94, 0.04) 24%, rgba(14, 22, 42, 0.35) 54%, #03050a 88%),
-    radial-gradient(ellipse at 18% 18%, rgba(34, 211, 238, 0.08), transparent 45%),
-    radial-gradient(ellipse at 82% 82%, rgba(212, 163, 89, 0.07), transparent 45%),
-    #03050a;
+    radial-gradient(circle at 50% 50%, rgba(249, 115, 22, 0.1) 0%, rgba(139, 92, 246, 0.08) 28%, rgba(14, 20, 44, 0.42) 56%, #03050c 88%),
+    radial-gradient(ellipse at 18% 18%, rgba(34, 211, 238, 0.1), transparent 45%),
+    radial-gradient(ellipse at 82% 82%, rgba(217, 70, 239, 0.09), transparent 45%),
+    #03050c;
   user-select: none;
   touch-action: none;
 }
@@ -475,24 +501,24 @@ body::after {
 /* ---- Floating Slide-Over Holographic Dossier HUD ----------------- */
 .dossier-hud-shell {
   position: fixed;
-  top: 68px;
+  top: 112px;
   right: 16px;
-  bottom: 84px;
+  bottom: 108px;
   z-index: 35;
   width: min(470px, calc(100vw - 32px));
   display: flex;
   flex-direction: column;
-  border-radius: 6px;
-  border: 1px solid rgba(148, 174, 214, 0.24);
+  border-radius: 4px;
+  border: 1px solid rgba(34, 211, 238, 0.28);
   background:
-    radial-gradient(ellipse at 100% 0%, rgba(249, 115, 22, 0.1), transparent 45%),
-    radial-gradient(ellipse at 0% 100%, rgba(34, 211, 238, 0.08), transparent 45%),
-    linear-gradient(180deg, rgba(11, 16, 27, 0.95) 0%, rgba(5, 8, 15, 0.97) 100%);
+    radial-gradient(ellipse at 100% 0%, rgba(217, 70, 239, 0.13), transparent 46%),
+    radial-gradient(ellipse at 0% 100%, rgba(34, 211, 238, 0.11), transparent 46%),
+    linear-gradient(180deg, rgba(11, 15, 28, 0.95) 0%, rgba(5, 7, 16, 0.97) 100%);
   backdrop-filter: blur(20px) saturate(1.25);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    -24px 0 70px rgba(0, 0, 0, 0.85),
-    0 0 0 1px rgba(0, 0, 0, 0.75);
+    inset 0 1px 0 rgba(34, 211, 238, 0.28),
+    -24px 0 70px rgba(0, 0, 0, 0.88),
+    0 0 42px -18px var(--neon-magenta-glow);
   animation: hud-slide-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -507,27 +533,41 @@ body::after {
   }
 }
 
-/* Chamfered insurgent corner brackets on the Dossier HUD */
+/* Diagonal neon cyberpunk chamfer cuts (cyan bottom-left + magenta top-right) */
 .dossier-hud-shell::before,
-.dossier-hud-shell::after {
+.dossier-hud-shell::after,
+.calibration-popover::before,
+.calibration-popover::after,
+.command-dock::after {
   content: "";
   position: absolute;
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   pointer-events: none;
-  z-index: 4;
+  z-index: 5;
 }
-.dossier-hud-shell::before {
+.dossier-hud-shell::after,
+.calibration-popover::after,
+.command-dock::after {
   top: -1px;
-  left: -1px;
-  border-top: 2px solid var(--ion);
-  border-left: 2px solid var(--ion);
-}
-.dossier-hud-shell::after {
-  bottom: -1px;
   right: -1px;
-  border-bottom: 2px solid var(--ember);
-  border-right: 2px solid var(--ember);
+  background: linear-gradient(
+    225deg,
+    var(--background) calc(50% - 0.5px),
+    var(--neon-magenta) calc(50% - 0.5px) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+.dossier-hud-shell::before,
+.calibration-popover::before {
+  bottom: -1px;
+  left: -1px;
+  background: linear-gradient(
+    45deg,
+    var(--background) calc(50% - 0.5px),
+    var(--neon-cyan) calc(50% - 0.5px) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
 }
 
 /* ---- Hero 48px 3D Boost Reactor Actuator ------------------------- */
@@ -585,24 +625,24 @@ body::after {
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  border-radius: 8px;
-  border: 1px solid rgba(148, 174, 214, 0.24);
-  background: linear-gradient(180deg, rgba(14, 20, 34, 0.94) 0%, rgba(7, 10, 18, 0.97) 100%);
+  border-radius: 4px;
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  background: linear-gradient(180deg, rgba(14, 19, 36, 0.94) 0%, rgba(7, 9, 20, 0.97) 100%);
   backdrop-filter: blur(18px) saturate(1.25);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 18px 46px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(0, 0, 0, 0.7);
+    inset 0 1px 0 rgba(34, 211, 238, 0.24),
+    0 18px 46px rgba(0, 0, 0, 0.92),
+    0 0 30px -14px var(--neon-magenta-glow);
 }
 
 .command-dock::before {
   content: "";
   position: absolute;
   top: -1px;
-  left: 18%;
-  right: 18%;
+  left: 14%;
+  right: 14%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--ember), var(--ion), transparent);
+  background: linear-gradient(90deg, transparent, var(--neon-cyan), #8b5cf6, var(--neon-magenta), transparent);
 }
 
 /* Floating Calibration Pop-up anchored cleanly above the Command Dock */
@@ -615,16 +655,16 @@ body::after {
   width: min(640px, calc(100vw - 32px));
   max-height: calc(100dvh - 164px);
   overflow-y: auto;
-  border-radius: 6px;
-  border: 1px solid rgba(249, 115, 22, 0.36);
+  border-radius: 4px;
+  border: 1px solid rgba(217, 70, 239, 0.4);
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(249, 115, 22, 0.12), transparent 55%),
-    linear-gradient(180deg, rgba(12, 17, 29, 0.97) 0%, rgba(6, 9, 17, 0.98) 100%);
+    radial-gradient(ellipse at 50% 0%, rgba(217, 70, 239, 0.14), transparent 55%),
+    linear-gradient(180deg, rgba(12, 16, 30, 0.97) 0%, rgba(6, 8, 18, 0.98) 100%);
   backdrop-filter: blur(22px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 28px 72px rgba(0, 0, 0, 0.92),
-    0 0 36px -12px rgba(249, 115, 22, 0.35);
+    inset 0 1px 0 rgba(34, 211, 238, 0.26),
+    0 28px 72px rgba(0, 0, 0, 0.94),
+    0 0 42px -12px var(--neon-magenta-glow);
   animation: dock-pop-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -663,6 +703,298 @@ body::after {
 .dossier-chip {
   background: rgba(13, 19, 32, 0.85);
   border-color: rgba(148, 174, 214, 0.22);
+}
+
+/* ---- Dynamic Theme Ribbon (Under Topbar) ------------------------- */
+.theme-ribbon {
+  background: linear-gradient(180deg, rgba(7, 10, 19, 0.92) 0%, rgba(5, 8, 15, 0.78) 100%);
+  border-bottom: 1px solid rgba(148, 174, 214, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+.theme-ribbon-scroll {
+  scrollbar-width: none;
+}
+.theme-ribbon-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px 0 4px;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 174, 214, 0.16);
+  background: rgba(11, 16, 28, 0.85);
+  color: #b9c5db;
+  font-family: var(--font-display), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease, box-shadow 180ms ease;
+}
+
+.theme-pill:hover {
+  border-color: rgba(148, 174, 214, 0.42);
+  color: #ffffff;
+  background: rgba(18, 25, 42, 0.95);
+}
+
+.theme-pill[data-active="true"] {
+  border-color: var(--pill-hex, var(--ion));
+  background: color-mix(in srgb, var(--pill-hex, var(--ion)) 18%, #090e18);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 0 18px -4px var(--pill-hex, var(--ion));
+}
+
+/* ---- Linear Orbital Trajectory Stage ----------------------------- */
+.trajectory-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 28% 22%, rgba(249, 115, 22, 0.08) 0%, transparent 44%),
+    radial-gradient(ellipse at 74% 30%, rgba(34, 211, 238, 0.09) 0%, transparent 48%),
+    radial-gradient(ellipse at 52% 96%, rgba(217, 70, 239, 0.15) 0%, transparent 46%),
+    linear-gradient(180deg, #040611 0%, #060918 58%, #040510 100%);
+  user-select: none;
+}
+
+/* Scrolling 3D perspective cyberpunk/synthwave grid floor along the bottom ~32% */
+.trajectory-cyber-grid {
+  position: absolute;
+  left: -35%;
+  right: -35%;
+  bottom: 0;
+  height: 34%;
+  pointer-events: none;
+  z-index: 1;
+  transform: perspective(180px) rotateX(58deg);
+  transform-origin: 50% 100%;
+  background-image:
+    linear-gradient(90deg, rgba(217, 70, 239, 0.52) 1px, transparent 1px),
+    linear-gradient(0deg, rgba(34, 211, 238, 0.42) 1px, transparent 1px);
+  background-size: 46px 24px;
+  background-position-x: calc(var(--scroll, 0px) * -0.55);
+  mask-image: linear-gradient(0deg, #000 18%, transparent 94%);
+  opacity: 0.42;
+}
+
+/* Faint magenta/cyan cyberpunk horizon limb sitting cleanly above the grid floor */
+.trajectory-cyber-limb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 33%;
+  height: 1px;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(34, 211, 238, 0.35) 20%,
+    rgba(217, 70, 239, 0.55) 55%,
+    rgba(34, 211, 238, 0.35) 85%,
+    transparent
+  );
+  box-shadow: 0 0 18px rgba(217, 70, 239, 0.42);
+}
+
+.trajectory-scroller {
+  scrollbar-width: none;
+  scroll-behavior: auto;
+}
+.trajectory-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+/* Blazing vertical NOW Perihelion Meridian */
+.perihelion-meridian-beam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(
+    180deg,
+    rgba(251, 191, 36, 0.95) 0%,
+    rgba(249, 115, 22, 0.8) 45%,
+    rgba(244, 63, 94, 0.42) 85%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 18px rgba(249, 115, 22, 0.8),
+    0 0 42px rgba(249, 115, 22, 0.35);
+  pointer-events: none;
+}
+
+.perihelion-meridian-glow {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 96px;
+  margin-left: -48px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(249, 115, 22, 0.11) 46%,
+    rgba(251, 191, 36, 0.16) 50%,
+    rgba(249, 115, 22, 0.09) 54%,
+    transparent
+  );
+  pointer-events: none;
+}
+
+/* Sculpted Chamfered Orbital Beacon Card (Cover + Title + Score in Space) */
+.beacon-card-wrap {
+  position: absolute;
+  transition:
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease,
+    filter 260ms ease;
+  will-change: transform;
+}
+
+.beacon-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 210px;
+  height: 82px;
+  padding: 7px 10px 7px 8px;
+  border-radius: 5px;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+  border: 1px solid rgba(148, 174, 214, 0.24);
+  background:
+    linear-gradient(155deg, rgba(16, 23, 39, 0.94) 0%, rgba(8, 12, 22, 0.96) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 12px 26px -10px rgba(0, 0, 0, 0.88);
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.45, 0.64, 1),
+    border-color 180ms ease,
+    box-shadow 200ms ease,
+    background 180ms ease;
+}
+
+.beacon-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--card-hex, var(--neon-cyan));
+  opacity: 0.82;
+}
+
+.beacon-card::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  background: linear-gradient(
+    225deg,
+    rgba(4, 6, 17, 0.95) calc(50% - 0.5px),
+    var(--neon-magenta) calc(50% - 0.5px) calc(50% + 0.9px),
+    transparent calc(50% + 0.9px)
+  );
+  opacity: 0.65;
+  transition: opacity 160ms ease;
+}
+
+.beacon-card:hover::after,
+.beacon-card[data-active="true"]::after {
+  opacity: 1;
+}
+
+.beacon-card:hover,
+.beacon-card:focus-visible {
+  transform: translateY(-4px) scale(1.035);
+  border-color: var(--card-hex, var(--ion));
+  background:
+    linear-gradient(155deg, rgba(22, 32, 54, 0.98) 0%, rgba(10, 15, 27, 0.98) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 1px color-mix(in srgb, var(--card-hex, var(--ion)) 35%, transparent),
+    0 0 28px -6px var(--card-hex, var(--ion)),
+    0 18px 34px -10px rgba(0, 0, 0, 0.92);
+  z-index: 30;
+}
+
+.beacon-card[data-active="true"] {
+  transform: translateY(-3px) scale(1.04);
+  border-color: var(--ion);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 1.5px rgba(34, 211, 238, 0.55),
+    0 0 32px -4px rgba(34, 211, 238, 0.55),
+    0 20px 38px -10px rgba(0, 0, 0, 0.95);
+}
+
+.beacon-card[data-boosted="true"] {
+  border-color: rgba(251, 146, 60, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(253, 186, 116, 0.2),
+    0 0 22px -6px rgba(249, 115, 22, 0.45),
+    0 12px 26px -10px rgba(0, 0, 0, 0.88);
+}
+
+/* Hover synopsis whisper popover beneath a beacon card */
+.beacon-whisper {
+  position: fixed;
+  z-index: 48;
+  pointer-events: none;
+  width: 280px;
+  border-radius: 5px;
+  border: 1px solid rgba(34, 211, 238, 0.38);
+  background: rgba(7, 11, 20, 0.96);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.9);
+  animation: holo-pop 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Radar Minimap Time Scrubber docked cleanly above the bottom Command Dock */
+.radar-minimap {
+  position: fixed;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  z-index: 32;
+  width: min(560px, calc(100vw - 32px));
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 174, 214, 0.2);
+  background: rgba(6, 10, 18, 0.88);
+  backdrop-filter: blur(12px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 10px 26px rgba(0, 0, 0, 0.78);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.radar-minimap-bracket {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 3px;
+  border: 1px solid rgba(34, 211, 238, 0.72);
+  background: rgba(34, 211, 238, 0.12);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.28);
+  pointer-events: none;
 }
 
 /* Place toasts in the open bottom-left deep-space pocket above the zoom cluster */
