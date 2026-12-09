@@ -1,7 +1,8 @@
 const BASE_PATH = process.env.NODE_ENV === "production" ? "/book-tracker" : ""
+const SPRITE_VERSION = "v3"
 
 export function spritePath(rel: string): string {
-  return `${BASE_PATH}/sprites/${rel}`
+  return `${BASE_PATH}/sprites/${rel}?v=${SPRITE_VERSION}`
 }
 
 const SUBGENRE_SPRITE_SET = new Set([
