@@ -9,8 +9,9 @@
  * scripts/build_feeds.py), and the date this browser saw when you followed,
  * which catches a change even between scanner runs.
  */
-import type { BookRecord } from "./types"
+import type { Author, BookRecord } from "./types"
 import { slugify } from "./scoring"
+import { seriesKey, seriesOf } from "./series"
 
 export interface FollowState {
   /** author id → ISO date followed */
@@ -25,7 +26,13 @@ export interface FollowState {
   seen: string[]
 }
 
-export const EMPTY_FOLLOWS: FollowState = { authors: {}, series: {}, known: [], dates: {}, seen: [] }
+export const EMPTY_FOLLOWS: FollowState = {
+  authors: {},
+  series: {},
+  known: [],
+  dates: {},
+  seen: [],
+}
 
 export function followsStorageKey(profileId: string): string {
   return `perihelion_follows_${profileId}_v1`
@@ -49,35 +56,150 @@ export function saveFollows(profileId: string, state: FollowState): void {
   }
 }
 
-export function seriesKey(name: string): string {
-  return slugify(name)
-}
-
-const SERIES_PATTERNS: RegExp[] = [
-  /\b(?:book|volume|vol\.|part|installment)\s+(\d+(?:\.\d+)?)\s+(?:in|of)\s+(?:the\s+)?(?:acclaimed\s+|beloved\s+)?([A-Z][\w'’\- ]+?)\s+(?:series|saga|sequence|cycle|trilogy|universe|duology)\b/i,
-  /\bopening volume of (?:the\s+)?([A-Z][\w'’\- ]+?)(?:\s+(?:series|saga))?\b[,.]/i,
-]
-
-/**
- * The book's series: the explicit field if the scanner set it, otherwise a
- * best guess from phrases like "Book 5 in the Tyrant Philosophers series".
- */
-export function seriesOf(book: BookRecord): { name: string; number?: number } | null {
-  if (book.series) return { name: book.series, number: book.series_number }
-  const text = book.synopsis ?? ""
-  const m0 = text.match(SERIES_PATTERNS[0])
-  if (m0) return { name: m0[2].trim(), number: Number(m0[1]) }
-  const m1 = text.match(SERIES_PATTERNS[1])
-  if (m1) return { name: m1[1].trim(), number: 1 }
-  return null
-}
+// Series detection and reading order live in ./series; re-exported so callers keep importing from here.
+export { seriesKey, seriesOf, seriesIndex, detectSeries } from "./series"
+export type { SeriesInfo, SeriesGroup } from "./series"
 
 export function authorIdOf(book: BookRecord): string {
   return book.author_id || slugify(book.author)
 }
 
-export function isFollowed(book: BookRecord, f: FollowState): boolean {
-  if (f.authors[authorIdOf(book)]) return true
+/* ---------- author matching ---------- */
+
+/** A name, or an author record with optional id and aliases. */
+export type AuthorLike = string | { id?: string; name: string; aliases?: string[] }
+
+const NAME_SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv"])
+
+/**
+ * Name → comparable tokens: accents folded (Künsken = Kunsken), case and dots
+ * dropped, initials split ("E.J." → e j), "Surname, Given" reordered, and
+ * generational suffixes removed.
+ */
+export function nameTokens(name: string): string[] {
+  let n = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+  const comma = n.match(/^([^,]+),\s*(.+)$/)
+  if (comma && !/^(jr|sr|ii|iii|iv)\.?$/i.test(comma[2].trim())) n = `${comma[2]} ${comma[1]}`
+  return n
+    .toLowerCase()
+    .replace(/\./g, " ")
+    .replace(/[^a-z0-9'\-\s]/g, " ")
+    .split(/\s+/)
+    .filter((t) => t && !NAME_SUFFIXES.has(t))
+}
+
+function namesOf(x: AuthorLike): string[] {
+  return typeof x === "string" ? [x] : [x.name, ...(x.aliases ?? [])]
+}
+
+/**
+ * Initials-compatible: same number of tokens, same full surname (last
+ * token, 2+ letters), and each given-name pair equal or an initial of the
+ * other ("a" ~ "adrian"), with at least one full given name on some side.
+ * Dropped middle names ("Peter Hamilton" vs "Peter F. Hamilton") do not
+ * match: that is where most false merges between relatives would come from.
+ */
+function initialsCompatible(a: string[], b: string[]): boolean {
+  if (a.length !== b.length || a.length < 2) return false
+  const last = a.length - 1
+  if (a[last] !== b[last] || a[last].length < 2) return false
+  let full = false
+  for (let i = 0; i < last; i++) {
+    const x = a[i]
+    const y = b[i]
+    if (x.length > 1 || y.length > 1) full = true
+    if (x === y) continue
+    if (x.length === 1 && y.startsWith(x)) continue
+    if (y.length === 1 && x.startsWith(y)) continue
+    return false
+  }
+  return full
+}
+
+const sameTokens = (a: string[], b: string[]) => a.length > 0 && a.join(" ") === b.join(" ")
+
+function identityOf(x: AuthorLike): { id?: string; names: string[][] } {
+  return {
+    id: typeof x === "string" ? undefined : x.id,
+    names: namesOf(x).map(nameTokens),
+  }
+}
+
+/**
+ * Do two names or author records denote the same person? Pure and
+ * conservative: equal ids, an equal (normalised) name or alias, or an
+ * initials match ("A. Tchaikovsky" ≈ "Adrian Tchaikovsky"). An initials
+ * match is refused when `roster` holds a third, different author the
+ * initials would also fit ("A. Tchaikovsky" with both Adrian and Anton on
+ * the roster), because a wrong merge hides a whole author while a missed one
+ * only splits alerts (record linkage weighs the two errors the same way:
+ * Fellegi & Sunter 1969, JASA, "A theory for record linkage").
+ */
+export function sameAuthor(a: AuthorLike, b: AuthorLike, roster: AuthorLike[] = []): boolean {
+  const A = identityOf(a)
+  const B = identityOf(b)
+  if (A.id && B.id && A.id === B.id) return true
+  for (const x of A.names) for (const y of B.names) if (sameTokens(x, y)) return true
+
+  const pairs: [string[], string[]][] = []
+  for (const x of A.names) for (const y of B.names) if (initialsCompatible(x, y)) pairs.push([x, y])
+  if (!pairs.length) return false
+
+  // Ambiguity check: another author on the roster that either side's form also fits.
+  const isAorB = (r: ReturnType<typeof identityOf>) =>
+    [A, B].some(
+      (s) => (r.id && s.id && r.id === s.id) || r.names.some((rn) => s.names.some((sn) => sameTokens(rn, sn))),
+    )
+  for (const entry of roster) {
+    const r = identityOf(entry)
+    if (isAorB(r)) continue
+    for (const [x, y] of pairs) {
+      if (r.names.some((rn) => initialsCompatible(rn, x) || initialsCompatible(rn, y))) return false
+    }
+  }
+  return true
+}
+
+/** Book → canonical author id (used for follows and slip statistics). */
+export type AuthorResolver = (book: BookRecord) => string
+
+/**
+ * Resolve books to author ids through `authors` (with aliases) and the
+ * author_id that other books carry. A book's own author_id always wins, so
+ * ids already stored in follows stay valid; a book without one takes the id
+ * of the single roster author it matches (exact name, alias, initials), else
+ * falls back to slug(author) as before.
+ */
+export function makeAuthorResolver(books: BookRecord[], authors: Author[] = []): AuthorResolver {
+  const byId = new Map<string, { id: string; name: string; aliases: string[] }>()
+  const add = (id: string, name: string, aliases: string[] = []) => {
+    const cur = byId.get(id)
+    if (!cur) byId.set(id, { id, name, aliases: [...aliases] })
+    else for (const n of [name, ...aliases]) if (n !== cur.name && !cur.aliases.includes(n)) cur.aliases.push(n)
+  }
+  for (const a of authors) add(a.id, a.name, a.aliases ?? [])
+  for (const b of books) if (b.author_id && b.author) add(b.author_id, b.author)
+  const canonical = [...byId.values()]
+  // Id-less names join the roster only for the ambiguity check.
+  const roster: AuthorLike[] = [...canonical, ...books.filter((b) => !b.author_id && b.author).map((b) => b.author)]
+  const cache = new Map<string, string>()
+  return (book) => {
+    if (book.author_id) return book.author_id
+    const name = book.author ?? ""
+    const hit = cache.get(name)
+    if (hit) return hit
+    const ids = new Set(canonical.filter((c) => sameAuthor(name, c, roster)).map((c) => c.id))
+    const id = ids.size === 1 ? [...ids][0] : slugify(name)
+    cache.set(name, id)
+    return id
+  }
+}
+
+export function isFollowed(book: BookRecord, f: FollowState, resolve: AuthorResolver = authorIdOf): boolean {
+  if (f.authors[resolve(book)]) return true
   const s = seriesOf(book)
   return Boolean(s && f.series[seriesKey(s.name)])
 }
@@ -112,8 +234,12 @@ function dateAlertKind(from: string, to: string): FollowAlertKind {
   return shift > 0 ? "slipped" : "moved-up"
 }
 
-function followedSince(book: BookRecord, f: FollowState): { via: string; since: string } | null {
-  const aid = authorIdOf(book)
+function followedSince(
+  book: BookRecord,
+  f: FollowState,
+  resolve: AuthorResolver,
+): { via: string; since: string } | null {
+  const aid = resolve(book)
   const s = seriesOf(book)
   const viaSeries = s ? f.series[seriesKey(s.name)] : undefined
   const viaAuthor = f.authors[aid]
@@ -125,12 +251,17 @@ function followedSince(book: BookRecord, f: FollowState): { via: string; since: 
   return { via: viaSeries!.name, since: viaSeries!.followed }
 }
 
-/** Every alert for followed books, newest first. */
-export function collectFollowAlerts(books: BookRecord[], f: FollowState): FollowAlert[] {
+/**
+ * Every alert for followed books, newest first. With `authors`, books are
+ * matched to followed authors through aliases and initials too; alert keys
+ * (`announced:<id>`, `date:<id>:<from>><to>`) do not depend on the match.
+ */
+export function collectFollowAlerts(books: BookRecord[], f: FollowState, authors?: Author[]): FollowAlert[] {
+  const resolve = makeAuthorResolver(books, authors)
   const known = new Set(f.known)
   const out: FollowAlert[] = []
   for (const b of books) {
-    const fol = followedSince(b, f)
+    const fol = followedSince(b, f, resolve)
     if (!fol) continue
 
     // Books already on your shelf are not news.
@@ -192,32 +323,49 @@ export function collectFollowAlerts(books: BookRecord[], f: FollowState): Follow
 }
 
 /** Following something marks its current books as known and their dates as seen. */
-export function snapshotFor(books: BookRecord[], f: FollowState): Pick<FollowState, "known" | "dates"> {
+export function snapshotFor(
+  books: BookRecord[],
+  f: FollowState,
+  authors?: Author[],
+): Pick<FollowState, "known" | "dates"> {
+  const resolve = makeAuthorResolver(books, authors)
   const known = new Set(f.known)
   const dates = { ...f.dates }
   for (const b of books) {
-    if (!isFollowed(b, f)) continue
+    if (!isFollowed(b, f, resolve)) continue
     known.add(b.id)
     if (!dates[b.id] && b.release_date) dates[b.id] = b.release_date
   }
   return { known: [...known], dates }
 }
 
-export function toggleAuthor(f: FollowState, authorId: string, books: BookRecord[], today: string): FollowState {
+export function toggleAuthor(
+  f: FollowState,
+  authorId: string,
+  books: BookRecord[],
+  today: string,
+  roster?: Author[],
+): FollowState {
   const authors = { ...f.authors }
   if (authors[authorId]) delete authors[authorId]
   else authors[authorId] = today
   const next = { ...f, authors }
-  return { ...next, ...snapshotFor(books, next) }
+  return { ...next, ...snapshotFor(books, next, roster) }
 }
 
-export function toggleSeries(f: FollowState, name: string, books: BookRecord[], today: string): FollowState {
+export function toggleSeries(
+  f: FollowState,
+  name: string,
+  books: BookRecord[],
+  today: string,
+  roster?: Author[],
+): FollowState {
   const series = { ...f.series }
   const k = seriesKey(name)
   if (series[k]) delete series[k]
   else series[k] = { name, followed: today }
   const next = { ...f, series }
-  return { ...next, ...snapshotFor(books, next) }
+  return { ...next, ...snapshotFor(books, next, roster) }
 }
 
 /** Mark alerts read; date alerts also move the acknowledged date forward. */
@@ -233,22 +381,208 @@ export function markAlertsSeen(f: FollowState, alerts: FollowAlert[]): FollowSta
   return { ...f, seen: [...seen], known: [...known], dates }
 }
 
-/** All series present in the data, with their books in reading order. */
-export function seriesIndex(books: BookRecord[]): { name: string; books: BookRecord[] }[] {
-  const map = new Map<string, { name: string; books: BookRecord[] }>()
+/* ---------- release-date reliability ---------- */
+
+/*
+ * Will a book's current release date hold? Each announced exact date whose
+ * fate we know is a Bernoulli trial: it either held (the book came out on
+ * it) or failed (it moved, later or earlier). An author's failure rate θ_a
+ * gets a Beta prior fitted to all authors at once (empirical Bayes: Efron &
+ * Morris 1975, JASA, "Data analysis using Stein's estimator and its
+ * generalizations"; the Beta-binomial case as in Casella 1985, Am. Stat.,
+ * "An introduction to empirical Bayes data analysis"), so an author with
+ * two dates is pulled toward the pool and one with twenty is not.
+ *
+ * Data is thin: the radar has a few dozen books and a handful of recorded
+ * changes, and most current dates are still in the future (censored, not
+ * counted). Until a few dozen dates resolve, the answer is close to the
+ * pooled rate and the per-author part barely matters; the API is here so it
+ * sharpens as history accumulates.
+ */
+
+/** Pseudo-dates behind the pooled prior when overdispersion can't be estimated (fewer than 3 authors with data). Five means an author's own record outweighs the pool after five resolved dates. */
+export const SLIP_PRIOR_STRENGTH_DEFAULT = 5
+/** Bounds on the fitted prior strength κ: at least one pseudo-date (no author is judged on one date alone), at most 50 (beyond that the pool swamps any realistic per-author record). */
+export const SLIP_PRIOR_STRENGTH_MIN = 1
+export const SLIP_PRIOR_STRENGTH_MAX = 50
+/** Pseudo-slips behind the pooled mean delay: slip sizes range from days to years, so one slip shouldn't define an author. */
+export const SLIP_DAYS_PRIOR_N = 3
+
+type Precision = "day" | "month" | "year" | "none"
+
+function precisionOf(date: string | undefined): Precision {
+  if (!date) return "none"
+  if (/^\d{4}-\d{2}-\d{2}/.test(date)) return "day"
+  if (/^\d{4}-\d{2}$/.test(date)) return "month"
+  if (/^\d{4}$/.test(date)) return "year"
+  return "none"
+}
+
+/** Inclusive end of a partial date's period, for "has it passed". */
+function periodEnd(date: string): string {
+  const p = precisionOf(date)
+  if (p === "day") return date.slice(0, 10)
+  if (p === "month") return `${date}-31`
+  if (p === "year") return `${date}-12-31`
+  return "9999-12-31"
+}
+
+export interface DateTrials {
+  /** Resolved exact dates (held + failed). */
+  n: number
+  /** Of those, how many failed (moved). */
+  failed: number
+  /** Day shifts of dates that slipped later. */
+  slips: number[]
+}
+
+/**
+ * Trials from one book. A superseded date fails unless the change only
+ * refined it: a partial date narrowed inside its own period ("2027" →
+ * "2027-06-15"), or a first-of-month placeholder fixed within the month
+ * ("2027-02-01" → "2027-02-09", the scanner's typical placeholder). The
+ * current date counts as held once `asOf` is past it.
+ */
+export function dateTrials(book: BookRecord, asOf?: string): DateTrials {
+  const seq = [...(book.release_history ?? []).map((h) => h.date), book.release_date].filter(Boolean)
+  const out: DateTrials = { n: 0, failed: 0, slips: [] }
+  for (let i = 0; i + 1 < seq.length; i++) {
+    const from = seq[i]
+    const to = seq[i + 1]
+    if (from === to) continue
+    const pf = precisionOf(from)
+    if (pf === "none") continue
+    if (pf !== "day" && to.startsWith(from)) continue // refinement of a partial date
+    if (pf === "day" && from.slice(8, 10) === "01" && to.slice(0, 7) === from.slice(0, 7)) continue // placeholder
+    out.n++
+    out.failed++
+    const shift = daysBetween(from, to)
+    if (shift !== undefined && shift > 0) out.slips.push(shift)
+  }
+  const cur = book.release_date
+  if (asOf && cur && precisionOf(cur) !== "none" && periodEnd(cur) <= asOf) out.n++
+  return out
+}
+
+/** The data's own "today": the latest scan date it records. Keeps results independent of the clock. */
+export function dataAsOf(books: BookRecord[]): string | undefined {
+  let max: string | undefined
   for (const b of books) {
-    const s = seriesOf(b)
-    if (!s) continue
-    const k = seriesKey(s.name)
-    if (!map.has(k)) map.set(k, { name: s.name, books: [] })
-    map.get(k)!.books.push(b)
+    for (const d of [b.last_reported, ...(b.release_history ?? []).map((h) => h.changed_on)]) {
+      if (d && /^\d{4}-\d{2}-\d{2}/.test(d) && (!max || d.slice(0, 10) > max)) max = d.slice(0, 10)
+    }
   }
-  for (const v of map.values()) {
-    v.books.sort(
-      (a, b) =>
-        (seriesOf(a)?.number ?? 999) - (seriesOf(b)?.number ?? 999) ||
-        (a.release_date || "9999").localeCompare(b.release_date || "9999")
-    )
+  return max
+}
+
+export interface SlipPrior {
+  /** Pooled failure rate μ (with a uniform Beta(1,1) hyperprior on the pool). */
+  mean: number
+  /** κ = α + β, in pseudo-dates. */
+  strength: number
+  /** "moments" when fitted from overdispersion, "default" when too few authors. */
+  fit: "moments" | "default"
+  /** Pooled mean delay of slipped dates, in days. */
+  meanSlipDays?: number
+}
+
+/**
+ * Fit the Beta prior over author failure rates by the method of moments for
+ * unequal group sizes (Kleinman 1973, JASA, "Proportions with extraneous
+ * variance: single and independent samples"): with S = Σ nᵢ(pᵢ − p̂)²,
+ * E[S] ≈ p̂(1−p̂)[(m−1) + ρ(N − Σnᵢ²/N)] where ρ = 1/(κ+1) is the
+ * intra-author correlation. No overdispersion (ρ ≤ 0) → κ at its maximum.
+ */
+export function fitSlipPrior(stats: DateTrials[]): SlipPrior {
+  const withData = stats.filter((s) => s.n > 0)
+  const N = withData.reduce((a, s) => a + s.n, 0)
+  const K = withData.reduce((a, s) => a + s.failed, 0)
+  const mean = (K + 1) / (N + 2)
+  const allSlips = stats.flatMap((s) => s.slips)
+  const meanSlipDays = allSlips.length ? allSlips.reduce((a, x) => a + x, 0) / allSlips.length : undefined
+  const m = withData.length
+  const p = N ? K / N : 0
+  const denom = N ? N - withData.reduce((a, s) => a + s.n * s.n, 0) / N : 0
+  if (m < 3 || p <= 0 || p >= 1 || denom <= 0) {
+    return {
+      mean,
+      strength: SLIP_PRIOR_STRENGTH_DEFAULT,
+      fit: "default",
+      meanSlipDays,
+    }
   }
-  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name))
+  const S = withData.reduce((a, s) => a + s.n * (s.failed / s.n - p) ** 2, 0)
+  const rho = (S / (p * (1 - p)) - (m - 1)) / denom
+  const strength =
+    rho <= 0
+      ? SLIP_PRIOR_STRENGTH_MAX
+      : Math.min(SLIP_PRIOR_STRENGTH_MAX, Math.max(SLIP_PRIOR_STRENGTH_MIN, 1 / rho - 1))
+  return { mean, strength, fit: "moments", meanSlipDays }
+}
+
+export interface DateReliability {
+  authorId: string
+  /** P(the current date holds) = 1 − posterior mean failure rate. 1 once the date has passed. */
+  pHold: number
+  /** Posterior Beta(α, β) of the author's failure rate. */
+  alpha: number
+  beta: number
+  /** The author's resolved dates and failures. */
+  n: number
+  failed: number
+  /** Expected delay if the date slips, shrunk toward the pooled mean (undefined with no slips anywhere). */
+  meanSlipDays?: number
+  precision: Precision
+  /** The current date is already past `asOf`. */
+  resolved: boolean
+  prior: SlipPrior
+}
+
+export interface ReliabilityOptions {
+  /** Date to judge "already out" against; defaults to dataAsOf(books), never the clock. */
+  asOf?: string
+  authors?: Author[]
+}
+
+/** How likely `book`'s current release date is to hold, from its author's record and everyone's. */
+export function dateReliability(book: BookRecord, books: BookRecord[], opts: ReliabilityOptions = {}): DateReliability {
+  const asOf = opts.asOf ?? dataAsOf(books)
+  const resolve = makeAuthorResolver(books, opts.authors)
+  const byAuthor = new Map<string, DateTrials>()
+  const pool = books.some((b) => b.id === book.id) ? books : [...books, book]
+  for (const b of pool) {
+    const t = dateTrials(b, asOf)
+    const id = resolve(b)
+    const cur = byAuthor.get(id) ?? { n: 0, failed: 0, slips: [] }
+    byAuthor.set(id, {
+      n: cur.n + t.n,
+      failed: cur.failed + t.failed,
+      slips: [...cur.slips, ...t.slips],
+    })
+  }
+  const prior = fitSlipPrior([...byAuthor.values()])
+  const authorId = resolve(book)
+  const own = byAuthor.get(authorId) ?? { n: 0, failed: 0, slips: [] }
+  const alpha = prior.strength * prior.mean + own.failed
+  const beta = prior.strength * (1 - prior.mean) + (own.n - own.failed)
+  const resolved = Boolean(
+    asOf && book.release_date && precisionOf(book.release_date) !== "none" && periodEnd(book.release_date) <= asOf,
+  )
+  const meanSlipDays =
+    prior.meanSlipDays === undefined
+      ? undefined
+      : (own.slips.reduce((a, x) => a + x, 0) + SLIP_DAYS_PRIOR_N * prior.meanSlipDays) /
+        (own.slips.length + SLIP_DAYS_PRIOR_N)
+  return {
+    authorId,
+    pHold: resolved ? 1 : beta / (alpha + beta),
+    alpha,
+    beta,
+    n: own.n,
+    failed: own.failed,
+    meanSlipDays,
+    precision: precisionOf(book.release_date),
+    resolved,
+    prior,
+  }
 }
