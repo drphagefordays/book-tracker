@@ -4,6 +4,10 @@ description: Read first for ANY change to Perihelion's backend mechanics (scorin
 ---
 # Perihelion backend: the overarching guide
 
+**Outstanding work lives in `.claude/BACKEND_PLAN.md`** (ids A–E, I). Read it first,
+pick the next open item, and in the same commit update that item's status there
+and your mechanic's SKILL.md.
+
 ## Goal
 Perihelion is one reader's sci-fi release radar. The backend's job is to
 **predict how much this reader will enjoy a book, know how sure it is, and
@@ -128,5 +132,5 @@ neutral fixed at 3★ (solved by r̄ in the model).
 3. Tests: `cd web && npx vitest run <your tests>`; Python: `python3 -m pytest scripts/tests -q`.
 4. Checks: `cd web && npx next typegen && npx tsc --noEmit && npx eslint <your files>`; the integrator also runs
    `NODE_ENV=production npx next build` (Turbopack root is the repo root so `data/*.json` can be imported).
-5. Update your mechanic's SKILL.md to describe the new state (where / how / invariants / tests). Remove fixed bugs from its list.
+5. Update your mechanic's SKILL.md to describe the new state (where / how / invariants / tests / Pitfalls). Remove fixed bugs from its list. Update the item's status in `.claude/BACKEND_PLAN.md`.
 6. Final report: what changed, tests run with results, **Wiring needed** (exact), open questions. No commits; the integrator commits.

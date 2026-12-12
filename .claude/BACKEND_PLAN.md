@@ -1,0 +1,107 @@
+# Perihelion backend plan: the master checklist
+
+This is the single source of truth for outstanding backend work. It merges
+the Dec 2026 overhaul plan (https://claude.ai/artifact/Ueq1XGkfwMhLzo3g1ZFamT),
+the post-#17 audit (bugs A1–A8), the audit of how new upcoming books are
+found (B1–B6), and the parts of the overhaul plan that were skipped (C1–C13).
+
+**Any session picking this up:** read this file, then
+`.claude/skills/perihelion-backend/SKILL.md`, then the SKILL.md of the
+mechanic you touch. Take the first item that isn't `done` and has no unmet
+dependency, do it, run the checks, update its status here and its mechanic's
+SKILL.md in the same commit, and open or update a PR. Project rule: merge
+PRs once CI is green, without waiting for review.
+
+Status: `todo` · `doing (branch)` · `done (commit/PR)` · `decision` (David must choose) · `blocked (why)`.
+Owner is the mechanic whose files change (see the ownership table in
+perihelion-backend/SKILL.md); `.claude/agents/<owner>-polisher.md` is the agent to assign.
+
+## How to run a batch with agents
+1. One git worktree per agent: `git worktree add -b wt-<name> /home/user/wt/<name> HEAD`,
+   then `ln -s <repo>/web/node_modules /home/user/wt/<name>/web/node_modules`
+   (Agent `isolation: "worktree"` has been refused before).
+2. Brief the `<mechanic>-polisher` agent with the item ids below, the worktree path,
+   "do not commit", and the definition of done from perihelion-backend/SKILL.md.
+3. Commit each worktree to its branch, merge into the working branch, apply every
+   **Wiring needed** item (integrator), run the full checks, update this file.
+4. Checks: `cd web && npx vitest run && npx next typegen && npx tsc --noEmit && npx eslint . && NODE_ENV=production npx next build`;
+   `python3 -m pytest scripts/tests -q`. Fixture regeneration: golden
+   `cd web && UPDATE_GOLDEN=1 npx vitest run lib/model/golden.test.ts`; Python↔TS scoring
+   `cd web && npx vite-node ../scripts/tests/fixtures/gen_score_books_ts.ts`.
+
+---
+
+## A. Bugs from the post-#17 audit
+
+| id | item | owner | status |
+| --- | --- | --- | --- |
+| A1 | **Phantom ratings from "Log a book".** The drawer always submits rating 4.5 and tags hard-sf + space-opera, for any status; `recordLog` stores the rating, and the model takes any rating > 0 as its strongest signal. Fix: drawer starts with no tags and no rating; `recordLog` keeps a rating only when status is `read`, passes it through `normalizeRating`, never invents tags. Test: logging a to-read book creates no rating observation. | feedback-signals (+ integrator for `components/drawers.tsx`) | todo |
+| A2 | **Email reply commands ignored by the scan.** `feeds.scan_model` uses the saved posterior when its event count ≥ the replay's; Python replayed without legacy A/B pairs, and `tune` is not an event. Part 1 (done, ed49ec9): `fingerprint(model)` in TS + Python, saved by `savePosterior`; `LEGACY_PAIRS` in model.py, default in both `build_model`s. Part 2: `scan_model` treats the saved posterior as stale when its `fingerprint` differs from the replay's (or is missing); also stale when `data/embedding_basis.json` `id` changed since the save. Tests: `tune` and `dismiss` replies change the scan's scores. | preference-model ✓ / scanner-feeds | doing (part 1 done) |
+| A3 | **Cleared ratings come back.** Clearing writes `rating: undefined`, and `mergeBook` then takes the remote value. Fix: clearing writes `null` (rating, `dnf_date`, any user field reset); schema and types accept null; `mergeBook` keeps a local null; `deriveObservations` treats null as absent (already does). Test: clear → load with remote rating → stays cleared; sync pushes null. | feedback-signals + data-layer | todo |
+| A4 | **Old email threshold survives.** Saved browser taste with `email_threshold: 85` (points scale) wins the merge; nothing migrates it. Fix: schema v2 migration in `schema.ts` (and the Python mirror, B4) maps a v1 taste's threshold to 73 (P(≥4★) scale), records a `threshold-migrated` log note; bump `CURRENT_SCHEMA_VERSION`, write v2 on sync. | data-layer | todo |
+| A5 | **Duels double-count.** Done (ed49ec9): `BOOK_RESIDUAL ≈ 0.53★`, `pairNoiseSd(k)`, pairs of two differently rated books dropped, deck deals duels only between equal ratings or unrated read books. Wiring left: workspace uses `matchupProbe(model, m)` (I1). | preference-model + calibration-deck | done (wiring in I1) |
+| A6 | **Actions during a sync are lost.** `handleCommitGitHub` merges a snapshot taken at click, then `setState(merged)`. Fix: keep refs to the latest state; after the await, set `mergeProfileData(latestLocal, merged)` (local user fields win, catalog from merged, logs unioned) and persist that. Test the pure part: an action between snapshot and result survives. | integrator (+ data-layer helper) | todo |
+| A7 | **Evaluation not causal / never run.** Done (ed49ec9): features as of the event date (`asof.ts`), per-tune-epoch replays, `npm run evaluate -- <export.json | data-dir>` with legacy and constant baselines and bootstrap CIs. Left: run it on David's real export once ratings exist and record the result here (Phase 2 gate: model must not lose to legacy on log-loss and nDCG). | preference-model | done; gate run = todo (needs David's export) |
+| A8a | Stale noise comments (0.7/0.9) — done in model/calibration (ed49ec9); left: `web/lib/wildcard.ts` line ~27 says 0.7★, `web/lib/signals.ts` header table says triage 0.9 / rating 0.7. | wildcard, feedback-signals | todo |
+| A8b | Adding a theme shifted every tag's prior. Done (ed49ec9): prior centred on the mean over fixed `BASE_TAGS`. | preference-model | done |
+| A8c | **Learned triage thresholds** (plan: ordinal probit with 2 learned cut points; today fixed −0.25 / 0.35). Method: treat cuts as extra Gaussian parameters updated by ADF (Chu & Ghahramani 2005, "Gaussian processes for ordinal regression"), or empirical-Bayes refit from triage answers that later got ratings. Mirror in Python, regenerate golden. | preference-model | todo |
+| A8d | **Ordinal rating likelihood** (ratings are half stars in 0.5–5; the Gaussian ignores bounds, so heavy 5★ raters hit a ceiling). Replace with an ordered probit on the half-star scale (McCullagh 1980) via ADF interval updates (`updateLinear` already supports intervals). Only after A7's gate shows the Gaussian model is otherwise sound. | preference-model | todo |
+| A8e | **Calibration of P(≥4★) is untested.** Add a reliability table (binned predicted vs observed, with Wilson intervals) to `evaluate.ts` and the CLI output; record the result here after the first real run. | preference-model | todo |
+
+## B. Finding new upcoming books
+
+Today every new title comes from the external Tuesday LLM scanner
+("Antigravity"), which reads `data/scan-brief.md` and edits `data/books.json`.
+The repo code adds no books itself.
+
+| id | item | owner | status |
+| --- | --- | --- | --- |
+| B1 | **Brief "look for" ranks by appeal, not information alone.** Today: info gain of one *rating*; at the prior every subgenre ties at 0.154 bits and the tiebreak (fewest books) drops David's top three subgenres. Fix: rank subgenre and author probes by a Thompson draw from the posterior seeded by ISO week (Russo et al. 2018; explore/exploit in one rule), use the triage noise (upcoming books get triage, not ratings) for the bits shown as context, show P(like) and sd. List all subgenres (11). Test: with the shipped prior, hard-sf/space-opera rank above cozy most weeks; deterministic per week. | scanner-feeds | todo |
+| B2 | **Hand new names to the scanner.** Brief gains "New authors to check" (untracked authors from `data/candidates.json`, with provenance) and "Announced, not tracked" (from `data/forthcoming.json`, B3). | scanner-feeds | todo |
+| B3 | **Forthcoming sweep from Open Library.** `scripts/perihelion/enrich/forthcoming.py` + `enrich.py` step: for core + watchlist + candidate authors, query Open Library search (`search.json?author=…&sort=new`) and edition data; keep editions with publish dates from today−30d to +18 months; dedupe against the catalogue by ISBN-13 → OL work → slug (mirror `merge.ts bookMatchKeys`); write `data/forthcoming.json` `{schema_version, generated, source, authors_checked, books:[{title, author, author_id, release_date, isbn13?, ol_work, source_url, matched_existing_id?}]}`. Never writes books.json (the scanner verifies). Polite rate limit + User-Agent without personal data; `--no-network`; tests with recorded fixtures (the sandbox can't reach openlibrary.org). Be honest in comments that OL's coverage of forthcoming titles is partial. | weekly-enrichment | todo |
+| B4 | **Validate and de-duplicate scanner writes in Python.** `scripts/perihelion/schema.py`: the same checks and migrations as `web/lib/schema.ts` (golden cases shared via a fixture), plus ISBN/OL/slug dedupe. `build_feeds.py` runs it first and fails loudly (non-zero exit, listed problems) before anything is written; `python3 scripts/perihelion/schema.py --check data/` for the scanner to run before committing. | data-layer (module) + scanner-feeds (wiring) | todo |
+| B5 | **Series watch adds backlist noise.** "Catalogue lacks #1–#9" only when the reader is engaged with the series (read a book in it); otherwise show only the next instalment. | scanner-feeds | todo |
+| B6 | **Measure recall.** `scripts/recall_check.py`: compare tracked upcoming books against a reference forthcoming list (a CSV/JSON David drops in `data/reference/`, or a fetched ISFDB/Locus forthcoming list on David's machine), restricted to tracked + candidate authors; write `api/recall.json` (recall with a Wilson interval, the misses). Run monthly; the brief shows the last result. | scanner-feeds | todo |
+
+## C. Skipped or partly done from the overhaul plan
+
+| id | item | owner | status |
+| --- | --- | --- | --- |
+| C1 | **Event log as the source of truth.** Plan Phase 1: catalog / `data/user/events.jsonl` / derived `state.json`; taste = f(prior, events); undo removes an event; sync appends events (retry on sha conflict) instead of merging whole files. Today book state is authoritative and the log supplies dates. Do after A3/A4/A6; needs a migration and round-trip test (plan gate: replaying the log reproduces today's state). | data-layer + feedback-signals + integrator | todo |
+| C2 | Python schema validation = B4. | data-layer | todo (see B4) |
+| C3 | **Series from Wikidata** (P179 series, P1545 ordinal) and Open Library in the scanner, so `series`/`series_number` don't rely on Claude's self-reported confidence. Mirror `series.ts` cue detection or drop it once the data is reliable. | series-follows + weekly-enrichment | todo |
+| C4 | **Award shortlist page parsers** for the main awards during announcement season (Hugo, Nebula, Clarke, BSFA, Locus, Kitschies, PKD), recorded like `fetch_awards.py --add` with a source URL; fixture-tested. | awards-honors | todo |
+| C5 | **Publisher catalogue sweep** (Tor, Orbit, Gollancz, DAW, Solaris, Angry Robot) for 0–18 months out, after B3 shows what Open Library misses (use B6's recall to decide). | weekly-enrichment | todo |
+| C6 | **Author expansion by Wikidata P737 ("influenced by")** as extra PPR edges in `candidates.py`, weighted like `similar_to`. | weekly-enrichment | todo |
+| C7 | **Automatic tag repair**: score each book against each subgenre description in embedding space and flag hand tags that disagree (report in the brief; never auto-edit). | weekly-enrichment (+ scanner-feeds for the brief) | todo |
+| C8 | **Digest adds the week's wildcard and the highest-information calibration card.** Needs a Python mirror of `pickWildcard` (or the app writes the week's pick on sync). | scanner-feeds + wildcard | todo |
+| C9 | **Refusal fallbacks** for enrichment calls: `betas=["server-side-fallback-2026-07-01"]`, `fallbacks="default"` on `claude-opus-5-5` requests; handle a final `refusal` as today. | weekly-enrichment | todo |
+| C10 | **Award ballots: non-tracked nominees** into `award_catalog.json`/the PPR graph so candidates reach books David doesn't track. | awards-honors + weekly-enrichment | todo |
+| C11 | **Show discovery and enrichment in the app**: `rankForYou` / `buildList` / `exploreSlots` lists and `llm_profile` descriptions are computed but not shown. This is UI work. | integrator | decision (David: OK to change the UI?) |
+| C12 | Learned triage thresholds = A8c. | preference-model | todo |
+| C13 | **Multi-device user fields**: "local wins when defined" lets an older device overwrite a newer one. Per-field last-writer-wins with timestamps (Shapiro et al. 2011), or solved by C1. | data-layer | todo (prefer C1) |
+
+## D. Decisions for David
+| id | question | status |
+| --- | --- | --- |
+| D1 | Show predicted stars ± sd instead of the 0–100 match score? (plan recommendation: stars) | decision |
+| D2 | UCSD Goodreads item-item similarity (multi-GB download, academic licence)? Plan: defer until A–C land. | decision (deferred) |
+| D3 | UI changes for C11. | decision |
+
+## E. Skills and agents (keep this easy next time)
+| id | item | status |
+| --- | --- | --- |
+| E1 | Every mechanic SKILL.md describes the code as it is, with file pointers, invariants, tests, a **Pitfalls** list and "Open items" linking ids in this file. Done for preference-model and calibration-deck (ed49ec9). Left: data-layer, feedback-signals, scanner-feeds, weekly-enrichment (with their items), discovery, wildcard, taste-drift, series-follows, reading-stats, awards-honors, covers. | doing |
+| E2 | perihelion-backend/SKILL.md points to this file and requires every change to update its item status here and its SKILL.md in the same commit. | done |
+
+## Integration wiring queue (I)
+| id | item | status |
+| --- | --- | --- |
+| I1 | `book-radar-workspace.tsx`: use `matchupProbe(model, m)` from `@/lib/calibration` instead of `describeProbe(model, matchupVector(model, m), "pair")`. | todo |
+| I2 | `types.ts`: `SavedPosterior.fingerprint?: string`; `FeedbackEntry.from?/to?: AuthorTier`; nullable user fields (A3). | todo |
+| I3 | `signals.ts` `recordMoveAuthor` logs `from`/`to` tiers (causal evaluation reads them; note parsing is the fallback). | todo |
+| I4 | `schema.ts` keeps `model.fingerprint` and feedback `from`/`to`. | todo |
+| I5 | Optional: CI smoke test `npm run evaluate -- ../data --json`. | todo |
+
+## Log
+- 2026-12-12: plan written. ed49ec9 landed A5, A7 (tooling), A8b, part of A2 and A8a, E1 for two skills.
