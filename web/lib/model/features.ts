@@ -3,7 +3,7 @@
  *
  * A book is a vector x over a fixed, named feature space. Utility is linear:
  * u = wᵀx, in star units relative to the reader's mean rating. Mirrored in
- * scripts/perihelion/model.py (features()).
+ * scripts/perihelion/model.py (feature_vector()).
  *
  * Feature groups and their values:
  *   bias                    1 for every book (absorbs a global offset)
@@ -108,7 +108,10 @@ export function tagValues(book: BookRecord, author: Author | undefined): Record<
   const p = book.tag_probs
   if (p) {
     const keys = new Set([...Object.keys(v), ...Object.keys(p)])
-    for (const k of keys) v[k] = 0.5 * (v[k] ?? 0) + 0.5 * Math.max(0, Math.min(1, p[k] ?? 0))
+    for (const k of keys) {
+      const pk = Number(p[k] ?? 0)
+      v[k] = 0.5 * (v[k] ?? 0) + 0.5 * (Number.isFinite(pk) ? Math.max(0, Math.min(1, pk)) : 0)
+    }
   }
   return v
 }
@@ -122,9 +125,10 @@ export function featureVector(
   readSeries: Map<string, Set<string>>
 ): number[] {
   const x = new Array(space.names.length).fill(0)
-  const set = (name: string, value: number) => {
+  // Scanner data can carry nulls or junk; one NaN would poison the whole posterior.
+  const set = (name: string, value: unknown) => {
     const i = space.index[name]
-    if (i !== undefined) x[i] = value
+    if (i !== undefined) x[i] = typeof value === "number" && Number.isFinite(value) ? value : 0
   }
   set("bias", 1)
   const author = findAuthor(book, authors)

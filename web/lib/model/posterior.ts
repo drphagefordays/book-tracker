@@ -1,8 +1,8 @@
 /*
  * Bayesian preference model: one reader, linear utility, Gaussian posterior.
  *
- *   u_b = wᵀx_b   (stars relative to the reader's mean rating)
- *   w ~ N(μ₀, Σ₀), μ₀ from taste.json (sliders = prior), Σ₀ diagonal
+ *   u_b = wᵀx_b   (stars relative to the reader's mean rating r̄)
+ *   w ~ N(μ₀, Σ₀), μ₀ from the slider weights in taste.json (sliders = prior), Σ₀ diagonal
  *
  * Every signal is an observation of u (or of u_a − u_b) through a likelihood
  * with its own noise; the posterior is updated one event at a time by
@@ -13,8 +13,8 @@
  * evidence fades at a known rate.
  *
  * Signals (all noise in star units):
- *   rating r           r − r̄ = u + ε,  ε ~ N(0, 0.7²)          Gaussian (exact Kalman step)
- *   triage pass/radar/must  u + ε in (−∞,−0.25] / (−0.25,0.35] / (0.35,∞), ε sd 0.9   ordinal probit
+ *   rating r           r − r̄ = u + ε,  ε ~ N(0, 0.8²)          Gaussian (exact Kalman step)
+ *   triage pass/radar/must  u + ε in (−∞,−0.25] / (−0.25,0.35] / (0.35,∞), ε sd 1.0   ordinal probit
  *   boost              u + ε > 0.2,  ε sd 1.2                   probit
  *   dismiss            u + ε < −0.1, ε sd 1.2                   probit
  *   DNF at progress p  u + ε < 0,    ε sd 1.2 + 1.2·p           probit (quitting late says less
@@ -24,21 +24,18 @@
  * Author tier moves are not observations: tier is a feature, so moving an
  * author changes x, and the model learns what tiers are worth.
  *
+ * r̄ is causal: the shrunk mean of the ratings replayed so far. When it moves,
+ * the bias weight moves the other way (x_bias = 1 for every book), so
+ * predicted stars r̄ + μᵀx are unchanged and only the probit thresholds,
+ * which are relative to r̄, follow the reader's mean. The filter therefore
+ * never sees the future: its state after event k equals a replay of events
+ * 1…k (needed for prequential evaluation, evaluate.ts).
+ *
  * Mirrored in scripts/perihelion/model.py. Change both and regenerate
- * data/fixtures/model_golden.json (see lib/model/README.md).
+ * data/fixtures/model_golden.json (UPDATE_GOLDEN=1 npx vitest run lib/model/golden.test.ts).
  */
-import type { Author, BookRecord, PairSide, SavedPosterior, TasteData } from "../types"
-import {
-  type Mat,
-  type Vec,
-  dot,
-  matVec,
-  normCdf,
-  quad,
-  sub,
-  truncatedMoments,
-  zeros,
-} from "./math"
+import type { Author, BookRecord, FeedbackEntry, PairSide, SavedPosterior, TasteData } from "../types"
+import { type Mat, type Vec, dot, matVec, normCdf, quad, sub, truncatedMoments, zeros } from "./math"
 import {
   type AwardBoostOf,
   type FeatureSpace,
@@ -50,26 +47,54 @@ import {
 
 // ---- Configuration (keep identical in model.py) ----------------------------
 
-/** Stars of utility per unit of slider weight above the mean weight. */
+/**
+ * Stars of utility per unit of slider weight above the mean weight. Sliders
+ * span 0.2–2.0 around ~1, so a favourite (2.0) or disliked (0.2) subgenre
+ * starts at about ±0.5★ for a book's leading tag: a book entirely in your
+ * favourite subgenres starts ~1★ above your mean, about one per-reader
+ * rating sd (Goodreads/MovieLens readers' ratings have sd ≈ 0.9–1★).
+ */
 export const TAG_SCALE = 0.5
+/** Genre-fiction average on Goodreads is ≈ 3.8–3.9★; 3 pseudo-ratings of shrinkage. */
 export const RATING_PRIOR_MEAN = 3.8
 export const RATING_PRIOR_COUNT = 3
-/** Ratings at or above this count as "would rate ≥ 4★" (half-star scale). */
+/** Ratings at or above this count as "would rate ≥ 4★" (half-star scale: 3.75 rounds to 4). */
 export const LIKE_THRESHOLD = 3.75
 
+/*
+ * Noise sds, in stars. Each must cover the reader's inconsistency and the
+ * part of a book's appeal that ~20–40 content features cannot explain.
+ *  rating 0.8: re-rating the same item differs by RMSE ≈ 0.6★ on a 5-point
+ *    scale (Amatriain, Pujol & Oliver 2009, "I like it… I like it not",
+ *    UMAP), and a content model leaves roughly 70% of a reader's ~0.95★
+ *    rating sd unexplained; √0.7·0.95 ≈ 0.8. (Was 0.7: too confident, so
+ *    pLike was overconfident before any data.)
+ *  triage 1.0: a forecast of enjoyment from a blurb is noisier than a rating
+ *    after reading (affective forecasting errors: Wilson & Gilbert 2005), so
+ *    it must exceed the rating noise.
+ *  signal 1.2: boost/dismiss are casual one-tap reactions, weaker still.
+ *  dnf 1.2 + 1.2·p: an early quit is about the premise (the features); a
+ *    late quit is mostly about this book's execution (the residual).
+ *  pair 0.8: difference of two judgments, each ~0.55★ (√2·0.55 ≈ 0.8); no
+ *    book residual because archetype sides are pure feature vectors.
+ */
 export const NOISE = {
-  rating: 0.7,
-  triage: 0.9,
+  rating: 0.8,
+  triage: 1.0,
   signal: 1.2,
   dnfBase: 1.2,
   dnfPerProgress: 1.2,
   pair: 0.8,
 }
+/** Triage thresholds on u: pass ≈ below 3.55★, must ≈ above 4.15★ when r̄ = 3.8. */
 export const TRIAGE_CUTS = { passBelow: -0.25, mustAbove: 0.35 }
+/** A boost says "above my average"; a dismiss only "not quite for me". */
 export const BOOST_ABOVE = 0.2
 export const DISMISS_BELOW = -0.1
+/** Progress assumed for a DNF without page data (no data; a third in is a guess). */
+export const DNF_DEFAULT_PROGRESS = 0.3
 
-/** Prior sd per feature group. */
+/** Prior sd per feature group (stars per unit feature). */
 export const PRIOR_SD: Record<string, number> = {
   bias: 0.3,
   tag: 0.25,
@@ -80,7 +105,13 @@ export const PRIOR_SD: Record<string, number> = {
   series: 0.3,
   emb: 0.15,
 }
-/** Prior mean for non-tag features. */
+/**
+ * Prior mean for non-tag features (stars per unit feature; honor features
+ * are boost/12, so a Hugo winner has x = 1). Hugo/Nebula winners average
+ * roughly 0.2–0.3★ above genre on Goodreads, hence honor:won 0.3;
+ * continuing a series you finished is selected for liking it (+0.3); tiers
+ * encode the reader's own author picks, the strongest prior signal.
+ */
 export const PRIOR_MEAN: Record<string, number> = {
   "tier:core": 0.5,
   "tier:watchlist": 0.25,
@@ -95,6 +126,14 @@ export const PRIOR_MEAN: Record<string, number> = {
  * two years without evidence a weight regains one prior variance.
  */
 export const DRIFT_PER_DAY = 1 / 730
+/**
+ * An update may shrink the variance along a by at most this factor
+ * (vz ≥ VZ_FLOOR·v), which keeps Σ − k·Σaaᵀ Σ positive-definite (it is
+ * PD iff vz > 0). Never binds for real noise levels (needs aᵀΣa ≳ 10⁶·s²).
+ */
+export const VZ_FLOOR = 1e-6
+/** Diagonal variance floor (stars²), against round-off only. */
+export const DIAG_FLOOR = 1e-12
 
 /** Feature group: the part of the name before ":" (bias, tag, tier, honor, pedigree, imprint, series, emb). */
 export function groupOf(name: string): string {
@@ -103,12 +142,39 @@ export function groupOf(name: string): string {
 
 // ---- Prior ------------------------------------------------------------------
 
+/**
+ * Feedback actions whose `deltas` are slider edits, i.e. part of the prior.
+ * Before the model, every other action (rate, boost, dismiss, calibrate-*,
+ * matchup, dnf, author moves…) also nudged tag_weights and logged the nudge
+ * in `deltas`. Those events are now replayed as likelihoods, so their nudges
+ * are taken back out of the prior; otherwise each old event counts twice.
+ */
+export const SLIDER_ACTIONS = ["tune"]
+
+/** JS Math.round (half up), written out so model.py can mirror it exactly. */
+function round6(x: number): number {
+  return Math.round(x * 1e6) / 1e6
+}
+
+/** The reader's slider weights: tag_weights minus legacy event nudges, clamped to 0.2–2.0. */
+export function sliderWeights(taste: TasteData): Record<string, number> {
+  const w: Record<string, number> = {}
+  for (const [k, v] of Object.entries(taste.tag_weights ?? {})) w[k] = Number(v.weight)
+  for (const f of taste.feedback_history ?? []) {
+    if (!f.deltas || SLIDER_ACTIONS.includes(f.action)) continue
+    for (const [k, d] of Object.entries(f.deltas)) if (k in w) w[k] -= Number(d)
+  }
+  for (const k of Object.keys(w)) w[k] = Math.max(0.2, Math.min(2, round6(w[k])))
+  return w
+}
+
 export function meanTagWeight(taste: TasteData): number {
-  const ws = Object.values(taste.tag_weights ?? {}).map((w) => Number(w.weight))
+  const ws = Object.values(sliderWeights(taste))
   return ws.length ? ws.reduce((s, w) => s + w, 0) / ws.length : 1
 }
 
 export function priorFor(space: FeatureSpace, taste: TasteData): { mean: Vec; variance: Vec } {
+  const weights = sliderWeights(taste)
   const wbar = meanTagWeight(taste)
   const mean = zeros(space.names.length)
   const variance = zeros(space.names.length)
@@ -117,7 +183,7 @@ export function priorFor(space: FeatureSpace, taste: TasteData): { mean: Vec; va
     const sd = PRIOR_SD[g] ?? 0.2
     variance[i] = sd * sd
     if (g === "tag") {
-      const w = Number(taste.tag_weights[name.slice(4)]?.weight ?? wbar)
+      const w = weights[name.slice(4)] ?? wbar
       mean[i] = TAG_SCALE * (w - wbar)
     } else {
       mean[i] = PRIOR_MEAN[name] ?? 0
@@ -147,12 +213,43 @@ export interface ArchetypePair {
 
 const day = (iso?: string) => (iso && iso.length >= 10 ? iso.slice(0, 10) : undefined)
 
+/** Code-unit string order (not localeCompare), identical in model.py for ASCII ids. */
+function cmp(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0
+}
+
+interface LogHit {
+  date: string
+  /** Position in feedback_history; entries are prepended, so lower = newer on the same day. */
+  idx: number
+}
+
+function newer(x: LogHit | undefined, y: LogHit | undefined): boolean {
+  if (!x) return false
+  if (!y) return true
+  return x.date > y.date || (x.date === y.date && x.idx < y.idx)
+}
+
+/** The loser's title for a legacy A/B entry: the "matchup-soften" entry logged with it. */
+function legacyLoser(log: FeedbackEntry[], i: number): string | undefined {
+  for (const j of [i - 1, i + 1]) {
+    const g = log[j]
+    if (g && g.action === "matchup-soften" && day(g.date) === day(log[i].date)) return g.target
+  }
+  return undefined
+}
+
 /**
  * The reader's signals as dated observations. Book state (rating, signal,
  * DNF) is authoritative for what the final answer is; the feedback log
- * supplies dates, tells a calibration answer from a boost or dismiss, and
- * holds A/B picks. One observation per book per signal type, so re-rating
- * or toggling never counts twice.
+ * supplies dates, tells a calibration answer from a boost or dismiss (the
+ * newer of the two wins), and holds A/B picks.
+ *
+ * One observation per book: an outcome (rating, else DNF) supersedes
+ * pre-read reactions (triage, boost, dismiss). Both would observe the same
+ * book's unexplained appeal, which the model treats as independent noise,
+ * so counting a "must" and then a 5★ rating of the same book would count
+ * that book's residual twice. Re-rating or toggling never counts twice.
  */
 export function deriveObservations(
   books: BookRecord[],
@@ -160,18 +257,24 @@ export function deriveObservations(
   legacyPairs: ArchetypePair[] = []
 ): Observation[] {
   const fallback = day(taste.updated_at) ?? "1970-01-01"
+  const log = taste.feedback_history ?? []
+  const byId = new Map<string, BookRecord>()
   const byTitle = new Map<string, BookRecord>()
-  for (const b of books) byTitle.set(b.title.toLowerCase(), b)
-  const logOf = new Map<string, { action: string; date: string }[]>()
-  for (const f of taste.feedback_history ?? []) {
-    const b = (f.book_id && books.find((x) => x.id === f.book_id)) || byTitle.get((f.target ?? "").toLowerCase())
-    if (!b) continue
-    if (!logOf.has(b.id)) logOf.set(b.id, [])
-    logOf.get(b.id)!.push({ action: f.action, date: day(f.date) ?? fallback })
+  for (const b of books) {
+    byId.set(b.id, b)
+    const t = b.title.toLowerCase()
+    if (!byTitle.has(t)) byTitle.set(t, b)
   }
-  const latest = (id: string, actions: string[]): string | undefined => {
-    let best: string | undefined
-    for (const e of logOf.get(id) ?? []) if (actions.includes(e.action) && (!best || e.date > best)) best = e.date
+  const logOf = new Map<string, { action: string; hit: LogHit }[]>()
+  log.forEach((f, idx) => {
+    const b = (f.book_id ? byId.get(f.book_id) : undefined) ?? byTitle.get((f.target ?? "").toLowerCase())
+    if (!b) return
+    if (!logOf.has(b.id)) logOf.set(b.id, [])
+    logOf.get(b.id)!.push({ action: f.action, hit: { date: day(f.date) ?? fallback, idx } })
+  })
+  const latest = (id: string, actions: string[]): LogHit | undefined => {
+    let best: LogHit | undefined
+    for (const e of logOf.get(id) ?? []) if (actions.includes(e.action) && newer(e.hit, best)) best = e.hit
     return best
   }
 
@@ -182,53 +285,64 @@ export function deriveObservations(
         kind: "rating",
         bookId: b.id,
         value: Number(b.rating),
-        date: latest(b.id, ["rate", "catalog"]) ?? day(b.read_date) ?? fallback,
+        date: latest(b.id, ["rate", "catalog"])?.date ?? day(b.read_date) ?? fallback,
       })
-    }
-    const sig = b.user_signal
-    if (sig === "liked") {
-      const cal = latest(b.id, ["calibrate-must"])
-      out.push(
-        cal
-          ? { kind: "triage", bookId: b.id, choice: "must", date: cal }
-          : { kind: "boost", bookId: b.id, date: latest(b.id, ["boost"]) ?? fallback }
-      )
-    } else if (sig === "dismissed") {
-      const cal = latest(b.id, ["calibrate-pass"])
-      out.push(
-        cal
-          ? { kind: "triage", bookId: b.id, choice: "pass", date: cal }
-          : { kind: "dismiss", bookId: b.id, date: latest(b.id, ["dismiss"]) ?? fallback }
-      )
-    } else if (sig === "seen" && b.reading_status !== "read" && b.reading_status !== "dnf" && !(b.rating ?? 0)) {
-      out.push({
-        kind: "triage",
-        bookId: b.id,
-        choice: "radar",
-        date: latest(b.id, ["calibrate-radar"]) ?? fallback,
-      })
+      continue
     }
     if (b.reading_status === "dnf") {
       const progress =
-        b.pages && b.current_page ? Math.max(0, Math.min(1, b.current_page / b.pages)) : 0.3
+        b.pages && b.current_page ? Math.max(0, Math.min(1, b.current_page / b.pages)) : DNF_DEFAULT_PROGRESS
       out.push({
         kind: "dnf",
         bookId: b.id,
         progress,
-        date: day(b.dnf_date) ?? latest(b.id, ["dnf"]) ?? fallback,
+        date: day(b.dnf_date) ?? latest(b.id, ["dnf"])?.date ?? fallback,
+      })
+      continue
+    }
+    const sig = b.user_signal
+    if (sig === "liked") {
+      const cal = latest(b.id, ["calibrate-must"])
+      const boost = latest(b.id, ["boost"])
+      out.push(
+        cal && !newer(boost, cal)
+          ? { kind: "triage", bookId: b.id, choice: "must", date: cal.date }
+          : { kind: "boost", bookId: b.id, date: boost?.date ?? fallback }
+      )
+    } else if (sig === "dismissed") {
+      const cal = latest(b.id, ["calibrate-pass"])
+      const dismiss = latest(b.id, ["dismiss"])
+      out.push(
+        cal && !newer(dismiss, cal)
+          ? { kind: "triage", bookId: b.id, choice: "pass", date: cal.date }
+          : { kind: "dismiss", bookId: b.id, date: dismiss?.date ?? fallback }
+      )
+    } else if (sig === "seen" && b.reading_status !== "read") {
+      // "seen" on a read book is the calibration deck's "already read", not an answer.
+      out.push({
+        kind: "triage",
+        bookId: b.id,
+        choice: "radar",
+        date: latest(b.id, ["calibrate-radar"])?.date ?? fallback,
       })
     }
   }
 
-  for (const f of taste.feedback_history ?? []) {
-    if (f.action !== "matchup") continue
+  log.forEach((f, i) => {
+    if (f.action !== "matchup") return
     const date = day(f.date) ?? fallback
     if (f.pair) {
       out.push({ kind: "pair", date, a: f.pair.a, b: f.pair.b, winner: f.pair.winner })
-      continue
+      return
     }
-    // Legacy entries only name the winner (target).
-    const m = legacyPairs.find((p) => p.a.title === f.target || p.b.title === f.target)
+    // Legacy entries name only the winner (target); the soften entry logged
+    // with it names the loser, which pins the pair when titles repeat.
+    const loser = legacyLoser(log, i)
+    const m = legacyPairs.find(
+      (p) =>
+        (p.a.title === f.target && (loser === undefined || p.b.title === loser)) ||
+        (p.b.title === f.target && (loser === undefined || p.a.title === loser))
+    )
     if (m) {
       out.push({
         kind: "pair",
@@ -238,13 +352,11 @@ export function deriveObservations(
         winner: m.a.title === f.target ? "a" : "b",
       })
     }
-  }
+  })
 
   const rank: Record<string, number> = { rating: 0, triage: 1, boost: 2, dismiss: 3, dnf: 4, pair: 5 }
-  const key = (o: Observation) => ("bookId" in o ? o.bookId : `${o.a.title}|${o.b.title}`)
-  return out.sort(
-    (x, y) => x.date.localeCompare(y.date) || rank[x.kind] - rank[y.kind] || key(x).localeCompare(key(y))
-  )
+  const key = (o: Observation) => ("bookId" in o ? o.bookId : `${o.a.title}|${o.b.title}|${o.winner}`)
+  return out.sort((x, y) => cmp(x.date, y.date) || rank[x.kind] - rank[y.kind] || cmp(key(x), key(y)))
 }
 
 // ---- Updates --------------------------------------------------------------------
@@ -254,20 +366,29 @@ export interface Posterior {
   mean: Vec
   cov: Mat
   priorVariance: Vec
+  /** r̄: shrunk mean of the ratings replayed so far. */
   ratingMean: number
+  ratingSum: number
+  ratingCount: number
   asOf: string
   events: number
 }
 
 /**
  * Condition on y = aᵀw + ε, ε ~ N(0, s²), with y in [lo, hi] (probit, ±∞ ends)
- * or y observed exactly when lo === hi (Gaussian). Rank-one ADF update in place.
+ * or y observed exactly when lo === hi (Gaussian). Rank-one ADF update in place:
+ * with z = aᵀw ~ N(m, v), the matched posterior of z is N(ez, vz), and w
+ * moves along Σa (Minka 2001, ch. 3; the same step as TrueSkill's v/w functions).
+ * Numerics: the downdate is written symmetrically (one product per pair
+ * i ≤ j, mirrored), vz is floored at VZ_FLOOR·v so Σ stays positive-definite,
+ * and non-finite inputs leave the posterior untouched.
  */
 export function updateLinear(post: Posterior, a: Vec, s: number, lo: number, hi: number): void {
   const Sa = matVec(post.cov, a)
   const v = dot(a, Sa)
-  if (v <= 1e-12) return
+  if (!(v > 1e-12) || !Number.isFinite(v)) return
   const m = dot(a, post.mean)
+  if (!Number.isFinite(m)) return
   const S2 = v + s * s
   let ez: number
   let vz: number
@@ -279,12 +400,20 @@ export function updateLinear(post: Posterior, a: Vec, s: number, lo: number, hi:
     ez = m + (v / S2) * (t.mean - m)
     vz = v - (v / S2) * (v / S2) * (S2 - t.variance)
   }
+  if (!Number.isFinite(ez) || !Number.isFinite(vz)) return
+  vz = Math.max(vz, VZ_FLOOR * v)
   const shift = (ez - m) / v
   const shrink = (v - vz) / (v * v)
   const n = a.length
   for (let i = 0; i < n; i++) post.mean[i] += Sa[i] * shift
   for (let i = 0; i < n; i++) {
-    for (let j = 0; j < n; j++) post.cov[i][j] -= shrink * Sa[i] * Sa[j]
+    const ki = shrink * Sa[i]
+    for (let j = i; j < n; j++) {
+      const c = post.cov[i][j] - ki * Sa[j]
+      post.cov[i][j] = c
+      post.cov[j][i] = c
+    }
+    if (post.cov[i][i] < DIAG_FLOOR) post.cov[i][i] = DIAG_FLOOR
   }
 }
 
@@ -307,9 +436,17 @@ export function drift(post: Posterior, toDate: string): void {
   if (toDate > post.asOf) post.asOf = toDate
 }
 
+/** Shrunk mean rating: (3.8·3 + Σr) / (3 + n). */
 export function ratingMeanOf(values: number[]): number {
   const s = values.reduce((acc, r) => acc + r, 0)
   return (RATING_PRIOR_MEAN * RATING_PRIOR_COUNT + s) / (RATING_PRIOR_COUNT + values.length)
+}
+
+/** Move r̄ to `next`, shifting the bias weight so predicted stars are unchanged. */
+function recentre(post: Posterior, next: number): void {
+  const i = post.space.index.bias
+  post.mean[i] -= next - post.ratingMean
+  post.ratingMean = next
 }
 
 export interface ModelInputs {
@@ -333,7 +470,15 @@ export interface Model {
   sideVector: (side: PairSide) => Vec
 }
 
+/** Called during a replay after drifting to an event's date and before applying it. */
+export type ReplayVisitor = (o: Observation, post: Posterior, index: number, vectors: Map<string, Vec>) => void
+
 export function buildModel(inp: ModelInputs): Model {
+  return replayModel(inp)
+}
+
+/** buildModel with a hook before each event (prequential evaluation, drift timelines). */
+export function replayModel(inp: ModelInputs, visit?: ReplayVisitor): Model {
   const space = buildFeatureSpace(inp.taste, inp.books)
   const readSeries = finishedSeries(inp.books)
   const featuresOf = (b: BookRecord) =>
@@ -361,18 +506,19 @@ export function buildModel(inp: ModelInputs): Model {
     mean: prior.mean.slice(),
     cov: prior.variance.map((x, i) => prior.variance.map((_, j) => (i === j ? x : 0))),
     priorVariance: prior.variance,
-    ratingMean: ratingMeanOf(
-      observations.filter((o) => o.kind === "rating").map((o) => (o as { value: number }).value)
-    ),
+    ratingMean: RATING_PRIOR_MEAN,
+    ratingSum: 0,
+    ratingCount: 0,
     asOf: "1970-01-01",
     events: 0,
   }
 
-  for (const o of observations) {
+  observations.forEach((o, k) => {
     drift(post, o.date)
+    if (visit) visit(o, post, k, vectors)
     applyObservation(post, o, vectors, sideVector)
     post.events++
-  }
+  })
   if (inp.today) drift(post, inp.today)
   return { post, vectors, observations, featuresOf, sideVector }
 }
@@ -394,6 +540,12 @@ export function applyObservation(
   if (!x) return
   switch (o.kind) {
     case "rating": {
+      post.ratingSum += o.value
+      post.ratingCount += 1
+      recentre(
+        post,
+        (RATING_PRIOR_MEAN * RATING_PRIOR_COUNT + post.ratingSum) / (RATING_PRIOR_COUNT + post.ratingCount)
+      )
       const y = o.value - post.ratingMean
       updateLinear(post, x, NOISE.rating, y, y)
       break
@@ -473,7 +625,7 @@ export function tagWeightView(
 }
 
 export function savePosterior(post: Posterior): SavedPosterior {
-  const r = (x: number) => Math.round(x * 1e6) / 1e6
+  const r = round6
   return {
     features: post.space.names.slice(),
     mean: post.mean.map(r),

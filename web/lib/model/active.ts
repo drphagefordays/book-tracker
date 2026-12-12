@@ -45,7 +45,15 @@ export function fantasize(cov: Mat, a: Vec, s: number): Mat {
   const v = dot(a, Sa)
   const k = 1 / (v + s * s)
   const out = cloneMat(cov)
-  for (let i = 0; i < Sa.length; i++) for (let j = 0; j < Sa.length; j++) out[i][j] -= k * Sa[i] * Sa[j]
+  // Symmetric by construction (one product per pair), as in updateLinear.
+  for (let i = 0; i < Sa.length; i++) {
+    const ki = k * Sa[i]
+    for (let j = i; j < Sa.length; j++) {
+      const c = out[i][j] - ki * Sa[j]
+      out[i][j] = c
+      out[j][i] = c
+    }
+  }
   return out
 }
 

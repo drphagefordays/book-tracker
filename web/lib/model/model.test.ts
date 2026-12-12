@@ -3,7 +3,19 @@ import fs from "node:fs"
 import path from "node:path"
 import type { AuthorsData, BookRecord, BooksData, TasteData } from "../types"
 import { awardInfo } from "../honors"
-import { buildModel, predict, tagWeightView, contributions, truncatedMoments, normCdf, greedyBatch } from "./index"
+import {
+  buildModel,
+  cholesky,
+  contributions,
+  deriveObservations,
+  greedyBatch,
+  normCdf,
+  predict,
+  sliderWeights,
+  tagWeightView,
+  truncatedMoments,
+  updateLinear,
+} from "./index"
 
 const data = (f: string) =>
   JSON.parse(fs.readFileSync(path.join(__dirname, "../../../data", f), "utf-8"))
@@ -44,11 +56,13 @@ describe("preference model", () => {
   it("a 5★ rating raises similar books and a 1★ lowers them", () => {
     const target = books[0]
     const sibling = books.find((b) => b.id !== target.id && (b.tags ?? [])[0] === (target.tags ?? [])[0])!
-    const base = predict(model(books).post, model(books).vectors.get(sibling.id)!).utility
+    // Compare expected stars r̄ + μᵀx (utility alone is relative to r̄, which moves too).
+    const stars = (m: ReturnType<typeof model>) => m.post.ratingMean + predict(m.post, m.vectors.get(sibling.id)!).utility
+    const base = stars(model(books))
     const up = model(books.map((b) => (b.id === target.id ? { ...b, rating: 5, reading_status: "read" as const } : b)))
     const down = model(books.map((b) => (b.id === target.id ? { ...b, rating: 1, reading_status: "read" as const } : b)))
-    expect(predict(up.post, up.vectors.get(sibling.id)!).utility).toBeGreaterThan(base)
-    expect(predict(down.post, down.vectors.get(sibling.id)!).utility).toBeLessThan(base)
+    expect(stars(up)).toBeGreaterThan(base)
+    expect(stars(down)).toBeLessThan(base)
   })
 
   it("repeating the same A/B answer has diminishing effect (B4)", () => {
@@ -93,5 +107,94 @@ describe("preference model", () => {
     const batch = greedyBatch(m.post, qs, 3)
     expect(new Set(batch.map((x) => x.item)).size).toBe(3)
     expect(batch[0].bits).toBeGreaterThanOrEqual(batch[2].bits)
+  })
+})
+
+describe("numerical stability", () => {
+  it("one-sided truncation stays accurate deep in the tail", () => {
+    for (const a of [5, 9.99, 10, 40, 1e3, 1e6]) {
+      const t = truncatedMoments(0, 1, a, Infinity)
+      // Mills-ratio asymptotics: mean ≈ a + 1/a, variance ≈ 1/a².
+      expect(t.mean).toBeGreaterThan(a)
+      expect(Math.abs(t.mean - (a + 1 / a - 2 / a ** 3)) / a).toBeLessThan(1e-3)
+      // Variance is floored at MIN_VAR_FRACTION (1e-9) past a ≈ 3·10⁴ sds.
+      if (a <= 1e3) expect(Math.abs(t.variance * a * a - 1)).toBeLessThan(a >= 10 ? 0.07 : 0.3)
+      else expect(t.variance).toBe(1e-9)
+      const mirror = truncatedMoments(0, 1, -Infinity, -a)
+      expect(mirror.mean).toBeCloseTo(-t.mean, 9)
+      expect(mirror.variance).toBeCloseTo(t.variance, 12)
+    }
+  })
+  it("two-sided truncation in a far tail has no cancellation", () => {
+    const t = truncatedMoments(0, 1, 30, 30.5)
+    expect(t.mean).toBeGreaterThan(30)
+    expect(t.mean).toBeLessThan(30.1)
+    const far = truncatedMoments(-50, 1, -0.25, 0.35) // interval 50 sds above the mean
+    expect(Number.isFinite(far.mean) && Number.isFinite(far.variance)).toBe(true)
+    expect(far.mean).toBeGreaterThan(-0.25)
+    expect(far.mean).toBeLessThan(-0.2)
+  })
+  it("a wildly surprising observation moves the posterior without NaN and keeps Σ symmetric PD", () => {
+    const m = model(books)
+    const x = m.vectors.get(books[0].id)!
+    const post = m.post
+    for (let i = 0; i < 300; i++) {
+      updateLinear(post, x, 0.05, -Infinity, -40) // "dislike" at -40★, far outside the prior
+      updateLinear(post, x, 0.05, 40, Infinity)
+    }
+    const n = post.cov.length
+    for (let i = 0; i < n; i++) {
+      expect(Number.isFinite(post.mean[i])).toBe(true)
+      for (let j = 0; j < n; j++) expect(post.cov[i][j]).toBe(post.cov[j][i])
+    }
+    const L = cholesky(post.cov)
+    for (let i = 0; i < n; i++) expect(L[i][i]).toBeGreaterThan(1e-7)
+    expect(predict(post, x).utilityVar).toBeGreaterThan(0)
+  })
+})
+
+describe("observation rules", () => {
+  const b0 = books[0]
+  const withLog = (patch: Partial<BookRecord>, log: TasteData["feedback_history"]) =>
+    deriveObservations(
+      books.map((b) => (b.id === b0.id ? { ...b, user_signal: undefined, rating: undefined, reading_status: undefined, ...patch } : b)),
+      { ...taste, feedback_history: log }
+    ).filter((o) => "bookId" in o && o.bookId === b0.id)
+
+  it("an outcome supersedes pre-read reactions", () => {
+    const log = [{ date: "2026-05-01", action: "calibrate-must", target: b0.title, book_id: b0.id }]
+    expect(withLog({ user_signal: "liked", rating: 4.5, read_date: "2026-06-01" }, log).map((o) => o.kind)).toEqual(["rating"])
+    expect(withLog({ user_signal: "dismissed", reading_status: "dnf" }, log).map((o) => o.kind)).toEqual(["dnf"])
+  })
+  it("the newer of a calibration answer and a boost decides the kind", () => {
+    const must = { date: "2026-05-01", action: "calibrate-must", target: b0.title, book_id: b0.id }
+    const boost = { date: "2026-05-01", action: "boost", target: b0.title, book_id: b0.id }
+    // Same day: the entry nearer the front of the log is newer.
+    expect(withLog({ user_signal: "liked" }, [boost, must])[0].kind).toBe("boost")
+    expect(withLog({ user_signal: "liked" }, [must, boost])[0]).toMatchObject({ kind: "triage", choice: "must" })
+  })
+  it("a legacy A/B entry is pinned by its soften entry", () => {
+    const pairs = [
+      { a: { title: "X", tags: ["hard-sf"] }, b: { title: "Y", tags: ["cozy-humanist-sf"] } },
+      { a: { title: "X", tags: ["hard-sf"] }, b: { title: "Z", tags: ["space-opera"] } },
+    ]
+    const log = [
+      { date: "2026-05-01", action: "matchup-soften", target: "Z" },
+      { date: "2026-05-01", action: "matchup", target: "X" },
+    ]
+    const obs = deriveObservations([], { ...taste, feedback_history: log }, pairs)
+    expect(obs).toHaveLength(1)
+    expect(obs[0]).toMatchObject({ kind: "pair", winner: "a", b: { title: "Z" } })
+  })
+  it("legacy event nudges are removed from the prior; slider tunes are kept", () => {
+    const t: TasteData = {
+      ...taste,
+      tag_weights: { ...taste.tag_weights, "hard-sf": { ...taste.tag_weights["hard-sf"], weight: 1.62 } },
+      feedback_history: [
+        { date: "2026-05-02", action: "tune", target: "hard-sf", deltas: { "hard-sf": 0.1 } },
+        { date: "2026-05-01", action: "rate", target: "x", deltas: { "hard-sf": 0.12 } },
+      ],
+    }
+    expect(sliderWeights(t)["hard-sf"]).toBeCloseTo(1.5, 9)
   })
 })
