@@ -19,8 +19,10 @@
  *   dismiss            u + ε < −0.1, ε sd 1.2                   probit
  *   DNF at progress p  u + ε < 0,    ε sd 1.2 + 1.2·p           probit (quitting late says less
  *                                                               about the premise)
- *   A/B pick a over b  u_a − u_b + ε > 0, ε sd 0.8              Thurstone–Mosteller pairwise probit
- *                                                               (Bradley & Terry 1952; Glickman 1999)
+ *   A/B pick a over b  u_a − u_b + ε > 0, ε sd pairNoiseSd(k)   Thurstone–Mosteller pairwise probit
+ *                      = √(0.8² + k·0.53²), k = sides that are    (Bradley & Terry 1952; Glickman 1999)
+ *                      catalogue books (each carries its own
+ *                      unexplained appeal; archetypes do not)
  * Author tier moves are not observations: tier is a feature, so moving an
  * author changes x, and the model learns what tiers are worth.
  *
@@ -35,7 +37,8 @@
  * data/fixtures/model_golden.json (UPDATE_GOLDEN=1 npx vitest run lib/model/golden.test.ts).
  */
 import type { Author, BookRecord, FeedbackEntry, PairSide, SavedPosterior, TasteData } from "../types"
-import { type Mat, type Vec, dot, matVec, normCdf, quad, sub, truncatedMoments, zeros } from "./math"
+import { type Mat, type Vec, dot, fnv1a, matVec, normCdf, quad, sub, truncatedMoments, zeros } from "./math"
+import { LEGACY_PAIRS } from "./archetypes"
 import {
   type AwardBoostOf,
   type FeatureSpace,
@@ -48,7 +51,8 @@ import {
 // ---- Configuration (keep identical in model.py) ----------------------------
 
 /**
- * Stars of utility per unit of slider weight above the mean weight. Sliders
+ * Stars of utility per unit of slider weight above the reference weight
+ * (`referenceTagWeight`: the mean slider over the base vocabulary). Sliders
  * span 0.2–2.0 around ~1, so a favourite (2.0) or disliked (0.2) subgenre
  * starts at about ±0.5★ for a book's leading tag: a book entirely in your
  * favourite subgenres starts ~1★ above your mean, about one per-reader
@@ -68,15 +72,18 @@ export const LIKE_THRESHOLD = 3.75
  *    scale (Amatriain, Pujol & Oliver 2009, "I like it… I like it not",
  *    UMAP), and a content model leaves roughly 70% of a reader's ~0.95★
  *    rating sd unexplained; √0.7·0.95 ≈ 0.8. (Was 0.7: too confident, so
- *    pLike was overconfident before any data.)
+ *    pLike was overconfident before any data.) The two parts are split
+ *    below: RATING_INCONSISTENCY (the reader) and BOOK_RESIDUAL (the book).
  *  triage 1.0: a forecast of enjoyment from a blurb is noisier than a rating
  *    after reading (affective forecasting errors: Wilson & Gilbert 2005), so
  *    it must exceed the rating noise.
  *  signal 1.2: boost/dismiss are casual one-tap reactions, weaker still.
  *  dnf 1.2 + 1.2·p: an early quit is about the premise (the features); a
  *    late quit is mostly about this book's execution (the residual).
- *  pair 0.8: difference of two judgments, each ~0.55★ (√2·0.55 ≈ 0.8); no
- *    book residual because archetype sides are pure feature vectors.
+ *  pair 0.8: difference of two judgments, each ~0.55★ (√2·0.55 ≈ 0.8). This
+ *    is the whole noise only when both sides are archetypes (pure feature
+ *    vectors); a side that is a catalogue book adds that book's residual,
+ *    see pairNoiseSd.
  */
 export const NOISE = {
   rating: 0.8,
@@ -86,6 +93,36 @@ export const NOISE = {
   dnfPerProgress: 1.2,
   pair: 0.8,
 }
+/**
+ * Rating noise split into its two sources (variances add, as in a
+ * random-effects model: rating = r̄ + wᵀx + δ_book + ε_reader):
+ *   RATING_INCONSISTENCY 0.6★  the same reader re-rating the same item
+ *                               (test–retest RMSE ≈ 0.6★, Amatriain et al. 2009);
+ *   BOOK_RESIDUAL √(0.8² − 0.6²) = √0.28 ≈ 0.53★  the book's own appeal that the
+ *                               content features miss, the same every time the
+ *                               book is judged.
+ * The residual δ_book is what makes a rating and an A/B answer about the
+ * same book correlated: both see δ_book. The model integrates δ out per
+ * observation (treats it as independent noise), which is exact for one
+ * observation per book and double-counts for two. Hence pairNoiseSd adds
+ * δ's variance for every book side, and deriveObservations drops duels
+ * between two rated books whose ratings already order them.
+ */
+export const RATING_INCONSISTENCY = 0.6
+export const BOOK_RESIDUAL = Math.sqrt(NOISE.rating * NOISE.rating - RATING_INCONSISTENCY * RATING_INCONSISTENCY)
+
+/**
+ * Noise sd of an A/B answer with `bookSides` (0, 1 or 2) sides that are
+ * catalogue books: u_a − u_b + δ_a − δ_b + ε, so the variance is
+ * NOISE.pair² + bookSides·BOOK_RESIDUAL² (0.8, 0.96 and 1.10★). Archetype
+ * sides are pure feature vectors (δ = 0). Thurstone's Case V with an item
+ * random effect (Thurstone 1927; the item-specific variance of Case III).
+ */
+export function pairNoiseSd(bookSides: number): number {
+  const k = Math.max(0, Math.min(2, Math.floor(bookSides)))
+  return Math.sqrt(NOISE.pair * NOISE.pair + k * BOOK_RESIDUAL * BOOK_RESIDUAL)
+}
+
 /** Triage thresholds on u: pass ≈ below 3.55★, must ≈ above 4.15★ when r̄ = 3.8. */
 export const TRIAGE_CUTS = { passBelow: -0.25, mustAbove: 0.35 }
 /** A boost says "above my average"; a dismiss only "not quite for me". */
@@ -168,14 +205,58 @@ export function sliderWeights(taste: TasteData): Record<string, number> {
   return w
 }
 
+/**
+ * The base subgenre vocabulary (the 11 subgenres Perihelion ships with, as in
+ * data/taste.json and lib/subgenres.ts). Only these define the reference
+ * slider weight; custom themes the reader adds are measured against it but
+ * never move it.
+ */
+export const BASE_TAGS = [
+  "alien-biology-uplift",
+  "climate-sf",
+  "cosmology",
+  "cozy-humanist-sf",
+  "first-contact",
+  "hard-sf",
+  "near-future-tech",
+  "political-imperial-sf",
+  "post-human-ai",
+  "space-opera",
+  "speculative-history",
+]
+/** Neutral slider weight (the old additive score's ×1 multiplier): the reference when no base tag is present. */
+export const NEUTRAL_TAG_WEIGHT = 1
+
+/**
+ * The slider weight that means "average for you" (prior tag mean 0):
+ * the mean slider over the base vocabulary present in tag_weights, or
+ * NEUTRAL_TAG_WEIGHT when none is.
+ *
+ * Why not the mean over every tag (the old rule)? Utility is relative to
+ * the reader's mean rating, so sliders are read relative to one another,
+ * which mean-centring does. But a mean over all tags moves whenever a tag is
+ * added or removed: adding a custom theme at 1.25 shifted every other tag's
+ * prior by TAG_SCALE·(1.25 − w̄)/(n + 1) and re-scored every book that does
+ * not carry the new tag, and it changed the prior under every past event.
+ * Centring on a fixed vocabulary keeps the relative reading of the sliders
+ * (tuning a base slider still recentres, as before) and makes a tag's
+ * existence irrelevant to the others' priors. For data whose tags are all
+ * base tags (the shipped catalogue, the golden fixture) nothing changes.
+ */
+export function referenceTagWeight(taste: TasteData): number {
+  const w = sliderWeights(taste)
+  const base = BASE_TAGS.filter((t) => t in w)
+  return base.length ? base.reduce((s, t) => s + w[t], 0) / base.length : NEUTRAL_TAG_WEIGHT
+}
+
+/** @deprecated Same as referenceTagWeight (kept for callers of the old name). */
 export function meanTagWeight(taste: TasteData): number {
-  const ws = Object.values(sliderWeights(taste))
-  return ws.length ? ws.reduce((s, w) => s + w, 0) / ws.length : 1
+  return referenceTagWeight(taste)
 }
 
 export function priorFor(space: FeatureSpace, taste: TasteData): { mean: Vec; variance: Vec } {
   const weights = sliderWeights(taste)
-  const wbar = meanTagWeight(taste)
+  const wbar = referenceTagWeight(taste)
   const mean = zeros(space.names.length)
   const variance = zeros(space.names.length)
   space.names.forEach((name, i) => {
@@ -250,6 +331,14 @@ function legacyLoser(log: FeedbackEntry[], i: number): string | undefined {
  * book's unexplained appeal, which the model treats as independent noise,
  * so counting a "must" and then a 5★ rating of the same book would count
  * that book's residual twice. Re-rating or toggling never counts twice.
+ *
+ * For the same reason an A/B answer between two catalogue books that are
+ * both rated, with different ratings, is dropped: the ratings already order
+ * the pair and the answer mostly re-observes the same two residuals δ_a, δ_b
+ * (see BOOK_RESIDUAL). With equal ratings the answer breaks a tie the
+ * ratings cannot (half-star rounding hides up to ±0.25★), and with an
+ * unrated side it is the only evidence on that side's residual, so both
+ * are kept (with the book-side noise of pairNoiseSd).
  */
 export function deriveObservations(
   books: BookRecord[],
@@ -328,10 +417,17 @@ export function deriveObservations(
     }
   }
 
+  const ratingOf = (side: PairSide): number => {
+    const b = side.book_id ? byId.get(side.book_id) : undefined
+    return b ? Number(b.rating ?? 0) : 0
+  }
   log.forEach((f, i) => {
     if (f.action !== "matchup") return
     const date = day(f.date) ?? fallback
     if (f.pair) {
+      const ra = ratingOf(f.pair.a)
+      const rb = ratingOf(f.pair.b)
+      if (ra > 0 && rb > 0 && ra !== rb) return
       out.push({ kind: "pair", date, a: f.pair.a, b: f.pair.b, winner: f.pair.winner })
       return
     }
@@ -372,6 +468,8 @@ export interface Posterior {
   ratingCount: number
   asOf: string
   events: number
+  /** fingerprint() of the inputs this posterior was replayed from (savePosterior writes it). */
+  fingerprint?: string
 }
 
 /**
@@ -454,7 +552,11 @@ export interface ModelInputs {
   authors: Author[]
   taste: TasteData
   awardBoostOf: AwardBoostOf
-  /** Archetype pairs for legacy A/B log entries that only name the winner. */
+  /**
+   * Archetype pairs for legacy A/B log entries that only name the winner.
+   * Omitted → LEGACY_PAIRS (the deck's four archetype pairs, as model.py);
+   * pass [] to resolve none.
+   */
   legacyPairs?: ArchetypePair[]
   /** Replay only events on or before this ISO date (taste drift). */
   until?: string
@@ -468,17 +570,99 @@ export interface Model {
   observations: Observation[]
   featuresOf: (book: BookRecord) => Vec
   sideVector: (side: PairSide) => Vec
+  /** Slider weights the prior was built from (sliderWeights(taste)). Optional only for hand-built models. */
+  sliders?: Record<string, number>
+  /** Legacy archetype pairs the replay resolved winner-only A/B entries against. */
+  legacyPairs?: ArchetypePair[]
 }
 
-/** Called during a replay after drifting to an event's date and before applying it. */
+/**
+ * Called during a replay after drifting to an event's date and before applying it.
+ * `vectors` holds the features the event is applied with (in a point-in-time
+ * replay, only the event's own books, as of its date).
+ */
 export type ReplayVisitor = (o: Observation, post: Posterior, index: number, vectors: Map<string, Vec>) => void
+
+export interface ReplayOptions {
+  /**
+   * Point-in-time features (prequential evaluation, evaluate.ts): given the
+   * feature space, returns each book's vector as of a date. Every event is
+   * then applied, and shown to `visit`, with its books' features as of the
+   * event's date instead of today's. The returned Model's `vectors` stay today's.
+   */
+  featuresAt?: (space: FeatureSpace) => (date: string, book: BookRecord) => Vec
+}
 
 export function buildModel(inp: ModelInputs): Model {
   return replayModel(inp)
 }
 
+// ---- Fingerprint ------------------------------------------------------------------
+
+/** round6 as an integer count of millionths: prints identically in JS and Python. */
+function micro(x: number): number {
+  const r = Math.round(x * 1e6)
+  return r === 0 ? 0 : r // no "-0"
+}
+
+function sideCanon(s: PairSide): unknown[] {
+  return [s.title, s.book_id ?? "", (s.tags ?? []).slice()]
+}
+
+function observationCanon(o: Observation): unknown[] {
+  switch (o.kind) {
+    case "rating":
+      return [o.kind, o.date, o.bookId, micro(o.value)]
+    case "triage":
+      return [o.kind, o.date, o.bookId, o.choice]
+    case "dnf":
+      return [o.kind, o.date, o.bookId, micro(o.progress)]
+    case "pair":
+      return [o.kind, o.date, sideCanon(o.a), sideCanon(o.b), o.winner]
+    default:
+      return [o.kind, o.date, o.bookId]
+  }
+}
+
+/**
+ * Canonical text of what a posterior was replayed from: feature names (in
+ * order), slider weights (sorted by key, in millionths), every observation
+ * (kind, date, book or sides, value) and the legacy pairs in force. Compact
+ * JSON of nested arrays with integers only, so JSON.stringify and Python's
+ * json.dumps(…, ensure_ascii=False, separators=(",", ":")) agree byte for byte.
+ */
+export function fingerprintText(
+  names: string[],
+  sliders: Record<string, number>,
+  observations: Observation[],
+  legacyPairs: ArchetypePair[]
+): string {
+  const keys = Object.keys(sliders).sort((a, b) => cmp(a, b))
+  return JSON.stringify([
+    "perihelion-model-v1",
+    names,
+    keys.map((k) => [k, micro(sliders[k])]),
+    observations.map(observationCanon),
+    legacyPairs.map((p) => [[p.a.title, p.a.tags.slice()], [p.b.title, p.b.tags.slice()]]),
+  ])
+}
+
+/**
+ * FNV-1a (32-bit, hex) of fingerprintText: changes whenever the inputs that
+ * determine the posterior change, so a consumer holding a saved posterior
+ * (the weekly scan reading taste.model) can tell it is stale by comparing it
+ * with fingerprint(build_model(...)) of the current data. It does not cover
+ * book/author content (tags, tiers, honors) beyond the feature names:
+ * those change x, not the posterior's evidence. 32 bits: a chance collision
+ * needs ~65k distinct states (birthday bound), far beyond one reader's history.
+ */
+export function fingerprint(model: Pick<Model, "post" | "observations" | "sliders" | "legacyPairs">): string {
+  const text = fingerprintText(model.post.space.names, model.sliders ?? {}, model.observations, model.legacyPairs ?? [])
+  return fnv1a(text).toString(16).padStart(8, "0")
+}
+
 /** buildModel with a hook before each event (prequential evaluation, drift timelines). */
-export function replayModel(inp: ModelInputs, visit?: ReplayVisitor): Model {
+export function replayModel(inp: ModelInputs, visit?: ReplayVisitor, opts: ReplayOptions = {}): Model {
   const space = buildFeatureSpace(inp.taste, inp.books)
   const readSeries = finishedSeries(inp.books)
   const featuresOf = (b: BookRecord) =>
@@ -486,9 +670,7 @@ export function replayModel(inp: ModelInputs, visit?: ReplayVisitor): Model {
   const vectors = new Map<string, Vec>()
   for (const b of inp.books) vectors.set(b.id, featuresOf(b))
 
-  const sideVector = (side: PairSide): Vec => {
-    const v = side.book_id ? vectors.get(side.book_id) : undefined
-    if (v) return v
+  const archetypeVector = (side: PairSide): Vec => {
     const x = zeros(space.names.length)
     x[space.index.bias] = 1
     ;(side.tags ?? []).forEach((t, i) => {
@@ -497,8 +679,12 @@ export function replayModel(inp: ModelInputs, visit?: ReplayVisitor): Model {
     })
     return x
   }
+  const sideFrom = (vs: Map<string, Vec>) => (side: PairSide): Vec =>
+    (side.book_id ? vs.get(side.book_id) : undefined) ?? archetypeVector(side)
+  const sideVector = sideFrom(vectors)
 
-  const all = deriveObservations(inp.books, inp.taste, inp.legacyPairs ?? [])
+  const legacyPairs = inp.legacyPairs ?? LEGACY_PAIRS
+  const all = deriveObservations(inp.books, inp.taste, legacyPairs)
   const observations = inp.until ? all.filter((o) => o.date <= inp.until!) : all
   const prior = priorFor(space, inp.taste)
   const post: Posterior = {
@@ -513,14 +699,36 @@ export function replayModel(inp: ModelInputs, visit?: ReplayVisitor): Model {
     events: 0,
   }
 
+  const at = opts.featuresAt?.(space)
+  const byId = at ? new Map(inp.books.map((b) => [b.id, b])) : undefined
   observations.forEach((o, k) => {
     drift(post, o.date)
-    if (visit) visit(o, post, k, vectors)
-    applyObservation(post, o, vectors, sideVector)
+    let vs = vectors
+    let sv = sideVector
+    if (at && byId) {
+      vs = new Map()
+      const ids = o.kind === "pair" ? [o.a.book_id, o.b.book_id] : [o.bookId]
+      for (const id of ids) {
+        const b = id ? byId.get(id) : undefined
+        if (b && !vs.has(b.id)) vs.set(b.id, at(o.date, b))
+      }
+      sv = sideFrom(vs)
+    }
+    if (visit) visit(o, post, k, vs)
+    applyObservation(post, o, vs, sv)
     post.events++
   })
   if (inp.today) drift(post, inp.today)
-  return { post, vectors, observations, featuresOf, sideVector }
+  const sliders = sliderWeights(inp.taste)
+  const model: Model = { post, vectors, observations, featuresOf, sideVector, sliders, legacyPairs }
+  post.fingerprint = fingerprint(model)
+  return model
+}
+
+/** How many sides of a pair resolve to a catalogue book (and so carry a book residual). */
+export function bookSidesOf(o: { a: PairSide; b: PairSide }, vectors: Map<string, Vec>): number {
+  const isBook = (s: PairSide) => (s.book_id && vectors.has(s.book_id) ? 1 : 0)
+  return isBook(o.a) + isBook(o.b)
 }
 
 export function applyObservation(
@@ -533,7 +741,7 @@ export function applyObservation(
     const xa = sideVector(o.a)
     const xb = sideVector(o.b)
     const d = o.winner === "a" ? sub(xa, xb) : sub(xb, xa)
-    updateLinear(post, d, NOISE.pair, 0, Infinity)
+    updateLinear(post, d, pairNoiseSd(bookSidesOf(o, vectors)), 0, Infinity)
     return
   }
   const x = vectors.get(o.bookId)
@@ -611,7 +819,7 @@ export function tagWeightView(
   post: Posterior,
   taste: TasteData
 ): Record<string, { weight: number; sd: number }> {
-  const wbar = meanTagWeight(taste)
+  const wbar = referenceTagWeight(taste)
   const out: Record<string, { weight: number; sd: number }> = {}
   for (const t of post.space.tags) {
     const i = post.space.index[`tag:${t}`]
@@ -624,7 +832,10 @@ export function tagWeightView(
   return out
 }
 
-export function savePosterior(post: Posterior): SavedPosterior {
+/** SavedPosterior plus the fingerprint of the inputs it was replayed from. */
+export type SavedModel = SavedPosterior & { fingerprint: string }
+
+export function savePosterior(post: Posterior): SavedModel {
   const r = round6
   return {
     features: post.space.names.slice(),
@@ -633,5 +844,6 @@ export function savePosterior(post: Posterior): SavedPosterior {
     rating_mean: r(post.ratingMean),
     as_of: post.asOf,
     events: post.events,
+    fingerprint: post.fingerprint ?? "",
   }
 }

@@ -28,6 +28,7 @@ import {
   fnv1a,
   mulberry32,
   normCdf,
+  pairNoiseSd,
   predict,
   savePosterior,
   tagWeightView,
@@ -61,6 +62,20 @@ export const FIXTURE_TASTE: TasteData = {
     { date: "2026-06-01", action: "matchup-soften", target: "Cozy Found Family", note: "Softened", deltas: { "cozy-humanist-sf": -0.03 } },
     { date: "2026-06-01", action: "matchup", target: "Hard Engineering", note: "Preferred", deltas: { "hard-sf": 0.07 } },
     { date: "2026-05-20", action: "matchup", target: "Climate Systems", note: "Legacy, no soften entry" },
+    {
+      // Catalogue pair of two unrated books: kept, noise pairNoiseSd(2).
+      date: "2026-05-12",
+      action: "matchup",
+      target: "New Sky",
+      pair: { a: { title: "New Sky", book_id: "new-sky" }, b: { title: "Orbit Rising", book_id: "orbit-rising" }, winner: "a" },
+    },
+    {
+      // Duel between two rated books with different ratings (5 vs 2): dropped.
+      date: "2026-05-10",
+      action: "matchup",
+      target: "Orbit Down",
+      pair: { a: { title: "Orbit Down", book_id: "orbit-down" }, b: { title: "Low Tide", book_id: "low-tide" }, winner: "a" },
+    },
     {
       date: "2026-05-15T09:00:00Z",
       action: "matchup",
@@ -199,6 +214,7 @@ function buildGolden() {
       ].map((t) => ({ ...t, args: t.args.map((a) => (a === Infinity ? 1e308 : a === -Infinity ? -1e308 : a)) })),
       fnv1a: ["", "perihelion", "Åsa’s book"].map((s) => [s, fnv1a(s)]),
       mulberry32: Array.from({ length: 5 }, () => rand()),
+      pair_noise_sd: [0, 1, 2].map((k) => [k, pairNoiseSd(k)]),
     },
     features: full.post.space.names,
     vectors,
@@ -268,9 +284,16 @@ describe("golden parity fixture", () => {
     expect(byBook("half-gone")[0].progress).toBe(0.3)
     // Unlogged radar answer falls back to taste.updated_at's day.
     expect(byBook("unlogged-radar")[0].date).toBe("2026-06-30")
-    // Three A/B picks: new record, legacy with soften entry, legacy without.
+    // Four A/B picks: two new records (book–archetype, book–book catalogue), legacy with soften entry,
+    // legacy without. The duel between two books rated 5 and 2 is dropped (the ratings order them).
     const pairs = golden.observations.filter((o: { kind: string }) => o.kind === "pair")
-    expect(pairs).toHaveLength(3)
+    expect(pairs).toHaveLength(4)
+    expect(
+      pairs.filter((o: { a: { book_id?: string }; b: { book_id?: string } }) =>
+        [o.a.book_id, o.b.book_id].includes("low-tide")
+      )
+    ).toHaveLength(0)
+    expect(golden.saved.fingerprint).toMatch(/^[0-9a-f]{8}$/)
     expect(golden.vectors["orbit-rising"][golden.features.indexOf("series:continuation")]).toBe(1)
   })
 })

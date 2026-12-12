@@ -12,10 +12,17 @@ Change web/lib/model and this file together, then regenerate the fixture:
 
 Methods and constants are justified in the TS comments; this file keeps
 the same names in snake_case and only notes where Python differs from JS.
+
+build_model resolves winner-only legacy A/B entries against LEGACY_PAIRS
+unless legacy_pairs is given (as TS buildModel). save_posterior writes a
+`fingerprint` of the replay inputs; fingerprint(build_model(...)) !=
+taste["model"]["fingerprint"] means the saved posterior is stale.
+Point-in-time evaluation (web/lib/model/asof.ts, evaluate.ts) is TS-only.
 """
 
 from __future__ import annotations
 
+import json
 import math
 import re
 from datetime import date
@@ -307,11 +314,14 @@ def series_key_of(book: dict) -> str | None:
     return slug(book["series"]) if book.get("series") else None
 
 
-def finished_series(books: list[dict]) -> dict[str, set[str]]:
+def finished_series(books: list[dict], before: str | None = None) -> dict[str, set[str]]:
+    """With `before`, only books with read_date strictly before it count (point-in-time)."""
     s: dict[str, set[str]] = {}
     for b in books:
         k = series_key_of(b)
         if not k or b.get("reading_status") != "read":
+            continue
+        if before is not None and not (b.get("read_date") and b["read_date"][:10] < before):
             continue
         s.setdefault(k, set()).add(b["id"])
     return s
@@ -422,6 +432,9 @@ RATING_PRIOR_MEAN = 3.8
 RATING_PRIOR_COUNT = 3
 LIKE_THRESHOLD = 3.75
 NOISE = {"rating": 0.8, "triage": 1.0, "signal": 1.2, "dnf_base": 1.2, "dnf_per_progress": 1.2, "pair": 0.8}
+# Rating noise = reader inconsistency (0.6★, Amatriain et al. 2009) + the book's own residual appeal.
+RATING_INCONSISTENCY = 0.6
+BOOK_RESIDUAL = math.sqrt(NOISE["rating"] * NOISE["rating"] - RATING_INCONSISTENCY * RATING_INCONSISTENCY)
 TRIAGE_CUTS = {"pass_below": -0.25, "must_above": 0.35}
 BOOST_ABOVE = 0.2
 DISMISS_BELOW = -0.1
@@ -441,6 +454,47 @@ VZ_FLOOR = 1e-6
 DIAG_FLOOR = 1e-12
 SLIDER_ACTIONS = ["tune"]
 _EPOCH = "1970-01-01"
+BASE_TAGS = [
+    "alien-biology-uplift",
+    "climate-sf",
+    "cosmology",
+    "cozy-humanist-sf",
+    "first-contact",
+    "hard-sf",
+    "near-future-tech",
+    "political-imperial-sf",
+    "post-human-ai",
+    "space-opera",
+    "speculative-history",
+]
+NEUTRAL_TAG_WEIGHT = 1.0
+
+# The deck's four archetype pairs (web/lib/model/archetypes.ts LEGACY_PAIRS):
+# legacy A/B log entries name only the winner and resolve against these.
+LEGACY_PAIRS = [
+    {
+        "a": {"title": "Deep-Time Megastructures", "tags": ["hard-sf", "cosmology", "space-opera"]},
+        "b": {"title": "Imperial Diplomatic Intrigue", "tags": ["political-imperial-sf", "space-opera"]},
+    },
+    {
+        "a": {"title": "Radical Alien Cognition", "tags": ["alien-biology-uplift", "first-contact", "hard-sf"]},
+        "b": {"title": "Humanist Found-Family SF", "tags": ["cozy-humanist-sf", "first-contact"]},
+    },
+    {
+        "a": {"title": "Climate & Planetary Systems", "tags": ["climate-sf", "near-future-tech"]},
+        "b": {"title": "Post-Human AI & Infosec", "tags": ["post-human-ai", "near-future-tech"]},
+    },
+    {
+        "a": {"title": "Widescreen Space Opera", "tags": ["space-opera", "cosmology"]},
+        "b": {"title": "Hard Engineering & Ideas", "tags": ["hard-sf", "speculative-history"]},
+    },
+]
+
+
+def pair_noise_sd(book_sides: int) -> float:
+    """pairNoiseSd: √(NOISE.pair² + k·BOOK_RESIDUAL²) for k catalogue-book sides (0–2)."""
+    k = max(0, min(2, int(math.floor(book_sides))))
+    return math.sqrt(NOISE["pair"] * NOISE["pair"] + k * BOOK_RESIDUAL * BOOK_RESIDUAL)
 
 
 def group_of(name: str) -> str:
@@ -464,19 +518,26 @@ def slider_weights(taste: dict) -> dict[str, float]:
     return w
 
 
-def mean_tag_weight(taste: dict) -> float:
-    ws = list(slider_weights(taste).values())
-    if not ws:
-        return 1.0
+def reference_tag_weight(taste: dict) -> float:
+    """Mean slider over the base vocabulary present (custom themes never move it), else 1."""
+    w = slider_weights(taste)
+    base = [t for t in BASE_TAGS if t in w]
+    if not base:
+        return NEUTRAL_TAG_WEIGHT
     s = 0.0
-    for w in ws:
-        s += w
-    return s / len(ws)
+    for t in base:
+        s += w[t]
+    return s / len(base)
+
+
+def mean_tag_weight(taste: dict) -> float:
+    """Deprecated name of reference_tag_weight."""
+    return reference_tag_weight(taste)
 
 
 def prior_for(space: dict, taste: dict) -> tuple[Vec, Vec]:
     weights = slider_weights(taste)
-    wbar = mean_tag_weight(taste)
+    wbar = reference_tag_weight(taste)
     n = len(space["names"])
     mean = zeros(n)
     variance = zeros(n)
@@ -590,12 +651,20 @@ def derive_observations(books: list[dict], taste: dict, legacy_pairs: list[dict]
             hit = latest(bid, ["calibrate-radar"])
             out.append({"kind": "triage", "book_id": bid, "choice": "radar", "date": hit[0] if hit else fallback})
 
+    def rating_of(side: dict) -> float:
+        b = by_id.get(side["book_id"]) if side.get("book_id") else None
+        return float(b.get("rating") or 0) if b else 0.0
+
     for i, f in enumerate(log):
         if f.get("action") != "matchup":
             continue
         d = _day(f.get("date")) or fallback
         if f.get("pair"):
             p = f["pair"]
+            ra = rating_of(p["a"])
+            rb = rating_of(p["b"])
+            if ra > 0 and rb > 0 and ra != rb:
+                continue  # the ratings already order this duel (see deriveObservations)
             out.append({"kind": "pair", "date": d, "a": p["a"], "b": p["b"], "winner": p["winner"]})
             continue
         loser = _legacy_loser(log, i)
@@ -639,6 +708,7 @@ class Posterior:
         self.rating_count = 0
         self.as_of = _EPOCH
         self.events = 0
+        self.fingerprint: str | None = None
 
 
 def update_linear(post: Posterior, a: Vec, s: float, lo: float, hi: float) -> None:
@@ -720,12 +790,63 @@ def _recentre(post: Posterior, nxt: float) -> None:
 
 
 class Model:
-    def __init__(self, post: Posterior, vectors: dict[str, Vec], observations: list[dict], features_of, side_vector):
+    def __init__(
+        self,
+        post: Posterior,
+        vectors: dict[str, Vec],
+        observations: list[dict],
+        features_of,
+        side_vector,
+        sliders: dict[str, float] | None = None,
+        legacy_pairs: list[dict] | None = None,
+    ):
         self.post = post
         self.vectors = vectors
         self.observations = observations
         self.features_of = features_of
         self.side_vector = side_vector
+        self.sliders = sliders or {}
+        self.legacy_pairs = legacy_pairs or []
+
+
+def _micro(x: float) -> int:
+    return int(js_round(x * 1e6))  # int() also turns -0.0 into 0
+
+
+def _side_canon(s: dict) -> list:
+    return [s["title"], s.get("book_id") or "", list(s.get("tags") or [])]
+
+
+def _observation_canon(o: dict) -> list:
+    k = o["kind"]
+    if k == "rating":
+        return [k, o["date"], o["book_id"], _micro(o["value"])]
+    if k == "triage":
+        return [k, o["date"], o["book_id"], o["choice"]]
+    if k == "dnf":
+        return [k, o["date"], o["book_id"], _micro(o["progress"])]
+    if k == "pair":
+        return [k, o["date"], _side_canon(o["a"]), _side_canon(o["b"]), o["winner"]]
+    return [k, o["date"], o["book_id"]]
+
+
+def fingerprint_text(names: list[str], sliders: dict[str, float], observations: list[dict], legacy_pairs: list[dict]) -> str:
+    """fingerprintText: compact JSON of integers and strings, byte-identical to JSON.stringify."""
+    keys = sorted(sliders)
+    data = [
+        "perihelion-model-v1",
+        list(names),
+        [[k, _micro(sliders[k])] for k in keys],
+        [_observation_canon(o) for o in observations],
+        [[[p["a"]["title"], list(p["a"]["tags"])], [p["b"]["title"], list(p["b"]["tags"])]] for p in legacy_pairs],
+    ]
+    return json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+
+
+def fingerprint(model: Model) -> str:
+    """FNV-1a hex of the replay inputs; compare with taste["model"]["fingerprint"] to detect a stale saved posterior."""
+    text = fingerprint_text(model.post.space["names"], model.sliders, model.observations, model.legacy_pairs)
+    return f"{fnv1a(text):08x}"
 
 
 def build_model(
@@ -770,7 +891,9 @@ def replay_model(
                 x[j] = max(x[j], math.pow(OWN_DECAY, i))
         return x
 
-    all_obs = derive_observations(books, taste, legacy_pairs or [])
+    if legacy_pairs is None:
+        legacy_pairs = LEGACY_PAIRS
+    all_obs = derive_observations(books, taste, legacy_pairs)
     observations = [o for o in all_obs if o["date"] <= until] if until else all_obs
     mean, variance = prior_for(space, taste)
     post = Posterior(space, mean[:], [[x if i == j else 0.0 for j in range(len(variance))] for i, x in enumerate(variance)], variance)
@@ -782,7 +905,14 @@ def replay_model(
         post.events += 1
     if today:
         drift(post, today)
-    return Model(post, vectors, observations, features_of, side_vector)
+    model = Model(post, vectors, observations, features_of, side_vector, slider_weights(taste), legacy_pairs)
+    post.fingerprint = fingerprint(model)
+    return model
+
+
+def book_sides_of(o: dict, vectors: dict[str, Vec]) -> int:
+    """Sides of a pair that resolve to a catalogue book (each carries a book residual)."""
+    return sum(1 for s in (o["a"], o["b"]) if s.get("book_id") and s["book_id"] in vectors)
 
 
 def apply_observation(post: Posterior, o: dict, vectors: dict[str, Vec], side_vector) -> None:
@@ -791,7 +921,7 @@ def apply_observation(post: Posterior, o: dict, vectors: dict[str, Vec], side_ve
         xa = side_vector(o["a"])
         xb = side_vector(o["b"])
         d = sub(xa, xb) if o["winner"] == "a" else sub(xb, xa)
-        update_linear(post, d, NOISE["pair"], 0, math.inf)
+        update_linear(post, d, pair_noise_sd(book_sides_of(o, vectors)), 0, math.inf)
         return
     x = vectors.get(o["book_id"])
     if x is None:
@@ -840,7 +970,7 @@ def contributions(post: Posterior, x: Vec) -> dict[str, float]:
 
 
 def tag_weight_view(post: Posterior, taste: dict) -> dict[str, dict[str, float]]:
-    wbar = mean_tag_weight(taste)
+    wbar = reference_tag_weight(taste)
     out: dict[str, dict[str, float]] = {}
     for t in post.space["tags"]:
         i = post.space["index"][f"tag:{t}"]
@@ -860,6 +990,7 @@ def save_posterior(post: Posterior) -> dict:
         "rating_mean": _round6(post.rating_mean),
         "as_of": post.as_of,
         "events": post.events,
+        "fingerprint": post.fingerprint or "",
     }
 
 

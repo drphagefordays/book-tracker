@@ -7,7 +7,9 @@
  *
  *   triage card   pass / radar / must = which interval u + ε falls in, with
  *                 cuts TRIAGE_CUTS and ε ~ N(0, NOISE.triage²)  (ordinal probit)
- *   A/B matchup   u_a − u_b + ε > 0, ε ~ N(0, NOISE.pair²)      (Thurstone pairwise probit)
+ *   A/B matchup   u_a − u_b + ε > 0, ε ~ N(0, pairNoiseSd(k)²)  (Thurstone pairwise probit;
+ *                 k = sides that are catalogue books, whose own residual
+ *                 appeal adds BOOK_RESIDUAL² each; archetypes add none)
  *
  * where u = wᵀx and w ~ N(μ, Σ) is the current posterior. The value of a
  * question is the mutual information I(y; w) between its answer and w
@@ -22,9 +24,14 @@
  * covariance is replaced by its expectation over the pick's possible answers
  * (the same ADF moment-matching update the model applies, averaged over the
  * predictive), so the next pick favours what the first does not already
- * teach. Log-det information is submodular, so greedy is within (1 − 1/e) of
- * the best batch (Krause & Guestrin 2005, "Near-optimal nonmyopic value of
- * information in graphical models", UAI). Ties break deterministically.
+ * teach. The (1 − 1/e) guarantee for greedy selection (Krause & Guestrin
+ * 2005, "Near-optimal nonmyopic value of information in graphical models",
+ * UAI) holds for the exact mutual information between w and a set of
+ * observations that are conditionally independent given w, which is
+ * submodular. Here each step scores exact one-question MI but conditions on
+ * earlier picks through the ADF/Gaussian fantasy (expected covariance), so
+ * the batch objective is only approximately that MI and the bound holds
+ * only approximately. Ties break deterministically.
  *
  * Fixes B4 (A/B runaway): matchups are generated from archetypes, catalogue
  * books and read-book duels, a pair already answered is never dealt again,
@@ -36,10 +43,12 @@
  */
 import type { BookRecord, FeedbackEntry, PairRecord, PairSide } from "./types"
 import {
-  type ArchetypePair,
+  type ArchetypeMatchup,
+  type ArchetypeSide,
   type Model,
   type Posterior,
   type Vec,
+  ARCHETYPES,
   NOISE,
   TAG_SCALE,
   TRIAGE_CUTS,
@@ -47,59 +56,21 @@ import {
   logDet,
   matVec,
   normCdf,
+  pairNoiseSd,
   sub,
   truncatedMoments,
 } from "./model"
 
 // ---- Archetypes -------------------------------------------------------------
 
-export interface ArchetypeSide {
-  title: string
-  /** Who writes it, for the card. */
-  sub: string
-  tags: string[]
-}
-
-export interface ArchetypeMatchup {
-  id: string
-  a: ArchetypeSide
-  b: ArchetypeSide
-}
-
-/**
- * The four hand-written archetype pairs (moved from calibration-deck.tsx).
- * Kept with their ids because legacy A/B log entries name only the winner
- * and are resolved against these (buildModel's `legacyPairs`). pickMatchups
- * pairs every archetype side with every other, not just these four.
+/*
+ * The four hand-written archetype pairs live in lib/model/archetypes.ts (the
+ * model defaults its `legacyPairs` to them, and model.py mirrors them).
+ * Re-exported here for the deck. pickMatchups pairs every archetype side
+ * with every other, not just these four.
  */
-export const ARCHETYPES: ArchetypeMatchup[] = [
-  {
-    id: "vs-1",
-    a: { title: "Deep-Time Megastructures", sub: "Reynolds · Baxter · Egan", tags: ["hard-sf", "cosmology", "space-opera"] },
-    b: { title: "Imperial Diplomatic Intrigue", sub: "Martine · Leckie · Older", tags: ["political-imperial-sf", "space-opera"] },
-  },
-  {
-    id: "vs-2",
-    a: { title: "Radical Alien Cognition", sub: "Tchaikovsky · Watts · Nayler", tags: ["alien-biology-uplift", "first-contact", "hard-sf"] },
-    b: { title: "Humanist Found-Family SF", sub: "Chambers · Wells · Scalzi", tags: ["cozy-humanist-sf", "first-contact"] },
-  },
-  {
-    id: "vs-3",
-    a: { title: "Climate & Planetary Systems", sub: "Robinson · Bacigalupi · McDonald", tags: ["climate-sf", "near-future-tech"] },
-    b: { title: "Post-Human AI & Infosec", sub: "Stephenson · Doctorow · Hamilton", tags: ["post-human-ai", "near-future-tech"] },
-  },
-  {
-    id: "vs-4",
-    a: { title: "Widescreen Space Opera", sub: "Hamilton · Corey · Ruocchio", tags: ["space-opera", "cosmology"] },
-    b: { title: "Hard Engineering & Ideas", sub: "Weir · Chiang · Stephenson", tags: ["hard-sf", "speculative-history"] },
-  },
-]
-
-/** ARCHETYPES in the shape buildModel's `legacyPairs` expects. */
-export const LEGACY_PAIRS: ArchetypePair[] = ARCHETYPES.map((m) => ({
-  a: { title: m.a.title, tags: m.a.tags },
-  b: { title: m.b.title, tags: m.b.tags },
-}))
+export { ARCHETYPES, LEGACY_PAIRS } from "./model"
+export type { ArchetypeMatchup, ArchetypeSide } from "./model"
 
 // ---- Information --------------------------------------------------------------
 
@@ -213,16 +184,24 @@ const PAIR_CUT_LIST = [0]
 
 export type QuestionKind = "triage" | "pair"
 
-function questionSpec(kind: QuestionKind): { cuts: number[]; s: number } {
+/**
+ * Cuts and noise of a question. A pair's noise depends on how many sides are
+ * catalogue books (pairNoiseSd); `s` overrides the default, which for "pair"
+ * is the archetype-vs-archetype noise NOISE.pair.
+ */
+function questionSpec(kind: QuestionKind, s?: number): { cuts: number[]; s: number } {
   return kind === "triage"
-    ? { cuts: TRIAGE_CUT_LIST, s: NOISE.triage }
-    : { cuts: PAIR_CUT_LIST, s: NOISE.pair }
+    ? { cuts: TRIAGE_CUT_LIST, s: s ?? NOISE.triage }
+    : { cuts: PAIR_CUT_LIST, s: s ?? NOISE.pair }
 }
 
-/** Expected information (bits) of asking `kind` about direction a at the current posterior. */
-export function questionBits(post: Posterior, a: Vec, kind: QuestionKind): number {
-  const { cuts, s } = questionSpec(kind)
-  return ordinalInfoBits(dot(a, post.mean), Math.max(0, dot(a, matVec(post.cov, a))), s, cuts)
+/**
+ * Expected information (bits) of asking `kind` about direction a at the
+ * current posterior. For a matchup pass its noise (matchupNoise) as `s`.
+ */
+export function questionBits(post: Posterior, a: Vec, kind: QuestionKind, s?: number): number {
+  const spec = questionSpec(kind, s)
+  return ordinalInfoBits(dot(a, post.mean), Math.max(0, dot(a, matVec(post.cov, a))), spec.s, spec.cuts)
 }
 
 // ---- Greedy batch ---------------------------------------------------------------
@@ -232,6 +211,8 @@ interface Candidate<T> {
   key: string
   a: Vec
   kind: QuestionKind
+  /** Noise sd of the answer (default: questionSpec(kind)). */
+  s?: number
   /** Higher first among equal-information candidates. */
   tie: number
   /** Ids this candidate uses; two picks in one round may not share any. */
@@ -254,7 +235,7 @@ function greedyRound<T>(post: Posterior, cands: Candidate<T>[], k: number): { c:
     let bestBits = -Infinity
     for (let i = 0; i < n; i++) {
       if (taken[i] || (cands[i].uses ?? []).some((u) => used.has(u))) continue
-      const { cuts, s } = questionSpec(cands[i].kind)
+      const { cuts, s } = questionSpec(cands[i].kind, cands[i].s)
       const bits = ordinalInfoBits(m[i], v[i], s, cuts)
       const better =
         best < 0 ||
@@ -272,7 +253,7 @@ function greedyRound<T>(post: Posterior, cands: Candidate<T>[], k: number): { c:
     for (const u of cands[best].uses ?? []) used.add(u)
     out.push({ c: cands[best], bits: bestBits })
     // Fantasise: Σ ← Σ − κ·Σa_b(Σa_b)ᵀ, applied to every remaining Σa_i and v_i.
-    const { cuts, s } = questionSpec(cands[best].kind)
+    const { cuts, s } = questionSpec(cands[best].kind, cands[best].s)
     const kappa = expectedShrink(m[best], v[best], s, cuts)
     if (kappa <= 0) continue
     const Sb = Sa[best].slice()
@@ -306,9 +287,10 @@ const PROBE_MAX_TAGS = 4
  * each with its posterior sd on the 0.2–2.0 slider scale (as tagWeightView:
  * √Σᵢᵢ / TAG_SCALE, rounded to 3 places), least certain first; ties by
  * loading, then name. `bits` = expected information of asking it now.
- * For a matchup pass x = x_a − x_b and kind "pair".
+ * For a matchup pass x = x_a − x_b, kind "pair" and its noise `s`
+ * (matchupNoise), or use matchupProbe.
  */
-export function describeProbe(model: Pick<Model, "post">, x: Vec, kind: QuestionKind = "triage"): Probe {
+export function describeProbe(model: Pick<Model, "post">, x: Vec, kind: QuestionKind = "triage", s?: number): Probe {
   const post = model.post
   const tags: { tag: string; sd: number; load: number }[] = []
   for (const t of post.space.tags) {
@@ -320,7 +302,7 @@ export function describeProbe(model: Pick<Model, "post">, x: Vec, kind: Question
   tags.sort((p, q) => q.sd - p.sd || q.load - p.load || p.tag.localeCompare(q.tag))
   return {
     tags: tags.slice(0, PROBE_MAX_TAGS).map(({ tag, sd }) => ({ tag, sd })),
-    bits: questionBits(post, x, kind),
+    bits: questionBits(post, x, kind, s),
   }
 }
 
@@ -496,15 +478,45 @@ function isCatalogueCandidate(b: BookRecord): boolean {
   return !hasRead(b) && b.reading_status !== "dnf" && b.user_signal !== "dismissed" && !b.is_cataloged
 }
 
+const ratingOf = (b: BookRecord) => Number(b.rating ?? 0)
+
+/**
+ * A duel is worth asking only if the ratings do not already answer it:
+ * deriveObservations drops an answer between two rated books whose ratings
+ * differ (it would re-observe both books' residuals, which the ratings
+ * already saw). Allowed: equal ratings (a tie the half-star scale hides), or
+ * at least one side read but unrated.
+ */
+function duelAllowed(p: BookRecord, q: BookRecord): boolean {
+  const rp = ratingOf(p)
+  const rq = ratingOf(q)
+  return !(rp > 0 && rq > 0 && rp !== rq)
+}
+
+/** Read books that can be in at least one allowed duel (before the topN cut, so it is not wasted). */
+function duelPool(read: BookRecord[]): BookRecord[] {
+  const unrated = read.filter((b) => !(ratingOf(b) > 0)).length
+  const perRating = new Map<number, number>()
+  for (const b of read) if (ratingOf(b) > 0) perRating.set(ratingOf(b), (perRating.get(ratingOf(b)) ?? 0) + 1)
+  return read.filter((b) => {
+    const r = ratingOf(b)
+    if (!(r > 0)) return read.length > 1
+    return unrated > 0 || (perRating.get(r) ?? 0) > 1
+  })
+}
+
 /**
  * The k A/B matchups expected to teach the most together, from three pools:
  *  - archetype: every pair of distinct archetype sides (4 pairs → 8 sides → 28);
  *  - catalogue: pairs of books the reader might still read ("which next?");
  *  - duel: pairs of books the reader has read or rated ("which did you enjoy
  *    more?"), which put ratings on one scale (Thurstone 1927; Bradley &
- *    Terry 1952) and are logged as `pair` records with book ids.
+ *    Terry 1952) and are logged as `pair` records with book ids. Only pairs
+ *    the ratings leave open: equal ratings, or a side read but unrated
+ *    (duelAllowed).
  * Answered pairs (`answered`, from answeredPairKeys) are never dealt again.
- * Score = BALD on x_a − x_b (exact pairwise-probit MI, NOISE.pair); greedy
+ * Score = BALD on x_a − x_b (exact pairwise-probit MI with noise
+ * pairNoiseSd: 0 book sides for archetypes, 2 for catalogue and duel); greedy
  * under fantasised updates; no side appears twice in one round; ties by
  * kind (archetype, catalogue, duel) then id.
  */
@@ -521,7 +533,7 @@ export function pickMatchups(
   const cands: Candidate<Matchup>[] = []
   const tieOf: Record<MatchupKind, number> = { archetype: 2, catalogue: 1, duel: 0 }
 
-  const add = (kind: MatchupKind, a: MatchupSide, b: MatchupSide, xa: Vec, xb: Vec) => {
+  const add = (kind: MatchupKind, a: MatchupSide, b: MatchupSide, xa: Vec, xb: Vec, bookSides: number) => {
     const key = pairKey(a, b)
     const id = `pair:${key}`
     if (answered.has(key) || exclude.has(id)) return
@@ -532,6 +544,7 @@ export function pickMatchups(
       key: id,
       a: d,
       kind: "pair",
+      s: pairNoiseSd(bookSides),
       tie: tieOf[kind],
       uses: [sideKey(a), sideKey(b)],
     })
@@ -545,7 +558,7 @@ export function pickMatchups(
   const sideVecs = sides.map((s) => model.sideVector({ title: s.title, tags: s.tags }))
   for (let i = 0; i < sides.length; i++) {
     for (let j = i + 1; j < sides.length; j++) {
-      add("archetype", { ...sides[i], tags: sides[i].tags.slice() }, { ...sides[j], tags: sides[j].tags.slice() }, sideVecs[i], sideVecs[j])
+      add("archetype", { ...sides[i], tags: sides[i].tags.slice() }, { ...sides[j], tags: sides[j].tags.slice() }, sideVecs[i], sideVecs[j], 0)
     }
   }
 
@@ -559,23 +572,42 @@ export function pickMatchups(
       })
       .sort((p, q) => q.v - p.v || p.b.id.localeCompare(q.b.id))
       .slice(0, topN)
-  const pairUp = (kind: MatchupKind, pool: { b: BookRecord; x: Vec }[]) => {
+  const pairUp = (
+    kind: MatchupKind,
+    pool: { b: BookRecord; x: Vec }[],
+    allowed: (p: BookRecord, q: BookRecord) => boolean = () => true
+  ) => {
     for (let i = 0; i < pool.length; i++) {
       for (let j = i + 1; j < pool.length; j++) {
         // Order sides by id so a pair always shows the same way round.
         const [p, q] = pool[i].b.id < pool[j].b.id ? [pool[i], pool[j]] : [pool[j], pool[i]]
-        add(kind, bookSide(p.b), bookSide(q.b), p.x, q.x)
+        // Both sides are catalogue books: each carries its own residual.
+        if (allowed(p.b, q.b)) add(kind, bookSide(p.b), bookSide(q.b), p.x, q.x, 2)
       }
     }
   }
   pairUp("catalogue", mostUncertain(books.filter(isCatalogueCandidate)))
-  pairUp("duel", mostUncertain(books.filter(hasRead)))
+  pairUp("duel", mostUncertain(duelPool(books.filter(hasRead))), duelAllowed)
 
   return greedyRound(post, cands, k).map(({ c, bits }) => ({
     item: c.item,
     bits,
-    probe: { ...describeProbe(model, c.a, "pair"), bits },
+    probe: { ...describeProbe(model, c.a, "pair", c.s), bits },
   }))
+}
+
+function isBookSide(model: Pick<Model, "vectors">, s: MatchupSide | ArchetypeSide): boolean {
+  return "book_id" in s && !!s.book_id && model.vectors.has(s.book_id)
+}
+
+/** Noise sd of a matchup's answer: pairNoiseSd of its number of catalogue-book sides (as the model applies it). */
+export function matchupNoise(model: Pick<Model, "vectors">, m: Matchup | ArchetypeMatchup): number {
+  return pairNoiseSd((isBookSide(model, m.a) ? 1 : 0) + (isBookSide(model, m.b) ? 1 : 0))
+}
+
+/** describeProbe for a (frozen) matchup card, with the right direction and noise. */
+export function matchupProbe(model: Pick<Model, "post" | "vectors" | "sideVector">, m: Matchup | ArchetypeMatchup): Probe {
+  return describeProbe(model, matchupVector(model, m), "pair", matchupNoise(model, m))
 }
 
 /** Direction x_a − x_b of a matchup, for describeProbe on a frozen card. */
@@ -593,10 +625,11 @@ export function matchupVector(model: Pick<Model, "vectors" | "sideVector">, m: M
  * Stop asking when the best card would teach less than this. A question
  * worth b bits shrinks the posterior sd along what it asks by at most a
  * factor 2^(−b) (Gaussian case): 0.03 bits ≈ 2 %, i.e. ±0.25★ of utility
- * uncertainty becomes ±0.245★, far inside the 0.7★ noise of a single
- * rating, so another card cannot visibly change any prediction. For scale,
+ * uncertainty becomes ±0.245★, far inside the 0.8★ noise of a single
+ * rating (NOISE.rating), so another card cannot visibly change any prediction. For scale,
  * on the Dec 2026 catalogue (prior only) the best triage card is worth
- * ~0.23 bits and the best matchup ~0.31 bits.
+ * ~0.19 bits and the best matchup ~0.21 bits (a catalogue pair, with
+ * book-residual noise pairNoiseSd(2)).
  * 0.03 sits at the low end of the 0.02–0.05 range the deck was planned
  * with: the data is thin (≈28 books), so we would rather ask one card too
  * many than stop while the reader is still willing to answer.

@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "evaluate": "vite-node scripts/evaluate-model.ts --"
   },
   "dependencies": {
     "@ui-sdk/core": "^0.1.0-beta.24",

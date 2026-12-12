@@ -5,52 +5,115 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
 # Preference model (Bayesian, one reader)
 
 ## Where
-- `web/lib/model/` — `math.ts` (erfc/erfcx fit, robust `truncatedMoments`, PRNG), `features.ts`
-  (feature space, `featureVector`, `definingTags`), `posterior.ts` (prior, `deriveObservations`,
-  `updateLinear`, `replayModel`/`buildModel`, `predict`, `tagWeightView`, `savePosterior`),
-  `active.ts` (BALD, greedy batches), `evaluate.ts` (prequential evaluation).
-- `scripts/perihelion/model.py` — line-for-line snake_case mirror (no active/evaluate). Award
-  boost lookup isolated in `award_boost_of()` (reads `scripts/award_catalog.py`).
-  `predict_saved()` scores with the posterior the app saves in `taste.model`.
-- `data/fixtures/model_golden.json` — parity fixture; written by `lib/model/golden.test.ts`.
-- `legacyScoreBook` (old additive score) remains in `web/lib/scoring.ts` for evaluation only; the app and the scan score with the model.
+- `web/lib/model/`
+  - `math.ts`: erfc/erfcx fit, robust `truncatedMoments`, PRNG, `fnv1a`.
+  - `features.ts`: feature space, `featureVector`, `definingTags`, `finishedSeries(books, before?)`.
+  - `posterior.ts`: prior (`sliderWeights`, `referenceTagWeight`, `BASE_TAGS`), noise (`NOISE`,
+    `RATING_INCONSISTENCY`, `BOOK_RESIDUAL`, `pairNoiseSd`), `deriveObservations`, `updateLinear`,
+    `replayModel`/`buildModel`, `predict`, `tagWeightView`, `fingerprint`/`fingerprintText`, `savePosterior`.
+  - `archetypes.ts`: `ARCHETYPES` (the deck's four A/B pairs) and `LEGACY_PAIRS`. Re-exported by `lib/calibration.ts`.
+  - `asof.ts`: point-in-time views for evaluation (`sliderTasteAt`, `tasteAsOf`, `authorsAsOf`, `honorsAsOf`,
+    `candidateAsOf`, `pointInTimeFeatures`, `unreplayableTierMoves`).
+  - `active.ts`: BALD and greedy batches.
+  - `evaluate.ts`: `prequential` (causal by default), `constantBaseline`, `calibratedScoreBaseline`, `formatReport`.
+- `web/scripts/evaluate-model.ts`: CLI, `cd web && npm run evaluate -- [export.json | data-dir] [--json] [--resamples N] [--seed S] [--non-causal]`.
+  It reads an app profile export (`{authorsData, tasteData, booksData}`, validated by `parseSnapshot`) or a
+  data dir (default `data/`). It compares the model with `legacyScoreBook` (recalibrated online) and with
+  the constant baseline, and prints each metric with its bootstrap CI and the paired model − baseline CI.
+- `scripts/perihelion/model.py`: line-for-line snake_case mirror (no active/evaluate/asof).
+  - It also holds `LEGACY_PAIRS`, `BASE_TAGS`, `pair_noise_sd`, `book_sides_of`, `fingerprint(model)` and `fingerprint_text`.
+  - `award_boost_of()` reads `scripts/award_catalog.py`.
+  - `predict_saved()` scores with the posterior the app saves in `taste.model`.
+- `data/fixtures/model_golden.json`: parity fixture, written by `lib/model/golden.test.ts`.
+- `legacyScoreBook` (old additive score) remains in `web/lib/scoring.ts` for evaluation only.
 
 ## How it works
 - u_b = wᵀx_b in stars relative to r̄; w ~ N(μ₀, Σ₀). Predicted stars r̄ + μᵀx,
   sd = √(xᵀΣx + 0.8²), pLike = P(rating ≥ 3.75).
-- Prior: tag means = 0.5·(slider − mean slider); sliders = `sliderWeights(taste)` =
-  tag_weights minus every non-`tune` entry's legacy `deltas` (old event nudges would
-  otherwise count twice). Non-tag means/sds in `PRIOR_MEAN`/`PRIOR_SD` (justified in comments).
-- r̄ is causal: shrunk mean (3.8, 3 pseudo-ratings) of ratings replayed so far; when it moves
-  the bias weight moves the other way, so predictions are unchanged and replay state after
-  event k == replay of events 1…k.
-- Signals (noise sd, stars): rating Gaussian 0.8; triage ordinal probit 1.0 with cuts −0.25/0.35;
-  boost >0.2 and dismiss <−0.1 at 1.2; DNF <0 at 1.2+1.2·progress (0.3 if pages unknown);
-  A/B pair probit on x_a − x_b at 0.8. Drift Σ += prior var/730 per day.
-- `deriveObservations` rules: book state is authoritative, log gives dates. One observation per
-  book; an outcome (rating, else DNF) supersedes triage/boost/dismiss. liked → newer of
-  `calibrate-must` vs `boost`; dismissed → newer of `calibrate-pass` vs `dismiss` (same day:
-  lower index in the newest-first log is newer). `seen` on an unread book → radar. Legacy
-  `matchup` entries are matched to `legacyPairs` via the adjacent `matchup-soften` (loser).
-- Numerics: Mills ratio via erfcx (no underflow), asymptotic series past 10 sds, two-sided tails
-  computed relative to φ(a); symmetric rank-one downdate, vz ≥ 1e-6·v keeps Σ PD, diag floor,
-  non-finite inputs skipped; NaN/null features become 0.
-- `prequential(inp, {baseline, resamples, seed, k})` (Dawid 1984): predicts each rating before
-  applying it; log-loss, Brier (P≥4★), RMSE, nDCG@10 (gain 2^r−1) with seeded percentile
-  bootstrap 95% CIs and paired model − baseline CIs. `constantBaseline()` is the floor to beat.
+- Prior: tag mean = 0.5·(slider − w_ref). Sliders come from `sliderWeights(taste)`: tag_weights minus every
+  non-`tune` entry's legacy `deltas`. w_ref = `referenceTagWeight`, the mean slider over the base vocabulary
+  `BASE_TAGS` present (1.0 if none is). Custom themes never move w_ref, so adding or removing one leaves every
+  other tag's prior unchanged. Tuning a base slider still recentres the others, as before. Non-tag
+  means and sds are in `PRIOR_MEAN`/`PRIOR_SD`.
+- r̄ is causal: the shrunk mean (3.8, 3 pseudo-ratings) of the ratings replayed so far. When it moves, the
+  bias weight moves the other way.
+- Signals (noise sd, stars):
+
+  | Signal | Likelihood |
+  | --- | --- |
+  | rating | Gaussian, 0.8 |
+  | triage | ordinal probit, 1.0, cuts −0.25 / 0.35 |
+  | boost | > 0.2, at 1.2 |
+  | dismiss | < −0.1, at 1.2 |
+  | DNF | < 0, at 1.2 + 1.2·progress (progress 0.3 if pages unknown) |
+  | A/B pair | probit on x_a − x_b, at `pairNoiseSd(k)` = √(0.8² + k·BOOK_RESIDUAL²) |
+
+  - For a pair, k is the number of sides whose `book_id` is in the catalogue: 0.8 / 0.96 / 1.10★.
+  - Rating noise 0.8² splits into `RATING_INCONSISTENCY` 0.6² (re-rating, Amatriain et al. 2009) plus
+    `BOOK_RESIDUAL`² 0.28 (the book's own appeal).
+  - Drift: Σ += prior var/730 per day.
+- `deriveObservations` rules: book state is authoritative and the log gives dates. One observation per book;
+  an outcome (rating, else DNF) supersedes triage/boost/dismiss. liked → the newer of `calibrate-must` and
+  `boost`; dismissed → the newer of `calibrate-pass` and `dismiss`. `seen` on an unread book → radar.
+  - **A `pair` between two rated books whose ratings differ is dropped.** The ratings already order the
+    pair, and the answer would re-observe both residuals. It is kept for equal ratings or an unrated side.
+  - Legacy winner-only `matchup` entries resolve against `legacyPairs`, which defaults to `LEGACY_PAIRS` in TS
+    and Python. Pass `[]` for none. The adjacent `matchup-soften` names the loser.
+- Fingerprint: `fingerprint(model)` is the FNV-1a hex of `fingerprintText`, compact JSON of:
+  - feature names, sliders in millionths, every observation, and the legacy pairs.
+
+  `replayModel` stores it on `post.fingerprint`, and `savePosterior` writes it. Python `fingerprint(model)` is
+  byte-identical, so the scan can compare it with `taste.model.fingerprint`. Integers only, so JS and
+  Python print identically.
+- Prequential (`evaluate.ts`, Dawid 1984) predicts each rating before applying it. Each prediction gets
+  log-loss, Brier, RMSE and nDCG@10, with seeded bootstrap CIs and paired CIs against a baseline.
+  - **Causal by default**: features and prior are as of each rating's date (`replayModel(..., {featuresAt})`
+    plus one replay per tune epoch).
+    - series:continuation counts only books with read_date before the date.
+    - Later `author-move` (needs `from`/`to` fields, or the "from X to Y" note) and `author-add` are undone.
+    - Honors announced or detected later are hidden.
+    - Later `tune` deltas are undone.
+  - Baselines get a `BaselineContext` (book as a fresh candidate, roster and taste as of the date), called in date order.
+  - `causal: false` gives the old leaky mode.
+- `buildModel` (the app and the scan) still uses today's features and prior. That is right for scoring today's books.
 
 ## Invariants
-- Same inputs → same numbers in TS and Python (≤1e-9; currently ~1e-17). Change both files,
-  then `cd web && UPDATE_GOLDEN=1 npx vitest run lib/model/golden.test.ts` and rerun pytest.
+- Same inputs give the same numbers in TS and Python (≤1e-9; currently ~1e-16), fingerprint included.
+  Change both files, then run `cd web && UPDATE_GOLDEN=1 npx vitest run lib/model/golden.test.ts`, then
+  `npx vite-node ../scripts/tests/fixtures/gen_score_books_ts.ts`, then pytest.
 - No current date anywhere in the model or tests; callers pass `today`.
 - String ordering uses code units, not `localeCompare` (Python parity).
 
-## Tests
-- `cd web && npx vitest run lib/model` (model, golden, evaluate).
-- `python3 -m pytest scripts/tests/test_model_parity.py -q`.
+## Pitfalls (do not break)
+- Do not apply a pair with plain `NOISE.pair` when a side is a book. Use `pairNoiseSd(bookSidesOf(...))`.
+  The calibration deck must score with the same noise (`matchupNoise`).
+- Do not count a book's residual twice. That means one outcome per book, no duels between differently-rated
+  books, and pre-read reactions superseded by the rating.
+- Do not centre tag priors on the mean of *all* tags. Use `referenceTagWeight` (BASE_TAGS), or adding a
+  theme re-scores every book.
+- `LEGACY_PAIRS` titles and tags are data in users' logs: never edit them. If you must, also change
+  model.py and regenerate `score_books_ts.json` (pytest compares them).
+- The fingerprint canon must stay integers and strings only (no floats in JSON), and it must keep the same
+  field order in both languages. Bump `"perihelion-model-v1"` when the canon changes.
+- Keep `prequential` causal: anything new read from state (book, author, taste) needs an as-of version in
+  `asof.ts`, or a note in Known limits.
+- `Model.sliders`/`legacyPairs` are optional only so that hand-built test models compile. `replayModel` always sets them.
 
-## Open / not yet wired
-- The workspace is wired: it builds the model per state change, scores with `scoreBooks`, records
-  events with `book_id`/`pair` (radar answers included) and never nudges `tag_weights`. Still to do:
-  confirm on real browser data that the model beats `legacyScoreBook` in `prequential` (CI excluding 0).
-- DNF threshold (u < 0) and progress-noise direction are judgment calls with no data yet.
+## Tests
+- `cd web && npx vitest run lib/model`: model, golden, evaluate, `residual.test.ts` (pair noise, duel drop,
+  legacy default, tag reference, fingerprint), `asof.test.ts` (causal features, prior epochs, baselines),
+  `evaluate-cli.test.ts` (CLI on a synthetic export, also run as a subprocess).
+- `python3 -m pytest scripts/tests/test_model_parity.py -q`. It includes pair noise, the duel drop,
+  `LEGACY_PAIRS` == TS dump, custom-theme invariance, and fingerprint parity.
+
+## Known limits / open
+- The workspace still needs to confirm, on real data, that the model beats `legacyScoreBook`
+  (`npm run evaluate -- export.json`, CI excluding 0).
+- Causal evaluation cannot see the history of tags, book tags, tag_probs, embeddings or the tag vocabulary.
+  Legacy tier moves logged as bare `core`/`watchlist`/`muted` actions, or without from/to, cannot be undone;
+  they are counted and reported.
+- The duel-drop rule uses today's ratings, even for answers given before both ratings existed. It only
+  removes evidence.
+- The fingerprint does not cover book/author content (tags, tiers, honors), only evidence and prior.
+- DNF threshold (u < 0), the progress-noise direction, and the 0.6★ / 0.53★ split are literature-based
+  judgment calls with no reader data yet.

@@ -18,9 +18,23 @@
  * bootstrap interval of model − baseline: if it excludes 0 the difference
  * is not resampling noise. With under ~30 ratings the intervals are wide
  * and honest; don't switch rankers on them.
+ *
+ * Causality (default `causal: true`): each rating is predicted with
+ * features and prior as of its date (asof.ts): series:continuation from
+ * books read strictly before it, author tiers with later author-move /
+ * author-add entries undone, honors announced by then, and the slider prior
+ * with later tunes undone. The prior differs between "epochs" (the spans
+ * between tunes), and ADF is not linear in the prior mean, so the replay is
+ * run once per epoch that holds a rating and each rating is taken from its
+ * own epoch's run: O(epochs × events). `causal: false` is the old,
+ * leaky evaluation with today's features and prior (for comparison only).
+ * Residual leaks are listed in asof.ts. One more: a duel between two books
+ * whose ratings now differ is dropped from every replay (deriveObservations),
+ * even before both ratings existed; that removes evidence, never adds it.
  */
-import type { BookRecord } from "../types"
-import { fnv1a, mulberry32 } from "./math"
+import type { Author, BookRecord, TasteData } from "../types"
+import { fnv1a, mulberry32, normCdf } from "./math"
+import { authorsAsOf, candidateAsOf, pointInTimeFeatures, sliderTasteAt, tasteAsOf } from "./asof"
 import {
   LIKE_THRESHOLD,
   RATING_PRIOR_COUNT,
@@ -41,8 +55,25 @@ export interface BaselinePrediction {
   pLike?: number
 }
 
-/** A competing scorer, e.g. the old additive match score. Sees only past observations. */
-export type BaselineScorer = (book: BookRecord, history: Observation[]) => BaselinePrediction
+/**
+ * What the reader's data looked like on the rating's date (causal mode), for
+ * baselines that read state: the book as a fresh candidate (no rating,
+ * reading state or signal; honors known by then), the roster with later
+ * tier moves undone, and the taste with later deltas undone and the log cut.
+ * In non-causal mode these are today's data (book unchanged).
+ */
+export interface BaselineContext {
+  date: string
+  book: BookRecord
+  authors: Author[]
+  taste: TasteData
+}
+
+/**
+ * A competing scorer, e.g. the old additive match score. Sees only past
+ * observations; it is called once per rating, in date order.
+ */
+export type BaselineScorer = (book: BookRecord, history: Observation[], ctx: BaselineContext) => BaselinePrediction
 
 export interface Interval {
   value: number
@@ -84,6 +115,8 @@ export interface EvalOptions {
   seed?: string
   /** nDCG cutoff (default 10). */
   k?: number
+  /** Features and prior as of each rating's date (default true). See the header. */
+  causal?: boolean
 }
 
 /** Probabilities are clipped so one confident miss costs at most ln(10⁶) ≈ 13.8 nats. */
@@ -149,30 +182,79 @@ export function bootstrap(
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : NaN)
 
+/** Days with a slider tune (sorted): the prior changes only at these. */
+function tuneDays(taste: TasteData): string[] {
+  const out = new Set<string>()
+  for (const f of taste.feedback_history ?? []) {
+    if (f.action === "tune" && f.deltas && Object.keys(f.deltas).length && f.date && f.date.length >= 10) {
+      out.add(f.date.slice(0, 10))
+    }
+  }
+  return [...out].sort()
+}
+
 /** Replays the model and scores each rating before it is applied. */
 export function prequential(inp: ModelInputs, opts: EvalOptions = {}): EvalReport {
   const k = opts.k ?? 10
+  const causal = opts.causal ?? true
   const byId = new Map(inp.books.map((b) => [b.id, b]))
-  const steps: PrequentialStep[] = []
-  const history: Observation[] = []
-  replayModel(inp, (o, post, _k, vectors) => {
-    if (o.kind === "rating") {
-      const book = byId.get(o.bookId)
-      const x = vectors.get(o.bookId)
-      if (book && x) {
-        const p = predict(post, x)
-        steps.push({
-          bookId: o.bookId,
-          date: o.date,
-          rating: o.value,
-          model: p,
-          modelStars: post.ratingMean + p.utility,
-          baseline: opts.baseline ? opts.baseline(book, history.slice()) : undefined,
-        })
-      }
+  const found: { index: number; step: PrequentialStep }[] = []
+  let observations: Observation[] = []
+
+  const record = (o: Observation, post: Parameters<typeof predict>[0], index: number, vectors: Map<string, number[]>) => {
+    if (o.kind !== "rating") return
+    const x = vectors.get(o.bookId)
+    if (!byId.has(o.bookId) || !x) return
+    const p = predict(post, x)
+    found.push({
+      index,
+      step: { bookId: o.bookId, date: o.date, rating: o.value, model: p, modelStars: post.ratingMean + p.utility },
+    })
+  }
+
+  if (!causal) {
+    observations = replayModel(inp, record).observations
+  } else {
+    // One replay per prior epoch (number of tune days after the date).
+    const tunes = tuneDays(inp.taste)
+    const epochOf = (date: string) => tunes.filter((d) => d > date).length
+    const featuresAt = pointInTimeFeatures(inp)
+    const done = new Set<number>()
+    // Probe run with today's prior to learn the event list (cheap next to the epochs).
+    observations = replayModel({ ...inp, today: undefined }, undefined).observations
+    for (const o of observations) {
+      if (o.kind !== "rating") continue
+      const e = epochOf(o.date)
+      if (done.has(e)) continue
+      done.add(e)
+      replayModel(
+        { ...inp, taste: sliderTasteAt(inp.taste, o.date) },
+        (ev, post, index, vectors) => {
+          if (ev.kind === "rating" && epochOf(ev.date) === e) record(ev, post, index, vectors)
+        },
+        { featuresAt }
+      )
     }
-    history.push(o)
-  })
+  }
+  found.sort((a, b) => a.index - b.index)
+  const steps = found.map((f) => f.step)
+
+  // Baselines are called in date order with the past only.
+  if (opts.baseline) {
+    for (const f of found) {
+      const book = byId.get(f.step.bookId)!
+      const d = f.step.date
+      const ctx: BaselineContext = causal
+        ? {
+            date: d,
+            book: candidateAsOf(book, d),
+            authors: authorsAsOf(inp.authors, inp.taste.feedback_history, d),
+            taste: tasteAsOf(inp.taste, d),
+          }
+        : { date: d, book, authors: inp.authors, taste: inp.taste }
+      f.step.baseline = opts.baseline(ctx.book, observations.slice(0, f.index), ctx)
+    }
+  }
 
   const n = steps.length
   const liked = steps.map((s) => s.rating >= LIKE_THRESHOLD)
@@ -244,4 +326,97 @@ export function constantBaseline(): BaselineScorer {
     const likes = rs.filter((r) => r >= LIKE_THRESHOLD).length
     return { score: rating, rating, pLike: (likes + 0.5) / (rs.length + 1) }
   }
+}
+
+/** Pseudo-observations of the slope prior (slope 0) and of the residual-sd prior; the same 3 as r̄'s shrinkage. */
+const CAL_PRIOR_COUNT = RATING_PRIOR_COUNT
+/**
+ * Prior residual sd (stars) for a recalibrated score: a reader's ratings
+ * spread ≈ 0.9–1★ around their mean (Goodreads/MovieLens per-user sd),
+ * which is what an uninformative score leaves.
+ */
+const CAL_PRIOR_SD = 1.0
+
+/**
+ * Turns a raw ranking score (e.g. the old 0–100 additive points) into a
+ * probabilistic forecast, prequentially, so it can be compared with the
+ * model on log-loss, Brier and RMSE as well as nDCG. At each rating it fits,
+ * on the past ratings only,
+ *
+ *   stars = r̄ + b·z,  z = (score − mean past score) / sd past score,
+ *   b = Σ zᵢ(rᵢ − r̄) / (Σ zᵢ² + 3)        (ridge = Gaussian prior b ~ 0, 3 pseudo-obs)
+ *   σ² = (Σ residual² + 3·1²) / (n + 3)    (shrunk to a 1★ spread)
+ *   P(≥4★) = Φ((stars − 3.75) / σ)
+ *
+ * with r̄ the same shrunk mean rating the model uses. This is Platt's (1999)
+ * recalibration of a score with a linear-Gaussian link instead of a
+ * logistic one (it matches the model's own probit predictive), fitted
+ * online so it never sees the rating it predicts. `score` ranks (nDCG) as is.
+ * Call order must be date order (prequential guarantees it).
+ */
+export function calibratedScoreBaseline(score: (book: BookRecord, ctx: BaselineContext) => number): BaselineScorer {
+  const seen = new Map<string, number>()
+  return (book, history, ctx) => {
+    const s = score(book, ctx)
+    const past: { s: number; r: number }[] = []
+    for (const o of history) {
+      if (o.kind !== "rating") continue
+      const ps = seen.get(o.bookId)
+      if (ps !== undefined && Number.isFinite(ps)) past.push({ s: ps, r: o.value })
+    }
+    seen.set(book.id, s)
+    const n = past.length
+    const rbar = (RATING_PRIOR_MEAN * RATING_PRIOR_COUNT + past.reduce((a, p) => a + p.r, 0)) / (RATING_PRIOR_COUNT + n)
+    const smean = n ? past.reduce((a, p) => a + p.s, 0) / n : s
+    const ssd = n ? Math.sqrt(past.reduce((a, p) => a + (p.s - smean) ** 2, 0) / n) : 0
+    const z = (x: number) => (ssd > 1e-9 ? (x - smean) / ssd : 0)
+    let sxy = 0
+    let sxx = 0
+    for (const p of past) {
+      sxy += z(p.s) * (p.r - rbar)
+      sxx += z(p.s) ** 2
+    }
+    const b = sxy / (sxx + CAL_PRIOR_COUNT)
+    let ssr = 0
+    for (const p of past) ssr += (p.r - rbar - b * z(p.s)) ** 2
+    const sigma = Math.sqrt((ssr + CAL_PRIOR_COUNT * CAL_PRIOR_SD ** 2) / (n + CAL_PRIOR_COUNT))
+    const rating = rbar + b * (Number.isFinite(s) ? z(s) : 0)
+    return { score: Number.isFinite(s) ? s : -Infinity, rating, pLike: normCdf((rating - LIKE_THRESHOLD) / sigma) }
+  }
+}
+
+const METRIC_ROWS: { key: keyof Metrics; label: string; better: "lower" | "higher" }[] = [
+  { key: "logLoss", label: "log-loss (P≥4★)", better: "lower" },
+  { key: "brier", label: "Brier (P≥4★)", better: "lower" },
+  { key: "rmse", label: "RMSE (stars)", better: "lower" },
+  { key: "ndcg10", label: "nDCG@10", better: "higher" },
+]
+
+function fmt(iv: Interval | undefined): string {
+  if (!iv || !Number.isFinite(iv.value)) return "n/a"
+  return `${iv.value.toFixed(3)} [${iv.lo.toFixed(3)}, ${iv.hi.toFixed(3)}]`
+}
+
+/**
+ * Plain-text table of a report: each metric with its 95% bootstrap interval
+ * for the model and the baseline, and the paired model − baseline interval
+ * with a verdict only when that interval excludes 0.
+ */
+export function formatReport(r: EvalReport, baselineName = "baseline"): string {
+  if (r.n === 0) return "ratings scored: 0 (nothing to evaluate yet: rate some books first)"
+  const lines = [`ratings scored: ${r.n}${r.n < 30 ? " (under ~30: intervals are wide; do not switch rankers on them)" : ""}`]
+  lines.push(["metric".padEnd(18), "model".padEnd(28), baselineName.padEnd(28), "model − baseline"].join(" "))
+  for (const m of METRIC_ROWS) {
+    const d = r.diff?.[m.key]
+    let verdict = ""
+    if (d && Number.isFinite(d.lo) && Number.isFinite(d.hi)) {
+      const modelBetter = m.better === "lower" ? d.hi < 0 : d.lo > 0
+      const baseBetter = m.better === "lower" ? d.lo > 0 : d.hi < 0
+      verdict = modelBetter ? "  model better" : baseBetter ? `  ${baselineName} better` : "  no clear difference"
+    }
+    lines.push(
+      [m.label.padEnd(18), fmt(r.model[m.key]).padEnd(28), fmt(r.baseline?.[m.key]).padEnd(28), fmt(d) + verdict].join(" ")
+    )
+  }
+  return lines.join("\n")
 }

@@ -3,11 +3,15 @@
  * web/lib/scoring.ts on fixed inputs, so the Python scan (scripts/perihelion/feeds.py
  * score_books) can be checked against the TS code (test_feeds_scoring.py).
  *
+ * Also dumps LEGACY_PAIRS (web/lib/calibration.ts, from lib/model/archetypes.ts)
+ * so test_model_parity.py can check model.py's LEGACY_PAIRS equals it.
+ *
  * Regenerate after any change to web/lib/scoring.ts or web/lib/model:
  *   cd web && npx vite-node ../scripts/tests/fixtures/gen_score_books_ts.ts
  */
 import fs from "node:fs"
 import path from "node:path"
+import { LEGACY_PAIRS } from "../../../web/lib/calibration"
 import { scoreBooks } from "../../../web/lib/scoring"
 import type { Author, BookRecord, TasteData } from "../../../web/lib/types"
 
@@ -67,6 +71,14 @@ const out = cases.map((c) => ({
 
 fs.writeFileSync(
   path.join(root, "scripts/tests/fixtures/score_books_ts.json"),
-  JSON.stringify({ _about: "scoreBooks() output from web/lib/scoring.ts; regenerate with gen_score_books_ts.ts", cases: out }, null, 1) + "\n"
+  JSON.stringify(
+    {
+      _about: "scoreBooks() output from web/lib/scoring.ts; regenerate with gen_score_books_ts.ts",
+      legacy_pairs: LEGACY_PAIRS,
+      cases: out,
+    },
+    null,
+    1
+  ) + "\n"
 )
 console.log(`wrote ${out.length} cases`)

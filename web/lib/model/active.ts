@@ -8,9 +8,14 @@
  * Huszár, Ghahramani & Lengyel 2011): it is high only when the model is both
  * uncertain about the answer and expects the answer to move w.
  *
- * Batches: log-det information is submodular, so choosing a batch greedily,
- * conditioning on each pick with an outcome-independent covariance update,
- * is within (1 − 1/e) of the best batch (Krause & Guestrin 2005).
+ * Batches: greedy selection is within (1 − 1/e) of the best batch when the
+ * objective is the exact mutual information between w and a set of
+ * observations that are conditionally independent given w, which is
+ * submodular (Krause & Guestrin 2005, UAI). For linear-Gaussian
+ * observations that MI is the log-det gain and is exact here. For probit
+ * answers we score each pick by BALD and condition on earlier picks with an
+ * outcome-independent Gaussian (ADF-style) covariance fantasy, so the batch
+ * objective only approximates that MI and the bound holds only approximately.
  */
 import { type Mat, type Vec, cloneMat, dot, matVec, normCdf, quad } from "./math"
 import type { Posterior } from "./posterior"
