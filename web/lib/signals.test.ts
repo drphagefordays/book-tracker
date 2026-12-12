@@ -3,7 +3,8 @@ import fs from "node:fs"
 import path from "node:path"
 import type { AuthorsData, BooksData, TasteData } from "./types"
 import { awardInfo } from "./honors"
-import { TAG_SCALE, buildModel, predict, tagWeightView } from "./model"
+import { mergeBook } from "./merge"
+import { TAG_SCALE, authorsAsOf, buildModel, predict, tagWeightView, unreplayableTierMoves } from "./model"
 import {
   type SignalState,
   recordAddAuthor,
@@ -12,6 +13,7 @@ import {
   recordDismiss,
   recordDnf,
   recordLog,
+  logRating,
   recordMatchup,
   recordMoveAuthor,
   recordRating,
@@ -37,6 +39,21 @@ const books = S0.booksData.books
 // A target and a sibling by a different author sharing its most defining tag.
 const target = books.find((b) => b.id === "alastair-reynolds-merlins-way")!
 const sibling = books.find((b) => b.id === "stephen-baxter-galaxy-engines")!
+
+function modelOf(s: SignalState) {
+  return buildModel({
+    books: s.booksData.books,
+    authors: s.authorsData.authors,
+    taste: s.tasteData,
+    awardBoostOf: (k) => awardInfo(k).boost,
+    today: TODAY,
+  })
+}
+
+/** Rating observations the model derives for one book. */
+function ratingObs(s: SignalState, bookId: string) {
+  return modelOf(s).observations.filter((o) => o.kind === "rating" && "bookId" in o && o.bookId === bookId)
+}
 
 function pLikeOf(s: SignalState, bookId: string): number {
   const m = buildModel({
@@ -150,7 +167,12 @@ describe("book signals: state, entry, undo", () => {
     const back = recordDnf(r.state, { bookId: target.id, status: "reading" }, "2026-12-13")
     const bb = back.state.booksData.books.find((x) => x.id === target.id)!
     expect(bb.reading_status).toBe("reading")
-    expect(bb.dnf_date).toBeUndefined()
+    // A3: the reset is an explicit null (survives JSON and mergeBook), not a dropped key.
+    expect(bb.dnf_date).toBeNull()
+    expect("dnf_date" in bb).toBe(true)
+    expect(JSON.parse(JSON.stringify(bb)).dnf_date).toBeNull()
+    const remoteDnf = r.state.booksData.books.find((x) => x.id === target.id)!
+    expect(mergeBook(bb, remoteDnf).dnf_date).toBeNull()
     expect(back.entry!.action).toBe("un-dnf")
 
     const same = recordDnf(r.state, { bookId: target.id, status: "dnf" }, TODAY)
@@ -176,6 +198,35 @@ describe("book signals: state, entry, undo", () => {
     expect(recordRating(r2.state, { bookId: target.id, rating: 2 }, TODAY).entry).toBeNull()
     const r3 = recordRating(r2.state, { bookId: target.id, rating: 3.3 }, TODAY)
     expect(r3.state.booksData.books.find((b) => b.id === target.id)!.rating).toBe(3.5)
+  })
+
+  it("A3: clearing a rating writes null; the model treats null as no rating", () => {
+    const s = fresh()
+    const rated = recordRating(s, { bookId: target.id, rating: 5 }, TODAY)
+    const cleared = recordRating(rated.state, { bookId: target.id, rating: 0 }, "2026-12-13")
+    expect(cleared.undo).toBe(rated.state)
+    const b = cleared.state.booksData.books.find((x) => x.id === target.id)!
+    expect(b.rating).toBeNull()
+    expect(JSON.parse(JSON.stringify(b)).rating).toBeNull()
+    expect(cleared.entry).toMatchObject({ action: "unrate", book_id: target.id })
+    expect(ratingObs(cleared.state, target.id)).toHaveLength(0)
+    // Same prediction as never rating it (null is absent, not 0★).
+    const never = recordAlreadyRead(s, { bookId: target.id }, TODAY).state
+    expect(pLikeOf(cleared.state, sibling.id)).toBeCloseTo(pLikeOf(never, sibling.id), 12)
+    // Clearing again (null) and negative ratings are no-ops.
+    expect(recordRating(cleared.state, { bookId: target.id, rating: 0 }, TODAY).entry).toBeNull()
+    expect(recordRating(cleared.state, { bookId: target.id, rating: -1 }, TODAY).entry).toBeNull()
+    // The point of null: a merge against a remote copy still holding 5★ keeps it cleared,
+    // also after a JSON round trip (undefined would be dropped and the remote would win).
+    const remote = rated.state.booksData.books.find((x) => x.id === target.id)!
+    const local = JSON.parse(JSON.stringify(b)) as typeof b
+    expect(mergeBook(local, remote).rating).toBeNull()
+    // A book carrying rating: null from storage gives no observation either.
+    const fromDisk: SignalState = {
+      ...s,
+      booksData: { ...s.booksData, books: s.booksData.books.map((x) => (x.id === target.id ? { ...x, rating: null, reading_status: "read" as const } : x)) },
+    }
+    expect(ratingObs(fromDisk, target.id)).toHaveLength(0)
   })
 
   it("re-rating does not stack in the model: 5★ then 1★ equals 1★ alone", () => {
@@ -212,6 +263,57 @@ describe("book signals: state, entry, undo", () => {
     expect(again.state.booksData.books[0]).toMatchObject({ rating: 3, tags: ["hard-sf", "first-contact"] })
   })
 
+  it("A1: logging a to-read or reading book records no rating, and the model sees none", () => {
+    const s = fresh()
+    for (const status of ["want", "reading"] as const) {
+      const r = recordLog(
+        s,
+        { title: "Children of Time", author: "Adrian Tchaikovsky", reading_status: status, rating: 4.5, tags: [], user_note: "" },
+        TODAY
+      )
+      expectCommon(s, r)
+      const added = r.state.booksData.books[0]
+      expect(added.id).toBe("adrian-tchaikovsky-children-of-time")
+      expect("rating" in added).toBe(false)
+      expect("read_date" in added).toBe(false)
+      expect(added.tags).toEqual([])
+      expect(r.entry!.note).toBe('Logged "Children of Time"')
+      expect(ratingObs(r.state, added.id)).toHaveLength(0)
+      // No observation at all from a to-read/reading log: predictions are unchanged.
+      expect(pLikeOf(r.state, sibling.id)).toBeCloseTo(pLikeOf(s, sibling.id), 12)
+    }
+  })
+
+  it("A1: a read book's rating snaps to half stars; ≤ 0 or NaN is no rating; tags are never invented", () => {
+    const s = fresh()
+    const base = { title: "Blindsight", author: "Peter Watts", reading_status: "read" as const, tags: [], user_note: "" }
+    const r = recordLog(s, { ...base, rating: 4.3 }, TODAY)
+    const added = r.state.booksData.books[0]
+    expect(added).toMatchObject({ rating: 4.5, reading_status: "read", read_date: TODAY, tags: [] })
+    expect(r.entry!.note).toContain("4.5★")
+    expect(ratingObs(r.state, added.id)).toMatchObject([{ kind: "rating", value: 4.5 }])
+    for (const rating of [0, -2, Number.NaN]) {
+      const none = recordLog(s, { ...base, rating }, TODAY).state.booksData.books[0]
+      expect("rating" in none).toBe(false)
+    }
+    expect(logRating({ reading_status: "read", rating: 0.1 })).toBe(0.5)
+    expect(logRating({ reading_status: "read", rating: 7 })).toBe(5)
+    expect(logRating({ reading_status: "dnf", rating: 4 })).toBeUndefined()
+    // Duplicate picks collapse; nothing is added.
+    const tagged = recordLog(s, { ...base, rating: 0, tags: ["hard-sf", "hard-sf"] }, TODAY)
+    expect(tagged.state.booksData.books[0].tags).toEqual(["hard-sf"])
+  })
+
+  it("A1: re-logging an existing book as reading keeps its rating; an unrated re-log keeps it too", () => {
+    const s = fresh()
+    const base = { title: "Blindsight", author: "Peter Watts", tags: ["hard-sf"], user_note: "" }
+    const first = recordLog(s, { ...base, reading_status: "read", rating: 4 }, TODAY).state
+    const reread = recordLog(first, { ...base, reading_status: "reading", rating: 2 }, TODAY).state
+    expect(reread.booksData.books[0]).toMatchObject({ reading_status: "reading", rating: 4 })
+    const again = recordLog(first, { ...base, reading_status: "read", rating: 0 }, TODAY).state
+    expect(again.booksData.books[0].rating).toBe(4)
+  })
+
   it("unknown book ids are no-ops", () => {
     const s = fresh()
     for (const r of [
@@ -233,7 +335,8 @@ describe("author signals", () => {
     expectCommon(s, r)
     const a = r.state.authorsData.authors.at(-1)!
     expect(a).toMatchObject({ id: "aliette-de-bodard", tier: "watchlist", affinity: 4, tags: [] })
-    expect(r.entry).toMatchObject({ action: "author-add", target: "Aliette de Bodard" })
+    expect(r.entry).toMatchObject({ action: "author-add", target: "Aliette de Bodard", to: "watchlist" })
+    expect(r.entry!.from).toBeUndefined()
     const tagged = recordAddAuthor(s, { name: "Aliette de Bodard", tier: "core", tags: ["post-human-ai"] }, TODAY)
     expect(tagged.state.authorsData.authors.at(-1)!.tags).toEqual(["post-human-ai"])
     // Already in the roster.
@@ -246,7 +349,13 @@ describe("author signals", () => {
     const r = recordMoveAuthor(s, { authorId: author.id, tier: "core" }, TODAY)
     expectCommon(s, r)
     expect(r.state.authorsData.authors.find((a) => a.id === author.id)).toMatchObject({ tier: "core", affinity: 5 })
-    expect(r.entry).toMatchObject({ action: "author-move", target: author.name })
+    // I3: structured tiers, and the note format asof.ts falls back to is unchanged.
+    expect(r.entry).toMatchObject({ action: "author-move", target: author.name, from: author.tier, to: "core" })
+    expect(r.entry!.note).toBe(`Moved ${author.name} from ${author.tier} to core`)
+    expect(unreplayableTierMoves([r.entry!])).toEqual([])
+    // authorsAsOf undoes the move from the structured fields alone.
+    const noNote = { ...r.entry!, note: undefined }
+    expect(authorsAsOf(r.state.authorsData.authors, [noNote], "2026-12-11").find((a) => a.id === author.id)!.tier).toBe(author.tier)
     expect(recordMoveAuthor(r.state, { authorId: author.id, tier: "core" }, TODAY).entry).toBeNull()
     const muted = recordMoveAuthor(s, { authorId: author.id, tier: "muted" }, TODAY)
     expect(muted.state.authorsData.authors.find((a) => a.id === author.id)!.affinity).toBe(1)

@@ -43,10 +43,19 @@ def answer(**over):
     return data
 
 
-def message(data=None, stop="end_turn", text=None, category=None):
+def message(data=None, stop="end_turn", text=None, category=None, model="claude-opus-5-5", fallback=None):
+    """A Messages API response. fallback=<model> mimics a server-side fallback:
+    a declined `message` iteration, then a `fallback_message` one, and the
+    top-level model naming the model that served."""
     body = text if text is not None else json.dumps(data if data is not None else answer())
+    its = [NS(type="message")]
+    content = [NS(type="thinking", thinking=""), NS(type="text", text=body)]
+    if fallback:
+        its.append(NS(type="fallback_message"))
+        content.insert(0, NS(type="fallback", from_=NS(model=model), to=NS(model=fallback)))
+        model = fallback
     return NS(stop_reason=stop, stop_details=NS(category=category) if stop == "refusal" else None,
-              content=[NS(type="thinking", thinking=""), NS(type="text", text=body)])
+              model=model, usage=NS(iterations=its), content=content)
 
 
 class FakeBatches:
@@ -72,11 +81,13 @@ class FakeBatches:
 class FakeClient:
     """Stands in for anthropic.Anthropic(): records calls, answers by title."""
 
-    def __init__(self, replies=None, default=None):
+    def __init__(self, replies=None, default=None, direct=None):
         self.replies = replies or {}
+        self.direct = direct or {}  # overrides for direct (fallback-enabled) calls only
         self.default = default
         self.calls = []
         self.messages = NS(create=self.create, batches=FakeBatches(self))
+        self.beta = NS(messages=NS(create=self.beta_create))
 
     def reply(self, params):
         user = params["messages"][0]["content"]
@@ -90,6 +101,20 @@ class FakeClient:
     def create(self, **params):
         self.calls.append(params)
         return self.reply(params)
+
+    def beta_create(self, *, betas, fallbacks, **params):
+        assert betas == [cl.FALLBACK_BETA] and fallbacks == "default"
+        self.calls.append({**params, "betas": betas, "fallbacks": fallbacks})
+        user = params["messages"][0]["content"]
+        for title, msg in self.direct.items():
+            if title in user:
+                return msg
+        return self.reply(params)
+
+
+def no_ol(url):
+    """Open Library stand-in for CLI tests: every author has no works."""
+    return {"numFound": 0, "docs": []}
 
 
 def book(i, title, synopsis, **kw):
@@ -219,12 +244,126 @@ def test_batch_path_submits_polls_and_keys_results_by_custom_id():
     out, st = cl.enrich_books(books, TAGS, cache, "d", client, batch=True, sleep=slept.append,
                               poll_seconds=5, log=lambda *_: None)
     reqs = client.messages.batches.created
-    assert len(reqs) == 3 and client.calls == []
+    assert len(reqs) == 3
     assert all(cl.valid_custom_id(r["custom_id"]) for r in reqs)
     assert all(r["params"]["output_config"]["effort"] == "medium" for r in reqs)
+    # the Batches API rejects `fallbacks`: batch params never carry it
+    assert all("fallbacks" not in r["params"] and "betas" not in r["params"] for r in reqs)
     assert slept == [5]  # one in_progress poll, then ended
+    # the batch refusal was re-asked once directly (with fallbacks) and refused again
+    assert len(client.calls) == 1 and client.calls[0]["fallbacks"] == "default" and "Book 1" in client.calls[0]["messages"][0]["content"]
     assert set(out) == {"b0", "b2"} and st["refused"] == 1
     assert len(cache["entries"]) == 3
+
+
+# ---------------------------------------------------------------- claude: refusal fallbacks (C9)
+
+
+def test_direct_requests_enable_server_side_fallbacks():
+    client = FakeClient()
+    cl.enrich_books([book(1, "T", "s " * 10)], TAGS, cl.empty_cache(), "d", client, log=lambda *_: None)
+    (call,) = client.calls
+    assert call["betas"] == ["server-side-fallback-2026-07-01"] and call["fallbacks"] == "default"
+    assert call["model"] == "claude-opus-5-5"
+
+
+def test_fallback_served_profile_is_recorded_and_cache_key_unchanged():
+    b = book(1, "Hot Zone", "s " * 10)
+    client = FakeClient(direct={"Hot Zone": message(fallback="claude-opus-4-8")})
+    cache = cl.empty_cache()
+    out, st = cl.enrich_books([b], TAGS, cache, "d", client, log=lambda *_: None)
+    key, _ = cl.profile_request(b, TAGS)
+    e = cache["entries"][key]  # keyed by the requested model, as before fallbacks
+    assert e["model"] == "claude-opus-5-5" and e["served_by"] == "claude-opus-4-8" and e["fallback"] is True
+    assert st["ok"] == 1 and st["fallback"] == 1
+    assert out["b1"]["served_by"] == "claude-opus-4-8"
+    cl.apply_profile(b, out["b1"])
+    assert b["llm_profile"]["model"] == "claude-opus-5-5" and b["llm_profile"]["served_by"] == "claude-opus-4-8"
+    # next run: cache hit carries the same provenance, no call
+    c2 = FakeClient()
+    out2, _ = cl.enrich_books([b], TAGS, cache, "d", c2)
+    assert c2.calls == [] and out2["b1"]["served_by"] == "claude-opus-4-8"
+
+
+def test_unfallen_profile_has_no_served_by():
+    b = book(1, "T", "s " * 10)
+    cache = cl.empty_cache()
+    out, st = cl.enrich_books([b], TAGS, cache, "d", FakeClient(), log=lambda *_: None)
+    (e,) = cache["entries"].values()
+    assert e["served_by"] == "claude-opus-5-5" and e["fallback"] is False and st["fallback"] == 0
+    cl.apply_profile(b, out["b1"])
+    assert "served_by" not in out["b1"] and "served_by" not in b["llm_profile"]
+
+
+def test_refusal_after_fallback_chain_still_raises_and_is_cached():
+    b = book(1, "Declined", "s " * 10)
+    client = FakeClient(direct={"Declined": message(stop="refusal", category="bio", fallback="claude-opus-4-8")})
+    cache = cl.empty_cache()
+    out, st = cl.enrich_books([b], TAGS, cache, "d", client, log=lambda *_: None)
+    (e,) = cache["entries"].values()
+    assert out == {} and st["refused"] == 1 and st["fallback"] == 1
+    assert "bio" in e["refused"] and e["fallback"] is True
+
+
+def test_cache_entries_from_before_fallbacks_stay_valid():
+    b = book(1, "Old", "s " * 10)
+    key, _ = cl.profile_request(b, TAGS)
+    prof = cl.validate_profile(answer(), TAGS)
+    cache = cl.empty_cache()
+    cache["entries"][key] = {"book_id": "b1", "model": cl.MODEL, "prompt_version": cl.PROMPT_VERSION,
+                             "created": "2026-12-01", "profile": prof}  # the pre-C9 entry shape
+    client = FakeClient()
+    out, st = cl.enrich_books([b], TAGS, cache, "d", client)
+    assert client.calls == [] and st["cached"] == 1 and out["b1"]["input_hash"] == key
+    assert "served_by" not in out["b1"]
+
+
+def test_create_message_uses_extra_body_on_sdks_without_typed_fallbacks():
+    seen = {}
+
+    def create(*, model, max_tokens, system, messages, output_config, betas, extra_body=None):
+        seen.update(betas=betas, extra_body=extra_body)
+        return message()
+
+    client = NS(beta=NS(messages=NS(create=create)), messages=NS(create=None))
+    _, params = cl.profile_request(book(1, "T", "s " * 10), TAGS)
+    cl.create_message(client, params)
+    assert seen == {"betas": [cl.FALLBACK_BETA], "extra_body": {"fallbacks": "default"}}
+
+
+def test_create_message_without_beta_namespace_is_a_plain_request():
+    calls = []
+    client = NS(messages=NS(create=lambda **p: calls.append(p) or message()))
+    _, params = cl.profile_request(book(1, "T", "s " * 10), TAGS)
+    cl.create_message(client, params)
+    assert calls == [params]
+
+
+def test_served_meta_tolerates_missing_usage():
+    assert cl.served_meta(NS(model="m", usage=None)) == {"fallback": False, "served_by": "m"}
+    assert cl.served_meta({"model": "m", "usage": {"iterations": [{"type": "fallback_message"}]}}) == \
+        {"fallback": True, "served_by": "m"}
+    assert cl.served_meta(NS()) == {"fallback": False}
+
+
+def test_taste_query_uses_fallbacks_and_records_served_model():
+    seeds = [book(1, "Seed", "s " * 10)]
+    client = FakeClient()
+    client.direct = {"Seed": message({"description": DESC}, fallback="claude-opus-4-8")}
+    cache = cl.empty_cache()
+    text, key = cl.taste_query_text(seeds, cache, "d", client)
+    assert text == " ".join(DESC.split()) and client.calls[0]["fallbacks"] == "default"
+    assert cache["entries"][key]["served_by"] == "claude-opus-4-8" and cache["entries"][key]["fallback"] is True
+
+
+def test_batch_refusal_rescued_by_direct_fallback():
+    books = [book(i, f"Book {i}", f"synopsis number {i} about ships") for i in range(2)]
+    client = FakeClient({"Book 1": message(stop="refusal")}, direct={"Book 1": message(fallback="claude-opus-4-8")})
+    cache = cl.empty_cache()
+    out, st = cl.enrich_books(books, TAGS, cache, "d", client, batch=True, sleep=lambda s: None,
+                              log=lambda *_: None)
+    assert set(out) == {"b0", "b1"} and st["refused"] == 0 and st["fallback"] == 1 and st["ok"] == 2
+    assert len(client.calls) == 1 and out["b1"]["served_by"] == "claude-opus-4-8"
 
 
 def test_batch_errored_results_are_not_cached():
@@ -459,7 +598,7 @@ def test_cli_end_to_end_with_fake_client(data_dir):
     client = FakeClient()
     quiet = lambda *_: None
     s = enrich.run(["--today", "2026-12-12"], data_dir=data_dir, client=client,
-                   embedder=emb.HashedTfidfEmbedder(), log=quiet)
+                   embedder=emb.HashedTfidfEmbedder(), fetch=no_ol, sleep=lambda s: None, log=quiet)
     n = len(json.loads((ROOT / "data" / "books.json").read_text())["books"])
     assert s["claude"]["ok"] == n and len(client.calls) == n + 1  # + taste query
     books = json.loads((data_dir / "books.json").read_text())["books"]
@@ -474,7 +613,7 @@ def test_cli_end_to_end_with_fake_client(data_dir):
     before = (data_dir / "books.json").read_text()
     c2 = FakeClient()
     s2 = enrich.run(["--today", "2026-12-19", "--only-new"], data_dir=data_dir, client=c2,
-                    embedder=emb.HashedTfidfEmbedder(), log=quiet)
+                    embedder=emb.HashedTfidfEmbedder(), fetch=no_ol, sleep=lambda s: None, log=quiet)
     assert c2.calls == [] and s2["embeddings"]["refit"] == 0
     assert (data_dir / "books.json").read_text() == before
 
@@ -491,7 +630,7 @@ def test_cli_dry_run_writes_nothing_and_calls_nothing(data_dir):
 def test_cli_no_claude_still_embeds_and_ranks(data_dir):
     client = FakeClient()
     s = enrich.run(["--today", "2026-12-12", "--no-claude"], data_dir=data_dir, client=client,
-                   embedder=emb.HashedTfidfEmbedder(), log=lambda *_: None)
+                   embedder=emb.HashedTfidfEmbedder(), fetch=no_ol, sleep=lambda s: None, log=lambda *_: None)
     assert client.calls == [] and s["embeddings"]["embedded"] > 0
     assert not (data_dir / "taste_query.json").exists()
     assert (data_dir / "candidates.json").exists()
@@ -500,5 +639,5 @@ def test_cli_no_claude_still_embeds_and_ranks(data_dir):
 def test_cli_batch_flag_uses_batches(data_dir):
     client = FakeClient()
     enrich.run(["--today", "2026-12-12", "--batch"], data_dir=data_dir, client=client,
-               embedder=emb.HashedTfidfEmbedder(), sleep=lambda s: None, log=lambda *_: None)
+               embedder=emb.HashedTfidfEmbedder(), fetch=no_ol, sleep=lambda s: None, log=lambda *_: None)
     assert client.messages.batches.created and len(client.calls) == 1  # only the taste query is direct

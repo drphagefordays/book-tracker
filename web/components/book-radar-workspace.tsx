@@ -74,7 +74,7 @@ import {
   answeredPairKeys,
   certainty,
   describeProbe,
-  matchupVector,
+  matchupProbe,
   pairRecord,
   pickMatchups,
   pickTriageRound,
@@ -96,7 +96,7 @@ import {
   type SignalResult,
   type SignalState,
 } from "@/lib/signals"
-import { mergeProfileData } from "@/lib/merge"
+import { mergeProfileData, rebaseAfterSync, sameContent } from "@/lib/merge"
 import { parseSnapshot } from "@/lib/schema"
 import { syncToGitHub } from "@/lib/sync"
 import { NO_HINTS, compareByHints, type DiscoveryHints } from "@/lib/discovery-hints"
@@ -219,6 +219,11 @@ export function BookRadarWorkspace({
   const [authorsData, setAuthorsData] = React.useState<AuthorsData>(initialAuthors)
   const [tasteData, setTasteData] = React.useState<TasteData>(initialTaste)
   const [booksData, setBooksData] = React.useState<BooksData>(initialBooks)
+  // Latest state for async handlers (A6: actions taken while a sync is in flight must survive it).
+  const latestRef = React.useRef({ authorsData, tasteData, booksData })
+  React.useEffect(() => {
+    latestRef.current = { authorsData, tasteData, booksData }
+  }, [authorsData, tasteData, booksData])
   const [dirty, setDirty] = React.useState(false)
 
   const [tierFilter, setTierFilter] = React.useState<string>("all")
@@ -755,7 +760,7 @@ export function BookRadarWorkspace({
     if (calFrozenMatchups) {
       return calFrozenMatchups.map((m) => ({
         item: m,
-        probe: describeProbe(model, matchupVector(model, m), "pair"),
+        probe: matchupProbe(model, m),
       }))
     }
     const round = pickMatchups(
@@ -1028,20 +1033,24 @@ export function BookRadarWorkspace({
         model: savePosterior(model.post),
         now: new Date().toISOString(),
       })
-      setAuthorsData(merged.authorsData)
-      setTasteData(merged.tasteData)
-      setBooksData(merged.booksData)
+      // Rebase anything done during the sync onto what GitHub now holds
+      // (lib/merge.ts rebaseAfterSync), instead of overwriting it (A6).
+      const next = rebaseAfterSync(latestRef.current, merged)
+      const synced = sameContent(next, merged)
+      setAuthorsData(next.authorsData)
+      setTasteData(next.tasteData)
+      setBooksData(next.booksData)
       // Keep what GitHub now holds locally (the static build may lag behind
-      // the repo), marked as synced so it doesn't count as unsaved changes.
+      // the repo); synced only if nothing changed during the sync.
       try {
         localStorage.setItem(
           profileStorageKey(activeProfileId),
-          JSON.stringify({ saved_at: new Date().toISOString(), synced: true, ...merged })
+          JSON.stringify({ saved_at: new Date().toISOString(), synced, ...next })
         )
       } catch {
         // Ignore quota errors
       }
-      setDirty(false)
+      setDirty(!synced)
       toaster("Synced to GitHub", {
         description: "Tuesday's Antigravity run will use your latest calibration.",
       })

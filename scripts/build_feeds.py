@@ -25,7 +25,7 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from award_catalog import BY_KEY as AWARD_BY_KEY
 from award_catalog import honor_key, honor_title, stage_label
-from perihelion import feeds, scan_brief
+from perihelion import feeds, scan_brief, schema
 from perihelion.feeds import (
     apply_feedback_command,
     score_books,
@@ -402,11 +402,16 @@ def build_scored(
     authors_data: dict[str, Any],
     taste_data: dict[str, Any],
     today_iso: str,
+    embedding_basis: dict[str, Any] | None = None,
 ) -> tuple[feeds.ScanModel, list[dict[str, Any]]]:
-    """Score every book with the preference model (identical to TS scoreBooks)."""
+    """Score every book with the preference model (identical to TS scoreBooks).
+
+    The saved posterior (taste.json `model`) is used only when its fingerprint
+    matches the replay of data/*.json (feeds.scan_model, A2).
+    """
     books = books_data.get("books", [])
     authors = authors_data.get("authors", [])
-    model = feeds.scan_model(books, authors, taste_data, today_iso)
+    model = feeds.scan_model(books, authors, taste_data, today_iso, embedding_basis=embedding_basis)
     return model, score_books(books, authors, taste_data, today_iso, model)
 
 
@@ -430,10 +435,14 @@ def main(argv: list[str] | None = None) -> None:
     today_iso = today.isoformat()
     now_iso = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
 
-    authors_data = load_json(DATA_DIR / "authors.json")
-    taste_data = load_json(DATA_DIR / "taste.json")
-    books_data = load_json(DATA_DIR / "books.json")
-    runs_data = load_json(DATA_DIR / "runs.json")
+    # B4: validate and migrate every data file before anything is applied or written
+    # (scripts/perihelion/schema.py mirrors web/lib/schema.ts); bad scanner edits fail here.
+    try:
+        loaded = schema.load_data_dir(DATA_DIR)
+    except schema.SchemaError as err:
+        print(err, file=sys.stderr)
+        sys.exit(1)
+    authors_data, taste_data, books_data, runs_data = (loaded[k] for k in ("authors", "taste", "books", "runs"))
 
     if args.apply_feedback:
         results = apply_feedback_commands(args.apply_feedback, books_data, authors_data, taste_data, today_iso)
@@ -455,7 +464,9 @@ def main(argv: list[str] | None = None) -> None:
         books_data["updated_at"] = now_iso
         save_json(DATA_DIR / "books.json", books_data)
 
-    model, scored_books = build_scored(books_data, authors_data, taste_data, today_iso)
+    # Optional enrichment outputs (candidates, forthcoming sweep, embedding basis) and the last recall check.
+    extras = scan_brief.load_extras(ROOT)
+    model, scored_books = build_scored(books_data, authors_data, taste_data, today_iso, extras["embedding_basis"])
 
     ledger_path = DATA_DIR / "honor_alerts.json"
     ledger = load_json(ledger_path) if ledger_path.exists() else {"schema_version": 1, "alerts": []}
@@ -469,7 +480,8 @@ def main(argv: list[str] | None = None) -> None:
         b["honor_alert"] = b["id"] in alerted_ids
 
     scored_books = sort_for_feeds(scored_books)
-    model_info = {"source": model.source, "events": model.post.events, "as_of": model.post.as_of}
+    # source "saved" only on a fingerprint match; reason says why (feeds.SAVED_MODEL_REASONS).
+    model_info = model.info()
 
     API_DIR.mkdir(parents=True, exist_ok=True)
     save_json(
@@ -504,7 +516,7 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     brief = scan_brief.build_brief(
-        books_data.get("books", []), authors_data.get("authors", []), taste_data, today_iso, model=model, scored=scored_books
+        books_data.get("books", []), authors_data.get("authors", []), taste_data, today_iso, model=model, scored=scored_books, extras=extras
     )
     scan_brief.write_brief(brief, API_DIR, DATA_DIR)
 
@@ -515,7 +527,7 @@ def main(argv: list[str] | None = None) -> None:
     print(
         f"Built Perihelion feeds: {len(authors_data['authors'])} authors, "
         f"{len(scored_books)} books, {len(runs_data.get('runs', []))} runs; model {model.source} "
-        f"({model.post.events} events); scan brief written."
+        f"({model.reason}, {model.post.events} events); scan brief written."
     )
     for a in new_alerts:
         print(f"  Award alert: {a['headline']}")

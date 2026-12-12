@@ -46,6 +46,10 @@ export interface FeedbackEntry {
   book_id?: string
   /** For A/B picks: what was compared and which side won. */
   pair?: PairRecord
+  /** For author-move entries: the tier before the move (absent on older entries; asof.ts then parses the note). */
+  from?: AuthorTier
+  /** For author-move and author-add entries: the tier after the action. */
+  to?: AuthorTier
 }
 
 /** One side of an A/B pick: a catalogue book, or an archetype given by its tags. */
@@ -73,6 +77,8 @@ export interface SavedPosterior {
   /** ISO date of the last event included. */
   as_of: string
   events: number
+  /** fnv1a fingerprint of (features, sliders, observations, legacy pairs): the scan replays when it differs. */
+  fingerprint?: string
 }
 
 export interface TasteData {
@@ -129,14 +135,15 @@ export interface BookRecord {
   tier?: BookTier
   user_signal?: UserSignal
   reading_status?: ReadingStatus
-  rating?: number
+  /** Half stars 0.5–5. null = explicitly cleared (A3: a local null must beat a remote value in merges). */
+  rating?: number | null
   read_date?: string
   /** ISO date the reader started it (pace and time-to-finish use it). */
   started_date?: string
   /** Page count of the edition being read. */
   pages?: number
   /** ISO date the book was abandoned (reading_status "dnf"). */
-  dnf_date?: string
+  dnf_date?: string | null
   /** Last page reached, for a book in progress. */
   current_page?: number
   /** Position in the to-read queue, lower first (Want to Read only). */
@@ -187,6 +194,8 @@ export interface LlmProfile {
   prompt_version: string
   /** sha256 of (kind, model, prompt_version, inputs): the cache key. */
   input_hash: string
+  /** Set when a refusal fallback model wrote the profile. */
+  served_by?: string
 }
 
 /** One earlier release date of a book, recorded when the date changed. */

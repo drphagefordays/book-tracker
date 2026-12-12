@@ -122,6 +122,34 @@ describe("syncToGitHub (B3)", () => {
     expect(gh.puts).toEqual([])
   })
 
+  it("pushes a cleared (null) rating over the remote value and writes schema v2 (A3, A4)", async () => {
+    const { gh, authorsData, tasteData, booksData } = setup()
+    const target = booksData.books[0]
+    gh.set("data/books.json", { ...booksData, books: booksData.books.map((b) => (b.id === target.id ? { ...b, rating: 4, dnf_date: "2026-11-02" } : b)) })
+    const cleared = null as unknown as undefined
+    const local = {
+      authorsData,
+      tasteData,
+      booksData: { ...booksData, books: booksData.books.map((b) => (b.id === target.id ? { ...b, rating: cleared, dnf_date: cleared } : b)) },
+    }
+    const res = await syncToGitHub({ fetch: gh.fetch, repo: "me/repo", branch: "main", token: "tok", local, now: NOW })
+    const pushed = gh.get<BooksData>("data/books.json")
+    expect(pushed.books.find((b) => b.id === target.id)).toMatchObject({ rating: null, dnf_date: null })
+    expect(pushed.schema_version).toBe(2)
+    expect(res.merged.booksData.books.find((b) => b.id === target.id)!.rating).toBeNull()
+  })
+
+  it("migrates a v1 remote taste with an old threshold, but the local v2 prior wins", async () => {
+    const { gh, authorsData, tasteData, booksData } = setup()
+    gh.set("data/taste.json", { ...tasteData, schema_version: 1, email_threshold: 85 })
+    const local = { authorsData, booksData, tasteData: { ...tasteData, schema_version: 2, email_threshold: 70 } }
+    await syncToGitHub({ fetch: gh.fetch, repo: "me/repo", branch: "main", token: "tok", local, now: NOW })
+    const t = gh.get<TasteData>("data/taste.json")
+    expect(t.schema_version).toBe(2)
+    expect(t.email_threshold).toBe(70)
+    expect(t.feedback_history.filter((f) => f.action === "threshold-migrated")).toHaveLength(1)
+  })
+
   it("creates missing files without a sha", async () => {
     const { authorsData, tasteData, booksData } = setup()
     const gh = new FakeGitHub()

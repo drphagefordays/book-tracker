@@ -269,7 +269,7 @@ export function pageSpans(books: BookRecord[], todayIso: string): PagesSpan[] {
     } else if (b.reading_status === "dnf") {
       // Pages read before abandoning count toward pace like any others.
       const done = Math.min(b.current_page ?? 0, b.pages ?? Infinity)
-      const end = dayOf(b.dnf_date) ?? dayOf(b.started_date)
+      const end = dayOf(b.dnf_date ?? undefined) ?? dayOf(b.started_date)
       if (end === null || done <= 0) continue
       closed(b.id, b.started_date, end, done)
     } else if (b.reading_status === "reading") {

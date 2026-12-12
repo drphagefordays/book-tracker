@@ -14,16 +14,29 @@
  * telling a calibration answer from a boost/dismiss, and for A/B pairs. So:
  *
  *   action            book/author state                 log action        model likelihood (posterior.ts)
- *   recordBoost       user_signal liked ↔ null          boost / unboost   probit u > 0.2, sd 1.2
- *   recordDismiss     user_signal dismissed             dismiss           probit u < −0.1, sd 1.2
- *   recordTriage      liked / seen / dismissed          calibrate-<c>     ordinal probit, sd 0.9
+ *   recordBoost       user_signal liked ↔ null          boost / unboost   probit u > 0.2, sd NOISE.signal 1.2
+ *   recordDismiss     user_signal dismissed             dismiss           probit u < −0.1, sd NOISE.signal 1.2
+ *   recordTriage      liked / seen / dismissed          calibrate-<c>     ordinal probit, sd NOISE.triage 1.0
  *   recordAlreadyRead reading_status read               mark-read         none until rated
- *   recordMatchup     —                                 matchup + pair    Thurstone–Mosteller, sd 0.8
+ *   recordMatchup     —                                 matchup + pair    Thurstone–Mosteller, sd pairNoiseSd(k)
+ *                                                                         = √(0.8² + k·0.53²): 0.8 / 0.96 / 1.10
+ *                                                                         for k = 0 / 1 / 2 catalogue-book sides
  *   recordDnf         reading_status dnf, current_page  dnf / un-dnf      probit u < 0, sd 1.2 + 1.2·progress
- *   recordRating      rating (replaces)                 rate / unrate     Gaussian on r − r̄, sd 0.7
- *   recordLog         new or updated catalogue book     catalog           as rating
- *   recordAddAuthor   new author, tags as given (B7)    author-add        none (tier is a feature)
+ *                     (leaving DNF: dnf_date null)                        (progress 0.3 without page data)
+ *   recordRating      rating (replaces; clear → null)   rate / unrate     Gaussian on r − r̄, sd NOISE.rating 0.8
+ *   recordLog         new or updated catalogue book     catalog           as rating, only when status is read
+ *   recordAddAuthor   new author, tags as given (B7)    author-add (to)   none (tier is a feature)
  *   recordMoveAuthor  tier + affinity                   author-move       none (tier is a feature)
+ *                                                       (from, to)
+ *
+ * The sds above are copied from NOISE / pairNoiseSd in lib/model/posterior.ts
+ * (preference-model owns them and justifies each there); if they change,
+ * change this table, not the other way round.
+ *
+ * Resets write null, never undefined (A3): a cleared rating or a left DNF
+ * date must survive mergeBook against a remote copy that still has the old
+ * value, and JSON drops undefined keys, so only null says "cleared". The
+ * model reads null as absent (deriveObservations: (b.rating ?? 0) > 0).
  *
  * Because the model keeps one observation per book per signal type and
  * reads the current state, re-rating replaces and toggling never stacks
@@ -245,7 +258,7 @@ export function recordDnf(
     next = {
       ...b,
       reading_status: status,
-      dnf_date: entering ? todayIso : undefined,
+      dnf_date: entering ? todayIso : null,
       started_date: status === "reading" ? b.started_date ?? todayIso : b.started_date,
       read_date: status === "read" ? b.read_date ?? todayIso : b.read_date,
       current_page,
@@ -278,11 +291,11 @@ export function recordRating(
   const target = findBook(state, args.bookId)
   if (!target) return noop(state)
   const clearing = !(args.rating > 0)
-  const rating = clearing ? undefined : normalizeRating(args.rating)
+  const rating = clearing ? null : normalizeRating(args.rating)
   if (rating === target.rating || (clearing && !target.rating)) return noop(state)
   const booksData = patchBook(state.booksData, target.id, (b) =>
     clearing
-      ? { ...b, rating: undefined }
+      ? { ...b, rating: null }
       : {
           ...b,
           rating,
@@ -312,23 +325,52 @@ export interface LogInput {
   title: string
   author: string
   reading_status: ReadingStatus
+  /** Half stars; ≤ 0 (or not finite) means "no rating". Kept only when reading_status is "read". */
   rating: number
   tags: string[]
   user_note: string
 }
 
-/** Catalogue a book you read elsewhere, or update one you already logged. */
+/**
+ * The rating a log entry may record (A1). A rating is the model's strongest
+ * signal (Gaussian, sd 0.8★, one per book), so it must be one the reader
+ * actually gave to a book they finished: only for reading_status "read",
+ * only when > 0, snapped to the half-star scale like recordRating. Anything
+ * else is "no rating" (undefined, so the caller leaves the field alone).
+ */
+export function logRating(input: Pick<LogInput, "reading_status" | "rating">): number | undefined {
+  if (input.reading_status !== "read") return undefined
+  const r = Number(input.rating)
+  return Number.isFinite(r) && r > 0 ? normalizeRating(r) : undefined
+}
+
+/**
+ * Catalogue a book you read elsewhere, or update one you already logged.
+ *
+ * A1 (phantom ratings): the drawer used to submit 4.5★ and hard-sf +
+ * space-opera for every log, and this stored both, so "want to read" a
+ * cozy mystery counted as a 4.5★ hard-sf read. Now:
+ *   - a rating is stored only via logRating (status read, > 0, half stars);
+ *   - a new book logged without a rating has no rating field; an existing
+ *     book keeps whatever rating it had (logging it again as reading or
+ *     want-to-read is not a "clear"; clearing goes through recordRating);
+ *   - tags are exactly what the reader picked (deduplicated); an empty pick
+ *     on a new book stays empty, on an existing book keeps its tags.
+ */
 export function recordLog(state: SignalState, input: LogInput, todayIso: string): SignalResult {
   const id = `${slugify(input.author)}-${slugify(input.title)}`
   const existing = findBook(state, id)
+  const rating = logRating(input)
+  const tags = [...new Set(input.tags)]
+  const read = input.reading_status === "read"
   const booksData: BooksData = existing
     ? patchBook(state.booksData, id, (b) => ({
         ...b,
         reading_status: input.reading_status,
-        rating: input.rating,
-        tags: input.tags.length ? input.tags : b.tags,
+        ...(rating !== undefined ? { rating } : {}),
+        tags: tags.length ? tags : b.tags,
         user_note: input.user_note || b.user_note,
-        read_date: input.reading_status === "read" ? todayIso : b.read_date,
+        read_date: read ? todayIso : b.read_date,
       }))
     : {
         ...state.booksData,
@@ -339,18 +381,13 @@ export function recordLog(state: SignalState, input: LogInput, todayIso: string)
             author: input.author,
             author_id: slugify(input.author),
             release_date: todayIso,
-            status:
-              input.reading_status === "read"
-                ? "Read"
-                : input.reading_status === "reading"
-                  ? "Currently Reading"
-                  : "Reading List",
-            tags: input.tags,
+            status: read ? "Read" : input.reading_status === "reading" ? "Currently Reading" : "Reading List",
+            tags,
             synopsis: input.user_note || "Logged in your personal reading list.",
-            user_note: input.user_note || undefined,
+            ...(input.user_note ? { user_note: input.user_note } : {}),
             reading_status: input.reading_status,
-            rating: input.rating,
-            read_date: input.reading_status === "read" ? todayIso : undefined,
+            ...(rating !== undefined ? { rating } : {}),
+            ...(read ? { read_date: todayIso } : {}),
             is_cataloged: true,
             source_name: "Personal Library",
           },
@@ -362,7 +399,7 @@ export function recordLog(state: SignalState, input: LogInput, todayIso: string)
     action: "catalog",
     target: input.title,
     book_id: id,
-    note: input.rating > 0 ? `Logged "${input.title}" (${stars(input.rating)})` : `Logged "${input.title}"`,
+    note: rating !== undefined ? `Logged "${input.title}" (${stars(rating)})` : `Logged "${input.title}"`,
   })
 }
 
@@ -406,6 +443,7 @@ export function recordAddAuthor(
     date: todayIso,
     action: "author-add",
     target: name,
+    to: args.tier,
     note: `Added ${name} to ${args.tier}`,
   })
 }
@@ -434,6 +472,11 @@ export function recordMoveAuthor(
     date: todayIso,
     action: "author-move",
     target: target.name,
+    // I3: structured tiers for causal evaluation (asof.ts authorsAsOf reads
+    // from/to first). The note keeps its exact "from X to Y" wording: it is
+    // the fallback asof.ts parses for entries written before these fields.
+    from: target.tier,
+    to: args.tier,
     note: `Moved ${target.name} from ${target.tier} to ${args.tier}`,
   })
 }

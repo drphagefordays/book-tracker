@@ -41,10 +41,32 @@ Cache: data/enrich_cache.json, keyed by sha256(model, PROMPT_VERSION,
 request inputs incl. the tag vocabulary). Changing the prompt, model,
 vocabulary or a book's synopsis invalidates exactly the affected entries.
 
+Refusal fallbacks (direct path only, `create_message`): requests go
+through `client.beta.messages.create(..., betas=[FALLBACK_BETA],
+fallbacks="default")`. On a policy decline the API re-runs the same request
+on a fallback model chosen by refusal category, inside the same call, so a
+book that one model's safety classifier declines (an SF synopsis about a
+bioweapon or a cyberattack is a plausible false positive) still gets a
+profile. `"default"` routing means no fallback model list to maintain. The
+served model (`response.model`) and whether a fallback ran (a
+`fallback_message` entry in `response.usage.iterations`; there is no
+fallback content block on sticky-served turns, so the block is not used)
+are recorded in the cache entry (`served_by`, `fallback`), and a profile a
+fallback model wrote carries `llm_profile.served_by`. A final
+`stop_reason == "refusal"` means the whole chain declined and still raises
+`Refused`. The cache key stays keyed by the REQUESTED model, so entries
+written before fallbacks existed remain valid and are not re-asked.
+Source: Anthropic API docs, "Refusals and fallback" (server-side-fallback
+beta, 2026-07-01).
+
 Batches (`run_batch`): `client.messages.batches.create`, poll
 `batches.retrieve` until `processing_status == "ended"`, read
 `batches.results(id)` keyed by custom_id (results arrive in any order).
-50% cheaper, usually done within the hour, at most 24 h.
+50% cheaper, usually done within the hour, at most 24 h. The Batches API
+rejects the `fallbacks` parameter, so batch requests are sent without it.
+A book the batch model refuses is instead re-asked once on the direct path
+(with fallbacks) in the same run; only that answer is cached. Refusals are
+rare, so this costs a few full-price requests at most.
 
 HyDE taste query (Gao et al. 2022, "Precise Zero-Shot Dense Retrieval
 without Relevance Labels", arXiv:2212.10496): Claude writes the description
@@ -89,6 +111,15 @@ TASTE_MIN_SEEDS = 3
 ratings, so core-author books (the reader's own author picks) fill in."""
 POLL_SECONDS = 60
 CACHE_SCHEMA = 1
+"""Unchanged by fallbacks: new entry fields (served_by, fallback) are
+optional, and keys still hash the requested model, so old caches load."""
+FALLBACK_BETA = "server-side-fallback-2026-07-01"
+"""The beta header that accepts the scalar `fallbacks: "default"` form (the
+2026-06-01 header takes only the array form)."""
+FALLBACKS = "default"
+"""Route by refusal category rather than pinning a model: different
+fallback models carry different classifiers, and a pinned model would need
+replacing when it is deprecated."""
 
 
 class EnrichError(Exception):
@@ -321,13 +352,73 @@ def save_cache(path, cache: dict[str, Any]) -> None:
     path.write_text(json.dumps({**cache, "entries": entries}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def _store(cache, key, book_id, today, model, *, profile=None, refused=None) -> None:
+def _store(cache, key, book_id, today, model, *, profile=None, refused=None,
+           served: dict[str, Any] | None = None) -> None:
     e: dict[str, Any] = {"book_id": book_id, "model": model, "prompt_version": PROMPT_VERSION, "created": today}
     if profile is not None:
         e["profile"] = profile
     else:
         e["refused"] = refused
+    if served:
+        e.update(served)
     cache["entries"][key] = e
+
+
+def _served_from(entry: dict[str, Any]) -> dict[str, Any]:
+    """served_by/fallback meta of a cache entry for the profile handed out
+    (only when a different model than the requested one wrote it)."""
+    by = entry.get("served_by")
+    return {"served_by": by} if by and by != entry.get("model") else {}
+
+
+# ---------------------------------------------------------------- direct calls + fallbacks
+
+
+def _accepts(fn: Any, name: str) -> bool:
+    import inspect
+
+    try:
+        sig = inspect.signature(fn)
+    except (TypeError, ValueError):
+        return False
+    return name in sig.parameters or any(p.kind is p.VAR_KEYWORD for p in sig.parameters.values())
+
+
+def fallback_params(params: dict[str, Any]) -> dict[str, Any]:
+    """Direct-request params with server-side refusal fallbacks enabled.
+    Never used for batch requests (the Batches API rejects `fallbacks`)."""
+    return {**params, "betas": [FALLBACK_BETA], "fallbacks": FALLBACKS}
+
+
+def create_message(client: Any, params: dict[str, Any]) -> Any:
+    """One direct request, with refusal fallbacks when the SDK has the beta
+    namespace. An SDK whose beta create() predates the typed `fallbacks`
+    argument gets it through `extra_body` (same wire format). A client with no
+    `beta` attribute at all (an ancient SDK) gets a plain request."""
+    beta = getattr(getattr(client, "beta", None), "messages", None)
+    if beta is None or not hasattr(beta, "create"):
+        return client.messages.create(**params)
+    kw = fallback_params(params)
+    if not _accepts(beta.create, "fallbacks"):
+        kw.pop("fallbacks")
+        kw["extra_body"] = {"fallbacks": FALLBACKS}
+    return beta.create(**kw)
+
+
+def served_meta(message: Any) -> dict[str, Any]:
+    """Which model produced the message and whether a fallback ran.
+
+    `usage.iterations` lists one entry per attempt; the attempt a fallback
+    model served has type "fallback_message" (declined attempts are plain
+    "message" entries). Read by field, tolerating absent usage/iterations."""
+    usage = _get(message, "usage")
+    its = (_get(usage, "iterations") or []) if usage is not None else []
+    fb = any(_get(it, "type") == "fallback_message" for it in its)
+    out: dict[str, Any] = {"fallback": fb}
+    model = _get(message, "model")
+    if isinstance(model, str) and model:
+        out["served_by"] = model
+    return out
 
 
 # ---------------------------------------------------------------- per-book runs
@@ -353,7 +444,7 @@ def enrich_books(
 ) -> tuple[dict[str, dict[str, Any]], dict[str, int]]:
     """Profiles for books, from the cache or Claude. client=None means cache only
     (dry run / no credentials). Returns ({book_id: profile + meta}, stats)."""
-    stats = {"cached": 0, "requested": 0, "ok": 0, "refused": 0, "failed": 0, "pending": 0}
+    stats = {"cached": 0, "requested": 0, "ok": 0, "refused": 0, "failed": 0, "pending": 0, "fallback": 0}
     out: dict[str, dict[str, Any]] = {}
     todo: list[tuple[dict[str, Any], str, dict[str, Any]]] = []
     for b in books:
@@ -362,7 +453,7 @@ def enrich_books(
         if hit is not None:
             stats["cached"] += 1
             if "profile" in hit:
-                out[b["id"]] = {**hit["profile"], "input_hash": key}
+                out[b["id"]] = {**hit["profile"], "input_hash": key, **_served_from(hit)}
         else:
             todo.append((b, key, params))
     if client is None:
@@ -370,11 +461,15 @@ def enrich_books(
         return out, stats
 
     def record(b, key, message) -> None:
+        served = served_meta(message)
+        if served["fallback"]:
+            stats["fallback"] += 1
+            log(f"  [fallback] {b.get('title')}: served by {served.get('served_by', '?')}")
         try:
             prof = _handle(message, tags)
         except Refused as e:
             stats["refused"] += 1
-            _store(cache, key, b["id"], today, model, refused=str(e))
+            _store(cache, key, b["id"], today, model, refused=str(e), served=served)
             log(f"  [refused ] {b.get('title')}: {e}")
             return
         except EnrichError as e:
@@ -382,29 +477,35 @@ def enrich_books(
             log(f"  [failed  ] {b.get('title')}: {e}")
             return
         stats["ok"] += 1
-        _store(cache, key, b["id"], today, model, profile=prof)
-        out[b["id"]] = {**prof, "input_hash": key}
+        _store(cache, key, b["id"], today, model, profile=prof, served=served)
+        out[b["id"]] = {**prof, "input_hash": key, **_served_from(cache["entries"][key])}
 
     stats["requested"] = len(todo)
     if batch and todo:
         by_id = {f"b{key[:40]}": (b, key) for b, key, _ in todo}
         reqs = [{"custom_id": f"b{key[:40]}", "params": params} for _, key, params in todo]
+        params_of = {key: params for _, key, params in todo}
+        retry: list[tuple[dict[str, Any], str]] = []
         for cid, result in run_batch(client, reqs, sleep=sleep, poll_seconds=poll_seconds, log=log):
             if cid not in by_id:
                 continue
             b, key = by_id.pop(cid)
             rtype = _get(result, "type")
-            if rtype == "succeeded":
+            if rtype == "succeeded" and _get(_get(result, "message"), "stop_reason") == "refusal":
+                retry.append((b, key))  # batches cannot carry fallbacks: re-ask directly
+            elif rtype == "succeeded":
                 record(b, key, _get(result, "message"))
             else:
                 stats["failed"] += 1
                 log(f"  [{rtype:8}] {b.get('title')}")
         stats["failed"] += len(by_id)  # no result line at all
-        return out, stats
+        todo = [(b, key, params_of[key]) for b, key in retry]
+        if todo:
+            log(f"  {len(todo)} batch refusal(s): re-asking directly with fallbacks")
 
     for b, key, params in todo:
         try:
-            message = client.messages.create(**params)
+            message = create_message(client, params)
         except api_errors as e:  # SDK already retried 429/5xx twice
             stats["failed"] += 1
             log(f"  [api err ] {b.get('title')}: {type(e).__name__}: {e}")
@@ -449,6 +550,8 @@ def apply_profile(book: dict[str, Any], prof: dict[str, Any], model: str = MODEL
         "prompt_version": PROMPT_VERSION,
         "input_hash": prof["input_hash"],
     }
+    if prof.get("served_by") and prof["served_by"] != model:
+        llm["served_by"] = prof["served_by"]  # a fallback model wrote it
     if book.get("llm_profile") != llm:
         book["llm_profile"] = llm
         changed.append("llm_profile")
@@ -522,10 +625,13 @@ def taste_query_text(seeds, cache, today, client=None, *, model: str = MODEL,
         return (hit.get("profile") or {}).get("description"), key
     if client is None:
         return None, key
+    served: dict[str, Any] = {}
     try:
-        data = message_json(client.messages.create(**params))
+        message = create_message(client, params)
+        served = served_meta(message)
+        data = message_json(message)
     except Refused as e:
-        _store(cache, key, "taste-query", today, model, refused=str(e))
+        _store(cache, key, "taste-query", today, model, refused=str(e), served=served)
         log(f"  taste query refused: {e}")
         return None, key
     except EnrichError as e:
@@ -539,7 +645,7 @@ def taste_query_text(seeds, cache, today, client=None, *, model: str = MODEL,
         log("  taste query: unusable description")
         return None, key
     desc = " ".join(desc.split())
-    _store(cache, key, "taste-query", today, model, profile={"description": desc})
+    _store(cache, key, "taste-query", today, model, profile={"description": desc}, served=served)
     return desc, key
 
 

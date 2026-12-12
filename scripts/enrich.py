@@ -19,8 +19,15 @@ Steps, in order (each later step uses the earlier ones' output):
   3. HyDE taste query → data/taste_query.json (text from Claude, cached;
      re-projected whenever the basis changes).
   4. Candidates by personalised PageRank → data/candidates.json.
+  5. Forthcoming sweep: Open Library search for announced books by core,
+     watchlist and untracked candidate authors → data/forthcoming.json
+     (never books.json; the scanner verifies). --forthcoming-only runs just
+     this step (reading the last data/candidates.json).
 
 --dry-run makes no API calls (cached answers only) and writes nothing.
+--no-network makes no network calls at all: implies --no-claude and skips
+the forthcoming sweep (the sentence-transformers encoder may still load a
+model from its local cache; use --embedder hashed to be sure).
 """
 
 from __future__ import annotations
@@ -37,6 +44,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from perihelion.enrich import candidates as cand
 from perihelion.enrich import claude as cl
 from perihelion.enrich import embeddings as emb
+from perihelion.enrich import forthcoming as fc
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 TASTE_QUERY_SCHEMA = 1
@@ -54,7 +62,7 @@ def _write(path: Path, data: Any) -> None:
 
 def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = None,
         api_errors: tuple[type[BaseException], ...] = (), embedder: Any = None,
-        sleep=None, log=print) -> dict[str, Any]:
+        sleep=None, fetch=None, log=print) -> dict[str, Any]:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--today", help="ISO date for stamps (default: today)")
     ap.add_argument("--only-new", action="store_true",
@@ -65,13 +73,29 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
     ap.add_argument("--refit-basis", action="store_true", help="refit the PCA basis on the whole catalogue")
     ap.add_argument("--embedder", choices=["auto", "st", "hashed"], default="auto",
                     help="auto: sentence-transformers if installed, else hashed TF-IDF")
+    ap.add_argument("--no-network", action="store_true",
+                    help="no network calls: implies --no-claude, skips the forthcoming sweep")
+    ap.add_argument("--forthcoming-only", action="store_true",
+                    help="only the Open Library forthcoming sweep (writes data/forthcoming.json)")
     args = ap.parse_args(argv)
     today = args.today or dt.datetime.now(dt.timezone.utc).astimezone().date().isoformat()
+    if args.no_network:
+        args.no_claude = True
+    fc_kw: dict[str, Any] = {"log": log}
+    if sleep:
+        fc_kw["sleep"] = sleep
+    if fetch:
+        fc_kw["fetch"] = fetch
 
     books_path = data_dir / "books.json"
     books_data = _read(books_path)
     books: list[dict[str, Any]] = books_data["books"]
     authors = _read(data_dir / "authors.json")["authors"]
+    fc_path = data_dir / "forthcoming.json"
+    if args.forthcoming_only:
+        cand_path = data_dir / "candidates.json"
+        cand_authors = (_read(cand_path).get("authors") or []) if cand_path.exists() else []
+        return {"forthcoming": _forthcoming(args, books, authors, cand_authors, today, fc_path, fc_kw, log)}
     taste = _read(data_dir / "taste.json")
     awards = _read(data_dir / "award_catalog.json")["awards"]
     before = json.dumps(books, sort_keys=True)
@@ -144,6 +168,9 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
                              "seeds": len(payload["seeds"])}
     log(f"Candidates: {summary['candidates']}")
 
+    # 5. Forthcoming sweep (Open Library); writes only data/forthcoming.json
+    summary["forthcoming"] = _forthcoming(args, books, authors, payload["authors"], today, fc_path, fc_kw, log)
+
     if args.dry_run:
         log("Dry run: nothing written.")
         return summary
@@ -159,6 +186,26 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
         _write(tq_path, taste_query)
     _write(data_dir / "candidates.json", payload)
     return summary
+
+
+def _forthcoming(args, books, authors, cand_authors, today, path: Path, kw: dict[str, Any], log) -> dict[str, Any]:
+    """Run the sweep unless offline/dry; write forthcoming.json only when at
+    least one author answered (a fully failed sweep keeps last week's file)."""
+    if args.no_network or args.dry_run:
+        log("Forthcoming: skipped (" + ("--no-network" if args.no_network else "--dry-run") + ")")
+        return {"skipped": True}
+    log("Forthcoming: querying Open Library (about 1 request per second)")
+    out = fc.sweep(books, authors, cand_authors, today, **kw)
+    st = fc.summarize(out)
+    log(f"  {st}")
+    for g in out["gaps"]:
+        log(f"  catalogue gap fillable from OL: {g}")
+    if out["authors_checked"] == 0:
+        log("  no author answered; keeping the previous forthcoming.json")
+        return {**st, "written": False}
+    _write(path, out)
+    log(f"Wrote {path}")
+    return {**st, "written": True}
 
 
 def main() -> int:

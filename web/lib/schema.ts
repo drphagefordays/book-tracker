@@ -14,7 +14,14 @@
  */
 import type { AuthorsData, BooksData, RunsData, TasteData } from "./types"
 
-export const CURRENT_SCHEMA_VERSION = 1
+/**
+ * Version history (mirrored by scripts/perihelion/schema.py):
+ *  1. original files.
+ *  2. (Dec 2026, plan item A4) taste.email_threshold is on the P(≥4★)·100
+ *     scale of match_score instead of the old 0–100 points scale; books and
+ *     authors are unchanged besides the version (see MIGRATIONS).
+ */
+export const CURRENT_SCHEMA_VERSION = 2
 
 export type FileKind = "authors" | "taste" | "books" | "runs"
 
@@ -102,6 +109,11 @@ const checkFeedback: ItemCheck = (c, v, p) => {
   c.req(v, "action", p, isStr, "string")
   c.req(v, "target", p, isStr, "string")
   c.opt(v, "book_id", p, isStr, "string")
+  c.opt(v, "note", p, isStr, "string")
+  // Author moves log the tiers they moved between (plan I3/I4); the causal
+  // evaluation reads them and falls back to parsing `note` when absent.
+  c.opt(v, "from", p, oneOf(...AUTHOR_TIERS), AUTHOR_TIERS.join("|"))
+  c.opt(v, "to", p, oneOf(...AUTHOR_TIERS), AUTHOR_TIERS.join("|"))
   c.opt(v, "deltas", p, (x) => isObj(x) && Object.values(x).every(isNum), "Record<string, number>")
   c.opt(
     v,
@@ -111,6 +123,26 @@ const checkFeedback: ItemCheck = (c, v, p) => {
     "{a, b, winner: a|b}"
   )
 }
+
+/**
+ * Book fields the reader owns (merge.ts USER_BOOK_FIELDS minus
+ * `is_cataloged`/`pages`). `null` in one of them means "cleared by the
+ * reader" (plan A3): it is a defined value, so mergeBook keeps it over a
+ * remote copy that still has the old value, and sync writes it to GitHub.
+ * The validator accepts null for every optional key (`Checker.opt`); this
+ * list documents which nulls carry meaning and is mirrored in schema.py.
+ */
+export const NULLABLE_USER_BOOK_FIELDS = [
+  "rating",
+  "dnf_date",
+  "read_date",
+  "started_date",
+  "current_page",
+  "user_signal",
+  "queue_rank",
+  "user_note",
+  "reading_status",
+] as const
 
 const checkBook: ItemCheck = (c, v, p) => {
   if (!isObj(v)) return c.add(p, `expected object, got ${describe(v)}`)
@@ -188,8 +220,15 @@ const checkTasteBody = (c: Checker, v: Obj, p: string) => {
     v,
     "model",
     p,
-    (x) => isObj(x) && isStrArr(x.features) && Array.isArray(x.mean) && Array.isArray(x.cov),
-    "{features, mean, cov, …}"
+    (x) =>
+      isObj(x) &&
+      isStrArr(x.features) &&
+      Array.isArray(x.mean) &&
+      Array.isArray(x.cov) &&
+      // fingerprint (plan A2/I4): hash of the event set the posterior was
+      // built from, so the Python scan can tell a stale saved posterior.
+      (x.fingerprint === undefined || isStr(x.fingerprint)),
+    "{features, mean, cov, fingerprint?: string, …}"
   )
 }
 
@@ -233,13 +272,71 @@ export type Migration = (data: Obj) => Obj
 export type MigrationTable = Partial<Record<FileKind, Record<number, Migration>>>
 
 /**
- * MIGRATIONS[kind][v] upgrades a `kind` file from v to v+1. v1 is current,
- * so there are none yet. The v2 hook: when a breaking change bumps
- * CURRENT_SCHEMA_VERSION to 2, add `1: (d) => ({ ...upgraded })` under each
- * affected kind (kinds without one only get their version bumped), mirror it
- * in scripts/build_feeds.py, and add a test with a v1 fixture.
+ * The P(≥4★)·100 threshold a v1 taste is moved to. Equal to
+ * DEFAULT_EMAIL_THRESHOLD in lib/scoring.ts (100·Φ(0.5/0.8) ≈ 73; the
+ * reasoning lives there). Copied rather than imported so this module stays
+ * dependency-free; schema.test.ts asserts the two are equal.
  */
-export const MIGRATIONS: MigrationTable = {}
+export const MIGRATED_EMAIL_THRESHOLD = 73
+
+/**
+ * Date stamped on the `threshold-migrated` log entry. Fixed (the day schema
+ * v2 shipped) instead of "today" because migrations must be pure and the
+ * same v1 file migrated on two devices must produce the same entry, so the
+ * feedback-log union (merge.ts feedbackKey = date|action|target|…) keeps one
+ * copy instead of two.
+ */
+export const SCHEMA_V2_DATE = "2026-12-12"
+
+export const THRESHOLD_MIGRATED_ACTION = "threshold-migrated"
+
+/**
+ * taste v1 → v2 (plan A4). In v1, `email_threshold` was compared with the
+ * old 0–100 points score (85 by default). Since the Bayesian model,
+ * match_score is 100·P(rating ≥ 4★), whose spread on today's data is 53–85
+ * (see DEFAULT_EMAIL_THRESHOLD), so an old 85 would never email a non-core
+ * book. A v1 file cannot say which scale its number is on (since the model shipped the slider has
+ * written P-scale values into v1 files), so every v1 value other
+ * than 73 is reset to 73 and the old value is kept in the log note, where
+ * the reader can see it and set the slider again. A v1 taste already at 73
+ * is left as is (no log entry): it is the repo default, and logging a no-op
+ * on every fresh load would be noise. The entry carries no `deltas`, so the
+ * model ignores it (posterior.ts only replays observations and slider deltas).
+ */
+function tasteV1toV2(d: Obj): Obj {
+  const old = d.email_threshold
+  if (!isNum(old) || old === MIGRATED_EMAIL_THRESHOLD) return d
+  const entry = {
+    date: SCHEMA_V2_DATE,
+    action: THRESHOLD_MIGRATED_ACTION,
+    target: "email_threshold",
+    note:
+      `email_threshold ${old} (old points scale) reset to ${MIGRATED_EMAIL_THRESHOLD} ` +
+      `(match_score is now 100·P(≥4★)); set the slider again if you want another cut-off`,
+  }
+  const log = Array.isArray(d.feedback_history) ? d.feedback_history : []
+  // Prepend in date order (the log is newest first): entries dated after the
+  // migration date stay above it, so "the head is the last action" (undo,
+  // same-day rate collapsing in signals.ts) still holds.
+  const at = log.findIndex((f) => !(isObj(f) && isStr(f.date) && f.date.slice(0, 10) > SCHEMA_V2_DATE))
+  const i = at === -1 ? log.length : at
+  return {
+    ...d,
+    email_threshold: MIGRATED_EMAIL_THRESHOLD,
+    feedback_history: [...log.slice(0, i), entry, ...log.slice(i)],
+  }
+}
+
+/**
+ * MIGRATIONS[kind][v] upgrades a `kind` file from v to v+1. Kinds without a
+ * step for v (books, authors, runs at v1) only get their version bumped.
+ * To add v3: bump CURRENT_SCHEMA_VERSION, add `2: (d) => ({ ...upgraded })`
+ * under each affected kind, mirror it in scripts/perihelion/schema.py, and
+ * add a case to data/fixtures/schema_cases.json (run by Vitest and pytest).
+ */
+export const MIGRATIONS: MigrationTable = {
+  taste: { 1: tasteV1toV2 },
+}
 
 /**
  * Bring `data` up to `target`, one version at a time. A missing

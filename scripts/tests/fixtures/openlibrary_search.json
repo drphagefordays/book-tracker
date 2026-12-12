@@ -1,0 +1,50 @@
+{
+  "_note": "Fabricated Open Library search.json responses (same shape as https://openlibrary.org/search.json?author=...&sort=new&fields=key,title,author_name,first_publish_year,publish_date,isbn,edition_key), keyed by the author= query. Work ids OL4000xxxxW and the 9781035/9781982 ISBNs are made up. Used by test_forthcoming.py; the sandbox cannot reach openlibrary.org.",
+  "James S. A. Corey": {
+    "numFound": 4, "start": 0, "numFoundExact": true, "q": "", "offset": null,
+    "docs": [
+      {"key": "/works/OL40000001W", "title": "Silence", "author_name": ["James S. A. Corey"],
+       "first_publish_year": 2027, "publish_date": ["May 18, 2027", "2027"], "isbn": ["031657533X"],
+       "edition_key": ["OL50000001M"]},
+      {"key": "/works/OL40000002W", "title": "Untitled Captive's War 3", "author_name": ["James S.A. Corey"],
+       "publish_date": ["2028"], "edition_key": ["OL50000002M"]},
+      {"key": "/works/OL40000003W", "title": "Leviathan Wakes", "author_name": ["James S. A. Corey"],
+       "first_publish_year": 2011, "publish_date": ["June 2011", "Mar 2027"],
+       "isbn": ["9780316129084"], "edition_key": ["OL50000003M", "OL50000004M"]},
+      {"key": "/works/OL40000004W", "title": "A Different Writer's Book", "author_name": ["James Corey"],
+       "publish_date": ["Jan 2027"], "edition_key": ["OL50000005M"]}
+    ]
+  },
+  "Adrian Tchaikovsky": {
+    "numFound": 4, "start": 0, "numFoundExact": true, "q": "", "offset": null,
+    "docs": [
+      {"key": "/works/OL40000010W", "title": "The Grave of Perfection: A Novel", "author_name": ["Adrian Tchaikovsky"],
+       "first_publish_year": 2027, "publish_date": ["Feb 9, 2027", "9 February 2027"],
+       "isbn": ["9781035000001", "9781035000002"], "edition_key": ["OL50000010M", "OL50000011M"]},
+      {"key": "/works/OL40000011W", "title": "The Grave of Perfection", "author_name": ["Adrian Tchaikovsky"],
+       "first_publish_year": 2027, "publish_date": ["2027"], "edition_key": ["OL50000012M"]},
+      {"key": "/works/OL40000020W", "title": "Shared Horizons", "author_name": ["Adrian Tchaikovsky", "Peter Watts"],
+       "publish_date": ["Apr 2027"], "isbn": ["9781035000020"], "edition_key": ["OL50000020M"]},
+      {"key": "/works/OL40000012W", "title": "Seasonal Thing", "author_name": ["Adrian Tchaikovsky"],
+       "publish_date": ["Spring 2027"], "edition_key": ["OL50000013M"]}
+    ]
+  },
+  "Peter Watts": {
+    "numFound": 2, "start": 0, "numFoundExact": true, "q": "", "offset": null,
+    "docs": [
+      {"key": "/works/OL40000020W", "title": "Shared Horizons", "author_name": ["Adrian Tchaikovsky", "Peter Watts"],
+       "publish_date": ["Apr 2027"], "isbn": ["9781035000020"], "edition_key": ["OL50000020M"]},
+      {"key": "/works/OL40000030W", "title": "Gremlin", "author_name": ["Peter Watts"],
+       "first_publish_year": 2027, "publish_date": ["Jun 15, 2027"], "isbn": ["978-1-61696-477-1"],
+       "edition_key": ["OL50000030M"]}
+    ]
+  },
+  "Ken Liu": {
+    "numFound": 1, "start": 0, "numFoundExact": true, "q": "", "offset": null,
+    "docs": [
+      {"key": "/works/OL40000040W", "title": "What Birds Have Vanished", "author_name": ["Ken Liu"],
+       "first_publish_year": 2027, "publish_date": ["2027-05-04"], "isbn": ["9781982100001"],
+       "edition_key": ["OL50000040M"]}
+    ]
+  }
+}
