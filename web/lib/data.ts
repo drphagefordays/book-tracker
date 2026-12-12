@@ -1,6 +1,6 @@
 import fs from "node:fs/promises"
 import path from "node:path"
-import type { AuthorsData, BooksData, RunsData, TasteData } from "./types"
+import type { AuthorsData, BooksData, RunsData, TasteData, ThemesData } from "./types"
 import { parseFile, type FileKind, type FileTypes } from "./schema"
 import { parseDiscoveryHints, type DiscoveryHints } from "./discovery-hints"
 
@@ -14,6 +14,12 @@ export interface RadarData {
   runsData: RunsData
   /** Weekly-enrichment tie-breakers (empty when the scan hasn't written them). */
   discoveryHints: DiscoveryHints
+  /**
+   * data/themes.json (plan F1): child and candidate themes. Undefined when the
+   * file is absent or not JSON; a file that fails the schema throws.
+   * Pass it to buildModel as `themes` (resolved with the taste log there).
+   */
+  themesData?: ThemesData
 }
 
 /**
@@ -89,7 +95,7 @@ async function readOptionalJson(filename: string): Promise<unknown> {
 }
 
 export async function loadInitialRadarData(): Promise<RadarData> {
-  const [authorsData, tasteData, booksData, runsData, candidates, tasteQuery, basis] = await Promise.all([
+  const [authorsData, tasteData, booksData, runsData, candidates, tasteQuery, basis, themesRaw] = await Promise.all([
     readDataFile("authors"),
     readDataFile("taste"),
     readDataFile("books"),
@@ -97,6 +103,7 @@ export async function loadInitialRadarData(): Promise<RadarData> {
     readOptionalJson("candidates.json"),
     readOptionalJson("taste_query.json"),
     readOptionalJson("embedding_basis.json"),
+    readOptionalJson("themes.json"),
   ])
   // Only the basis id is needed (to check the taste query is comparable).
   const basisId =
@@ -105,5 +112,7 @@ export async function loadInitialRadarData(): Promise<RadarData> {
       : undefined
   const discoveryHints = parseDiscoveryHints(candidates, tasteQuery, basisId)
 
-  return { authorsData, tasteData, booksData, runsData, discoveryHints }
+  const themesData = themesRaw === undefined ? undefined : parseFile("themes", themesRaw, "themes.json")
+
+  return { authorsData, tasteData, booksData, runsData, discoveryHints, ...(themesData ? { themesData } : {}) }
 }

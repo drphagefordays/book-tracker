@@ -50,6 +50,72 @@ export interface FeedbackEntry {
   from?: AuthorTier
   /** For author-move and author-add entries: the tier after the action. */
   to?: AuthorTier
+  /** For theme-* entries (accept / reject / rename / merge of a theme in data/themes.json). */
+  theme?: ThemeDecisionRecord
+}
+
+// ---- Themes (open, hierarchical vocabulary; plan F, lib/model/themes.ts) ----
+
+export type ThemeStatus = "candidate" | "active" | "retired"
+export type ThemeDecision = "accept" | "reject" | "rename" | "merge"
+
+/**
+ * A finer theme under a base subgenre (its `parent`), in data/themes.json.
+ * Candidates come from the weekly enrichment and are never active until the
+ * reader accepts them (a `theme-accept` log entry).
+ */
+export interface ThemeEntry {
+  /** Stable slug; never changes (renames change `label`). */
+  key: string
+  label: string
+  /** Base subgenre key (a taste.tag_weights key), or null for a top-level theme. */
+  parent: string | null
+  description?: string
+  /** Other names (enrichment labels that clustered into it); matching only. */
+  aliases?: string[]
+  status: ThemeStatus
+  /** ISO date first proposed / migrated. */
+  added: string
+  /** Books the enrichment found carrying it. */
+  support?: number
+  /**
+   * Model feature: "theme" (default) = its own `theme:<key>` feature, prior
+   * mean 0 (a deviation from the parent); "tag" = a custom theme migrated from
+   * taste.tag_weights, which keeps its `tag:<key>` feature and slider prior.
+   */
+  feature?: "theme" | "tag"
+  /** Set when merged: the key it was merged into. */
+  merged_into?: string
+  source?: "enrichment" | "migration" | "app"
+  /** Mean pairwise cosine of the clustered labels (enrichment). */
+  cohesion?: number
+  /** Largest cosine to an existing theme or base subgenre when proposed (lower = more distinct). */
+  nearest_cos?: number
+  /** Nearest existing theme/subgenre key when proposed. */
+  nearest?: string
+  /** Up to 5 book ids carrying it. */
+  examples?: string[]
+  /** Centroid in data/embedding_basis.json coordinates, tied to `centroid_basis_id`. */
+  centroid?: number[]
+  centroid_basis_id?: string
+}
+
+export interface ThemesData {
+  schema_version: number
+  updated_at: string
+  themes: ThemeEntry[]
+}
+
+/** What a theme-* feedback entry decided (replayed by resolveThemes). */
+export interface ThemeDecisionRecord {
+  decision: ThemeDecision
+  key: string
+  /** rename: the new label. */
+  label?: string
+  /** merge: the theme (or base subgenre) key it is merged into. */
+  into?: string
+  /** accept: optional parent override. */
+  parent?: string
 }
 
 /** One side of an A/B pick: a catalogue book, or an archetype given by its tags. */
@@ -173,6 +239,12 @@ export interface BookRecord {
    * tagger), tag key → 0–1. Blended with hand tags in the model features.
    */
   tag_probs?: Record<string, number>
+  /**
+   * Child-theme probabilities from the weekly enrichment (themes.json key →
+   * 0–1), for candidate and active themes. Only active themes become model
+   * features (`theme:<key>`).
+   */
+  theme_probs?: Record<string, number>
   /** Low-dimensional synopsis embedding (PCA of a sentence embedding), from the weekly scan. */
   embedding?: number[]
   /** Claude enrichment from the weekly scan (scripts/perihelion/enrich/claude.py). */
@@ -196,6 +268,15 @@ export interface LlmProfile {
   input_hash: string
   /** Set when a refusal fallback model wrote the profile. */
   served_by?: string
+  /** Free-text themes Claude named for the book (PROMPT_VERSION ≥ 2026-12-12.2); clustered into candidate themes. */
+  themes?: LlmTheme[]
+}
+
+export interface LlmTheme {
+  label: string
+  /** Short gloss (≤ ~15 words). */
+  description?: string
+  confidence: number
 }
 
 /** One earlier release date of a book, recorded when the date changed. */

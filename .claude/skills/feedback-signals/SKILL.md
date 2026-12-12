@@ -31,6 +31,7 @@ state is the answer, the log gives dates and tells triage from boost/dismiss.
 | recordRating | rating (half stars, replaces; ≤0 clears to **null**) | rate / unrate (same-day re-rate replaces entry) | Gaussian r−r̄, sd 0.8 |
 | recordLog | new/updated catalogue book; rating only via `logRating` (status read, >0, half stars); tags exactly as picked, deduped | catalog | as rating, only for read books |
 | recordAddAuthor | author, tags = args.tags ?? [] (B7) | author-add, `to` tier | none |
+| recordThemeDecision(state, args, today, themesData) | — (log only) | theme-accept/reject/rename/merge + `theme` record | none: changes the feature space (child theme prior mean 0); returns `reason` on no-ops |
 | recordMoveAuthor | tier + affinity (5/4/1) | author-move, `from`/`to` tiers (I3); note "Moved X from a to b" unchanged | none: tier is a feature |
 
 Invariants:
@@ -77,6 +78,7 @@ stores 73. On shipped data the prior gives 53–85; 85 never fired for non-core 
 - C1 (event log as source of truth) is shared with data-layer + integrator.
 
 ## Test
+- `recordThemeDecision (F4)` in `lib/signals.test.ts`: entry, undo, no prediction mean moves on accept, no-op reasons, merge entries. Breakdown: `theme` contributions go to `tagScore` (scoring.ts, mirrored in feeds.py).
 `cd web && npx vitest run lib/signals.test.ts lib/scoring.test.ts`: each action's state, entry and undo; `ratingPull` equals the rebuilt model's change;
 predictions move the right way (5★/boost/must up, 1★/dismiss/pass down, DNF less than 1★ and less when late);
 B1, B7, B9 regressions; threshold numbers pinned;

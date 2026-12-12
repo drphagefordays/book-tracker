@@ -110,6 +110,62 @@ const validateCases: { name: string; kind: FileKind; data: unknown }[] = [
     },
   },
   { name: "runs problems", kind: "runs", data: { schema_version: 2, runs: null } },
+  {
+    name: "themes ok (plan F1)",
+    kind: "themes",
+    data: {
+      schema_version: 2,
+      updated_at: "2026-12-12",
+      themes: [
+        { key: "solarpunk", label: "Solarpunk", parent: "climate-sf", status: "candidate", added: "2026-12-12", support: 3,
+          aliases: ["hopeful eco futures"], source: "enrichment", cohesion: 0.71, nearest: "climate-sf", nearest_cos: 0.52,
+          examples: ["a", "b", "c"], centroid: [0.1, -0.2], centroid_basis_id: "abc" },
+        { key: "space-pirates", label: "Space pirates", parent: null, status: "active", added: "2026-12-12", feature: "tag", source: "migration" },
+      ],
+    },
+  },
+  {
+    name: "themes problems",
+    kind: "themes",
+    data: {
+      schema_version: 2,
+      themes: [
+        { key: "", label: 3, status: "live", parent: 5 },
+        { key: "x", label: "X", status: "active", added: "2026", feature: "slider", aliases: "y", centroid: [1, "a"] },
+        { key: "x", label: "X2", status: "retired", added: "2026", source: "magic", support: "3" },
+        null,
+      ],
+    },
+  },
+  {
+    name: "theme decisions, theme_probs and llm themes",
+    kind: "taste",
+    data: {
+      schema_version: 2,
+      updated_at: "2026-12-12",
+      ...tastePrior,
+      feedback_history: [
+        { date: "2026-12-12", action: "theme-accept", target: "solarpunk", theme: { decision: "accept", key: "solarpunk" } },
+        { date: "2026-12-12", action: "theme-merge", target: "x", theme: { decision: "fold", key: "x" } },
+      ],
+    },
+  },
+  {
+    name: "book theme_probs and llm_profile themes",
+    kind: "books",
+    data: {
+      schema_version: 2,
+      updated_at: "2026-12-12",
+      books: [
+        book({ id: "ok", theme_probs: { solarpunk: 0.8 },
+          llm_profile: { description: "d", confidence: 0.5, series: { name: null, number: null, confidence: 0.1 }, model: "m",
+            prompt_version: "v", input_hash: "h", themes: [{ label: "solarpunk", description: "hopeful", confidence: 0.8 }] } }),
+        book({ id: "bad", theme_probs: { solarpunk: "high" },
+          llm_profile: { description: "d", confidence: 0.5, series: { confidence: 0.1 }, model: "m",
+            prompt_version: "v", input_hash: "h", themes: [{ label: 3 }] } }),
+      ],
+    },
+  },
   { name: "runs ok", kind: "runs", data: { schema_version: 1, runs: [{ date: "2026-12-07", updates_found: 1, email_sent: false }] } },
 ]
 
@@ -137,6 +193,7 @@ const migrateCases: { name: string; kind: FileKind; input: unknown }[] = [
   { name: "books v1 → v2 only bumps the version", kind: "books", input: { schema_version: 1, updated_at: "", books: [book({ rating: null })] } },
   { name: "authors without version", kind: "authors", input: { updated_at: "", authors: [] } },
   { name: "runs v1", kind: "runs", input: { schema_version: 1, runs: [] } },
+  { name: "themes v1 only bumps the version", kind: "themes", input: { schema_version: 1, updated_at: "", themes: [] } },
   { name: "newer than supported", kind: "books", input: { schema_version: CURRENT_SCHEMA_VERSION + 1, books: [] } },
   { name: "malformed version is left for validate", kind: "books", input: { schema_version: "2", books: [] } },
 ]

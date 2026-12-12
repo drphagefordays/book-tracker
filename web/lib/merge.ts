@@ -55,6 +55,7 @@ export const BOOK_FIELD_OWNER: Record<keyof BookRecord, FieldOwner> = {
   ol_work: "catalog",
   wikidata: "catalog",
   tag_probs: "catalog",
+  theme_probs: "catalog",
   embedding: "catalog",
   llm_profile: "catalog", // weekly enrichment
   user_signal: "user",
@@ -305,7 +306,10 @@ export function mergeAuthorsData(local: AuthorsData, remote: AuthorsData, opts: 
 export function feedbackKey(f: FeedbackEntry): string {
   const side = (s: { title: string; book_id?: string }) => s.book_id ?? s.title
   const pair = f.pair ? `${side(f.pair.a)}~${side(f.pair.b)}~${f.pair.winner}` : ""
-  return [f.date ?? "", f.action ?? "", f.target ?? "", f.book_id ?? "", pair].join("|")
+  const key = [f.date ?? "", f.action ?? "", f.target ?? "", f.book_id ?? "", pair]
+  // Theme decisions (plan F4): two same-day renames to different labels are two events.
+  if (f.theme) key.push(`${f.theme.decision}~${f.theme.label ?? ""}~${f.theme.into ?? ""}~${f.theme.parent ?? ""}`)
+  return key.join("|")
 }
 
 /**

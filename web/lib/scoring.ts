@@ -107,7 +107,7 @@ export function hasFreshHonor(book: BookRecord, todayIso: string): boolean {
  * change in round(100·Φ((r̄ + u − 3.75)/sd)):
  *
  *   tierBase      bias + tier:*                 (the baseline score)
- *   tagScore      tag:* + emb:*                 (subgenres and synopsis embedding)
+ *   tagScore      tag:* + theme:* + emb:*       (subgenres, child themes, synopsis embedding)
  *   awardScore    honor:* + pedigree
  *   imprintScore  imprint
  *   affinityBonus series:continuation           (affinity is no longer a feature;
@@ -130,7 +130,7 @@ export function breakdownFromContributions(
   const c = (...g: string[]) => g.reduce((s, k) => s + (contrib[k] ?? 0), 0)
   const steps: [keyof ScoreBreakdown, number][] = [
     ["tierBase", c("bias", "tier")],
-    ["tagScore", c("tag", "emb")],
+    ["tagScore", c("tag", "theme", "emb")],
     ["awardScore", c("honor", "pedigree")],
     ["imprintScore", c("imprint")],
     ["affinityBonus", c("series")],

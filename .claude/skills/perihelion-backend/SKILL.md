@@ -45,7 +45,7 @@ No visual or CSS changes.
 - `math.ts`: linear algebra, `normCdf`, `truncatedMoments`, `mulberry32`, `gaussian`, `fnv1a`, `cholesky`.
 - `features.ts`: `buildFeatureSpace(taste, books)`, `featureVector(book, space, authors, taste, awardBoostOf, readSeries)`,
   `definingTags(book, author, known)` (own tags in order, then author tags; fixes B1), `findAuthor` (uses `aliases`), `wordMatch`.
-  Features: `bias`, `tag:<key>`, `tier:core|watchlist`, `honor:won|nominated`, `pedigree`, `imprint`, `series:continuation`, `emb:i`.
+  Features: `bias`, `tag:<key>`, `theme:<key>` (active child themes, prior mean 0; plan F), `tier:core|watchlist`, `honor:won|nominated`, `pedigree`, `imprint`, `series:continuation`, `emb:i`.
 - `posterior.ts`: `buildModel({books, authors, taste, awardBoostOf, legacyPairs?, until?, today?}) → {post, vectors, observations, featuresOf, sideVector}`;
   `replayModel(inputs, visit?)` (buildModel with a hook before each event: drift timelines, prequential evaluation);
   `predict(post, x) → {utility, utilityVar, rating, sd, pLike}`; `contributions(post, x)`; `tagWeightView(post, taste)`;

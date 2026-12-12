@@ -13,7 +13,9 @@ import fs from "node:fs"
 import path from "node:path"
 import { LEGACY_PAIRS } from "../../../web/lib/calibration"
 import { scoreBooks } from "../../../web/lib/scoring"
-import type { Author, BookRecord, TasteData } from "../../../web/lib/types"
+import { awardInfo } from "../../../web/lib/honors"
+import { buildModel } from "../../../web/lib/model"
+import type { Author, BookRecord, TasteData, ThemesData } from "../../../web/lib/types"
 
 const root = path.resolve(__dirname, "../../..")
 const read = (p: string) => JSON.parse(fs.readFileSync(path.join(root, p), "utf8"))
@@ -25,6 +27,8 @@ interface Case {
   books: BookRecord[]
   authors: Author[]
   taste: TasteData
+  /** data/themes.json for the model (plan F); absent = none. */
+  themes?: ThemesData
 }
 
 const golden = read("data/fixtures/model_golden.json").inputs
@@ -55,9 +59,23 @@ cases.push({ name: "golden", today: golden.today, books: golden.books, authors: 
   cases.push({ name: "shipped_default_threshold", today: "2026-12-12", books, authors, taste: t2 })
 }
 
+// Child themes (plan F): the golden themed taste + themes.json, with a rating on a themed
+// book so a theme weight is non-zero and lands in tagScore.
+{
+  const g = read("data/fixtures/model_golden.json").themed
+  const books = clone(golden.books) as BookRecord[]
+  for (const b of books) if (b.id === "orbit-rising") Object.assign(b, { reading_status: "read", rating: 4.5, read_date: "2026-07-01" })
+  cases.push({ name: "golden_themed", today: golden.today, books, authors: golden.authors, taste: g.taste, themes: g.themes_file })
+}
+
+const modelFor = (c: Case) =>
+  c.themes
+    ? buildModel({ books: c.books, authors: c.authors, taste: c.taste, awardBoostOf: (k) => awardInfo(k).boost, today: c.today, themes: c.themes })
+    : undefined
+
 const out = cases.map((c) => ({
   ...c,
-  scored: scoreBooks(c.books, c.authors, c.taste, c.today).map((s) => ({
+  scored: scoreBooks(c.books, c.authors, c.taste, c.today, modelFor(c)).map((s) => ({
     id: s.id,
     match_score: s.match_score,
     tier: s.tier,

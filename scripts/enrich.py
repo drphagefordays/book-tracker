@@ -16,6 +16,10 @@ Steps, in order (each later step uses the earlier ones' output):
   2. Embeddings of the neutral description (else synopsis), PCA'd with the
      saved data/embedding_basis.json (fitted when missing/incompatible or
      with --refit-basis).
+  2b. Themes (plan F3): Claude's free-text themes clustered into candidate
+     child themes → data/themes.json (never activated here; David accepts
+     them), custom tag_weights themes migrated into it, and books[].theme_probs
+     for every non-retired child theme.
   3. HyDE taste query → data/taste_query.json (text from Claude, cached;
      re-projected whenever the basis changes).
   4. Candidates by personalised PageRank → data/candidates.json.
@@ -45,6 +49,7 @@ from perihelion.enrich import candidates as cand
 from perihelion.enrich import claude as cl
 from perihelion.enrich import embeddings as emb
 from perihelion.enrich import forthcoming as fc
+from perihelion.enrich import themes as th
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 TASTE_QUERY_SCHEMA = 1
@@ -135,6 +140,23 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
     summary["embeddings"] = {**est, "basis": (basis or {}).get("id"), "embedder": embedder.id}
     log(f"Embeddings: {summary['embeddings']}")
 
+    # 2b. Themes: candidates + migration → themes.json; theme_probs on books
+    themes_path = data_dir / "themes.json"
+    old_themes = _read(themes_path) if themes_path.exists() else None
+    new_themes = None
+    if basis:
+        new_themes, tst = th.propose(books, authors, taste, old_themes, embedder, basis, today)
+        tst["books_with_theme_probs_changed"] = th.assign_theme_probs(books, authors, taste, new_themes, embedder)
+        if old_themes is not None and json.dumps({**new_themes, "updated_at": ""}, sort_keys=True) == json.dumps(
+                {**old_themes, "updated_at": ""}, sort_keys=True):
+            new_themes = None  # unchanged: keep the file (and its updated_at) as is
+        elif new_themes is not None:
+            new_themes["updated_at"] = today
+        summary["themes"] = tst
+    else:
+        summary["themes"] = {"skipped": "no embedding basis"}
+    log(f"Themes: {summary['themes']}")
+
     # 3. HyDE taste query
     tq_path = data_dir / "taste_query.json"
     old_tq = _read(tq_path) if tq_path.exists() else None
@@ -184,6 +206,9 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
         cl.save_cache(cache_path, cache)
     if taste_query:
         _write(tq_path, taste_query)
+    if new_themes is not None:
+        _write(themes_path, new_themes)
+        log(f"Wrote {themes_path}")
     _write(data_dir / "candidates.json", payload)
     return summary
 

@@ -9,11 +9,14 @@ description: Use when changing what Perihelion's weekly scan gathers or computes
 - `scripts/perihelion/enrich/claude.py`: Claude profiles, cache, Batches, HyDE taste query.
 - `scripts/perihelion/enrich/embeddings.py`: encoders, PCA basis, projection.
 - `scripts/perihelion/enrich/candidates.py`: personalised PageRank candidates.
+- `scripts/perihelion/enrich/themes.py`: candidate themes (plan F3): average-linkage clustering of Claude's free-text themes, `propose`, `assign_theme_probs` (see the themes skill).
 - `scripts/perihelion/enrich/forthcoming.py`: Open Library forthcoming sweep (B3).
 - Tests: `scripts/tests/test_enrich.py`, `scripts/tests/test_forthcoming.py` (+ fixture `scripts/tests/fixtures/openlibrary_search.json`, fabricated in OL's response shape).
 
 Writes:
 - `data/books.json` per book: `tag_probs`, `llm_profile` {description, confidence, series {name, number, confidence}, model, prompt_version, input_hash}, `embedding` (16 floats, 4 dp), and `series`/`series_number` only where missing and Claude's series confidence ≥ 0.8. `updated_at` is bumped only when a book changed.
+- `data/books.json` also: `llm_profile.themes` [{label, description, confidence}] (PROMPT_VERSION 2026-12-12.2) and `theme_probs` {theme key: 0–1} for non-retired child themes.
+- `data/themes.json` (F3): new candidates (never active), refreshed candidate support, migrated custom themes; written only when changed.
 - `data/embedding_basis.json`: encoder id + state (hashed idf), mean, 16 components, variance, scale, `id` (content hash).
 - `data/enrich_cache.json`: Claude answers (and refusals) keyed by sha256(kind, requested model, PROMPT_VERSION, inputs); entries written since C9 also carry `served_by` (response.model) and `fallback` (bool). Older entries without them stay valid.
 - `data/taste_query.json`: HyDE text, seed ids, `embedding`, `basis_id`, `embedder`.
@@ -37,7 +40,7 @@ The sandbox cannot reach api.anthropic.com, openlibrary.org or Hugging Face: nev
 Cost (claude-opus-5-5, $4 / $20 per MTok; Batches half): a book is ~1k input tokens and a few hundred output tokens plus adaptive thinking at effort medium, roughly $0.02–0.05. A first full run of ~30 books is about $1 (≈ $0.50 batched); a weekly `--only-new` run with a few new books costs cents; cached books cost nothing. Changing `PROMPT_VERSION`, the model or the tag vocabulary re-asks every book.
 
 ## How
-Order: Claude profiles → embeddings (so the description is what gets embedded) → taste query → candidates → forthcoming sweep.
+Order: Claude profiles → embeddings (so the description is what gets embedded) → themes (2b, uses the basis' encoder) → taste query → candidates → forthcoming sweep.
 
 **Claude** (`claude.py`). `anthropic.Anthropic()`, `client.messages.create(model="claude-opus-5-5", max_tokens=16000, system, messages, output_config={"format": {"type": "json_schema", "schema": book_schema(tags)}, "effort": "medium"})`; thinking omitted (adaptive on Opus 5.5), no temperature. Tag vocabulary = `taste.json` `tag_weights` (key, label, description). Answer: `tag_probs` for every tag (independent multi-label P), ~80-word spoiler-free neutral `description`, `series` {name, number, confidence}, `confidence`. Hand tags are not sent, so `tag_probs` is independent evidence for the ½·hand + ½·p blend in features.ts. Only book-level data is sent (title, author, synopsis, known series, imprint, year); a test checks no ratings/notes/dates/tiers leak.
 - `stop_reason` is checked before content: `refusal` → `Refused`, cached (not re-asked until inputs change); `max_tokens` → `Truncated`, not cached. Then `validate_profile` (exact key set, finite numbers clamped to [0,1], description 25–200 words, series number > 0).
@@ -67,6 +70,7 @@ Order: Claude profiles → embeddings (so the description is what gets embedded)
 Lint: `ruff check scripts/enrich.py scripts/perihelion/enrich scripts/tests/test_enrich.py scripts/tests/test_forthcoming.py`; `mypy --ignore-missing-imports scripts/perihelion/enrich scripts/enrich.py`.
 
 ## Pitfalls
+- PROMPT_VERSION 2026-12-12.2 (themes) re-asks every book once (~$1, half with --batch); old cache entries stay but are not hit. `validate_themes` is lenient (bad items dropped), so a schema-valid answer without themes still yields a profile.
 - Don't add `betas`/`fallbacks` to batch params: the Batches API rejects `fallbacks`. Batch refusals are re-asked directly instead.
 - Don't put the served model into the cache key or `llm_profile.model`: keys hash the requested model so old caches stay valid; provenance lives in `served_by`.
 - `fallback_message` in `usage.iterations` is the served-by signal; a `fallback` content block is absent on sticky-served turns. Read fields with `_get` (SDK objects or dicts, possibly missing).

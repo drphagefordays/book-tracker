@@ -105,6 +105,12 @@ LOOK_FOR_N = 8
 #: How many untracked candidate authors the brief hands to the scanner. Each
 #: costs the scanner a search; ten a week is a budget, not a fitted number.
 NEW_AUTHORS_N = 10
+FRONTIER_N = 8
+"""Frontier rows in the brief: as many as look_for's authors, one screen of things to try."""
+FRONTIER_MAX_RATED = 3
+"""Fewer rated books than this = little evidence (discovery.ts FRONTIER_MAX_RATED, plan F5)."""
+FRONTIER_PRESENT = 0.5
+"""A theme is on a book when its feature value is at least this (lib/themes THEME_PRESENT)."""
 
 BOOK_FIELDS = ("pages", "isbn", "synopsis", "tags", "cover")
 AUTHOR_FIELDS = ("aliases", "wikidata")
@@ -347,6 +353,89 @@ def look_for(m: ScanModel, books: list[dict], authors: list[dict], taste: dict, 
     }
 
 
+# ---- frontier and candidate themes (plan F5) -------------------------------------------
+
+
+def frontier(m: ScanModel, books: list[dict], authors: list[dict], taste: dict, today: date,
+             themes: list[dict], n: int = FRONTIER_N) -> dict:
+    """Themes and authors with little evidence (< FRONTIER_MAX_RATED rated books), ranked by
+    the same weekly Thompson draw as look_for (one draw per week: Thompson 1933; Russo et al. 2018).
+
+    Probes: an active child theme = e_bias + e_tag:parent + e_theme:key (a book fully in it;
+    a migrated tag-backed theme = e_bias + e_tag:key); an author = a new book by them tagged
+    like them (as look_for). A new theme's draw spreads by its prior sd 0.15 around the
+    parent's, so under-evidenced themes outrank their parent in some weeks: the nudge
+    toward new kinds of books. "because you like <parent>" only when the parent's posterior
+    mean is above average. Thin data: with no ratings every tracked author is frontier and
+    the author rows are look_for's order; theme rows exist only once themes are accepted.
+    """
+    post = m.post
+    idx = post.space["index"]
+    weights = taste.get("tag_weights") or {}
+    wt = thompson_draw(post, iso_week(today))
+    rated_books = [b for b in books if (b.get("rating") or 0) > 0]
+    rated_x = [m.features_of(b) for b in rated_books]
+    all_x = [m.features_of(b) for b in books]
+    rows: list[dict] = []
+    for t in themes:
+        if t.get("status") != "active":
+            continue
+        feat = f"theme:{t['key']}" if t["feature"] == "theme" else f"tag:{t['key']}"
+        j = idx.get(feat)
+        if j is None:
+            continue
+        rated = sum(1 for x in rated_x if x[j] >= FRONTIER_PRESENT)
+        if rated >= FRONTIER_MAX_RATED:
+            continue
+        x = M.zeros(len(post.space["names"]))
+        x[idx["bias"]] = 1.0
+        x[j] = 1.0
+        parent = t.get("parent")
+        pj = idx.get(f"tag:{parent}") if parent else None
+        if pj is not None and t["feature"] == "theme":
+            x[pj] = 1.0
+        why = ""
+        if parent:
+            plabel = (weights.get(parent) or {}).get("label", parent)
+            why = f"because you like {plabel}" if pj is not None and post.mean[pj] > 0 else f"a kind of {plabel}"
+        rows.append({"kind": "theme", "key": t["key"], "label": t.get("label", t["key"]), "parent": parent,
+                     "rated": rated, "catalogue_books": sum(1 for x2 in all_x if x2[j] >= FRONTIER_PRESENT),
+                     "why": why, **_probe_row(post, x, wt)})
+    rated_by: dict[str, int] = {}
+    for b in rated_books:
+        a = M.find_author(b, authors)
+        if a:
+            rated_by[a["id"]] = rated_by.get(a["id"], 0) + 1
+    for a in authors:
+        if a.get("tier") == "muted" or rated_by.get(a["id"], 0) >= FRONTIER_MAX_RATED:
+            continue
+        probe = {"id": f"__brief__:{a['id']}", "title": "", "author": a.get("name", ""), "author_id": a["id"], "tags": list(a.get("tags") or [])}
+        rows.append({"kind": "author", "key": a["id"], "label": a.get("name", ""), "parent": None,
+                     "rated": rated_by.get(a["id"], 0), "catalogue_books": None,
+                     "why": "new author for you" if not rated_by.get(a["id"]) else f"only {rated_by[a['id']]} rated",
+                     **_probe_row(post, m.features_of(probe), wt)})
+    rows.sort(key=lambda r: (-r["draw"], r["kind"], r["key"]))
+    return {"week": iso_week(today), "seed": f"brief:{iso_week(today)}", "max_rated": FRONTIER_MAX_RATED,
+            "rows": rows[:n], "themes_considered": sum(1 for r in rows if r["kind"] == "theme")}
+
+
+def theme_candidates(themes: list[dict], books: list[dict]) -> list[dict]:
+    """Candidate themes awaiting David's decision (never auto-activated), most supported first."""
+    titles = {b["id"]: b.get("title", b["id"]) for b in books}
+    out = []
+    for t in themes:
+        if t.get("status") != "candidate":
+            continue
+        out.append({
+            "key": t["key"], "label": t.get("label", t["key"]), "parent": t.get("parent"),
+            "support": t.get("support") or 0, "cohesion": t.get("cohesion"), "nearest": t.get("nearest"),
+            "nearest_cos": t.get("nearest_cos"), "aliases": t.get("aliases") or [], "added": t.get("added"),
+            "examples": [titles.get(i, i) for i in t.get("examples") or []],
+        })
+    out.sort(key=lambda r: (-r["support"], r["key"]))
+    return out
+
+
 # ---- new names for the scanner (B2) --------------------------------------------------
 
 
@@ -563,14 +652,17 @@ def build_brief(
     """The brief. extras = load_extras(root): optional candidates, forthcoming, recall, embedding_basis."""
     ex = extras or {}
     today = _day(today_iso)
-    m = model or scan_model(books, authors, taste, today_iso, embedding_basis=ex.get("embedding_basis"))
+    m = model or scan_model(books, authors, taste, today_iso, embedding_basis=ex.get("embedding_basis"), themes=ex.get("themes"))
     s = scored if scored is not None else score_books(books, authors, taste, today_iso, m)
+    themes = M.resolve_themes(ex.get("themes"), taste, books, authors)
     return {
         "schema_version": 2,
         "today": today.isoformat(),
         "model": {**m.info(), "rating_mean": _r4(m.post.rating_mean)},
         "data_gaps": data_gaps(s, authors),
         "look_for": look_for(m, books, authors, taste, today),
+        "frontier": frontier(m, books, authors, taste, today, themes),
+        "theme_candidates": theme_candidates(themes, books),
         "new_authors": new_authors(ex.get("candidates"), authors),
         "announced_untracked": announced_untracked(ex.get("forthcoming"), m, authors, today),
         "recall": recall_summary(ex.get("recall")),
@@ -606,11 +698,12 @@ def _read_optional(path: Path) -> dict | None:
 
 
 def load_extras(root: Path) -> dict:
-    """Optional inputs: data/candidates.json, data/forthcoming.json, data/embedding_basis.json, api/recall.json."""
+    """Optional inputs: data/candidates.json, data/forthcoming.json, data/embedding_basis.json, data/themes.json, api/recall.json."""
     return {
         "candidates": _read_optional(root / "data" / "candidates.json"),
         "forthcoming": _read_optional(root / "data" / "forthcoming.json"),
         "embedding_basis": _read_optional(root / "data" / "embedding_basis.json"),
+        "themes": _read_optional(root / "data" / "themes.json"),
         "recall": _read_optional(root / "api" / "recall.json"),
     }
 
@@ -640,6 +733,27 @@ def render_markdown(brief: dict) -> str:
         L.append(f"- **{a['name']}** ({a['tier']}) — P(like) {a['p_like']:.2f}, ±{a['utility_sd']:.2f}★, {a['bits']:.3f} bits, {a['tracked_books']} tracked books")
     if brief["model"]["events"] < 20:
         L += ["", "_Few events yet: the draw is mostly the slider prior, so the order follows the sliders with weekly reshuffles._"]
+
+    fr = brief["frontier"]
+    L += ["", f"## Frontier (fewer than {fr['max_rated']} rated books, same draw)", "",
+          "Themes and authors the model knows little about, ranked by this week's draw: look for their books."]
+    L.append("")
+    for r in fr["rows"]:
+        what = "theme" if r["kind"] == "theme" else "author"
+        why = f" — {r['why']}" if r.get("why") else ""
+        L.append(f"- **{r['label']}** ({what}, {r['rated']} rated){why}; P(like) {r['p_like']:.2f}, ±{r['utility_sd']:.2f}★")
+    if not fr["rows"]:
+        L.append("- *(nothing: every theme and author has enough ratings)*")
+
+    tc = brief["theme_candidates"]
+    L += ["", "## Candidate themes awaiting a decision", "",
+          "Proposed by the weekly enrichment (clusters of Claude's free-text themes); never active until accepted.",
+          "Reply `theme accept <key> [under <subgenre>]`, `theme reject <key>`, `theme rename <key> to <label>` or `theme merge <key> into <key>`.", ""]
+    for c in tc[:MD_LIMIT]:
+        near = f"; nearest {c['nearest']} ({c['nearest_cos']:.2f})" if c.get("nearest") and isinstance(c.get("nearest_cos"), (int, float)) else ""
+        ex = f"; e.g. {', '.join(c['examples'][:3])}" if c["examples"] else ""
+        L.append(f"- **{c['label']}** (`{c['key']}`, under {c.get('parent') or '—'}) — {c['support']} books{near}{ex}")
+    L += _more(len(tc)) or ([] if tc else ["- *(none)*"])
 
     L += ["", "## New authors to check", "", "Untracked authors the candidate graph reaches (data/candidates.json); look for their upcoming books. Shares = where the PageRank mass came from."]
     L.append("")

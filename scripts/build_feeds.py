@@ -382,9 +382,10 @@ def apply_feedback_commands(
     authors_data: dict[str, Any],
     taste_data: dict[str, Any],
     today_iso: str,
+    themes_data: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """Apply email reply commands in order (feeds.apply_feedback_command); returns each result."""
-    return [apply_feedback_command(cmd, authors_data, taste_data, today_iso, books_data) for cmd in commands]
+    return [apply_feedback_command(cmd, authors_data, taste_data, today_iso, books_data, themes_data) for cmd in commands]
 
 
 def sort_for_feeds(scored_books: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -403,6 +404,7 @@ def build_scored(
     taste_data: dict[str, Any],
     today_iso: str,
     embedding_basis: dict[str, Any] | None = None,
+    themes_data: dict[str, Any] | None = None,
 ) -> tuple[feeds.ScanModel, list[dict[str, Any]]]:
     """Score every book with the preference model (identical to TS scoreBooks).
 
@@ -411,7 +413,7 @@ def build_scored(
     """
     books = books_data.get("books", [])
     authors = authors_data.get("authors", [])
-    model = feeds.scan_model(books, authors, taste_data, today_iso, embedding_basis=embedding_basis)
+    model = feeds.scan_model(books, authors, taste_data, today_iso, embedding_basis=embedding_basis, themes=themes_data)
     return model, score_books(books, authors, taste_data, today_iso, model)
 
 
@@ -421,7 +423,8 @@ def main(argv: list[str] | None = None) -> None:
         "--apply-feedback",
         action="append",
         default=[],
-        help="Email reply command: promote|watch|add|mute <Author>, boost|dismiss <Book>, tune <subgenre> <weight>",
+        help="Email reply command: promote|watch|add|mute <Author>, boost|dismiss <Book>, tune <subgenre> <weight>, "
+        "theme accept|reject <theme>, theme rename <theme> to <label>, theme merge <theme> into <theme>",
     )
     parser.add_argument(
         "--site-url",
@@ -443,9 +446,10 @@ def main(argv: list[str] | None = None) -> None:
         print(err, file=sys.stderr)
         sys.exit(1)
     authors_data, taste_data, books_data, runs_data = (loaded[k] for k in ("authors", "taste", "books", "runs"))
+    themes_data = loaded.get("themes")  # data/themes.json (optional, plan F)
 
     if args.apply_feedback:
-        results = apply_feedback_commands(args.apply_feedback, books_data, authors_data, taste_data, today_iso)
+        results = apply_feedback_commands(args.apply_feedback, books_data, authors_data, taste_data, today_iso, themes_data)
         for r in results:
             print(r["message"])
         if any(r["status"] == "applied" for r in results):
@@ -466,7 +470,8 @@ def main(argv: list[str] | None = None) -> None:
 
     # Optional enrichment outputs (candidates, forthcoming sweep, embedding basis) and the last recall check.
     extras = scan_brief.load_extras(ROOT)
-    model, scored_books = build_scored(books_data, authors_data, taste_data, today_iso, extras["embedding_basis"])
+    extras["themes"] = themes_data
+    model, scored_books = build_scored(books_data, authors_data, taste_data, today_iso, extras["embedding_basis"], themes_data)
 
     ledger_path = DATA_DIR / "honor_alerts.json"
     ledger = load_json(ledger_path) if ledger_path.exists() else {"schema_version": 1, "alerts": []}

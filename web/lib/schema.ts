@@ -12,7 +12,7 @@
  * Only what the code relies on is checked (required keys, types, enums);
  * unknown keys are allowed so newer scanner fields don't break older apps.
  */
-import type { AuthorsData, BooksData, RunsData, TasteData } from "./types"
+import type { AuthorsData, BooksData, RunsData, TasteData, ThemesData } from "./types"
 
 /**
  * Version history (mirrored by scripts/perihelion/schema.py):
@@ -23,13 +23,14 @@ import type { AuthorsData, BooksData, RunsData, TasteData } from "./types"
  */
 export const CURRENT_SCHEMA_VERSION = 2
 
-export type FileKind = "authors" | "taste" | "books" | "runs"
+export type FileKind = "authors" | "taste" | "books" | "runs" | "themes"
 
 export interface FileTypes {
   authors: AuthorsData
   taste: TasteData
   books: BooksData
   runs: RunsData
+  themes: ThemesData
 }
 
 export class SchemaError extends Error {
@@ -122,6 +123,36 @@ const checkFeedback: ItemCheck = (c, v, p) => {
     (x) => isObj(x) && isObj(x.a) && isObj(x.b) && (x.winner === "a" || x.winner === "b"),
     "{a, b, winner: a|b}"
   )
+  // Theme decisions (plan F4): replayed by lib/model/themes.ts resolveThemes.
+  c.opt(
+    v,
+    "theme",
+    p,
+    (x) => isObj(x) && oneOf(...THEME_DECISIONS)(x.decision) && isStr(x.key),
+    "{decision: accept|reject|rename|merge, key, label?, into?, parent?}"
+  )
+}
+
+const THEME_DECISIONS = ["accept", "reject", "rename", "merge"]
+const THEME_STATUSES = ["candidate", "active", "retired"]
+const isNumArr = (x: unknown) => Array.isArray(x) && x.every(isNum)
+
+const isLlmThemes = (x: unknown) =>
+  x === undefined || (Array.isArray(x) && x.every((t) => isObj(t) && isStr(t.label) && isNum(t.confidence)))
+
+/** One data/themes.json entry (plan F1). */
+const checkTheme: ItemCheck = (c, v, p) => {
+  if (!isObj(v)) return c.add(p, `expected object, got ${describe(v)}`)
+  c.req(v, "key", p, (x) => isStr(x) && x.length > 0, "non-empty string")
+  c.req(v, "label", p, isStr, "string")
+  c.req(v, "status", p, oneOf(...THEME_STATUSES), THEME_STATUSES.join("|"))
+  c.req(v, "added", p, isStr, "string")
+  for (const k of ["parent", "description", "merged_into", "nearest", "centroid_basis_id"]) c.opt(v, k, p, isStr, "string")
+  for (const k of ["aliases", "examples"]) c.opt(v, k, p, isStrArr, "string[]")
+  for (const k of ["support", "cohesion", "nearest_cos"]) c.opt(v, k, p, isNum, "number")
+  c.opt(v, "feature", p, oneOf("theme", "tag"), "theme|tag")
+  c.opt(v, "source", p, oneOf("enrichment", "migration", "app"), "enrichment|migration|app")
+  c.opt(v, "centroid", p, isNumArr, "number[]")
 }
 
 /**
@@ -161,6 +192,7 @@ const checkBook: ItemCheck = (c, v, p) => {
   c.opt(v, "honors", p, (x) => Array.isArray(x) && x.every((h) => isObj(h) && isStr(h.award) && oneOf("won", "nominated")(h.result)), "{award, result: won|nominated}[]")
   c.opt(v, "release_history", p, (x) => Array.isArray(x) && x.every((h) => isObj(h) && isStr(h.date) && isStr(h.changed_on)), "{date, changed_on}[]")
   c.opt(v, "tag_probs", p, (x) => isObj(x) && Object.values(x).every(isNum), "Record<string, number>")
+  c.opt(v, "theme_probs", p, (x) => isObj(x) && Object.values(x).every(isNum), "Record<string, number>")
   c.opt(v, "embedding", p, (x) => Array.isArray(x) && x.every(isNum), "number[]")
   c.opt(
     v,
@@ -174,7 +206,8 @@ const checkBook: ItemCheck = (c, v, p) => {
       isNum(x.series.confidence) &&
       isStr(x.model) &&
       isStr(x.prompt_version) &&
-      isStr(x.input_hash),
+      isStr(x.input_hash) &&
+      isLlmThemes(x.themes),
     "{description, confidence, series {name, number, confidence}, model, prompt_version, input_hash}"
   )
 }
@@ -255,6 +288,18 @@ const VALIDATORS: Record<FileKind, (c: Checker, v: unknown, p: string) => void> 
     if (!isObj(v)) return c.add(p, `expected object, got ${describe(v)}`)
     checkHeader(c, v, p, false)
     checkList(c, v, "runs", p, checkRun)
+  },
+  themes: (c, v, p) => {
+    if (!isObj(v)) return c.add(p, `expected object, got ${describe(v)}`)
+    checkHeader(c, v, p)
+    checkList(c, v, "themes", p, checkTheme)
+    if (!Array.isArray(v.themes)) return
+    const seen = new Map<string, number>()
+    v.themes.forEach((t, i) => {
+      if (!isObj(t) || !isStr(t.key)) return
+      if (seen.has(t.key)) c.add(`${p}.themes[${i}].key`, `duplicate key "${t.key}" (also at [${seen.get(t.key)}])`)
+      else seen.set(t.key, i)
+    })
   },
 }
 

@@ -16,9 +16,13 @@
  *   pedigree                author's earlier awards, strongest boost/12
  *   imprint                 strongest imprint boost/4
  *   series:continuation     1 if you've finished another book in its series
+ *   theme:<key>             active child theme (lib/model/themes.ts): the book's
+ *                           theme_probs[key] (max over keys merged into it),
+ *                           clamped to 0–1; the parent's tag:<parent> stays as is
  *   emb:0…k−1               the book's PCA'd synopsis embedding, if present
  */
 import type { Author, BookRecord, TasteData } from "../types"
+import { type ResolvedTheme, themeFeatureKeys } from "./themes"
 
 export const OWN_DECAY = 0.8
 export const AUTHOR_TAG_WEIGHT = 0.35
@@ -30,6 +34,10 @@ export interface FeatureSpace {
   index: Record<string, number>
   tags: string[]
   embeddingDims: number
+  /** Active child themes with a `theme:<key>` feature, sorted (absent = none). */
+  themes?: string[]
+  /** theme key → theme_probs keys that count for it (itself, then keys merged into it). */
+  themeSources?: Record<string, string[]>
 }
 
 export function slug(text: string): string {
@@ -58,13 +66,22 @@ export function wordMatch(label: string, key: string): boolean {
   return new RegExp(`(^|[^a-z0-9])${esc}($|[^a-z0-9])`).test(label.toLowerCase())
 }
 
-export function buildFeatureSpace(taste: TasteData, books: BookRecord[]): FeatureSpace {
+/**
+ * Feature names in a fixed order. Child-theme features (`theme:<key>`, from
+ * `themes` = resolveThemes(...)) come right after the tags; without active
+ * child themes the space is exactly the pre-theme one.
+ */
+export function buildFeatureSpace(taste: TasteData, books: BookRecord[], themes: ResolvedTheme[] = []): FeatureSpace {
   const tags = Object.keys(taste.tag_weights ?? {}).sort()
+  const themeKeys = themeFeatureKeys(themes)
+  const themeSources: Record<string, string[]> = {}
+  for (const t of themes) if (themeKeys.includes(t.key)) themeSources[t.key] = [t.key, ...t.merged_from]
   let embeddingDims = 0
   for (const b of books) embeddingDims = Math.max(embeddingDims, b.embedding?.length ?? 0)
   const names = [
     "bias",
     ...tags.map((t) => `tag:${t}`),
+    ...themeKeys.map((t) => `theme:${t}`),
     "tier:core",
     "tier:watchlist",
     "honor:won",
@@ -76,7 +93,19 @@ export function buildFeatureSpace(taste: TasteData, books: BookRecord[]): Featur
   ]
   const index: Record<string, number> = {}
   names.forEach((n, i) => (index[n] = i))
-  return { names, index, tags, embeddingDims }
+  return { names, index, tags, embeddingDims, themes: themeKeys, themeSources }
+}
+
+/** A book's value for an active child theme: max clamped theme_probs over the theme's source keys. */
+export function themeValue(book: BookRecord, sources: string[]): number {
+  const p = book.theme_probs
+  if (!p) return 0
+  let v = 0
+  for (const k of sources) {
+    const x = p[k]
+    if (typeof x === "number" && Number.isFinite(x)) v = Math.max(v, Math.min(1, x))
+  }
+  return v
 }
 
 /** Canonical award-boost key for an honor's catalog key (see lib/honors.ts). */
@@ -138,6 +167,7 @@ export function featureVector(
   set("bias", 1)
   const author = findAuthor(book, authors)
   for (const [tag, value] of Object.entries(tagValues(book, author))) set(`tag:${tag}`, value)
+  for (const t of space.themes ?? []) set(`theme:${t}`, themeValue(book, space.themeSources?.[t] ?? [t]))
 
   const tier = author?.tier ?? book.tier ?? "discovered"
   if (tier === "core") set("tier:core", 1)

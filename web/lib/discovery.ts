@@ -5,7 +5,11 @@
  *   rankForYou   exploit: order by posterior expected rating, with reasons
  *   exploreSlots explore: Thompson sampling from the posterior, seeded per week
  *   buildList    a list: MMR over expected rating for diversity, with the
- *                explore slots mixed in at fixed positions
+ *                explore slots mixed in at fixed positions and one frontier
+ *                slot (plan F5) at the end
+ *   frontierSlots nudge: Thompson picks among books whose author or child
+ *                theme has little evidence (< 3 rated books), named for the
+ *                reader ("new theme for you: Solarpunk, because you like Climate SF")
  * plus listCalibration, a diagnostic: KL between the list's subgenre mix and
  * the reader's history (Steck 2018).
  *
@@ -20,6 +24,20 @@ import { type Vec, cholesky, dot, fnv1a, gaussian, matVec, mulberry32 } from "./
 import { awardInfo, sortHonors } from "./honors"
 import { findAuthor, profileSimilarity, similarityProfile, type SimilarityProfile } from "./similarity"
 import { compareByHints, type DiscoveryHints } from "./discovery-hints"
+import type { ResolvedTheme } from "./model/themes"
+
+/** Below this many rated books an author or theme is "frontier" (little evidence; plan F5). */
+export const FRONTIER_MAX_RATED = 3
+/** A theme is on a book when its feature value is at least this (same as lib/themes THEME_PRESENT). */
+export const FRONTIER_PRESENT = 0.5
+/**
+ * Frontier slots per list: one of ten. The explore slots (Thompson over all
+ * candidates) already favour uncertain books; this slot guarantees that
+ * every week at least one pick is from an author or theme the reader has
+ * barely rated, the "new kinds of books" nudge David asked for. One slot
+ * keeps the cost to the list's quality at a tenth.
+ */
+export const FRONTIER_SLOTS = 1
 
 /** What discovery needs from a built model (buildModel's result satisfies it). */
 export type DiscoveryModel = Pick<Model, "post" | "vectors" | "featuresOf">
@@ -66,8 +84,36 @@ function tagLabel(key: string, taste?: TasteData): string {
   return taste?.tag_weights?.[key]?.label ?? key.replace(/-/g, " ")
 }
 
-function reasonText(feature: string, stars: number, book: BookRecord, taste?: TasteData): string {
+/** Active child themes (by key) of `parent` this book carries (feature value ≥ FRONTIER_PRESENT). */
+function childrenOn(model: DiscoveryModel, x: Vec, parent: string, themes?: ResolvedTheme[]): ResolvedTheme[] {
+  const idx = model.post.space.index
+  return (themes ?? []).filter((t) => {
+    if (t.status !== "active" || t.parent !== parent) return false
+    const i = idx[t.feature === "theme" ? `theme:${t.key}` : `tag:${t.key}`]
+    return i !== undefined && (x[i] ?? 0) >= FRONTIER_PRESENT
+  })
+}
+
+function reasonText(
+  feature: string,
+  stars: number,
+  book: BookRecord,
+  taste?: TasteData,
+  themes?: ResolvedTheme[],
+  kids: ResolvedTheme[] = []
+): string {
   const up = stars > 0
+  if (feature.startsWith("theme:")) {
+    const t = themes?.find((x) => x.key === feature.slice(6))
+    const label = t?.label ?? feature.slice(6)
+    const parent = t?.parent ? tagLabel(t.parent, taste) : undefined
+    if (parent) return up ? `${label}, which you rate above other ${parent}` : `${label}, which you rate below other ${parent}`
+    return up ? `${label} you rate highly` : `${label}, which you rate lower`
+  }
+  if (feature.startsWith("tag:") && up && kids.length) {
+    // A child theme rides on its parent's evidence (hierarchical prior): say so.
+    return `${kids[0].label}, because you like ${tagLabel(feature.slice(4), taste)}`
+  }
   if (feature.startsWith("tag:")) {
     const label = tagLabel(feature.slice(4), taste)
     return up ? `${label} you rate highly` : `${label}, which you rate lower`
@@ -131,7 +177,12 @@ function featureTerms(model: DiscoveryModel, x: Vec): { feature: string; stars: 
  * ones raising the prediction first. This is the exact additive decomposition
  * of a linear model's prediction, so the reasons are faithful by construction.
  */
-export function explain(model: DiscoveryModel, book: BookRecord, taste?: TasteData): Reason[] {
+export function explain(
+  model: DiscoveryModel,
+  book: BookRecord,
+  taste?: TasteData,
+  themes?: ResolvedTheme[]
+): Reason[] {
   const x = vectorOf(model, book)
   const terms = featureTerms(model, x).filter((t) => Math.abs(t.stars) >= REASON_MIN_STARS)
   terms.sort(
@@ -142,7 +193,17 @@ export function explain(model: DiscoveryModel, book: BookRecord, taste?: TasteDa
   )
   return terms
     .slice(0, REASON_MAX)
-    .map((t) => ({ ...t, text: reasonText(t.feature, t.stars, book, taste) }))
+    .map((t) => ({
+      ...t,
+      text: reasonText(
+        t.feature,
+        t.stars,
+        book,
+        taste,
+        themes,
+        t.feature.startsWith("tag:") ? childrenOn(model, x, t.feature.slice(4), themes) : []
+      ),
+    }))
 }
 
 function vectorOf(model: DiscoveryModel, book: BookRecord): Vec {
@@ -165,6 +226,8 @@ export interface RankOptions {
   authors: Author[]
   /** For human tag labels in explanations. */
   taste?: TasteData
+  /** Theme vocabulary (model.themes): child themes are named in explanations ("<child>, because you like <parent>"). */
+  themes?: ResolvedTheme[]
   /**
    * "rating" (default): posterior expected rating, the Bayes-optimal order
    * under squared loss on stars. "pLike": P(≥ 4★), which also rewards
@@ -182,9 +245,14 @@ export interface RankOptions {
   hints?: DiscoveryHints
 }
 
-function ranked<B extends BookRecord>(model: DiscoveryModel, book: B, taste?: TasteData): RankedBook<B> {
+function ranked<B extends BookRecord>(
+  model: DiscoveryModel,
+  book: B,
+  taste?: TasteData,
+  themes?: ResolvedTheme[]
+): RankedBook<B> {
   const x = vectorOf(model, book)
-  const reasons = explain(model, book, taste)
+  const reasons = explain(model, book, taste, themes)
   return {
     book,
     prediction: predict(model.post, x),
@@ -206,7 +274,7 @@ export function rankForYou<B extends BookRecord>(
   opts: RankOptions
 ): RankedBook<B>[] {
   const pool = opts.candidatesOnly === false ? books : books.filter((b) => isCandidate(b, opts.authors))
-  const items = pool.map((b) => ranked(model, b, opts.taste))
+  const items = pool.map((b) => ranked(model, b, opts.taste, opts.themes))
   const key = (r: RankedBook<B>) => (opts.by === "pLike" ? r.prediction.pLike : r.prediction.utility)
   const hinted = opts.hints ? compareByHints(opts.hints) : () => 0
   items.sort(
@@ -231,6 +299,7 @@ export interface ExploreItem<B extends BookRecord = BookRecord> extends RankedBo
 export interface ExploreOptions {
   authors?: Author[]
   taste?: TasteData
+  themes?: ResolvedTheme[]
   /** Ids already shown (the exploit list); never picked. */
   exclude?: Iterable<string>
 }
@@ -260,6 +329,7 @@ function uncertaintyText(model: DiscoveryModel, x: Vec, taste?: TasteData): stri
   if (!top || top[1] <= 0) return head
   const [f] = top
   if (f.startsWith("tag:")) return `${head}: little evidence yet on ${tagLabel(f.slice(4), taste)}`
+  if (f.startsWith("theme:")) return `${head}: little evidence yet on ${f.slice(6).replace(/-/g, " ")}`
   if (f === "emb") return `${head}: a synopsis unlike what you've rated`
   if (f.startsWith("honor") || f === "pedigree") return `${head}: unsure how much awards matter to you`
   if (f.startsWith("tier")) return `${head}: unsure how much this author tier matters to you`
@@ -331,7 +401,7 @@ export function exploreSlots<B extends BookRecord>(
     })
     taken.add(best)
     out.push({
-      ...ranked(model, pool[best], opts.taste),
+      ...ranked(model, pool[best], opts.taste, opts.themes),
       sampledUtility: bestU,
       uncertainty: uncertaintyText(model, xs[best], opts.taste),
     })
@@ -342,9 +412,11 @@ export function exploreSlots<B extends BookRecord>(
 // ---- A list: MMR + explore slots ------------------------------------------------------
 
 export interface ListItem<B extends BookRecord = BookRecord> extends RankedBook<B> {
-  slot: "exploit" | "explore"
-  /** For explore slots: why the model is unsure. */
+  slot: "exploit" | "explore" | "frontier"
+  /** For explore and frontier slots: why the model is unsure. */
   uncertainty?: string
+  /** For the frontier slot: the author or theme with little evidence it introduces. */
+  frontier?: FrontierElement
 }
 
 export interface ListOptions {
@@ -358,6 +430,10 @@ export interface ListOptions {
   lambda?: number
   /** Explore slots among the k (default round(k · EXPLORE_SHARE)). */
   exploreK?: number
+  /** Frontier slots among the k (default FRONTIER_SLOTS when k ≥ 3, else 0). */
+  frontierK?: number
+  /** Theme vocabulary (model.themes): frontier themes and explanations. */
+  themes?: ResolvedTheme[]
 }
 
 /**
@@ -451,43 +527,228 @@ export function buildList<B extends BookRecord>(
   const k = Math.max(0, opts.k ?? 10)
   const lambda = Math.max(0, Math.min(1, opts.lambda ?? LIST_LAMBDA))
   const exploreK = Math.max(0, Math.min(k, opts.exploreK ?? Math.round(k * EXPLORE_SHARE)))
-  const cands = rankForYou(model, books, { authors: opts.authors, taste: opts.taste })
+  const frontierK = Math.max(0, Math.min(k - exploreK, opts.frontierK ?? (k >= 3 ? FRONTIER_SLOTS : 0)))
+  const cands = rankForYou(model, books, { authors: opts.authors, taste: opts.taste, themes: opts.themes })
   if (k === 0 || cands.length === 0) return []
 
   const profiles = cands.map((c) => similarityProfile(c.book, opts.authors))
   // Relevance in stars: expected rating, unclamped (see LIST_LAMBDA).
   const rel = cands.map((c) => model.post.ratingMean + c.prediction.utility)
 
-  const exploit = mmrExtend(cands, profiles, rel, lambda, k - exploreK, [], new Set())
+  const exploit = mmrExtend(cands, profiles, rel, lambda, k - exploreK - frontierK, [], new Set())
   const explore =
     exploreK > 0
       ? exploreSlots(model, books, opts.week, exploreK, {
           authors: opts.authors,
           taste: opts.taste,
+          themes: opts.themes,
           exclude: exploit.map((i) => cands[i].book.id),
         })
       : []
+  const frontier =
+    frontierK > 0
+      ? frontierSlots(model, books, opts.week, frontierK, {
+          authors: opts.authors,
+          taste: opts.taste,
+          themes: opts.themes,
+          exclude: [...exploit.map((i) => cands[i].book.id), ...explore.map((e) => e.book.id)],
+        })
+      : []
   const index = new Map(cands.map((c, i) => [c.book.id, i]))
-  const exploreIdx = explore.map((e) => index.get(e.book.id)!)
-  if (exploit.length + explore.length < k) {
+  const otherIdx = [...explore, ...frontier].map((e) => index.get(e.book.id)!)
+  if (exploit.length + explore.length + frontier.length < k) {
     exploit.push(
-      ...mmrExtend(cands, profiles, rel, lambda, k - exploit.length - explore.length, [...exploit, ...exploreIdx], new Set())
+      ...mmrExtend(
+        cands,
+        profiles,
+        rel,
+        lambda,
+        k - exploit.length - explore.length - frontier.length,
+        [...exploit, ...otherIdx],
+        new Set()
+      )
     )
   }
 
-  const n = exploit.length + explore.length
-  const slots = new Set(explorePositions(n, explore.length))
+  const n = exploit.length + explore.length + frontier.length
+  const explorePos = new Set(explorePositions(n, explore.length))
+  // Frontier picks close the list: fixed positions (as for explore slots),
+  // last, so a new kind of book never displaces a confident favourite.
+  const frontierPos = new Set<number>()
+  for (let p = n - 1; p >= 0 && frontierPos.size < frontier.length; p--) if (!explorePos.has(p)) frontierPos.add(p)
   const out: ListItem<B>[] = []
   let ei = 0
+  let fi = 0
   let xi = 0
   for (let p = 0; p < n; p++) {
-    if (slots.has(p) && ei < explore.length) {
+    if (frontierPos.has(p) && fi < frontier.length) {
+      out.push({ ...frontier[fi], slot: "frontier" })
+      fi++
+    } else if (explorePos.has(p) && ei < explore.length) {
       out.push({ ...explore[ei], slot: "explore" })
       ei++
     } else {
       out.push({ ...cands[exploit[xi]], slot: "exploit" })
       xi++
     }
+  }
+  return out
+}
+
+// ---- Frontier: nudge new authors and themes (plan F5) ------------------------------------
+
+export interface FrontierElement {
+  kind: "theme" | "author"
+  key: string
+  label: string
+  /** Rated books carrying this theme / by this author. */
+  rated: number
+  /** For a child theme: its parent subgenre key and label. */
+  parent?: string
+  parentLabel?: string
+}
+
+export interface FrontierItem<B extends BookRecord = BookRecord> extends RankedBook<B> {
+  sampledUtility: number
+  uncertainty: string
+  frontier: FrontierElement
+}
+
+export interface FrontierOptions {
+  authors?: Author[]
+  taste?: TasteData
+  themes?: ResolvedTheme[]
+  exclude?: Iterable<string>
+}
+
+/** Seed for a week's frontier draws (separate stream from exploreSeed, so the two slots differ). */
+export function frontierSeed(week: string): number {
+  return fnv1a(`frontier:${week}`)
+}
+
+function authorKey(book: BookRecord, authors: Author[]): string {
+  return findAuthor(book, authors)?.id ?? book.author_id ?? book.author.toLowerCase()
+}
+
+/**
+ * The frontier elements a book carries, theme first: active child themes
+ * on it (feature value ≥ FRONTIER_PRESENT) with fewer than
+ * FRONTIER_MAX_RATED rated books carrying them, fewest rated first, then
+ * its author if fewer than FRONTIER_MAX_RATED of their books are rated.
+ * Rated = rating > 0 (the model's strongest, one-per-book evidence).
+ */
+export function frontierElements(
+  model: DiscoveryModel,
+  books: BookRecord[],
+  book: BookRecord,
+  opts: FrontierOptions = {}
+): FrontierElement[] {
+  const authors = opts.authors ?? []
+  const idx = model.post.space.index
+  const rated = books.filter((b) => (b.rating ?? 0) > 0)
+  const x = vectorOf(model, book)
+  const out: FrontierElement[] = []
+  for (const t of opts.themes ?? []) {
+    if (t.status !== "active") continue
+    const i = idx[t.feature === "theme" ? `theme:${t.key}` : `tag:${t.key}`]
+    if (i === undefined || (x[i] ?? 0) < FRONTIER_PRESENT) continue
+    const n = rated.filter((b) => (vectorOf(model, b)[i] ?? 0) >= FRONTIER_PRESENT).length
+    if (n >= FRONTIER_MAX_RATED) continue
+    out.push({
+      kind: "theme",
+      key: t.key,
+      label: t.label,
+      rated: n,
+      ...(t.parent ? { parent: t.parent, parentLabel: tagLabel(t.parent, opts.taste) } : {}),
+    })
+  }
+  out.sort((a, b) => a.rated - b.rated || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+  const ak = authorKey(book, authors)
+  const n = rated.filter((b) => authorKey(b, authors) === ak).length
+  if (n < FRONTIER_MAX_RATED) out.push({ kind: "author", key: ak, label: findAuthor(book, authors)?.name ?? book.author, rated: n })
+  return out
+}
+
+/** Reader-facing reason for a frontier pick. "because you like" only when the parent's posterior mean is above average. */
+function frontierText(model: DiscoveryModel, e: FrontierElement): string {
+  if (e.kind === "author") {
+    return e.rated === 0 ? `new author for you: ${e.label}` : `${e.label}: only ${e.rated} rated so far`
+  }
+  const head = `new theme for you: ${e.label}`
+  if (!e.parent) return head
+  const i = model.post.space.index[`tag:${e.parent}`]
+  const liked = i !== undefined && model.post.mean[i] > 0
+  return liked ? `${head}, because you like ${e.parentLabel}` : `${head} (a kind of ${e.parentLabel})`
+}
+
+/**
+ * k frontier picks by batch Thompson sampling (as exploreSlots: Thompson
+ * 1933; Kandasamy et al. 2018), restricted to candidates that carry a
+ * frontier element (frontierElements), with draws from
+ * mulberry32(frontierSeed(week)) over a pool sorted by id. New themes and
+ * authors have the widest posteriors (a child theme adds prior variance
+ * 0.15² per unit; an unrated author's tier weight is uncertain), so Thompson
+ * sampling shows them in proportion to their chance of being the best, which
+ * is the principled form of a novelty bonus (Russo et al. 2018, §8). Each
+ * pick names the element it introduces, theme before author; a child theme
+ * is explained through its parent ("because you like Climate SF") because,
+ * under the hierarchical prior, that is exactly why the model expects it to
+ * land.
+ *
+ * Thin data: with no ratings every author is frontier, so the slot is a
+ * Thompson pick over all candidates until ~3 books per author are rated;
+ * themes only matter once David accepts candidate themes.
+ */
+export function frontierSlots<B extends BookRecord>(
+  model: DiscoveryModel,
+  books: B[],
+  week: string,
+  k: number,
+  opts: FrontierOptions = {}
+): FrontierItem<B>[] {
+  const authors = opts.authors ?? []
+  const excluded = new Set(opts.exclude ?? [])
+  const pool = books
+    .filter((b) => !excluded.has(b.id) && isCandidate(b, authors))
+    .map((b) => ({ b, el: frontierElements(model, books, b, opts) }))
+    .filter((p) => p.el.length > 0)
+    .sort((a, b) => (a.b.id < b.b.id ? -1 : a.b.id > b.b.id ? 1 : 0))
+  if (k <= 0 || pool.length === 0) return []
+  const xs = pool.map((p) => vectorOf(model, p.b))
+  const { mean, cov } = model.post
+  const L = cholesky(cov)
+  const rand = mulberry32(frontierSeed(week))
+  const taken = new Set<number>()
+  const out: FrontierItem<B>[] = []
+  for (let slot = 0; slot < Math.min(k, pool.length); slot++) {
+    const z = Array.from({ length: mean.length }, () => gaussian(rand))
+    const w = mean.map((m, i) => {
+      let s = m
+      for (let j = 0; j <= i; j++) s += L[i][j] * z[j]
+      return s
+    })
+    let best = -1
+    let bestU = -Infinity
+    xs.forEach((x, i) => {
+      if (taken.has(i)) return
+      const u = dot(w, x)
+      if (u > bestU) {
+        bestU = u
+        best = i
+      }
+    })
+    taken.add(best)
+    const r = ranked(model, pool[best].b, opts.taste, opts.themes)
+    const el = pool[best].el[0]
+    const text = frontierText(model, el)
+    out.push({
+      ...r,
+      reasons: [{ feature: el.kind === "theme" ? `theme:${el.key}` : "author", stars: 0, text }, ...r.reasons],
+      explanation: [text, ...r.reasons.map((x) => x.text)].join(" · "),
+      sampledUtility: bestU,
+      uncertainty: uncertaintyText(model, xs[best], opts.taste),
+      frontier: el,
+    })
   }
   return out
 }

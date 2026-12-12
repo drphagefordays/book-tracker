@@ -87,8 +87,12 @@ from collections.abc import Callable, Iterable
 from typing import Any
 
 MODEL = "claude-opus-5-5"
-PROMPT_VERSION = "2026-12-12.1"
-"""Bump when the prompt or schema changes: it is part of every cache key."""
+PROMPT_VERSION = "2026-12-12.2"
+"""Bump when the prompt or schema changes: it is part of every cache key.
+.2 (plan F3): adds free-text `themes`. Entries cached under .1 stay in the
+file and valid for their own key (nothing is deleted), but are no longer
+hit, so the next run re-asks every book once (~$1 for the catalogue, half
+with --batch)."""
 EFFORT = "medium"
 MAX_TOKENS = 16000
 """Room for adaptive thinking plus ~300 output tokens; the answer itself is
@@ -109,6 +113,14 @@ generic SF and lengthen the prompt; a dozen covers the reader's main modes."""
 TASTE_MIN_SEEDS = 3
 """Below this, the reader has said too little to write a taste query from
 ratings, so core-author books (the reader's own author picks) fill in."""
+MAX_THEMES = 8
+"""Free-text themes kept per book (the prompt asks for 3–8). More would be
+long-tail noise that only clusters into nothing; fewer than 3 would miss the
+finer elements that make two books in one subgenre different."""
+THEME_WORDS = (1, 6)
+"""Accepted theme label length in words: a name, not a sentence."""
+THEME_DESC_WORDS = 30
+"""Theme descriptions are cut to this many words (the prompt asks for ≤ 15)."""
 POLL_SECONDS = 60
 CACHE_SCHEMA = 1
 """Unchanged by fallbacks: new entry fields (served_by, fallback) are
@@ -180,8 +192,21 @@ def book_schema(tags: list[dict[str, str]]) -> dict[str, Any]:
                 "additionalProperties": False,
             },
             "confidence": {"type": "number"},
+            "themes": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "label": {"type": "string"},
+                        "description": {"type": "string"},
+                        "confidence": {"type": "number"},
+                    },
+                    "required": ["label", "description", "confidence"],
+                    "additionalProperties": False,
+                },
+            },
         },
-        "required": ["tag_probs", "description", "series", "confidence"],
+        "required": ["tag_probs", "description", "series", "confidence", "themes"],
         "additionalProperties": False,
     }
 
@@ -214,6 +239,13 @@ For the book given, return:
 - series: the series name and the book's number in it only if you are confident;
   otherwise null. confidence is your probability that both are right.
 - confidence: your probability that you know this specific book (not just the author).
+- themes: 3 to 8 specific thematic elements of this book that are finer than the
+  subgenres above (for example "generation ship", "xenolinguistics", "climate
+  migration", "corporate feudalism", "post-scarcity ethics"). Each has a label of
+  1 to 4 words in lower case, naming the element itself (not the book, its plot or
+  its quality), a description of at most 15 words, and confidence: your probability
+  that a well-read reader would say the book is substantially about it. Prefer
+  common, reusable names over coinages.
 """
 
 
@@ -327,7 +359,35 @@ def validate_profile(data: dict[str, Any], tags: list[dict[str, str]]) -> dict[s
         "description": desc,
         "series": {"name": name, "number": num, "confidence": round(_prob(s.get("confidence"), "series.confidence"), 3)},
         "confidence": round(_prob(data.get("confidence"), "confidence"), 3),
+        "themes": validate_themes(data.get("themes")),
     }
+
+
+def validate_themes(raw: Any) -> list[dict[str, Any]]:
+    """Free-text themes (plan F3), lenient: bad items are dropped, not fatal (the
+    rest of the profile is still good). Labels are whitespace-normalised and
+    lower-cased, 1–6 words; duplicates (same normalised label) keep the highest
+    confidence; at most MAX_THEMES, highest confidence first, ties by label.
+    A missing list (answers cached before PROMPT_VERSION .2) is []."""
+    if not isinstance(raw, list):
+        return []
+    best: dict[str, dict[str, Any]] = {}
+    for t in raw:
+        if not isinstance(t, dict) or not isinstance(t.get("label"), str):
+            continue
+        label = " ".join(t["label"].lower().split()).strip(" .,;:-")
+        if not THEME_WORDS[0] <= len(label.split()) <= THEME_WORDS[1]:
+            continue
+        try:
+            conf = round(_prob(t.get("confidence"), "theme confidence"), 3)
+        except InvalidProfile:
+            continue
+        desc = t.get("description")
+        desc = " ".join(desc.split()[:THEME_DESC_WORDS]) if isinstance(desc, str) else ""
+        if label not in best or conf > best[label]["confidence"]:
+            best[label] = {"label": label, "description": desc, "confidence": conf}
+    out = sorted(best.values(), key=lambda x: (-x["confidence"], x["label"]))
+    return out[:MAX_THEMES]
 
 
 # ---------------------------------------------------------------- cache
@@ -552,6 +612,8 @@ def apply_profile(book: dict[str, Any], prof: dict[str, Any], model: str = MODEL
     }
     if prof.get("served_by") and prof["served_by"] != model:
         llm["served_by"] = prof["served_by"]  # a fallback model wrote it
+    if prof.get("themes"):
+        llm["themes"] = [dict(t) for t in prof["themes"]]  # plan F3: clustered into candidate themes
     if book.get("llm_profile") != llm:
         book["llm_profile"] = llm
         changed.append("llm_profile")

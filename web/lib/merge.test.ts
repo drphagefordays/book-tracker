@@ -142,6 +142,10 @@ describe("taste merge", () => {
     expect(feedbackKey(fb({ action: "matchup", pair: { a: { title: "A" }, b: { title: "B", book_id: "b" }, winner: "a" } }))).toBe(
       "2026-12-10|matchup|X||A~b~a"
     )
+    // Theme decisions (F4): two same-day renames to different labels stay two events.
+    const ren = (label: string) => fb({ action: "theme-rename", target: "s", theme: { decision: "rename", key: "s", label } })
+    expect(feedbackKey(ren("A"))).toBe("2026-12-10|theme-rename|s|||rename~A~~")
+    expect(feedbackKey(ren("A"))).not.toBe(feedbackKey(ren("B")))
   })
   it("unions the log as a multiset, newest first", () => {
     const m = fb({ action: "matchup", target: "A" })

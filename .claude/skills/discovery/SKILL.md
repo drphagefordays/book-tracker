@@ -4,34 +4,206 @@ description: Use when changing how Perihelion finds or ranks books the reader do
 ---
 # Discovery
 
-## Where
-- `web/lib/similarity.ts` (also `hash01`, `isoWeek`; the legacy cosine wildcard and `tasteVector` are deleted)
-  - `bookVector` = the model's `tagValues` (own tags 0.8^i, author tags +0.35, ½·hand + ½·`tag_probs` when present); `findAuthor` = the model's (aliases).
-  - `similarityProfile` / `profileSimilarity` / `bookSimilarity`: s = α·cos_tag + (1−α)·cos_emb, each block L2-normalised, `TAG_BLOCK_WEIGHT` α = 0.5. If either book lacks an `embedding` (or lengths differ) s = cos_tag. No embeddings and no tag_probs → exactly the old tag cosine.
-  - `nearestNeighbours(target, pool, authors, k=7, min=0.15)`: same signature and `{book, similarity, shared}` shape; now embedding-aware.
-- `web/lib/discovery.ts`
-  - `isCandidate(book, authors)`: the one definition (not read/reading/dnf/rated/dismissed/cataloged, author or book tier not muted; "want" stays a candidate).
-  - `rankForYou(model, books, {authors, taste?, by?, candidatesOnly=true, limit?})` → `RankedBook {book, prediction, contributions, reasons, explanation}`; sorted by expected utility (or pLike), ties pLike then id. `explain()` = top 3 μᵢxᵢ terms ≥ 0.1★ in words ("Hard Science Fiction you rate highly", "Clarke winner", "an author you follow closely").
-  - `exploreSlots(model, books, week, k, {authors?, exclude?, taste?})`: batch Thompson sampling, one draw w̃ = μ + Lz per slot, z from `mulberry32(fnv1a("explore:"+week))`, pool sorted by id. Items add `sampledUtility` and `uncertainty` (largest xᵢ(Σx)ᵢ term, e.g. "little evidence yet on First Contact").
-  - `buildList(model, books, {authors, week, taste?, k=10, lambda=2/3, exploreK=round(0.2k)})`: MMR with rel = expected stars, sim = `profileSimilarity`; λ = 2/3 makes an exact duplicate cost 0.5★. Explore picks exclude the exploit picks and sit at `explorePositions(n, e)` (evenly spaced, never first; 10/2 → [3, 7]). MMR fills if explore runs short.
-  - `listCalibration(list, model, books)` → `{kl, history, list} | null`: Steck's KL(p‖q̃), q̃ = 0.99q + 0.01p; mixes from the model's tag features; history = read, reading, rated or liked.
-- `web/lib/discovery-hints.ts`: `parseDiscoveryHints(candidates, tasteQuery, basisId)` → `{candidateRank, tasteQuery}` (query only when `basis_id` equals data/embedding_basis.json `id`); `queryCosine`; `compareByHints` = candidate rank (lower first) then taste-query cosine (higher first), 0 otherwise. Tie-breakers only: `rankForYou({hints})` applies it after utility and pLike, before id; the workspace list sort after score (and expected utility) / date + score.
-- Consumers: workspace `visibleBooks` sort (model score + hints), `book-constellation.tsx`, `orbital-bridge.tsx`, `orbital-trajectory.tsx` (nearestNeighbours). `rankForYou`/`buildList`/`exploreSlots` are not yet shown in the UI.
-- New books come from the weekly scan (`data/books.json`, tier `discovered`); candidate generation is weekly-enrichment's job.
+Read `.claude/skills/perihelion-backend/SKILL.md` and `.claude/BACKEND_PLAN.md` first.
+Discovery decides which untracked/unread books to show and in what order. It keeps
+no taste of its own: relevance, reasons and exploration all read the `lib/model`
+posterior (`DiscoveryModel = Pick<Model, "post" | "vectors" | "featuresOf">`).
+Candidate *generation* (award graph, author expansion, forthcoming sweep) is
+weekly-enrichment's job; discovery only orders what is in `data/books.json`.
+
+## Files (owned)
+| File | Contents |
+| --- | --- |
+| `web/lib/discovery.ts` | `isCandidate`, `explain`, `rankForYou`, `exploreSeed`, `exploreSlots`, `explorePositions`, `buildList`, `historyBooks`, `listCalibration`; constants `REASON_MIN_STARS`, `REASON_MAX`, `LIST_LAMBDA`, `EXPLORE_SHARE`, `CALIBRATION_ALPHA` |
+| `web/lib/similarity.ts` | `findAuthor`, `bookVector`, `dot`/`norm`/`cosine` (sparse tag vectors), `similarityProfile`, `profileSimilarity`, `bookSimilarity`, `nearestNeighbours`, `hash01`, `isoWeek`; `TAG_BLOCK_WEIGHT` |
+| `web/lib/discovery-hints.ts` | `DiscoveryHints`, `NO_HINTS`, `parseDiscoveryHints`, `queryCosine`, `compareByHints` |
+| `web/lib/discovery.test.ts`, `web/lib/discovery-hints.test.ts` | tests (below) |
+
+## Who calls what (verified Dec 2026)
+- `lib/data.ts:loadInitialRadarData` reads optional `data/candidates.json`, `data/taste_query.json`,
+  `data/embedding_basis.json` and calls `parseDiscoveryHints(candidates, tasteQuery, basis.id)`;
+  `app/page.tsx` passes `discoveryHints` to the workspace (default `NO_HINTS`).
+- `book-radar-workspace.tsx`: `hintOrder = compareByHints(discoveryHints)` is the last tie-break of the
+  `visibleBooks` sort: score mode `rating·20 + match_score`, then `prediction.utility`, then hints;
+  date mode `release_date`, then `match_score`, then hints. No id fallback there (Array.sort is stable).
+- `nearestNeighbours`: `book-constellation.tsx` (k = 7), `orbital-bridge.tsx` and `orbital-trajectory.tsx` (k = 5).
+- `bookVector` + `cosine` (tag-only): star-to-star links in `book-constellation.tsx` (s ≥ 0.8) and
+  `orbital-bridge.tsx` ambient filaments (s ≥ 0.78 or same author).
+- `hash01`: layouts in constellation/bridge, `lib/themes.ts` palette pick. `isoWeek`: `wildcard-card.tsx`.
+- **Not called anywhere in the app:** `rankForYou`, `exploreSlots`, `buildList`, `listCalibration`,
+  `explain` (C11). Only tests exercise them.
+- Data on main today: 28 books, no `embedding`, no `tag_probs`, no ratings, `post.events = 0`; the three
+  hint files are absent, so hints are empty. Feature space d = 19 (bias, 11 tags, 7 others), Σ diagonal.
+
+## How it works
+
+### Candidates: `discovery.ts:isCandidate(book, authors)`
+False when `reading_status` is read/reading/dnf, `rating > 0`, `user_signal === "dismissed"`,
+`is_cataloged`, or tier muted, where tier = `findAuthor(book, authors)?.tier ?? book.tier`
+(the author's tier wins over the book's). `want` books stay candidates.
+
+### Similarity: `similarity.ts`
+- `bookVector(book, authors)` = `model/features.ts:tagValues`: own tags `OWN_DECAY^i` = 1, 0.8, 0.64…
+  (max over repeats), +`AUTHOR_TAG_WEIGHT` 0.35 per author tag, then if `tag_probs` exists
+  v_k = ½·hand_k + ½·clamp(p_k, 0, 1) over the union of keys.
+- `similarityProfile` stores the raw tag vector, the L2-unit tag block and the L2-unit embedding
+  (`null` when missing, all zero or non-finite).
+- `profileSimilarity(a, b)` = α·cos_tag + (1−α)·cos_emb with α = `TAG_BLOCK_WEIGHT` = 0.5
+  (equal weight: no data to tune it; each block caps at ½ so neither decides alone). This equals the
+  cosine of the concatenation [√α·tagUnit ‖ √(1−α)·embUnit]. If either embedding is null or lengths
+  differ (different PCA fits), s = cos_tag (missing cos_emb imputed by cos_tag). Range: [0, 1] tag-only,
+  [−1, 1] with embeddings (PCA-centred projections). No embeddings + no tag_probs = the pre-embedding
+  tag cosine exactly (tested).
+- `nearestNeighbours(target, pool, authors, k = 7, minSimilarity = 0.15)` → `{book, similarity, shared}`,
+  excludes the target id, sorted by similarity then id; `shared` = common tags by product of weights.
+- `hash01(text)`: FNV-1a 32-bit → `(h % 100000)/100000`. `isoWeek(iso)` → `"YYYY-Www"` (Thursday rule),
+  computed in UTC from `${iso}T12:00:00Z`.
+
+### Exploit: `discovery.ts:rankForYou(model, books, {authors, taste?, by?, candidatesOnly?, limit?, hints?})`
+- Pool = `isCandidate` books unless `candidatesOnly === false`. x = `model.vectors.get(id) ?? model.featuresOf(book)`.
+- Each item: `prediction = predict(post, x)` (utility μᵀx, utilityVar xᵀΣx, rating clamped to
+  [0.5, 5], sd = √(xᵀΣx + 0.8²), pLike = Φ((r̄ + μᵀx − 3.75)/sd)), `contributions` (μᵢxᵢ by group),
+  `reasons`, `explanation` (reasons joined by " · ").
+- Sort: `utility` (or `pLike` when `by: "pLike"`) desc → pLike desc → `compareByHints` (if given) → id.
+  Sorting on unclamped utility avoids ties at the 0.5/5★ clamps; same order as expected stars.
+- `explain(model, book, taste)`: per-feature μᵢxᵢ (all `emb:*` summed into one `"emb"` term, bias
+  dropped), keep |term| ≥ `REASON_MIN_STARS` 0.1★ (a fifth of the half-star step), positive terms
+  first, then |term| desc, then name; at most `REASON_MAX` 3. Exact additive decomposition of a linear
+  predictor, so reasons are faithful. `reasonText` words tags (via `taste.tag_weights[k].label`),
+  honors (`sortHonors` + `awardInfo(...).short`), pedigree, imprint, tiers, series, emb; unknown features
+  fall to `"<feature> counts for/against it"`.
+
+### Explore: `discovery.ts:exploreSlots(model, books, week, k, {authors?, taste?, exclude?})`
+- Batch Thompson sampling (Thompson 1933; Agrawal & Goyal 2013; Kandasamy et al. 2018; Russo et al. 2018).
+  Pool = candidates not in `exclude`, sorted by id. L = `cholesky(Σ)` (diagonal clamped at 1e-12).
+  Per slot: z ~ N(0, I_d) from `mulberry32(exploreSeed(week))`, `exploreSeed = fnv1a("explore:" + week)`,
+  w̃ = μ + Lz, pick the unpicked argmax w̃ᵀx (first index wins ties). One draw per slot, not per list.
+- P(book picked) = P(it is the best remaining under the posterior): uncertain books get shown in
+  proportion to their chance of being great.
+- Item adds `sampledUtility` (w̃ᵀx) and `uncertainty`: "the model is unsure (±s★)" with
+  s = √(xᵀΣx) (utility sd, *without* rating noise), plus the feature group with the largest
+  xᵢ(Σx)ᵢ share (tag → "little evidence yet on <label>", emb, honor/pedigree, tier; others: head only).
+- Cost: O(d³) Cholesky + O(k·(d² + n·d)) per call.
+
+### List: `discovery.ts:buildList(model, books, {authors, week, taste?, k = 10, lambda, exploreK})`
+- `cands = rankForYou(model, books, {authors, taste})` (no hints passed), rel_i = r̄ + utility_i (stars,
+  unclamped, not min–max scaled), sim = `profileSimilarity`.
+- MMR (Carbonell & Goldstein 1998) via `mmrExtend`: argmax λ·rel − (1−λ)·max_{j∈S} sim(i, j), strict
+  improvement > 1e-12 (earlier = better-ranked index wins ties). λ = `LIST_LAMBDA` = 2/3: an exact
+  duplicate (s = 1) pays (1−λ)/λ = 0.5★, one half-star rating step. λ = 1 = pure ranking (tested).
+- k − exploreK exploit picks first, then `exploreSlots(..., exploreK, {exclude: exploit ids})`,
+  exploreK default round(k·`EXPLORE_SHARE`) = round(0.2k) (2 of 10). If exploit + explore < k, MMR fills
+  the rest (with the explore picks counted as already listed).
+- Explore items go at `explorePositions(n, e)`: p_i = clamp(round(i·n/(e+1)), 1, n−1), bumped forward
+  on collision; 10/2 → [3, 7], 5/1 → [3]. Fixed positions keep position bias equal for explore and
+  exploit picks so later feedback on them is comparable. Items carry `slot: "exploit" | "explore"`.
+
+### Frontier slot (plan F5): `discovery.ts`
+- `frontierElements(model, books, book, {authors, themes, taste})`: active child themes on the book with
+  < `FRONTIER_MAX_RATED` (3) rated books, then the author if it has < 3 rated books.
+- `frontierSlots(model, books, week, k, opts)`: batch Thompson, seed `frontier:<week>`; explanation
+  "new theme for you: X, because you like P" when μ_P > 0.
+- `buildList({frontierK = FRONTIER_SLOTS (1), themes})` puts the pick at the last free position
+  (`slot: "frontier"`, with a `frontier` element); `frontierK: 0` turns it off.
+- `RankOptions/ExploreOptions.themes`: `explain` rewrites a positive parent reason as
+  "<child>, because you like <parent>" and names `theme:` terms.
+- With 0 ratings every author is frontier, so the slot is just a Thompson pick until ~3 books per
+  author are rated. Tests: `lib/discovery.test.ts` "frontier slot (F5)"; distribution: `lib/themes.test.ts`.
+
+### Calibration diagnostic: `discovery.ts:listCalibration(list, model, books)`
+Steck 2018: KL(p ‖ q̃) = Σ_g p(g) log(p(g)/q̃(g)), q̃ = (1−α)q + αp, α = `CALIBRATION_ALPHA` 0.01 (keeps KL
+finite when the list misses a subgenre). Mix per book = its positive `tag:*` features (model vector, so
+tag_probs count) normalised to 1, averaged per book (`tagMix`, books with no tag mass skipped).
+p from `historyBooks` (read, reading, rated or `user_signal === "liked"`). Returns `{kl, history, list}`,
+or null when either mix is empty. Accepts books or `{book}` items.
+
+### Hints: `discovery-hints.ts`
+- `parseDiscoveryHints(candidates, tasteQuery, basisId)`: `candidateRank[id]` = row `rank` if finite else
+  1-based row index; first row per id wins; malformed rows dropped. `tasteQuery` kept only when `basisId`
+  is set, `taste_query.basis_id === basisId` and the embedding is a non-empty finite array.
+- `queryCosine(book, query)`: plain cosine, null if either is missing, lengths differ or a norm is 0.
+- `compareByHints(hints)`: candidate rank asc (unranked = ∞ last), then query cosine desc (missing last),
+  else 0. Tie-breaker only: PPR rank (Haveliwala 2002) and HyDE cosine (Gao et al. 2022) are
+  unvalidated, so they never override the posterior (principle 1).
 
 ## Invariants
-- No private taste: relevance, explanations and exploration all read the `lib/model` posterior.
-- Deterministic: same posterior + candidates + week → same list, independent of input order. No clock reads.
-- Pure functions; components only call them.
+1. No private taste: every score is from `predict`/`post.mean`/`post.cov`; hints only break exact ties.
+2. Deterministic: same posterior + candidate set + week → same output, independent of input order
+   (exploreSlots sorts by id; rankForYou ends on id). No clock reads; the week is passed in.
+3. Candidates are defined once (`isCandidate`); exploit and explore never share a book in one list.
+4. `bookVector` is the model's `tagValues`, so "similar" and "scored" use the same tag values.
+5. With no embeddings and no tag_probs, similarity equals the legacy tag cosine.
+6. Pure functions; components only call them.
 
-## Limits
-- 11 hand tags; many books share a tag set → ties until embeddings land.
-- With no ratings Σ is the diagonal prior, so Thompson mostly follows tag count; it matters once ratings make Σ uneven. α, λ and the explore share are untuned (no data); tune via replay.
-- Single user → content-based only (Lops et al. 2011).
+## Testing
+```
+cd /home/user/<worktree>/web
+npx vitest run lib/discovery.test.ts lib/discovery-hints.test.ts   # 21 tests, all pass (Dec 2026)
+npx next typegen && npx tsc --noEmit
+npx eslint lib/discovery.ts lib/discovery-hints.ts lib/similarity.ts lib/discovery.test.ts lib/discovery-hints.test.ts
+```
+- `discovery.test.ts` uses the shipped `data/*.json` with `TODAY = "2026-12-12"` and a
+  `syntheticModel(names, mean, variance, vectors)` helper (hand-built `Posterior`: must set
+  `ratingMean`, `ratingSum`, `ratingCount`). Covers: isCandidate exclusions; tag-only similarity =
+  old cosine on shipped data; embeddings break tag ties; mismatched lengths fall back to tags;
+  rankForYou order + words; `candidatesOnly: false`; Thompson determinism per week, order independence,
+  `exclude`, variation over 12 weeks; high- vs low-variance sign test over 400 weeks (z > 4, H rate
+  0.5–0.75); MMR more diverse and lower KL than pure ranking, λ = 1 = pure; explore positions [3, 7]
+  in a 10-list, stable per week; MMR fill with 3 candidates; listCalibration null / ≈0; explorePositions cases.
+- `discovery-hints.test.ts`: parsing and basis check, `queryCosine`, `compareByHints`, rankForYou with
+  hints reorders only model ties.
+- Not tested: `isoWeek`, `hash01`, `explain` term ordering beyond word matching, `by: "pLike"`,
+  exploreK ≥ k (see Pitfalls).
 
-## Planned
-- Candidate generation in the scan: award-ballot graph with personalised PageRank (Haveliwala 2002; Pixie 2018), author expansion (`similar_to`, Wikidata P737), forthcoming sweep, ISBN/OL dedupe; candidate reason paths into explanations.
-- Optional item-item similarity from UCSD Goodreads (Wan & McAuley 2018).
+## Pitfalls (break silently)
+- **`buildList` with `exploreK = k` (or e ≥ n) yields a malformed item**: `explorePositions` never
+  returns 0 and returns duplicates once e ≥ n (e.g. (2, 2) → [1, 1]), so position 0 is an "exploit"
+  slot with no exploit pick: `{slot: "exploit"}` with `book` undefined, and the last explore pick is
+  dropped. Default exploreK (≤ k−1 for k ≥ 1) is safe. Verified with k = 2/3/4/10 on shipped data.
+- `vectorOf` prefers `model.vectors.get(id)`: passing an edited copy of a book with the same id silently
+  scores the model's cached vector, not the edit.
+- Thompson draws are aligned to feature *indices*: adding a tag, an embedding dim or (F2) a theme
+  feature changes d and reshuffles every week's picks; not a bug, but explore lists jump after a schema change.
+- The "±s★" in `uncertainty` is the utility sd (√xᵀΣx), smaller than `prediction.sd` (adds 0.8★ rating noise).
+- Missing-embedding imputation favours un-embedded books: a tag-identical book with no embedding scores
+  s = 1, above an embedded near-twin (0.5 + 0.5·0.95). Tested as intended behaviour; matters once
+  only some books are embedded.
+- Embedding cosines can be negative, so in MMR a book *opposed* to everything listed gets a bonus
+  (−(1−λ)·s > 0; in stars (1−λ)/λ·|s|, e.g. 0.25★ at s = −0.5). Tag-only, s ≥ 0, so not yet reachable.
+- `similarity.ts` counts every tag on the book; the model and `tagMix` only see tags in
+  `taste.tag_weights` (`buildFeatureSpace`). A book tag missing from tag_weights affects similarity and
+  MMR but not score or calibration KL.
+- `buildList` does not take or pass `hints`; its ties fall to rankForYou's id order.
+- Constellation links and bridge filaments use tag-only `cosine(bookVector)` while `nearestNeighbours`
+  is embedding-aware: once embeddings land, the links and the neighbour list can disagree.
+- `reasonText`/`uncertaintyText` know only today's feature groups; new groups (F2 `theme:*`) fall to the
+  generic `"<feature> counts for it"` text and a bare "unsure" head until handled.
+- `hash01` has only 100 000 buckets; fine for layout, not for ids.
 
-## Test
-`cd web && npx vitest run lib/discovery.test.ts lib/discovery-hints.test.ts` covers: hint parsing/basis check and ties-only ordering; isCandidate; tag-only similarity equals the old cosine on shipped data; embeddings break tag ties; per-week determinism and order independence; TS shows a high-variance book more than an equal-mean low-variance one (sign test over 400 weeks); MMR beats pure ranking on diversity and calibration KL; λ = 1 equals pure ranking; explore positions. Planned: offline prequential replay (nDCG@10, coverage, bootstrap CIs).
+## Known limits with thin data
+- No ratings, events = 0: Σ is the diagonal prior (sd tag 0.25, tier 0.3, series 0.3, honor 0.2,
+  pedigree 0.15, imprint 0.1, bias 0.3). Thompson variance xᵀΣx then grows with the *number* of
+  features a book has, so exploration mostly favours multi-tag/honoured books, not genuinely unknown
+  ones. It becomes meaningful when ratings make Σ uneven.
+- 11 hand tags and repeated tag sets (3 books share space-opera/political-imperial/cosmology) → many
+  exact model ties; hints would break them, but no hint files exist on main yet.
+- α = 0.5, λ = 2/3, explore share 0.2 and the 0.1★ reason floor are untuned principled defaults; tune
+  with the prequential replay (`lib/model/evaluate.ts`, nDCG@10 vs intra-list diversity/coverage) once
+  ≥ 20 ratings exist (A7 gate). With 28 books, MMR and KL differences are a few books either way.
+- Single user → content-based only (Lops, de Gemmis & Semeraro 2011); item-item CF from UCSD Goodreads
+  was declined (D2: do not build).
+
+## Open items (BACKEND_PLAN.md ids)
+- **C11** (integrator, UI): show `rankForYou` / `buildList` / `exploreSlots` (with `explanation`,
+  `uncertainty`, `slot`) and `llm_profile` in the app; today none is called.
+- **F5** built (see Frontier slot above); brief side lives in scan_brief.py `frontier`.
+- **F6**: `web/lib/themes.ts:themeDistribution(model, themes, n, {taste})` built (parents + strongest
+  children, slider-scale mean ± sd, support/rated, sorted by weight × support); UI wiring is integrator's.
+- **F2** (preference-model): `theme:<key>` features; discovery must word them in `reasonText` /
+  `uncertaintyText` and include them in `tagMix` if calibration should see themes.
+- **F3** (weekly-enrichment): `theme_probs` per book; similarity may want them in the tag block.
+- **G1** (feedback-signals helper + UI): stars ± sd display; reuse `formatPrediction` for discovery lists.
+- **C6, C10** (enrichment/awards): more PPR edges and non-tracked nominees feed `candidates.json` → hints.
+- **I6** (integrator): posterior `basis_id`; the taste-query basis check here already exists.
+- **A7** gate: needed before tuning α, λ, explore share.
+- Unlisted bug: the exploreK ≥ k malformed item (Pitfalls) has no plan id yet.

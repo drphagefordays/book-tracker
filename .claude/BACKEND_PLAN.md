@@ -91,7 +91,7 @@ The repo code adds no books itself.
 ## E. Skills and agents (keep this easy next time)
 | id | item | status |
 | --- | --- | --- |
-| E1 | Every mechanic SKILL.md describes the code as it is, with file pointers, invariants, tests, a **Pitfalls** list and "Open items" linking ids in this file. Done for preference-model and calibration-deck (ed49ec9). Left: data-layer, feedback-signals, scanner-feeds, weekly-enrichment (with their items), discovery, wildcard, taste-drift, series-follows, reading-stats, awards-honors, covers. | doing: done for preference-model, calibration-deck, feedback-signals, data-layer, scanner-feeds, weekly-enrichment (#18/#19); left: discovery, wildcard, taste-drift, series-follows, reading-stats, awards-honors, covers |
+| E1 | Every mechanic SKILL.md describes the code as it is, with file pointers, invariants, tests, a **Pitfalls** list and "Open items" linking ids in this file. Done for preference-model and calibration-deck (ed49ec9). Left: data-layer, feedback-signals, scanner-feeds, weekly-enrichment (with their items), discovery, wildcard, taste-drift, series-follows, reading-stats, awards-honors, covers. | done: all 13 mechanic skills + themes (#18, #19, open-themes PR) |
 | E2 | perihelion-backend/SKILL.md points to this file and requires every change to update its item status here and its SKILL.md in the same commit. | done |
 
 ## F. Open, evolving themes in discovery (requested 2026-12-12)
@@ -125,12 +125,12 @@ fixed, and there are many closely related but distinct themes. Design:
 
 | id | item | owner | status |
 | --- | --- | --- | --- |
-| F1 | `data/themes.json` schema `{key, label, parent, description, aliases[], status: candidate|active|retired, added, support, centroid_basis_id?}` + TS/Python loaders, schema validation, migration of `taste.tag_weights` custom themes (theme_add) into it. | data-layer | todo |
-| F2 | Model: child-theme features (`theme:<key>`), parent kept in x, prior mean 0, sd 0.15 (half the tag sd: a child moves at most about ±0.3★ from its parent before evidence), `tagWeightView`-like `themeView`; golden fixture + Python parity. | preference-model | todo |
-| F3 | Enrichment: Claude returns `themes: [{label, confidence}]` per book (structured output; prompt version bump); theme embedding + clustering → candidate themes with support/cohesion/distinctness; book `theme_probs` for active themes. | weekly-enrichment | todo |
-| F4 | Accept/reject/rename/merge actions: `recordThemeDecision` in signals.ts, email reply `theme accept|reject|rename|merge …` in feeds.py; parity tests. | feedback-signals + scanner-feeds | todo |
-| F5 | Discovery: frontier slot (themes and authors with little evidence, ranked by Thompson draw), explanations naming parent→child, and candidates/brief sections for candidate themes. | discovery + scanner-feeds | todo |
-| F6 | Theme distribution view: data function `themeDistribution(model, themes, n)` (parents + strongest children, posterior mean ± sd, support) and the radar/visual reading it instead of fixed `tag_weights` axes. UI change (D1 already moves the score display). | discovery (data) + integrator (UI) | todo |
+| F1 | `data/themes.json` schema `{key, label, parent, description, aliases[], status: candidate|active|retired, added, support, centroid_basis_id?}` + TS/Python loaders, schema validation, migration of `taste.tag_weights` custom themes (theme_add) into it. | data-layer | done (pending merge) |
+| F2 | Model: child-theme features (`theme:<key>`), parent kept in x, prior mean 0, sd 0.15 (half the tag sd: a child moves at most about ±0.3★ from its parent before evidence), `tagWeightView`-like `themeView`; golden fixture + Python parity. | preference-model | done (pending merge) |
+| F3 | Enrichment: Claude returns `themes: [{label, confidence}]` per book (structured output; prompt version bump); theme embedding + clustering → candidate themes with support/cohesion/distinctness; book `theme_probs` for active themes. | weekly-enrichment | done (pending merge) |
+| F4 | Accept/reject/rename/merge actions: `recordThemeDecision` in signals.ts, email reply `theme accept|reject|rename|merge …` in feeds.py; parity tests. | feedback-signals + scanner-feeds | done (pending merge) |
+| F5 | Discovery: frontier slot (themes and authors with little evidence, ranked by Thompson draw), explanations naming parent→child, and candidates/brief sections for candidate themes. | discovery + scanner-feeds | done (pending merge) |
+| F6 | Theme distribution view: data function `themeDistribution(model, themes, n)` (parents + strongest children, posterior mean ± sd, support) and the radar/visual reading it instead of fixed `tag_weights` axes. UI change (D1 already moves the score display). | discovery (data) + integrator (UI) | data function `themeDistribution` (web/lib/themes.ts): done (pending merge); app passes `themes.json` into the model (open-themes PR); radar reading `themeDistribution` and theme accept/reject/rename/merge actions in the app: todo (I10) |
 | F7 | New skill `.claude/skills/themes/SKILL.md` + agent `.claude/agents/themes-polisher.md`; ownership row in perihelion-backend. | integrator | done (PR #19) |
 
 ## G. Display decided by David
@@ -150,8 +150,25 @@ fixed, and there are many closely related but distinct themes. Design:
 | I7 | Brief uses `candidates.json` author `name` (enrichment now writes it) instead of de-slugged ids. | todo |
 | I8 | Brief lists `forthcoming.json` `gaps` (tracked books Open Library can fill with `ol_work` / ISBN). | todo |
 | I9 | Feeds stamp `--today` instead of the clock (`generate_ics`/`generate_rss`, `generated_at`) so builds are byte-reproducible. | todo |
+| I10 | F6 UI: `taste-radar.tsx` axes from `themeDistribution(model, model.themes ?? [], 8, {taste})` (weight ± sd, children on hover, frontier marker); a candidate-theme panel calling `recordThemeDecision(...)` with undo; optionally `theme_add` creates a child theme with a parent. Pass `themes: model.themes` to `rankForYou`/`exploreSlots`/`buildList` when C11 shows them. | todo |
+
+## H. Bugs and gaps found by the skill refinement (2026-12-12, not yet fixed)
+| id | item | owner | status |
+|---|---|---|---|
+| H1 | `buildList` with `exploreK ≥ k`: `explorePositions` never uses position 0 and repeats the last slot, giving an item with no book. Clamp exploreK to k−1 and test. | discovery | todo |
+| H2 | Follow alerts duplicate when a date moves A→B→C (A>B, B>C and A>C). Compare against the acknowledged date only. | series-follows | todo |
+| H3 | `isFollowed`/`followedSince`/`snapshotFor`, dossier and following panel call `seriesOf(book)` without `books`, so "sequel to <title>" series can't be followed. | series-follows + integrator | todo |
+| H4 | `scan_brief.series_watch` ignores finale/planned size ("look for #4" after a finished trilogy) and groups only explicit series; no pytest for `track_release_dates`/`recent_release_changes`. | scanner-feeds | todo |
+| H5 | `ratingCI95` clamps to [1, 5]; ratings go to 0.5★. | reading-stats | todo |
+| H6 | DNF without `dnf_date` puts all pages on `started_date`; filled-in start dates ignore page count. | reading-stats | todo |
+| H7 | `driftFrames` defaults `legacyPairs` to `[]` while `buildModel` uses `LEGACY_PAIRS`; stale header comments on legacy deltas and r̄. | taste-drift | todo |
+| H8 | Orbit thumbnails show cached `urls[0]` with no `onError` (404 on ISBN miss); TS tries one ISBN, Python all; untested `valid_cover`/`looksLikeCover`. | covers + integrator | todo |
+| H9 | Honors: year-less Wikidata nominations can duplicate; stage upgrades don't re-alert; `--add` lacks validation; app Award Watch shows muted/dismissed books; a 429 aborts the whole loop. | awards-honors | todo |
+| H10 | Wildcard: "well-regarded" isn't enforced; "award-winning author" shows for uncatalogued awards; `learningBits` measures an answer the card never collects; no Python mirror (C8). | wildcard | todo |
+| H11 | Clustering thresholds for candidate themes (link 0.60 / distinct 0.75; hashed fallback 0.35 / 0.50) are unvalidated: tune after David's first accept/reject decisions. | weekly-enrichment | todo |
 
 ## Log
+- 2026-12-12: open-themes PR: F1–F5 and the F6 data function built, app passes themes.json to the model, E1 finished for all mechanics; skill refinement found H1–H11.
 - 2026-12-12: PR #19 integrates the feedback, data-layer, scanner and enrichment batches (A1–A4, A6, A8a, B1–B6, C9, I1–I4), deploys the site, records D1 (stars) and D2 (no UCSD), and adds F (open themes) and G1.
 - 2026-12-12: feedback-signals batch: A1, signals side of A3, A8a (signals.ts), I3, part of I2 done (pending merge).
 - 2026-12-12: plan written. ed49ec9 landed A5, A7 (tooling), A8b, part of A2 and A8a, E1 for two skills.
