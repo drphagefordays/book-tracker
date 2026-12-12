@@ -126,12 +126,23 @@ describe("driftFrames", () => {
     expect(frames[frames.length - 1].weights.cosmology).toBeCloseTo(0.8, 2)
   })
 
-  it("legacy deltas on non-tune entries are not evidence", () => {
+  it("legacy deltas on non-tune entries are taken back out of the prior (no double counting)", () => {
+    // Old feedback nudged the sliders and logged the nudge; the model replays
+    // that feedback as observations, so sliderWeights() subtracts the nudge.
     const { rated, feedback } = history()
-    const legacy = feedback.map((e) => ({ ...e, deltas: { "hard-sf": 0.5, cosmology: -0.4 } }))
-    const a = driftFrames(inputs(rated, withTaste({ feedback_history: feedback })), TODAY)
-    const b = driftFrames(inputs(rated, withTaste({ feedback_history: legacy })), TODAY)
-    expect(b).toEqual(a)
+    const legacy = feedback.map((e) => ({ ...e, deltas: { "hard-sf": 0.1, cosmology: -0.1 } }))
+    const base = withTaste({ feedback_history: feedback })
+    const nudged = withTaste({ feedback_history: legacy })
+    const bump = (k: string, d: number) => ({ ...nudged.tag_weights[k], weight: nudged.tag_weights[k].weight + d })
+    const baked = {
+      ...nudged,
+      tag_weights: { ...nudged.tag_weights, "hard-sf": bump("hard-sf", 0.2), cosmology: bump("cosmology", -0.2) },
+    }
+    const a = driftFrames(inputs(rated, base), TODAY)
+    const b = driftFrames(inputs(rated, baked), TODAY)
+    for (let f = 0; f < a.length; f++) {
+      for (const tag of Object.keys(a[f].weights)) expect(b[f].weights[tag]).toBeCloseTo(a[f].weights[tag], 6)
+    }
   })
 
   it("keeps the frame spacing rules", () => {

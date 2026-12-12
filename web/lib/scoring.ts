@@ -220,19 +220,20 @@ export function scoreBooks(
 /**
  * Recommended taste.email_threshold now that match_score is P(≥4★)·100.
  *
- * 75 = 100·Φ(0.5/0.7): once the model is sure of a book (utility sd → 0,
- * leaving only the 0.7★ rating noise), it fires for books predicted half a
+ * 73 ≈ 100·Φ(0.5/0.8): once the model is sure of a book (utility sd → 0,
+ * leaving only the 0.8★ rating noise), it fires for books predicted half a
  * star above the 3.75 like line, i.e. ≈ 4.25★. Before that, prior
  * predictive sd is ≈ 1★, which squeezes every book into 53–85 on the
- * shipped data (2026-12, 28 books, no ratings): core 71–85 (they email
- * anyway), watchlist 63–76, discovered 63–65. 85 (the old points cut-off)
- * would never fire for a non-core book; 75 fires for the 3 strongest
- * watchlist matches (Watts ×2, Kunsken), 60 would fire for all 28. A book
+ * shipped data (2026-12, 28 books, no ratings): core 70–84 (they email
+ * anyway), watchlist 62–75, discovered 62–64 (rating noise 0.8, triage 1.0).
+ * 85 (the old points cut-off) would never fire for a non-core book; 73 fires
+ * for the 3 strongest watchlist matches (Watts ×2, Kunsken), 75 for only
+ * one, 62 for all 28. A book
  * the model knows nothing about scores 100·Φ(0.05/0.76) ≈ 53.
  * scoring.test.ts pins these numbers. Revisit after ~20 ratings, when the
  * spread widens.
  */
-export const DEFAULT_EMAIL_THRESHOLD = 75
+export const DEFAULT_EMAIL_THRESHOLD = 73
 
 // ---- Legacy points score (evaluation only) ----------------------------------------------
 

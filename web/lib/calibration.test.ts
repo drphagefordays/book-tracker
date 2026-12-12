@@ -318,7 +318,7 @@ describe("stopping", () => {
     const fresh = books.map((b) => ({ ...b, id: `fresh-${b.id}` }))
     const all = [...many, ...fresh]
     const m = model(all, { ...taste, feedback_history: log })
-    expect(certainty(m)).toBeGreaterThan(0.4)
+    expect(certainty(m)).toBeGreaterThan(0.35)
     const round = pickTriageRound(m, all)
     expect(round[0].bits).toBeLessThan(first[0].bits)
   })

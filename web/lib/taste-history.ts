@@ -8,7 +8,7 @@ import {
   deriveObservations,
   drift,
   priorFor,
-  ratingMeanOf,
+  RATING_PRIOR_MEAN,
   tagWeightView,
 } from "./model/posterior"
 
@@ -163,9 +163,6 @@ export function driftFrames(
     taste,
     inputs.legacyPairs ?? []
   ).filter((o) => o.date <= todayIso)
-  const ratingMean = ratingMeanOf(
-    observations.filter((o) => o.kind === "rating").map((o) => (o as { value: number }).value)
-  )
   // A tune dated after today (clock skew) counts as today, so the last frame
   // is always today's prior.
   const tunes = (taste.feedback_history ?? [])
@@ -194,7 +191,10 @@ export function driftFrames(
       mean: p.mean.slice(),
       cov: p.variance.map((x, r) => p.variance.map((_, c) => (r === c ? x : 0))),
       priorVariance: p.variance,
-      ratingMean,
+      // Running rating mean, exactly as replayModel does (no look-ahead).
+      ratingMean: RATING_PRIOR_MEAN,
+      ratingSum: 0,
+      ratingCount: 0,
       asOf: NO_DATE,
       events: 0,
     }
