@@ -28,7 +28,7 @@ export type FieldOwner = "catalog" | "user"
 /**
  * Owner of every BookRecord field. Typed as Record<keyof BookRecord, …> so
  * adding a field to BookRecord without classifying it is a type error.
- * Fields not in the type (e.g. legacy `isbn`) are treated as catalog.
+ * Fields not in the type are treated as catalog.
  */
 export const BOOK_FIELD_OWNER: Record<keyof BookRecord, FieldOwner> = {
   id: "catalog", // special-cased: the local id is kept, see mergeBook
@@ -51,10 +51,12 @@ export const BOOK_FIELD_OWNER: Record<keyof BookRecord, FieldOwner> = {
   series_number: "catalog",
   release_history: "catalog",
   isbn13: "catalog",
+  isbn: "catalog", // legacy field the scanner writes; matched like isbn13
   ol_work: "catalog",
   wikidata: "catalog",
   tag_probs: "catalog",
   embedding: "catalog",
+  llm_profile: "catalog", // weekly enrichment
   user_signal: "user",
   reading_status: "user",
   rating: "user",

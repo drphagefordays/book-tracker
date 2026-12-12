@@ -44,6 +44,8 @@ function syntheticModel(names: string[], mean: number[], variance: number[], vec
     cov: variance.map((v, i) => variance.map((_, j) => (i === j ? v : 0))),
     priorVariance: variance,
     ratingMean: 3.8,
+    ratingSum: 0,
+    ratingCount: 0,
     asOf: TODAY,
     events: 0,
   }

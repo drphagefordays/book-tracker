@@ -5,7 +5,7 @@ description: Use when changing how Perihelion finds or ranks books the reader do
 # Discovery
 
 ## Where
-- `web/lib/similarity.ts` (wildcard parts belong to the wildcard skill)
+- `web/lib/similarity.ts` (also `hash01`, `isoWeek`; the legacy cosine wildcard and `tasteVector` are deleted)
   - `bookVector` = the model's `tagValues` (own tags 0.8^i, author tags +0.35, ½·hand + ½·`tag_probs` when present); `findAuthor` = the model's (aliases).
   - `similarityProfile` / `profileSimilarity` / `bookSimilarity`: s = α·cos_tag + (1−α)·cos_emb, each block L2-normalised, `TAG_BLOCK_WEIGHT` α = 0.5. If either book lacks an `embedding` (or lengths differ) s = cos_tag. No embeddings and no tag_probs → exactly the old tag cosine.
   - `nearestNeighbours(target, pool, authors, k=7, min=0.15)`: same signature and `{book, similarity, shared}` shape; now embedding-aware.
@@ -15,7 +15,8 @@ description: Use when changing how Perihelion finds or ranks books the reader do
   - `exploreSlots(model, books, week, k, {authors?, exclude?, taste?})`: batch Thompson sampling, one draw w̃ = μ + Lz per slot, z from `mulberry32(fnv1a("explore:"+week))`, pool sorted by id. Items add `sampledUtility` and `uncertainty` (largest xᵢ(Σx)ᵢ term, e.g. "little evidence yet on First Contact").
   - `buildList(model, books, {authors, week, taste?, k=10, lambda=2/3, exploreK=round(0.2k)})`: MMR with rel = expected stars, sim = `profileSimilarity`; λ = 2/3 makes an exact duplicate cost 0.5★. Explore picks exclude the exploit picks and sit at `explorePositions(n, e)` (evenly spaced, never first; 10/2 → [3, 7]). MMR fills if explore runs short.
   - `listCalibration(list, model, books)` → `{kl, history, list} | null`: Steck's KL(p‖q̃), q̃ = 0.99q + 0.01p; mixes from the model's tag features; history = read, reading, rated or liked.
-- Consumers (integrator wires): workspace `visibleBooks` sort, `book-constellation.tsx`, `orbital-bridge.tsx`, `orbital-trajectory.tsx`.
+- `web/lib/discovery-hints.ts`: `parseDiscoveryHints(candidates, tasteQuery, basisId)` → `{candidateRank, tasteQuery}` (query only when `basis_id` equals data/embedding_basis.json `id`); `queryCosine`; `compareByHints` = candidate rank (lower first) then taste-query cosine (higher first), 0 otherwise. Tie-breakers only: `rankForYou({hints})` applies it after utility and pLike, before id; the workspace list sort after score (and expected utility) / date + score.
+- Consumers: workspace `visibleBooks` sort (model score + hints), `book-constellation.tsx`, `orbital-bridge.tsx`, `orbital-trajectory.tsx` (nearestNeighbours). `rankForYou`/`buildList`/`exploreSlots` are not yet shown in the UI.
 - New books come from the weekly scan (`data/books.json`, tier `discovered`); candidate generation is weekly-enrichment's job.
 
 ## Invariants
@@ -33,4 +34,4 @@ description: Use when changing how Perihelion finds or ranks books the reader do
 - Optional item-item similarity from UCSD Goodreads (Wan & McAuley 2018).
 
 ## Test
-`cd web && npx vitest run lib/discovery.test.ts` covers: isCandidate; tag-only similarity equals the old cosine on shipped data; embeddings break tag ties; per-week determinism and order independence; TS shows a high-variance book more than an equal-mean low-variance one (sign test over 400 weeks); MMR beats pure ranking on diversity and calibration KL; λ = 1 equals pure ranking; explore positions. Planned: offline prequential replay (nDCG@10, coverage, bootstrap CIs).
+`cd web && npx vitest run lib/discovery.test.ts lib/discovery-hints.test.ts` covers: hint parsing/basis check and ties-only ordering; isCandidate; tag-only similarity equals the old cosine on shipped data; embeddings break tag ties; per-week determinism and order independence; TS shows a high-variance book more than an equal-mean low-variance one (sign test over 400 weeks); MMR beats pure ranking on diversity and calibration KL; λ = 1 equals pure ranking; explore positions. Planned: offline prequential replay (nDCG@10, coverage, bootstrap CIs).

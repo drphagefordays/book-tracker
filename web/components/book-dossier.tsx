@@ -134,6 +134,7 @@ export function BookDossier({
             <div className="dossier-float">
               <BookCover
                 bookId={book.id}
+                isbn13={book.isbn13 ?? book.isbn}
                 title={book.title}
                 author={book.author}
                 coverUrl={book.cover_url}

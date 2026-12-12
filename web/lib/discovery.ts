@@ -19,6 +19,7 @@ import { type Model, type Prediction, contributions, groupOf, predict } from "./
 import { type Vec, cholesky, dot, fnv1a, gaussian, matVec, mulberry32 } from "./model/math"
 import { awardInfo, sortHonors } from "./honors"
 import { findAuthor, profileSimilarity, similarityProfile, type SimilarityProfile } from "./similarity"
+import { compareByHints, type DiscoveryHints } from "./discovery-hints"
 
 /** What discovery needs from a built model (buildModel's result satisfies it). */
 export type DiscoveryModel = Pick<Model, "post" | "vectors" | "featuresOf">
@@ -173,6 +174,12 @@ export interface RankOptions {
   /** Keep only isCandidate books (default true). Pass false to sort any list. */
   candidatesOnly?: boolean
   limit?: number
+  /**
+   * Weekly-enrichment tie-breakers (candidates.json rank, taste-query
+   * cosine; lib/discovery-hints.ts). Applied only between books the model
+   * ties, before the id fallback.
+   */
+  hints?: DiscoveryHints
 }
 
 function ranked<B extends BookRecord>(model: DiscoveryModel, book: B, taste?: TasteData): RankedBook<B> {
@@ -190,7 +197,8 @@ function ranked<B extends BookRecord>(model: DiscoveryModel, book: B, taste?: Ta
 /**
  * Books ordered by what the reader is expected to enjoy most. Sorting is on
  * the unclamped expected utility (same order as expected stars, but without
- * ties at the 0.5/5★ clamps), then P(≥4★), then id for determinism.
+ * ties at the 0.5/5★ clamps), then P(≥4★), then the enrichment hints (when
+ * given), then id for determinism.
  */
 export function rankForYou<B extends BookRecord>(
   model: DiscoveryModel,
@@ -200,10 +208,12 @@ export function rankForYou<B extends BookRecord>(
   const pool = opts.candidatesOnly === false ? books : books.filter((b) => isCandidate(b, opts.authors))
   const items = pool.map((b) => ranked(model, b, opts.taste))
   const key = (r: RankedBook<B>) => (opts.by === "pLike" ? r.prediction.pLike : r.prediction.utility)
+  const hinted = opts.hints ? compareByHints(opts.hints) : () => 0
   items.sort(
     (a, b) =>
       key(b) - key(a) ||
       b.prediction.pLike - a.prediction.pLike ||
+      hinted(a.book, b.book) ||
       a.book.id.localeCompare(b.book.id)
   )
   return opts.limit === undefined ? items : items.slice(0, opts.limit)

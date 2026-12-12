@@ -24,7 +24,7 @@ description: Use when changing Perihelion's series detection, following authors 
 
 ## Limits / next
 - Detected series names can differ from the scanner's later explicit name ("Expanse" vs "The Expanse") → different follow keys.
-- Components still call `isFollowed`/`collectFollowAlerts` without authors (see integrator wiring); `series:continuation` ignores detection-only series until Python mirrors `detectSeries`.
+- `series:continuation` ignores detection-only series until Python mirrors `detectSeries`. (Components now pass `authors`: workspace `collectFollowAlerts`/`toggleAuthor`/`toggleSeries` and `makeAuthorResolver` for follow ids; following-panel `isFollowed(b, f, makeAuthorResolver(books, authors))`.)
 - Scanner should fill series from Wikidata P179 + P1545 and Open Library; authors from Wikidata QID.
 
 ## Test

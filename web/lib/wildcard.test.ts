@@ -3,7 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { AuthorsData, BookRecord, BooksData, TasteData } from "./types"
 import { awardInfo } from "./honors"
-import { scoreBook } from "./scoring"
+import { scoreBooks } from "./scoring"
 import { type Model, type Posterior, buildModel, predict } from "./model"
 import { pickWildcard, wildcardLearningValue } from "./wildcard"
 
@@ -16,7 +16,7 @@ const boostOf = (k: string) => awardInfo(k).boost
 const TODAY = "2026-12-12"
 const WEEK = "2026-W50"
 
-const scored = (bs: BookRecord[]) => bs.map((b) => scoreBook(b, authors, taste, TODAY))
+const scored = (bs: BookRecord[]) => scoreBooks(bs, authors, taste, TODAY)
 const real = (bs: BookRecord[] = rawBooks) => buildModel({ books: bs, authors, taste, awardBoostOf: boostOf, today: TODAY })
 
 /** A hand-built model over tags a, b, c with a diagonal posterior. */
@@ -36,6 +36,8 @@ function synthetic(mean: Record<string, number>, variance: Record<string, number
     cov: names.map((n, i) => names.map((_, j) => (i === j ? variance[n] ?? 0 : 0))),
     priorVariance,
     ratingMean: 3.8,
+    ratingSum: 0,
+    ratingCount: 0,
     asOf: TODAY,
     events: 0,
   }

@@ -2,7 +2,7 @@ import { BookRadarWorkspace } from "@/components/book-radar-workspace"
 import { loadInitialRadarData } from "@/lib/data"
 
 export default async function HomePage() {
-  const { authorsData, tasteData, booksData, runsData } =
+  const { authorsData, tasteData, booksData, runsData, discoveryHints } =
     await loadInitialRadarData()
 
   return (
@@ -11,6 +11,7 @@ export default async function HomePage() {
       initialTaste={tasteData}
       initialBooks={booksData}
       initialRuns={runsData}
+      discoveryHints={discoveryHints}
     />
   )
 }

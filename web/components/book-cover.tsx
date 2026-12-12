@@ -12,7 +12,9 @@ import { HonorSeal } from "./honor-badge"
 // v3: entries hold a candidate list and a timestamp. An empty result is
 // retried after MISS_TTL_MS, so a cover that appears after the first lookup
 // (common for new releases) is picked up instead of being "TBA" forever.
-const COVER_CACHE_KEY = "perihelion_cover_cache_v3"
+// v4: lookups are ISBN-first (lib/covers.ts) and stricter about author and
+// title matches, so v3 entries (text-search only) are dropped.
+const COVER_CACHE_KEY = "perihelion_cover_cache_v4"
 const MISS_TTL_MS = 2 * 24 * 60 * 60 * 1000
 const HIT_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -51,6 +53,8 @@ interface BookCoverProps {
   title: string
   author: string
   coverUrl?: string
+  /** ISBN of the tracked edition (13 or 10 digits); tried first for an exact cover. */
+  isbn13?: string
   imprint?: string
   releaseDate?: string
   tags?: string[]
@@ -63,6 +67,7 @@ export function BookCover({
   title,
   author,
   coverUrl: explicitCoverUrl,
+  isbn13,
   imprint,
   releaseDate,
   tags,
@@ -106,14 +111,14 @@ export function BookCover({
       return
     }
     const controller = new AbortController()
-    lookupCoverCandidates({ title, author, releaseDate }, controller.signal).then((found) => {
+    lookupCoverCandidates({ title, author, releaseDate, isbn13 }, controller.signal).then((found) => {
       if (!controller.signal.aborted) {
         writeCache(bookId, found)
         setLooked(found)
       }
     })
     return () => controller.abort()
-  }, [needLookup, bookId, title, author, releaseDate])
+  }, [needLookup, bookId, title, author, releaseDate, isbn13])
 
   const resolvedUrl = candidates[index] ?? null
   const next = () => setIndex((i) => i + 1)

@@ -2,6 +2,7 @@ import fs from "node:fs/promises"
 import path from "node:path"
 import type { AuthorsData, BooksData, RunsData, TasteData } from "./types"
 import { parseFile, type FileKind, type FileTypes } from "./schema"
+import { parseDiscoveryHints, type DiscoveryHints } from "./discovery-hints"
 
 const RAW_GITHUB_BASE =
   "https://raw.githubusercontent.com/drphagefordays/book-tracker/main/data"
@@ -11,6 +12,8 @@ export interface RadarData {
   tasteData: TasteData
   booksData: BooksData
   runsData: RunsData
+  /** Weekly-enrichment tie-breakers (empty when the scan hasn't written them). */
+  discoveryHints: DiscoveryHints
 }
 
 /**
@@ -54,13 +57,53 @@ export function parseJsonFile<K extends FileKind>(kind: K, text: string, source:
   return parseFile(kind, json, source)
 }
 
+/**
+ * Optional data/<filename> (weekly-enrichment outputs): same sources as
+ * readDataFile, but a missing, unreachable or unparsable file is undefined,
+ * because the app works without them. No schema: callers validate.
+ */
+async function readOptionalJson(filename: string): Promise<unknown> {
+  const candidates = [
+    path.join(/*turbopackIgnore: true*/ process.cwd(), "..", "data", filename),
+    path.join(/*turbopackIgnore: true*/ process.cwd(), "data", filename),
+  ]
+  for (const candidate of candidates) {
+    let text: string
+    try {
+      text = await fs.readFile(/*turbopackIgnore: true*/ candidate, "utf-8")
+    } catch {
+      continue
+    }
+    try {
+      return JSON.parse(text)
+    } catch {
+      return undefined
+    }
+  }
+  try {
+    const res = await fetch(`${RAW_GITHUB_BASE}/${filename}`, { signal: AbortSignal.timeout(10_000) })
+    return res.ok ? await res.json() : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export async function loadInitialRadarData(): Promise<RadarData> {
-  const [authorsData, tasteData, booksData, runsData] = await Promise.all([
+  const [authorsData, tasteData, booksData, runsData, candidates, tasteQuery, basis] = await Promise.all([
     readDataFile("authors"),
     readDataFile("taste"),
     readDataFile("books"),
     readDataFile("runs"),
+    readOptionalJson("candidates.json"),
+    readOptionalJson("taste_query.json"),
+    readOptionalJson("embedding_basis.json"),
   ])
+  // Only the basis id is needed (to check the taste query is comparable).
+  const basisId =
+    basis && typeof basis === "object" && typeof (basis as { id?: unknown }).id === "string"
+      ? (basis as { id: string }).id
+      : undefined
+  const discoveryHints = parseDiscoveryHints(candidates, tasteQuery, basisId)
 
-  return { authorsData, tasteData, booksData, runsData }
+  return { authorsData, tasteData, booksData, runsData, discoveryHints }
 }

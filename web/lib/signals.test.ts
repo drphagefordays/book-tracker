@@ -3,7 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { AuthorsData, BooksData, TasteData } from "./types"
 import { awardInfo } from "./honors"
-import { buildModel, predict } from "./model"
+import { TAG_SCALE, buildModel, predict, tagWeightView } from "./model"
 import {
   type SignalState,
   recordAddAuthor,
@@ -16,6 +16,7 @@ import {
   recordMoveAuthor,
   recordRating,
   recordTriage,
+  ratingPull,
 } from "./signals"
 
 // Fixed dates: nothing here depends on the clock.
@@ -297,5 +298,37 @@ describe("model predictions move the expected way after each signal", () => {
   it("undo restores the model exactly", () => {
     const r = recordDismiss(S0, { bookId: target.id }, TODAY)
     expect(pLikeOf(r.undo!, sibling.id)).toBe(base)
+  })
+})
+
+describe("ratingPull", () => {
+  const build = (s: SignalState) =>
+    buildModel({
+      books: s.booksData.books,
+      authors: s.authorsData.authors,
+      taste: s.tasteData,
+      awardBoostOf: (k) => awardInfo(k).boost,
+      today: TODAY,
+    })
+
+  it("previews exactly the posterior change that saving the rating makes", () => {
+    const s = fresh()
+    const m0 = build(s)
+    const pull = ratingPull(m0, m0.vectors.get(target.id)!, 5)
+    const m1 = build(recordRating(s, { bookId: target.id, rating: 5 }, TODAY).state)
+    for (const t of m0.post.space.tags) {
+      const i = m0.post.space.index[`tag:${t}`]
+      expect(pull[t]).toBeCloseTo((m1.post.mean[i] - m0.post.mean[i]) / TAG_SCALE, 3)
+    }
+  })
+
+  it("pulls the book's own tags up for 5 stars and down for 1, without touching the model", () => {
+    const m0 = build(fresh())
+    const before = tagWeightView(m0.post, fresh().tasteData)
+    const x = m0.vectors.get(target.id)!
+    const own = target.tags![0]
+    expect(ratingPull(m0, x, 5)[own]).toBeGreaterThan(0)
+    expect(ratingPull(m0, x, 1)[own]).toBeLessThan(0)
+    expect(tagWeightView(m0.post, fresh().tasteData)).toEqual(before)
   })
 })

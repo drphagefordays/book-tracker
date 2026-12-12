@@ -36,7 +36,6 @@ description: Use when changing Perihelion's weekly scan pipeline, build_feeds.py
 - Same data + `--today` → byte-identical `scan-brief.json` / `.md`.
 
 ## Known issues
-- `data/taste.json` still stores `email_threshold: 85` (the old points cut-off); with the model only core books and fresh honors email until it is set to 73 (data-layer).
 - Python series watch uses explicit `series`/`series_number` only; TS cue detection (`series.ts`) is not mirrored. Follows live in the browser, so the brief cannot prioritise followed series.
 - With 0 events, `look_for` is mostly ties: the information ranking only becomes useful once ratings land.
 - `generate_rss`/`generate_ics` still stamp `now()` (DTSTAMP, pubDate): feeds are not byte-reproducible.

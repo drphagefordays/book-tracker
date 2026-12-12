@@ -119,7 +119,7 @@ const checkBook: ItemCheck = (c, v, p) => {
   c.req(v, "title", p, isStr, "string")
   c.req(v, "release_date", p, isStr, "string")
   for (const k of ["tags", "awards"]) c.opt(v, k, p, isStrArr, "string[]")
-  for (const k of ["status", "imprint", "synopsis", "cover_url", "series", "isbn13", "ol_work", "wikidata", "read_date", "started_date", "dnf_date", "user_note"])
+  for (const k of ["status", "imprint", "synopsis", "cover_url", "series", "isbn13", "isbn", "ol_work", "wikidata", "read_date", "started_date", "dnf_date", "user_note"])
     c.opt(v, k, p, isStr, "string")
   c.opt(v, "tier", p, oneOf(...BOOK_TIERS), BOOK_TIERS.join("|"))
   c.opt(v, "user_signal", p, oneOf(...SIGNALS), SIGNALS.join("|"))
@@ -130,6 +130,21 @@ const checkBook: ItemCheck = (c, v, p) => {
   c.opt(v, "release_history", p, (x) => Array.isArray(x) && x.every((h) => isObj(h) && isStr(h.date) && isStr(h.changed_on)), "{date, changed_on}[]")
   c.opt(v, "tag_probs", p, (x) => isObj(x) && Object.values(x).every(isNum), "Record<string, number>")
   c.opt(v, "embedding", p, (x) => Array.isArray(x) && x.every(isNum), "number[]")
+  c.opt(
+    v,
+    "llm_profile",
+    p,
+    (x) =>
+      isObj(x) &&
+      isStr(x.description) &&
+      isNum(x.confidence) &&
+      isObj(x.series) &&
+      isNum(x.series.confidence) &&
+      isStr(x.model) &&
+      isStr(x.prompt_version) &&
+      isStr(x.input_hash),
+    "{description, confidence, series {name, number, confidence}, model, prompt_version, input_hash}"
+  )
 }
 
 const checkRun: ItemCheck = (c, v, p) => {

@@ -7,7 +7,7 @@ description: Use when changing Perihelion's taste-drift timeline (historical sub
 ## Where
 - `web/lib/taste-history.ts`: `driftFrames`, `biggestMovers` (+ `MOVER_Z`), `recordTune`, `isTune`.
 - `web/lib/taste-history.test.ts`: tests.
-- `web/components/taste-drift.tsx`: UI (integrator-owned).
+- `web/components/taste-drift.tsx`: UI (integrator-owned). Props `taste` (the learned view: `tag_weights` = tagWeightView, drawn live) and `inputs` (the workspace's `modelInputs`); frames are built with `driftFrames(inputs, today)` only once replay is opened.
 
 ## How it works
 - `driftFrames(inputs: ModelInputs, todayIso, maxFrames = 24)` replays the preference model

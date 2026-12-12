@@ -4,6 +4,7 @@ import * as React from "react"
 import { Button } from "@ui-sdk/react/button"
 import { HistoryIcon, PauseIcon, PlayIcon } from "lucide-react"
 import type { TasteData } from "@/lib/types"
+import type { ModelInputs } from "@/lib/model"
 import { biggestMovers, driftFrames } from "@/lib/taste-history"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { TasteRadar } from "./taste-radar"
@@ -11,7 +12,10 @@ import { TasteRadar } from "./taste-radar"
 const STEP_MS = 900
 
 interface TasteDriftProps {
+  /** Taste to draw live: tag_weights = the model's current view (tagWeightView). */
   taste: TasteData
+  /** What the model is built from; driftFrames replays it. */
+  inputs: ModelInputs
   todayIso: string | null
 }
 
@@ -20,14 +24,15 @@ interface TasteDriftProps {
  * through past periods so you can watch your preferences shift. Today's
  * shape stays as a dashed outline for reference.
  */
-export function TasteDrift({ taste, todayIso }: TasteDriftProps) {
+export function TasteDrift({ taste, inputs, todayIso }: TasteDriftProps) {
   const [replay, setReplay] = React.useState(false)
   const [index, setIndex] = React.useState(0)
   const [playing, setPlaying] = React.useState(false)
 
   const frames = React.useMemo(
-    () => (todayIso ? driftFrames(taste, todayIso) : []),
-    [taste, todayIso]
+    // Only computed once replay is opened: it replays the whole history.
+    () => (todayIso && replay ? driftFrames(inputs, todayIso) : []),
+    [inputs, todayIso, replay]
   )
   const last = frames.length - 1
   const at = Math.min(index, Math.max(0, last))
@@ -68,7 +73,9 @@ export function TasteDrift({ taste, todayIso }: TasteDriftProps) {
   const start = () => {
     setReplay(true)
     setIndex(0)
-    setPlaying(frames.length > 1)
+    // Frames are built on the next render; the player stops itself at the
+    // last frame (or at once when there is only one).
+    setPlaying(true)
   }
 
   return (

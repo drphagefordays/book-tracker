@@ -145,6 +145,7 @@ export function LaunchSequence({
                   <div aria-hidden="true" className="launch-exhaust" />
                   <BookCover
                     bookId={book.id}
+                    isbn13={book.isbn13 ?? book.isbn}
                     title={book.title}
                     author={book.author}
                     coverUrl={book.cover_url}

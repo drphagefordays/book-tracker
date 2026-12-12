@@ -12,7 +12,8 @@ description: Use when changing what a rating, calibration triage answer, boost, 
   `legacyScoreBook` (old points score, evaluation only).
 - Likelihoods and noise live in `web/lib/model/posterior.ts` (preference-model owns them).
 - Sliders: `recordTune` in `web/lib/taste-history.ts` (edits the prior; the only thing that changes `tag_weights`).
-- Handlers in `web/components/book-radar-workspace.tsx` still nudge until the integrator wires signals.ts in.
+- Handlers in `web/components/book-radar-workspace.tsx` call these and commit `{state}` (`applySignal`); toast Undo restores `undo`.
+- `ratingPull(model, x, rating)` (signals.ts): per-tag change of the posterior mean (slider scale) a rating would make, the exact `applyObservation` on a copy; the rate prompt's "Taste pull" preview.
 
 ## How it works
 Each action sets book/author state and prepends one `FeedbackEntry` (with `book_id`, or `pair` for A/B).
@@ -41,16 +42,15 @@ breakdown = sequential attribution of the score over groups (bias+tier, tag+emb,
 series→affinityBonus; launch and feedback 0), integer parts summing to match_score. Dismissed books
 get no −30 (B9); callers filter them.
 
-Email threshold: recommend 75 (= 100·Φ(0.5/0.7), ≈4.25★ once certain). On shipped data the prior
-gives 53–85; 85 never fires for non-core books, 75 fires for 3 watchlist books.
+Email threshold: `DEFAULT_EMAIL_THRESHOLD` = 73 (= 100·Φ(0.5/0.8), ≈4.25★ once certain); data/taste.json
+stores 73. On shipped data the prior gives 53–85; 85 never fired for non-core books, 73 fires for 3 watchlist books.
 
 ## Known issues
 - `deriveObservations` treats a liked book as triage "must" whenever any calibrate-must is in its log,
   even if a later boost/unboost happened (preference-model).
-- `ratingTasteDelta`, `DNF_TASTE_DELTA`, `scoreBook` (= legacy) are deprecated, kept until components are rewired.
 - Python email commands still nudge all author tags (B5, scanner-feeds).
 
 ## Test
-`cd web && npx vitest run lib/signals.test.ts lib/scoring.test.ts`: each action's state, entry and undo;
+`cd web && npx vitest run lib/signals.test.ts lib/scoring.test.ts`: each action's state, entry and undo; `ratingPull` equals the rebuilt model's change;
 predictions move the right way (5★/boost/must up, 1★/dismiss/pass down, DNF less than 1★ and less when late);
 B1, B7, B9 regressions; threshold numbers pinned.

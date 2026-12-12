@@ -368,11 +368,6 @@ export function legacyScoreBook(
   }
 }
 
-/**
- * @deprecated Points score. Use scoreBooks (the model). Kept so callers
- * build until they are rewired.
- */
-export const scoreBook = legacyScoreBook
 
 /**
  * Top three subgenres to explore around: highest posterior tag mean when a
@@ -392,21 +387,6 @@ export function computeDiscoveryFocus(taste: TasteData, model?: Model): string[]
     .map((e) => e.t)
 }
 
-/**
- * @deprecated Feedback no longer nudges tag_weights (the model replays
- * events instead). Still imported by components/rate-prompt.tsx and
- * components/book-radar-workspace.tsx; remove once they are rewired.
- *
- * How far a star rating moves the subgenre weights of the book's tags.
- * Linear around a neutral 3 stars: 5★ is +0.08, 1★ is −0.08, half stars in
- * between. Re-rating applies only the difference from the previous rating, so
- * changing your mind never counts a book twice.
- */
-export function ratingTasteDelta(rating?: number | null): number {
-  if (!rating || rating <= 0) return 0
-  return Math.round((rating - 3) * 0.04 * 1000) / 1000
-}
-
 export function ratingWord(rating: number): string {
   if (rating >= 4.5) return "Loved it"
   if (rating >= 3.5) return "Liked it"
@@ -415,18 +395,3 @@ export function ratingWord(rating: number): string {
   if (rating > 0) return "Disliked it"
   return "Tap a star"
 }
-
-/**
- * @deprecated See ratingTasteDelta; the model's DNF likelihood replaces it
- * (lib/model/posterior.ts). Still imported by book-radar-workspace.tsx.
- *
- * Abandoning a book (DNF) nudges the subgenre weights of its top three tags
- * by −0.02. That is deliberately weaker than any explicit negative here
- * (dismiss −0.03, a 1★ rating −0.08): giving up is implicit feedback, and
- * people abandon books for reasons unrelated to taste (timing, mood, prose,
- * a slow opening), so it is a noisier signal than saying "not for me" (cf.
- * Hu, Koren & Volinsky 2008 on weighting implicit feedback by confidence).
- * It is also separate from rating: a DNF book can still be rated, and both
- * signals then apply. Un-marking DNF reverses the nudge.
- */
-export const DNF_TASTE_DELTA = -0.02

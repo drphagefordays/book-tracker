@@ -5,7 +5,7 @@ description: Use when changing how Perihelion finds or validates book cover imag
 # Covers
 
 ## Where
-- `web/lib/covers.ts`: runtime fallback used by `components/book-cover.tsx` (`lookupCoverCandidates`, `looksLikeCover`).
+- `web/lib/covers.ts`: runtime fallback used by `components/book-cover.tsx` (`lookupCoverCandidates`, `looksLikeCover`). `BookCover` takes `isbn13` (callers pass `book.isbn13 ?? book.isbn`; data/books.json stores legacy `isbn`, now typed on BookRecord); cache key `perihelion_cover_cache_v4` (shared with orbital-trajectory.tsx).
 - `scripts/fetch_covers.py`: bakes `cover_url` into data/books.json (also checks image bytes: ≥2 KB, ≥40×60, portrait 1.15–2.0).
 - `data/fixtures/cover_cases.json`: shared accept/reject + ISBN table, run by `web/lib/covers.test.ts` and `scripts/tests/test_fetch_covers.py`. Add a row there for any rule change; both sides must pass.
 
@@ -24,7 +24,6 @@ description: Use when changing how Perihelion finds or validates book cover imag
 - Year: hit year ≥ release year − 1 (missing year passes).
 
 ## Limits
-- `book-cover.tsx` does not pass `isbn13` yet; data/books.json stores `isbn`, types say `isbn13`.
 - Cloud sandbox can't reach openlibrary.org / itunes / Google Books → tests use fakes; run `fetch_covers.py --refresh` on David's machine.
 
 ## Test

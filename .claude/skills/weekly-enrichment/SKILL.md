@@ -58,7 +58,7 @@ Order: Claude profiles → embeddings (so the description is what gets embedded)
 Lint: `ruff check scripts/enrich.py scripts/perihelion/enrich scripts/tests/test_enrich.py`; `mypy --ignore-missing-imports scripts/perihelion/enrich scripts/enrich.py`.
 
 ## Known gaps / planned
-- Nobody reads `data/candidates.json` or `data/taste_query.json` yet (discovery wiring), and `llm_profile` is not in `BookRecord`/schema.ts/merge.ts (treated as an unknown catalog field today).
+- The app reads `data/candidates.json` and `data/taste_query.json` (with `data/embedding_basis.json` `id`) only as tie-breakers (`web/lib/discovery-hints.ts`); `llm_profile` is typed (`LlmProfile` in types.ts), catalog-owned in merge.ts and validated in schema.ts. The app does not show `llm_profile.description` yet.
 - The award graph only holds tracked books: no ballot lists exist yet in `award_catalog.json`, so candidates are re-rankings of tracked books plus `similar_to` authors. Ballots (title, author, year, result) per award would add untracked books.
 - Descriptions and synopses are embedded into one space; until every book has a Claude description, the two registers mix.
 - Server-side refusal fallbacks are not enabled on the direct path (plain `client.messages.create`); a refused book just keeps its hand tags.

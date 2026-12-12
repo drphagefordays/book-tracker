@@ -19,10 +19,8 @@ export function useDecodeTextState(
   })
 
   React.useEffect(() => {
-    if (reducedMotion || !text) {
-      setState({ shown: text, decoding: false })
-      return
-    }
+    // Nothing to animate: the return below shows the text as is.
+    if (reducedMotion || !text) return
     let frame = 0
     const start = performance.now()
     const tick = (now: number) => {
@@ -47,7 +45,7 @@ export function useDecodeTextState(
     return () => cancelAnimationFrame(frame)
   }, [text, durationMs, triggerKey, reducedMotion])
 
-  return reducedMotion ? { shown: text, decoding: false } : state
+  return reducedMotion || !text ? { shown: text, decoding: false } : state
 }
 
 /*

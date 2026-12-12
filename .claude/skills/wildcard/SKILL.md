@@ -6,8 +6,7 @@ description: Use when changing Perihelion's weekly wildcard (the one well-regard
 
 ## Where
 - `web/lib/wildcard.ts` — `pickWildcard`, `wildcardLearningValue`, `isWildcardEligible`, `WildcardPick` (owned here). Tests: `web/lib/wildcard.test.ts`.
-- `web/components/wildcard-card.tsx` renders it; localStorage `perihelion_wildcard_v1` keeps this week's pick and skips.
-- Legacy `pickWildcard` in `web/lib/similarity.ts` (cosine + jitter) is still what the card calls until the integrator rewires it; then discovery can delete it.
+- `web/components/wildcard-card.tsx` renders it (`model` prop = the workspace's `buildModel`, `books` = every scored book, labels from taste); localStorage `perihelion_wildcard_v1` keeps this week's pick and skips. The legacy cosine wildcard in similarity.ts is deleted.
 
 ## How it works
 `pickWildcard(model, books, week, skipped = [], onlyId?, labelOf?)`, with `model` from `buildModel` (lib/model).

@@ -151,6 +151,12 @@ export interface BookRecord {
   is_cataloged?: boolean
   /** ISBN-13 of the edition tracked, when known (covers, dedupe). */
   isbn13?: string
+  /**
+   * Legacy ISBN as the scanner writes it in data/books.json (ISBN-10 or
+   * ISBN-13, any punctuation). Readers take `isbn13 ?? isbn`; merge.ts and
+   * covers.ts normalise both to ISBN-13.
+   */
+  isbn?: string
   /** Open Library work id, e.g. "OL12345W". */
   ol_work?: string
   /** Wikidata QID of the work. */
@@ -162,6 +168,25 @@ export interface BookRecord {
   tag_probs?: Record<string, number>
   /** Low-dimensional synopsis embedding (PCA of a sentence embedding), from the weekly scan. */
   embedding?: number[]
+  /** Claude enrichment from the weekly scan (scripts/perihelion/enrich/claude.py). */
+  llm_profile?: LlmProfile
+}
+
+/** What the weekly enrichment asked Claude about a book (catalog-owned). */
+export interface LlmProfile {
+  /** Normalised description (25–200 words); embedded in place of the synopsis. */
+  description: string
+  /** Claude's confidence in the profile, 0–1. */
+  confidence: number
+  series: {
+    name: string | null
+    number: number | null
+    confidence: number
+  }
+  model: string
+  prompt_version: string
+  /** sha256 of (kind, model, prompt_version, inputs): the cache key. */
+  input_hash: string
 }
 
 /** One earlier release date of a book, recorded when the date changed. */

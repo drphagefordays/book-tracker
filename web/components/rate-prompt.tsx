@@ -11,13 +11,17 @@ import {
 } from "@ui-sdk/react/dialog"
 import { Rating, RatingItem } from "@ui-sdk/react/rating"
 import type { ScoredBook, TasteData } from "@/lib/types"
-import { ratingTasteDelta, ratingWord } from "@/lib/scoring"
+import type { Model } from "@/lib/model"
+import { ratingWord } from "@/lib/scoring"
+import { ratingPull } from "@/lib/signals"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { BookCover } from "./book-cover"
 
 interface RatePromptProps {
   book: ScoredBook | null
   taste: TasteData
+  /** The preference model, for previewing what the rating teaches it. */
+  model: Model
   onRate: (bookId: string, rating: number) => void
   onClose: () => void
 }
@@ -26,7 +30,7 @@ interface RatePromptProps {
  * Opens the moment a book is marked read and asks for a star rating. The
  * preview shows which subgenres the rating will pull up or push down.
  */
-export function RatePrompt({ book, taste, onRate, onClose }: RatePromptProps) {
+export function RatePrompt({ book, taste, model, onRate, onClose }: RatePromptProps) {
   return (
     <Dialog
       open={book !== null}
@@ -42,6 +46,7 @@ export function RatePrompt({ book, taste, onRate, onClose }: RatePromptProps) {
             key={book.id}
             book={book}
             taste={taste}
+            model={model}
             onRate={onRate}
             onClose={onClose}
           />
@@ -54,11 +59,19 @@ export function RatePrompt({ book, taste, onRate, onClose }: RatePromptProps) {
 function RatePromptBody({
   book,
   taste,
+  model,
   onRate,
   onClose,
 }: RatePromptProps & { book: ScoredBook }) {
   const [draft, setDraft] = React.useState<number>(book.rating ?? 0)
-  const delta = draft > 0 ? ratingTasteDelta(draft) - ratingTasteDelta(book.rating) : 0
+  // The model's own update for this rating, per subgenre on the slider scale.
+  const pull = React.useMemo(
+    () =>
+      draft > 0
+        ? ratingPull(model, model.vectors.get(book.id) ?? model.featuresOf(book), draft)
+        : {},
+    [model, book, draft]
+  )
   const affected = book.matched_tags
     .filter((t) => taste.tag_weights[t])
     .slice(0, 3)
@@ -69,6 +82,7 @@ function RatePromptBody({
       <div className="relative flex gap-4 p-5">
         <BookCover
           bookId={book.id}
+          isbn13={book.isbn13 ?? book.isbn}
           title={book.title}
           author={book.author}
           coverUrl={book.cover_url}
@@ -122,6 +136,7 @@ function RatePromptBody({
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {affected.map((tag) => {
               const st = getSubgenreStyle(tag)
+              const delta = Math.round((pull[tag] ?? 0) * 100) / 100
               return (
                 <span
                   key={tag}

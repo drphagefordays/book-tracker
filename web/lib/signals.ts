@@ -41,6 +41,7 @@ import type {
   TasteData,
 } from "./types"
 import { slugify } from "./scoring"
+import { type Model, type Vec, TAG_SCALE, applyObservation } from "./model"
 
 export interface SignalState {
   booksData: BooksData
@@ -435,4 +436,33 @@ export function recordMoveAuthor(
     target: target.name,
     note: `Moved ${target.name} from ${target.tier} to ${args.tier}`,
   })
+}
+
+// ---- previews ---------------------------------------------------------------------
+
+/**
+ * How a rating would move each subgenre weight, on the 0.2–2.0 slider scale
+ * (as tagWeightView), before it is saved: the exact model update
+ * (applyObservation, i.e. the r̄ re-centring and the Gaussian rating
+ * likelihood of posterior.ts) applied to a copy of the posterior. For an
+ * unrated book this is exactly the change saving the rating makes to the
+ * posterior means. Tags the book does not load on still move a little
+ * through posterior correlations; callers usually show the book's own tags.
+ */
+export function ratingPull(model: Pick<Model, "post">, x: Vec, rating: number): Record<string, number> {
+  const before = model.post
+  const post = { ...before, mean: before.mean.slice(), cov: before.cov.map((r) => r.slice()) }
+  const vectors = new Map([["__preview__", x]])
+  applyObservation(
+    post,
+    { kind: "rating", date: before.asOf, bookId: "__preview__", value: normalizeRating(rating) },
+    vectors,
+    () => x
+  )
+  const out: Record<string, number> = {}
+  for (const t of before.space.tags) {
+    const i = before.space.index[`tag:${t}`]
+    out[t] = Math.round(((post.mean[i] - before.mean[i]) / TAG_SCALE) * 1000) / 1000
+  }
+  return out
 }

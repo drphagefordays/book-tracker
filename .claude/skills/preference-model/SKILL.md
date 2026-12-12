@@ -13,7 +13,7 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
   boost lookup isolated in `award_boost_of()` (reads `scripts/award_catalog.py`).
   `predict_saved()` scores with the posterior the app saves in `taste.model`.
 - `data/fixtures/model_golden.json` — parity fixture; written by `lib/model/golden.test.ts`.
-- Old additive score still lives in `web/lib/scoring.ts` / `build_feeds.py` until wired.
+- `legacyScoreBook` (old additive score) remains in `web/lib/scoring.ts` for evaluation only; the app and the scan score with the model.
 
 ## How it works
 - u_b = wᵀx_b in stars relative to r̄; w ~ N(μ₀, Σ₀). Predicted stars r̄ + μᵀx,
@@ -50,8 +50,7 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
 - `python3 -m pytest scripts/tests/test_model_parity.py -q`.
 
 ## Open / not yet wired
-- Workspace still nudges `tag_weights` and calls `scoreBook`; radar answers log nothing (date
-  falls back to `taste.updated_at`); log entries should carry `book_id`, A/B entries `pair`.
-- B6/B10 are solved only once `match_score = round(100·pLike)` replaces `scoreBook`; must first
-  beat the old score in `prequential` with a CI excluding 0 on real data.
+- The workspace is wired: it builds the model per state change, scores with `scoreBooks`, records
+  events with `book_id`/`pair` (radar answers included) and never nudges `tag_weights`. Still to do:
+  confirm on real browser data that the model beats `legacyScoreBook` in `prequential` (CI excluding 0).
 - DNF threshold (u < 0) and progress-noise direction are judgment calls with no data yet.

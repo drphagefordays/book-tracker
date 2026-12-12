@@ -6,16 +6,19 @@ description: Use when changing how Perihelion loads, stores, merges or syncs dat
 
 ## Where
 - `web/lib/types.ts` — BookRecord, Author, TasteData, FeedbackEntry, SavedPosterior.
-- `web/lib/data.ts` — `loadInitialRadarData()` (build time): reads `data/{authors,taste,books,runs}.json` from disk, else raw.githubusercontent; every file goes through `parseFile` (migrate + validate) and **throws** on bad JSON/schema. Only "file not found" falls through.
+- `web/lib/data.ts` — `loadInitialRadarData()` (build time): reads `data/{authors,taste,books,runs}.json` from disk, else raw.githubusercontent; every file goes through `parseFile` (migrate + validate) and **throws** on bad JSON/schema. Only "file not found" falls through. Also reads the optional enrichment outputs `candidates.json`, `taste_query.json`, `embedding_basis.json` (`readOptionalJson`: any failure → undefined) into `discoveryHints` (lib/discovery-hints.ts); only the basis `id` is kept.
 - `web/lib/schema.ts` — dependency-free `validate(kind, json)` → `["path: message"]`, `parseFile`/`safeParseFile`, `migrate()` keyed by `schema_version` (`CURRENT_SCHEMA_VERSION = 1`, `MIGRATIONS[kind][v]` upgrades v→v+1; missing version = 1; newer version throws), and lenient `parseSnapshot()` for localStorage (drops bad items, reports `issues`, `snapshot: null` if unusable).
 - `web/lib/merge.ts` — field-level local/remote merge and book ids (below).
 - `web/lib/sync.ts` — `syncToGitHub({fetch, repo, branch, token, local, model, now, maxAttempts=3})`.
 - `web/components/book-radar-workspace.tsx` (integrator) — `loadProfileData`, `persistLocal`, profile keys (`perihelion_profiles_index_v1`, `perihelion_active_profile_v1`, `perihelion_local_state_v1` / `perihelion_profile_<id>_v1`), `handleCommitGitHub`, export/import.
+  - Load: `parseSnapshot(saved)` → `mergeProfileData(snapshot, build data, {addNew: profile === "default"})`; a soft profile keeps its own taste. Bad snapshot → build data, saved string untouched.
+  - Commit: `syncToGitHub({fetch, repo, branch, token, local, model: savePosterior(model.post), now})`; `local.tasteData.discovery_focus` from the model. The result's `merged` becomes state and is stored with `synced: true` (dirty = default profile and not `synced`; any `persistLocal` drops the flag).
+  - Import: `parseSnapshot` (invalid items skipped and counted).
 - `web/lib/follows.ts` — follows in `perihelion_follows_<profile>_v1`.
 - `scripts/build_feeds.py` — Python reader/writer of the same files (no validation there yet).
 
 ## How it works
-- **Ownership per field** (`BOOK_FIELD_OWNER`, typed over `keyof BookRecord` so a new field must be classified). User: `user_signal, reading_status, rating, read_date, started_date, current_page, pages, queue_rank, dnf_date, user_note, is_cataloged`. Everything else (incl. unknown keys like legacy `isbn`) is catalog.
+- **Ownership per field** (`BOOK_FIELD_OWNER`, typed over `keyof BookRecord` so a new field must be classified). User: `user_signal, reading_status, rating, read_date, started_date, current_page, pages, queue_rank, dnf_date, user_note, is_cataloged`. Everything else is catalog, including legacy `isbn` (now typed; readers use `isbn13 ?? isbn`) and `llm_profile` (weekly enrichment; schema checks `{description, confidence, series {…, confidence}, model, prompt_version, input_hash}`). Unknown keys are catalog too.
 - **`mergeBook(local, remote)`**: catalog fields = remote's, including absence (scan may delete a cover); for hand-logged (`is_cataloged`) books local fills gaps. User fields = local if defined, else remote. id = local (feedback/follows refer to it) unless another remote book owns it.
 - **`mergeBookList`**: remote order, matched one-to-one (`BookMatcher`); remote-only added when `addNew` (default profile; false for soft profiles so blank stays blank); local-only kept if `is_cataloged` or has user state, else dropped (pruned upstream). Output ids unique. Idempotent.
 - **Ids**: `bookMatchKeys` = `isbn:` (isbn13 or legacy isbn, ISBN-10 converted) → `ol:` → `wd:` → `slug:slug(author)-slug(title)` → `id:`; first key that hits an unclaimed book wins. `dedupeBooks` collapses duplicates within a list. Authors match by id, slug(name), or alias.
@@ -30,9 +33,7 @@ description: Use when changing how Perihelion loads, stores, merges or syncs dat
 - Bad data fails loudly at build (data.ts) and on sync; the browser falls back via `parseSnapshot` without overwriting the saved string.
 
 ## Known bugs / gaps
-- Wiring of `mergeProfileData`/`parseSnapshot` into `loadProfileData` and `syncToGitHub` into `handleCommitGitHub` is up to the integrator (B2/B3 are fixed only once wired).
 - Clearing a user field locally (rating → undefined) is undone by a remote copy that still has it; needs tombstones/event log.
-- B5: Python `apply_feedback_command` diverges from TS. B7: new authors get invented tags.
 - Python side has no schema validation/migrations yet.
 
 ## Planned direction

@@ -6,9 +6,8 @@ description: Use when changing Perihelion's calibration deck (which triage cards
 
 ## Where
 - `web/lib/calibration.ts` — all deck logic, on top of the Bayesian model (`web/lib/model/`). Tests: `web/lib/calibration.test.ts`.
-- `web/lib/taste-uncertainty.ts` — old count-based version; still imported by the workspace until it is rewired, then delete it.
-- `web/components/calibration-deck.tsx` — UI; its `TASTE_MATCHUPS` should become `ARCHETYPES` from calibration.ts.
-- Workspace: `triagePicks`, `matchupPicks`, `calProbes`, `calFrozenIds`, `calFrozenMatchups`, `calRoundSeed`, `handleCalTriage`, `handleCalMatchup`.
+- `web/components/calibration-deck.tsx` — UI; `TasteMatchup` = `Matchup` (id, a, b, optional kind/prompt); non-archetype cards show `prompt`. Probe chips scale sd by the prior tag sd (`PRIOR_SD.tag / TAG_SCALE`).
+- Workspace: `triagePicks` (`pickTriageRound(model, books, 3, {tiebreak: match_score})`), `matchupPicks` (`pickMatchups(model, non-muted books, ARCHETYPES, answeredPairKeys(log), 3)`), a fresh round is `[]` when `shouldStop(round).stop`; frozen rounds keep ids (`calFrozenIds`) or the `Matchup` objects (`calFrozenMatchups`) and re-describe them with `describeProbe` (+ `matchupVector`). Meter = `certainty(model)`. End-of-round deltas = learned weights (tagWeightView) now minus at round start (`calBaseline`). Answers go through `recordTriage` / `recordAlreadyRead` / `recordMatchup` with `pairRecord(m, side)`.
 
 ## How it works
 - Questions are the model's own likelihoods. A triage card is ordinal probit (`TRIAGE_CUTS`, `NOISE.triage`). An A/B pick is a pairwise probit on x_a − x_b (`NOISE.pair`).
