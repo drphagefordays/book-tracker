@@ -4,7 +4,7 @@ description: Use when changing Perihelion's theme vocabulary (base subgenres and
 ---
 # Themes (open, hierarchical vocabulary)
 
-Plan items F1–F6 in `.claude/BACKEND_PLAN.md` (F1–F5 and F6's data function built, pending merge; F6 UI todo).
+Plan items F1–F6 in `.claude/BACKEND_PLAN.md` (F1–F6 built, pending merge; F6 UI = I10).
 Read `.claude/skills/perihelion-backend/SKILL.md` first.
 
 ## Where
@@ -26,6 +26,14 @@ Read `.claude/skills/perihelion-backend/SKILL.md` first.
 - Discovery (F5): `web/lib/discovery.ts` `frontierElements`, `frontierSlots`, `buildList` frontier slot, theme-aware `explain`;
   brief `frontier` + `theme_candidates` in `scripts/perihelion/scan_brief.py`.
 - Distribution (F6 data): `web/lib/themes.ts` `themeDistribution(model, themes, n, {taste?, childrenPerParent?})` → `ThemeAxis[]`.
+- App (I10): workspace `themeAxes = themeDistribution(model, model.themes ?? [], 8, {taste: tasteData})` → `TasteRadar axes`
+  (Taste drawer and the live drift radar; `components/taste-radar.tsx`: ± 1 sd band as an even-odd ring, children drawn on the
+  spoke and listed on hover/focus, frontier axes hollow with dashed spokes; without `axes` it falls back to 8 tag_weights).
+  Drift replay keeps the axes and swaps in each frame's tag weight (sd 0). `components/theme-candidates.tsx` (`ThemeCandidates`,
+  in the Taste drawer under the radar) lists `model.themes` with status candidate (label, parent, support, description) with
+  Accept / Reject / Rename (inline input) / Merge (select of non-retired themes + subgenres); the workspace's
+  `handleThemeDecision` calls `recordThemeDecision(signalState(), args, today, themesData)`, commits with `applySignal`,
+  toasts the reason on a no-op and offers Undo (`restoreState(r.undo)`).
 
 ## How it works
 - **Source of truth.** themes.json is the catalogue (what enrichment proposes; scripts write it). The reader's decisions
@@ -97,9 +105,8 @@ Read `.claude/skills/perihelion-backend/SKILL.md` first.
 - Hashed TF-IDF fallback is lexical: plurals and synonyms do not cluster. Use sentence-transformers for real runs.
 
 ## Open items
-- F6 UI: the radar reads `themeDistribution` instead of the fixed 8 `tag_weights` axes; theme accept/reject/rename/merge
-  actions in the app (integrator).
-- Wiring: workspace passes `themes: themesData` into `modelInputs`, `themes: model.themes` into discovery calls.
+- F6 UI built (I10, pending merge). Accept uses the candidate's own parent (no parent override in the UI yet).
+- Wiring: workspace passes `themes: themesData` into `modelInputs` (done); `themes: model.themes` into discovery calls once C11 shows them.
 - Thresholds (LINK/COHESION/DISTINCT/ASSIGN) are judgement calls; tune from David's first accept/reject decisions.
 - Causal evaluation (`asof.ts`) uses today's vocabulary and theme_probs (no history of either).
 - The app's `theme_add` still creates tag-backed custom themes; an "add child theme" action (feature theme, with parent)

@@ -12,6 +12,7 @@ import {
 } from "@ui-sdk/react/carousel"
 import { ChevronLeftIcon, ChevronRightIcon, CrosshairIcon } from "lucide-react"
 import type { BookHonor, ScoredBook } from "@/lib/types"
+import { formatPrediction } from "@/lib/scoring"
 import { awardInfo, honorStageLabel, summarizeHonors } from "@/lib/honors"
 import { getPrimarySubgenre } from "@/lib/subgenres"
 import { firstSubgenreEmblem, spritePath } from "@/lib/assets"
@@ -300,7 +301,7 @@ export function ReleaseHorizon({
               )}
               <span className="truncate">
                 {readout.title} — {readout.author} · {readout.release_date || "TBA"} ·{" "}
-                {readout.match_score}
+                {formatPrediction(readout.prediction)}
                 {readoutHonor &&
                   ` · ${honorStageLabel(readoutHonor)} ${awardInfo(readoutHonor.award).short}`}
               </span>

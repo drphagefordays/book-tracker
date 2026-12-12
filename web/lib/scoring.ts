@@ -10,6 +10,7 @@
  */
 import type {
   Author,
+  BookPrediction,
   BookRecord,
   BookTier,
   ScoreBreakdown,
@@ -64,19 +65,7 @@ export function formatRelativeDate(days: number | null, isoDate?: string): strin
 
 // ---- Model score ------------------------------------------------------------------
 
-/** What the model expects for one book (rounded for display and storage). */
-export interface BookPrediction {
-  /** Expected stars (0.5–5). */
-  rating: number
-  /** Predictive sd of the rating, stars. */
-  sd: number
-  /** P(you'd rate it ≥ 4★), 0–1. */
-  pLike: number
-  /** Posterior mean utility, stars relative to your mean rating. */
-  utility: number
-  /** μᵢxᵢ summed per feature group (bias, tag, tier, honor, pedigree, imprint, series, emb), stars. */
-  contributions: Record<string, number>
-}
+export type { BookPrediction } from "./types"
 
 /** A ScoredBook whose score comes from the preference model. */
 export interface ModelScoredBook extends ScoredBook {
@@ -234,6 +223,60 @@ export function scoreBooks(
  * spread widens.
  */
 export const DEFAULT_EMAIL_THRESHOLD = 73
+
+// ---- Display (plan G1 / decision D1) ----------------------------------------------
+
+/** Displayed stars are clamped to the rating scale (half-star UI, 0.5–5). */
+export const STARS_MIN = 0.5
+export const STARS_MAX = 5
+
+/** JS Math.round to one decimal (half rounds up); Python mirror: feeds.format_prediction via js_round. */
+function oneDecimal(x: number): string {
+  return (Math.round(x * 10) / 10).toFixed(1)
+}
+
+/**
+ * What the reader sees instead of the 0–100 match score (D1, 2026-12-12):
+ * predicted stars ± predictive sd, one decimal each, e.g. "4.2★ ± 0.6".
+ * The mean is clamped to [0.5, 5] (the posterior predictive is Gaussian and
+ * can fall outside the scale; the reader can't rate outside it); the sd is
+ * shown as is (≥ 0). No prediction (an old api/*.json row) shows "—".
+ * match_score stays internal (sorting, email threshold).
+ * Mirror: scripts/perihelion/feeds.py format_prediction, pinned by
+ * data/fixtures/format_prediction.json from both sides.
+ */
+export function formatPrediction(prediction?: Pick<BookPrediction, "rating" | "sd"> | null): string {
+  if (!prediction || !Number.isFinite(prediction.rating)) return "—"
+  const stars = Math.max(STARS_MIN, Math.min(STARS_MAX, prediction.rating))
+  const sd = Number.isFinite(prediction.sd) ? Math.max(0, prediction.sd) : 0
+  return `${oneDecimal(stars)}★ ± ${oneDecimal(sd)}`
+}
+
+/** Spoken form for aria labels: "predicted 4.2 stars, give or take 0.6". */
+export function describePrediction(prediction?: Pick<BookPrediction, "rating" | "sd"> | null): string {
+  const text = formatPrediction(prediction)
+  if (text === "—") return "no prediction yet"
+  const [stars, sd] = text.replace("★", "").split(" ± ")
+  return `predicted ${stars} stars, give or take ${sd}`
+}
+
+/**
+ * The predicted rating at which a book with this sd reaches the email
+ * threshold: P(≥4★) = Φ((rating − 3.75)/sd) ≥ t/100 ⇔ rating ≥ 3.75 + sd·Φ⁻¹(t/100).
+ * Lets the dossier gauge (drawn in stars) keep its email-threshold tick.
+ * Φ⁻¹ by bisection on normCdf (60 halvings: exact to double precision).
+ */
+export function thresholdStars(thresholdPct: number, sd: number): number {
+  const p = Math.max(1e-6, Math.min(1 - 1e-6, thresholdPct / 100))
+  let lo = -10
+  let hi = 10
+  for (let i = 0; i < 60; i++) {
+    const mid = (lo + hi) / 2
+    if (normCdf(mid) < p) lo = mid
+    else hi = mid
+  }
+  return LIKE_THRESHOLD + Math.max(0, sd) * ((lo + hi) / 2)
+}
 
 // ---- Legacy points score (evaluation only) ----------------------------------------------
 

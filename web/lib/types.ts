@@ -315,11 +315,28 @@ export interface ScoreBreakdown {
   feedbackBonus: number
 }
 
+/** What the preference model expects for one book (rounded for display and storage). */
+export interface BookPrediction {
+  /** Expected stars (0.5–5). */
+  rating: number
+  /** Predictive sd of the rating, stars. */
+  sd: number
+  /** P(you'd rate it ≥ 4★), 0–1. */
+  pLike: number
+  /** Posterior mean utility, stars relative to your mean rating. */
+  utility: number
+  /** μᵢxᵢ summed per feature group (bias, tag, tier, honor, pedigree, imprint, series, emb), stars. */
+  contributions: Record<string, number>
+}
+
 export interface ScoredBook extends BookRecord {
+  /** round(100 · P(≥4★)): internal (sorting, email threshold); show `formatPrediction(prediction)` instead. */
   match_score: number
   tier: BookTier
   days_until_release: number | null
   triggers_email: boolean
   matched_tags: string[]
   breakdown: ScoreBreakdown
+  /** The model's prediction (always set by scoreBooks; optional for older api/*.json rows). */
+  prediction?: BookPrediction
 }

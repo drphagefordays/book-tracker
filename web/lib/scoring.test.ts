@@ -3,14 +3,17 @@ import fs from "node:fs"
 import path from "node:path"
 import type { AuthorsData, BookRecord, BooksData, TasteData } from "./types"
 import { awardInfo } from "./honors"
-import { buildModel, predict } from "./model"
+import { LIKE_THRESHOLD, buildModel, normCdf, predict } from "./model"
 import {
   DEFAULT_EMAIL_THRESHOLD,
   breakdownFromContributions,
   computeDiscoveryFocus,
+  describePrediction,
+  formatPrediction,
   hasFreshHonor,
   legacyScoreBook,
   scoreBooks,
+  thresholdStars,
 } from "./scoring"
 import { recordDismiss, recordRating } from "./signals"
 
@@ -157,5 +160,37 @@ describe("computeDiscoveryFocus", () => {
     expect(focus[0]).toBe("hard-sf")
     expect(focus).not.toContain("cozy-humanist-sf")
     expect(focus).toHaveLength(3)
+  })
+})
+
+describe("formatPrediction (G1: stars ± sd instead of the 0–100 score)", () => {
+  const fixture = read<{ cases: { prediction: { rating: number; sd: number } | null; text: string }[] }>(
+    "fixtures/format_prediction.json"
+  )
+  it.each(fixture.cases)("$prediction → $text (shared with feeds.format_prediction)", ({ prediction, text }) => {
+    expect(formatPrediction(prediction)).toBe(text)
+  })
+  it("formats every scored book, clamped to the rating scale", () => {
+    for (const b of scoreBooks(books, authors, taste, TODAY)) {
+      const text = formatPrediction(b.prediction)
+      expect(text).toMatch(/^\d\.\d★ ± \d+\.\d$/)
+      const stars = Number(text.split("★")[0])
+      expect(stars).toBeGreaterThanOrEqual(0.5)
+      expect(stars).toBeLessThanOrEqual(5)
+    }
+  })
+  it("has a spoken form for aria labels", () => {
+    expect(describePrediction({ rating: 4.2, sd: 0.6 })).toBe("predicted 4.2 stars, give or take 0.6")
+    expect(describePrediction(undefined)).toBe("no prediction yet")
+  })
+})
+
+describe("thresholdStars", () => {
+  it("is the rating where P(≥4★) reaches the threshold", () => {
+    for (const [t, sd] of [[73, 0.8], [50, 1], [90, 0.4]] as const) {
+      const r = thresholdStars(t, sd)
+      expect(100 * normCdf((r - LIKE_THRESHOLD) / sd)).toBeCloseTo(t, 6)
+    }
+    expect(thresholdStars(50, 0.7)).toBeCloseTo(LIKE_THRESHOLD, 6)
   })
 })

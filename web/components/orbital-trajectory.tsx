@@ -3,6 +3,7 @@
 import * as React from "react"
 import { ArrowLeftIcon, CrosshairIcon, StarIcon } from "lucide-react"
 import type { Author, ScoredBook } from "@/lib/types"
+import { formatPrediction } from "@/lib/scoring"
 import type { DynamicTheme } from "@/lib/themes"
 import { primaryThemeForBook } from "@/lib/themes"
 import { nearestNeighbours } from "@/lib/similarity"
@@ -204,7 +205,7 @@ export function OrbitalTrajectory({
         id: 0 as const,
         top: HEADER_H,
         height: h0,
-        label: "PERIHELION · 90–100",
+        label: "PERIHELION · P(4★+) ≥ 90%",
         accent: "#fb923c",
         railStroke: "rgba(249, 115, 22, 0.28)",
       },
@@ -212,7 +213,7 @@ export function OrbitalTrajectory({
         id: 1 as const,
         top: HEADER_H + h0,
         height: h1,
-        label: "HIGH SIGNAL · 75–89",
+        label: "HIGH SIGNAL · P(4★+) 75–89%",
         accent: "#22d3ee",
         railStroke: "rgba(34, 211, 238, 0.22)",
       },
@@ -220,7 +221,7 @@ export function OrbitalTrajectory({
         id: 2 as const,
         top: HEADER_H + h0 + h1,
         height: h2,
-        label: "DEEP RADAR · <75",
+        label: "DEEP RADAR · P(4★+) < 75%",
         accent: "#e879f9",
         railStroke: "rgba(217, 70, 239, 0.28)",
       },
@@ -801,7 +802,7 @@ export function OrbitalTrajectory({
                           <StarIcon className="size-2.5 fill-amber-400 text-amber-400" />
                         )}
                         <span className="rounded bg-black/75 px-1 py-0.5 text-[9.5px] font-semibold text-slate-100">
-                          {c.book.match_score}
+                          {formatPrediction(c.book.prediction)}
                         </span>
                         <span className="neuro-socket inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full">
                           {c.theme.emblemSrc ? (

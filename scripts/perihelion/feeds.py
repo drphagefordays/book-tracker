@@ -304,6 +304,35 @@ def email_threshold(taste: dict) -> float:
     return float(DEFAULT_EMAIL_THRESHOLD if t is None else t)
 
 
+#: Displayed stars are clamped to the rating scale (mirror of STARS_MIN / STARS_MAX).
+STARS_MIN = 0.5
+STARS_MAX = 5.0
+
+
+def _one_decimal(x: float) -> str:
+    """JS ``(Math.round(x * 10) / 10).toFixed(1)``: half rounds up, unlike round()."""
+    return f"{M.js_round(x * 10) / 10:.1f}"
+
+
+def format_prediction(prediction: dict | None) -> str:
+    """Mirror of ``formatPrediction`` (web/lib/scoring.ts, plan G1 / D1).
+
+    Predicted stars ± predictive sd, one decimal each ("4.2★ ± 0.6"), stars
+    clamped to [0.5, 5], sd ≥ 0; no prediction → "—". This is what the
+    digest, RSS, iCal and Markdown text show; ``match_score`` stays internal
+    (sorting, email threshold). Pinned by data/fixtures/format_prediction.json.
+    """
+    if not prediction:
+        return "—"
+    rating = prediction.get("rating")
+    if not isinstance(rating, (int, float)) or not math.isfinite(rating):
+        return "—"
+    sd = prediction.get("sd")
+    sd = max(0.0, float(sd)) if isinstance(sd, (int, float)) and math.isfinite(sd) else 0.0
+    stars = max(STARS_MIN, min(STARS_MAX, float(rating)))
+    return f"{_one_decimal(stars)}★ ± {_one_decimal(sd)}"
+
+
 def score_books(
     books: list[dict],
     authors: list[dict],

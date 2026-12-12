@@ -65,6 +65,8 @@ No visual or CSS changes.
   `recordTune` and are the only writer of `tag_weights`.
 - Calibration: `pickTriageRound` / `pickMatchups` (+ `answeredPairKeys`), probes by `describeProbe`, meter by
   `certainty(model)`, fresh rounds suppressed by `shouldStop`; frozen rounds keep ids (triage) or `Matchup` objects.
+- Display (G1/D1): every score shown is `formatPrediction(book.prediction)` ("4.2★ ± 0.6"); `match_score` is internal.
+- Themes (I10): radar axes `themeDistribution(model, model.themes ?? [], 8, {taste})`; candidate panel → `recordThemeDecision` + Undo.
 - Wildcard `pickWildcard(model, …)`, drift `driftFrames(modelInputs, today)`, rate preview `ratingPull(model, x, r)`.
 - Sync: `syncToGitHub` with `model: savePosterior(model.post)` and `discovery_focus = computeDiscoveryFocus(taste, model)`;
   load: `parseSnapshot` + `mergeProfileData` with the build's data.

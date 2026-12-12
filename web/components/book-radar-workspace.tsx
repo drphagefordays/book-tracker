@@ -62,13 +62,14 @@ import type {
 } from "@/lib/types"
 import {
   computeDiscoveryFocus,
+  formatPrediction,
   formatRelativeDate,
   localIsoDate,
   scoreBooks,
   slugify,
   type ModelScoredBook,
 } from "@/lib/scoring"
-import { buildModel, savePosterior, tagWeightView, type ModelInputs } from "@/lib/model"
+import { buildModel, savePosterior, tagWeightView, type ModelInputs, type ThemeDecisionArgs } from "@/lib/model"
 import {
   ARCHETYPES,
   LEGACY_PAIRS,
@@ -93,6 +94,7 @@ import {
   recordMatchup,
   recordMoveAuthor,
   recordRating,
+  recordThemeDecision,
   recordTriage,
   type SignalResult,
   type SignalState,
@@ -115,7 +117,7 @@ import {
   type SoftProfileMeta,
 } from "./drawers"
 import { firstSubgenreEmblem, patchSrcById, spritePath } from "@/lib/assets"
-import { buildDynamicThemes, slugifyTheme } from "@/lib/themes"
+import { buildDynamicThemes, slugifyTheme, themeDistribution } from "@/lib/themes"
 import { SpriteAnimation } from "./sprite-animation"
 import { DecodedText } from "./decoded-text"
 import { OrbitalBridge } from "./orbital-bridge"
@@ -563,6 +565,28 @@ export function BookRadarWorkspace({
     return { ...tasteData, tag_weights, discovery_focus: computeDiscoveryFocus(tasteData, model) }
   }, [model, tasteData])
 
+  // Radar axes (plan F6/I10): the model's theme distribution, parents with
+  // their strongest children, posterior mean ± sd on the slider scale.
+  const themeAxes = React.useMemo(
+    () => themeDistribution(model, model.themes ?? [], 8, { taste: tasteData }),
+    [model, tasteData]
+  )
+  // Themes the weekly scan proposed that wait for the reader's call (F4), and
+  // where one can be merged: active themes, then subgenres.
+  const themeCandidates = React.useMemo(
+    () => (model.themes ?? []).filter((t) => t.status === "candidate"),
+    [model.themes]
+  )
+  const themeTargets = React.useMemo(() => {
+    const out = (model.themes ?? [])
+      .filter((t) => t.status !== "retired")
+      .map((t) => ({ key: t.key, label: t.status === "candidate" ? `${t.label} (candidate)` : t.label }))
+    const seen = new Set(out.map((o) => o.key))
+    for (const [key, item] of Object.entries(tasteData.tag_weights ?? {}))
+      if (!seen.has(key)) out.push({ key, label: item.label })
+    return out
+  }, [model.themes, tasteData.tag_weights])
+
   const authorOf = React.useMemo(
     () => makeAuthorResolver(booksData.books, authorsData.authors),
     [booksData.books, authorsData.authors]
@@ -815,6 +839,30 @@ export function BookRadarWorkspace({
     setTasteData(r.state.tasteData)
     persistLocal(r.state.authorsData, r.state.tasteData, r.state.booksData)
     return true
+  }
+
+  /** Accept / reject / rename / merge a proposed theme (a logged event, with Undo). */
+  const handleThemeDecision = (args: ThemeDecisionArgs) => {
+    const r = recordThemeDecision(signalState(), args, localIsoDate(), themesData)
+    if (!applySignal(r)) {
+      toaster("Nothing to change", { description: r.reason || undefined })
+      return
+    }
+    const name = themeCandidates.find((t) => t.key === args.theme)?.label ?? args.theme
+    const into = themeTargets.find((o) => o.key === args.into)?.label ?? args.into
+    const title =
+      args.decision === "accept"
+        ? `Accepted theme "${name}"`
+        : args.decision === "reject"
+          ? `Rejected theme "${name}"`
+          : args.decision === "rename"
+            ? `Renamed "${name}" to "${args.label}"`
+            : `Merged "${name}" into ${into}`
+    toaster(title, {
+      description:
+        args.decision === "accept" ? "A finer axis under its subgenre; it learns from books you rate that carry it" : undefined,
+      action: { label: "Undo", onAction: () => r.undo && restoreState(r.undo) },
+    })
   }
 
   /** Put back the exact state before a signal (toast Undo). */
@@ -1566,7 +1614,7 @@ export function BookRadarWorkspace({
             />
 
             <div className="grid grid-cols-1 items-center gap-4 rounded-lg border border-slate-800/90 bg-[#070b14]/90 p-4 sm:grid-cols-[200px_1fr]">
-              <TasteDrift taste={learnedTaste} inputs={modelInputs} todayIso={todayIso} />
+              <TasteDrift taste={learnedTaste} inputs={modelInputs} todayIso={todayIso} axes={themeAxes} />
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10.5px] tracking-wider text-slate-400 uppercase">
@@ -1729,7 +1777,7 @@ export function BookRadarWorkspace({
                 onClick={() => setSortBy((s) => (s === "date" ? "score" : "date"))}
               >
                 <span key={sortBy} className="gyro-flip inline-block">
-                  {sortBy === "date" ? "Date ↑" : "Score ↓"}
+                  {sortBy === "date" ? "Date ↑" : "Predicted ↓"}
                 </span>
               </Button>
             </div>
@@ -1865,7 +1913,7 @@ export function BookRadarWorkspace({
                                 : undefined
                             }
                           >
-                            {book.rating ? `${book.rating.toFixed(1)}★` : book.match_score}
+                            {book.rating ? `${book.rating.toFixed(1)}★` : formatPrediction(book.prediction)}
                           </span>
                           {book.reading_status === "read" && (
                             <span className="font-mono text-[9.5px] text-emerald-400 uppercase">
@@ -2022,6 +2070,10 @@ export function BookRadarWorkspace({
         open={tasteOpen}
         onOpenChange={setTasteOpen}
         taste={tasteData}
+        axes={themeAxes}
+        themeCandidates={themeCandidates}
+        themeTargets={themeTargets}
+        onThemeDecision={handleThemeDecision}
         onChangeThreshold={(val) => {
           const nextTaste = { ...tasteData, email_threshold: val }
           setTasteData(nextTaste)

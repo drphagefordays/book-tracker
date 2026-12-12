@@ -26,7 +26,8 @@ import {
 } from "lucide-react"
 import type { FinishEstimate } from "@/lib/reading-stats"
 import { formatHours, readingHours } from "@/lib/reading-time"
-import type { ReadingStatus, ScoredBook } from "@/lib/types"
+import type { BookPrediction, ReadingStatus, ScoredBook } from "@/lib/types"
+import { STARS_MAX, STARS_MIN, describePrediction, formatPrediction, thresholdStars } from "@/lib/scoring"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 import { firstSubgenreEmblem, spritePath, subgenreEmblemPath } from "@/lib/assets"
 import { BookCover } from "./book-cover"
@@ -257,8 +258,8 @@ export function BookDossier({
                   )}
                 </span>
               </div>
-              <MatchGauge
-                score={book.match_score}
+              <PredictionGauge
+                prediction={book.prediction}
                 threshold={emailThreshold}
                 color={primaryStyle.hex}
               />
@@ -685,30 +686,45 @@ function Telemetry({
 }
 
 /*
- * Match score as a 270° instrument gauge. The arc length is the score; a
- * tick marks the email threshold. The ui-sdk Meter supplies role="meter"
- * and its value attributes.
+ * Predicted stars as a 270° instrument gauge (G1/D1: stars ± sd, not the
+ * 0–100 score). The arc runs 0.5★ → 5★ and ends at the predicted rating; a
+ * faint band spans rating ± sd; a tick marks where this book would reach the
+ * email threshold (thresholdStars: the threshold is P(≥4★), so its star value
+ * depends on the book's sd). The ui-sdk Meter supplies role="meter".
  */
 const GAUGE_R = 30
 const GAUGE_SWEEP = 270
 const GAUGE_CIRC = 2 * Math.PI * GAUGE_R
 const GAUGE_ARC = (GAUGE_SWEEP / 360) * GAUGE_CIRC
+const starFrac = (stars: number) => Math.max(0, Math.min(1, (stars - STARS_MIN) / (STARS_MAX - STARS_MIN)))
 
-function MatchGauge({
-  score,
+function PredictionGauge({
+  prediction,
   threshold,
   color,
 }: {
-  score: number
+  prediction?: BookPrediction
   threshold: number
   color: string
 }) {
-  const filled = (Math.max(0, Math.min(100, score)) / 100) * GAUGE_ARC
+  const rating = Math.max(STARS_MIN, Math.min(STARS_MAX, prediction?.rating ?? STARS_MIN))
+  const sd = Math.max(0, prediction?.sd ?? 0)
+  const filled = starFrac(rating) * GAUGE_ARC
+  const bandFrom = starFrac(rating - sd) * GAUGE_ARC
+  const bandLen = Math.max(0, starFrac(rating + sd) * GAUGE_ARC - bandFrom)
   // Rotate so the gap sits at the bottom: the arc starts at 135°.
-  const thresholdAngle = 135 + (threshold / 100) * GAUGE_SWEEP
+  const thresholdAngle = 135 + starFrac(thresholdStars(threshold, sd)) * GAUGE_SWEEP
   const rad = (thresholdAngle * Math.PI) / 180
+  const [stars, spread] = formatPrediction(prediction).split(" ± ")
   return (
-    <Meter value={score} min={0} max={100} aria-label="Match score" className="dossier-gauge">
+    <Meter
+      value={rating}
+      min={STARS_MIN}
+      max={STARS_MAX}
+      aria-label="Predicted rating"
+      aria-valuetext={describePrediction(prediction)}
+      className="dossier-gauge"
+    >
       <svg viewBox="0 0 80 80" className="size-20" aria-hidden="true">
         <g transform="rotate(135 40 40)">
           <circle
@@ -721,6 +737,18 @@ function MatchGauge({
             strokeLinecap="round"
             strokeDasharray={`${GAUGE_ARC} ${GAUGE_CIRC}`}
           />
+          {prediction && bandLen > 0 && (
+            <circle
+              cx="40"
+              cy="40"
+              r={GAUGE_R}
+              fill="none"
+              stroke={color}
+              strokeOpacity={0.22}
+              strokeWidth="10"
+              strokeDasharray={`0 ${bandFrom} ${bandLen} ${GAUGE_CIRC}`}
+            />
+          )}
           <circle
             cx="40"
             cy="40"
@@ -729,7 +757,7 @@ function MatchGauge({
             stroke={color}
             strokeWidth="6"
             strokeLinecap="round"
-            strokeDasharray={`${filled} ${GAUGE_CIRC}`}
+            strokeDasharray={`${prediction ? filled : 0} ${GAUGE_CIRC}`}
             className="dossier-gauge-arc"
             style={{ filter: `drop-shadow(0 0 4px ${color})` }}
           />
@@ -744,8 +772,10 @@ function MatchGauge({
         />
       </svg>
       <span className="dossier-gauge-value">
-        <span className="text-xl font-semibold tabular-nums">{score}</span>
-        <span className="font-mono text-[9px] uppercase tracking-wider text-neutral-500">match</span>
+        <span className="text-lg font-semibold tabular-nums">{stars}</span>
+        <span className="font-mono text-[9px] tracking-wider text-neutral-500 tabular-nums">
+          {spread ? `± ${spread}` : "predicted"}
+        </span>
       </span>
     </Meter>
   )

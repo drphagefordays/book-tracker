@@ -84,7 +84,7 @@ The repo code adds no books itself.
 ## D. Decisions for David
 | id | question | status |
 | --- | --- | --- |
-| D1 | Show predicted stars ± sd instead of the 0–100 match score? **Decided 2026-12-12: stars ± sd** (e.g. "4.2★ ± 0.6"). Implementation = item G1. | decided |
+| D1 | Show predicted stars ± sd instead of the 0–100 match score? **Decided 2026-12-12: stars ± sd** (e.g. "4.2★ ± 0.6"). Implementation = item G1 (done, pending merge). | decided |
 | D2 | UCSD Goodreads item-item similarity? **Decided 2026-12-12: no.** Don't build it. | decided (no) |
 | D3 | UI changes for C11. | superseded by D1 and F |
 
@@ -130,13 +130,13 @@ fixed, and there are many closely related but distinct themes. Design:
 | F3 | Enrichment: Claude returns `themes: [{label, confidence}]` per book (structured output; prompt version bump); theme embedding + clustering → candidate themes with support/cohesion/distinctness; book `theme_probs` for active themes. | weekly-enrichment | done (pending merge) |
 | F4 | Accept/reject/rename/merge actions: `recordThemeDecision` in signals.ts, email reply `theme accept|reject|rename|merge …` in feeds.py; parity tests. | feedback-signals + scanner-feeds | done (pending merge) |
 | F5 | Discovery: frontier slot (themes and authors with little evidence, ranked by Thompson draw), explanations naming parent→child, and candidates/brief sections for candidate themes. | discovery + scanner-feeds | done (pending merge) |
-| F6 | Theme distribution view: data function `themeDistribution(model, themes, n)` (parents + strongest children, posterior mean ± sd, support) and the radar/visual reading it instead of fixed `tag_weights` axes. UI change (D1 already moves the score display). | discovery (data) + integrator (UI) | data function `themeDistribution` (web/lib/themes.ts): done (pending merge); app passes `themes.json` into the model (open-themes PR); radar reading `themeDistribution` and theme accept/reject/rename/merge actions in the app: todo (I10) |
+| F6 | Theme distribution view: data function `themeDistribution(model, themes, n)` (parents + strongest children, posterior mean ± sd, support) and the radar/visual reading it instead of fixed `tag_weights` axes. UI change (D1 already moves the score display). | discovery (data) + integrator (UI) | data function `themeDistribution` (web/lib/themes.ts): done (pending merge); app passes `themes.json` into the model (open-themes PR); radar reading `themeDistribution` and theme accept/reject/rename/merge actions in the app: done (pending merge, I10) |
 | F7 | New skill `.claude/skills/themes/SKILL.md` + agent `.claude/agents/themes-polisher.md`; ownership row in perihelion-backend. | integrator | done (PR #19) |
 
 ## G. Display decided by David
 | id | item | owner | status |
 | --- | --- | --- | --- |
-| G1 | Show predicted stars ± sd ("4.2★ ± 0.6") wherever the 0–100 match score shows (dossier, cards, horizon, digest/RSS/email text). Keep `match_score` = 100·P(≥4★) as the internal threshold for email and sorting ties; add a formatting helper `formatPrediction(prediction)` in scoring.ts and the Python mirror for feeds. | feedback-signals (helper) + scanner-feeds + integrator (UI) | todo |
+| G1 | Show predicted stars ± sd ("4.2★ ± 0.6") wherever the 0–100 match score shows (dossier, cards, horizon, digest/RSS/email text). Keep `match_score` = 100·P(≥4★) as the internal threshold for email and sorting ties; add a formatting helper `formatPrediction(prediction)` in scoring.ts and the Python mirror for feeds. | feedback-signals (helper) + scanner-feeds + integrator (UI) | done (pending merge): `formatPrediction` / `describePrediction` / `thresholdStars` in scoring.ts, Python `feeds.format_prediction`, shared fixture `data/fixtures/format_prediction.json` (vitest + pytest); app shows stars ± sd on cards, chips, horizon, bridge, palette, calibration deck and the dossier gauge (arc in stars, ± sd band, email tick at `thresholdStars`); RSS/iCal/seen_books.md show "Predicted: 4.2★ ± 0.6"; digest `top_upcoming[].prediction_text` for the email |
 
 ## Integration wiring queue (I)
 | id | item | status |
@@ -150,7 +150,7 @@ fixed, and there are many closely related but distinct themes. Design:
 | I7 | Brief uses `candidates.json` author `name` (enrichment now writes it) instead of de-slugged ids. | todo |
 | I8 | Brief lists `forthcoming.json` `gaps` (tracked books Open Library can fill with `ol_work` / ISBN). | todo |
 | I9 | Feeds stamp `--today` instead of the clock (`generate_ics`/`generate_rss`, `generated_at`) so builds are byte-reproducible. | todo |
-| I10 | F6 UI: `taste-radar.tsx` axes from `themeDistribution(model, model.themes ?? [], 8, {taste})` (weight ± sd, children on hover, frontier marker); a candidate-theme panel calling `recordThemeDecision(...)` with undo; optionally `theme_add` creates a child theme with a parent. Pass `themes: model.themes` to `rankForYou`/`exploreSlots`/`buildList` when C11 shows them. | todo |
+| I10 | F6 UI: `taste-radar.tsx` axes from `themeDistribution(model, model.themes ?? [], 8, {taste})` (weight ± sd, children on hover, frontier marker); a candidate-theme panel calling `recordThemeDecision(...)` with undo; optionally `theme_add` creates a child theme with a parent. Pass `themes: model.themes` to `rankForYou`/`exploreSlots`/`buildList` when C11 shows them. | done (pending merge): `TasteRadar axes` from `themeDistribution` (± sd band, children on hover/focus, hollow/dashed frontier axes) in the Taste drawer and the live drift radar (replay keeps the axes, swaps frame weights); `ThemeCandidates` panel in the Taste drawer (accept/reject/rename/merge → `recordThemeDecision`, toast Undo). Open: "add child theme" action; discovery calls get `themes` when C11 shows them |
 
 ## H. Bugs and gaps found by the skill refinement (2026-12-12, not yet fixed)
 | id | item | owner | status |
@@ -168,6 +168,7 @@ fixed, and there are many closely related but distinct themes. Design:
 | H11 | Clustering thresholds for candidate themes (link 0.60 / distinct 0.75; hashed fallback 0.35 / 0.50) are unvalidated: tune after David's first accept/reject decisions. | weekly-enrichment | todo |
 
 ## Log
+- 2026-12-12: UI batch: G1 (stars ± sd everywhere a score shows, app + feeds, shared format fixture) and I10 (theme radar from `themeDistribution`, candidate-theme panel with Undo) done (pending merge).
 - 2026-12-12: open-themes PR: F1–F5 and the F6 data function built, app passes themes.json to the model, E1 finished for all mechanics; skill refinement found H1–H11.
 - 2026-12-12: PR #19 integrates the feedback, data-layer, scanner and enrichment batches (A1–A4, A6, A8a, B1–B6, C9, I1–I4), deploys the site, records D1 (stars) and D2 (no UCSD), and adds F (open themes) and G1.
 - 2026-12-12: feedback-signals batch: A1, signals side of A3, A8a (signals.ts), I3, part of I2 done (pending merge).
