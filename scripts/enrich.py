@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""
+Weekly enrichment: Claude profiles, embeddings, taste query, candidates.
+
+Run on David's machine during the weekly update (the cloud sandbox cannot
+reach api.anthropic.com or Hugging Face):
+
+    ant auth login        # or set ANTHROPIC_API_KEY
+    pip install anthropic sentence-transformers   # both optional
+    python3 scripts/enrich.py --only-new
+
+Steps, in order (each later step uses the earlier ones' output):
+  1. Claude profiles per book (tag_probs, llm_profile, series gaps), cached
+     in data/enrich_cache.json. Skipped with --no-claude, or without the
+     `anthropic` package or credentials (cached profiles are still applied).
+  2. Embeddings of the neutral description (else synopsis), PCA'd with the
+     saved data/embedding_basis.json (fitted when missing/incompatible or
+     with --refit-basis).
+  3. HyDE taste query → data/taste_query.json (text from Claude, cached;
+     re-projected whenever the basis changes).
+  4. Candidates by personalised PageRank → data/candidates.json.
+
+--dry-run makes no API calls (cached answers only) and writes nothing.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from perihelion.enrich import candidates as cand
+from perihelion.enrich import claude as cl
+from perihelion.enrich import embeddings as emb
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+TASTE_QUERY_SCHEMA = 1
+BATCH_HINT = 20
+"""Above this many uncached books, suggest --batch (half price, up to 24 h)."""
+
+
+def _read(path: Path) -> Any:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _write(path: Path, data: Any) -> None:
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = None,
+        api_errors: tuple[type[BaseException], ...] = (), embedder: Any = None,
+        sleep=None, log=print) -> dict[str, Any]:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--today", help="ISO date for stamps (default: today)")
+    ap.add_argument("--only-new", action="store_true",
+                    help="only books without a Claude profile / embedding")
+    ap.add_argument("--no-claude", action="store_true", help="skip Claude (cached profiles still apply)")
+    ap.add_argument("--batch", action="store_true", help="use the Message Batches API (50%% cost, slower)")
+    ap.add_argument("--dry-run", action="store_true", help="no API calls, no writes")
+    ap.add_argument("--refit-basis", action="store_true", help="refit the PCA basis on the whole catalogue")
+    ap.add_argument("--embedder", choices=["auto", "st", "hashed"], default="auto",
+                    help="auto: sentence-transformers if installed, else hashed TF-IDF")
+    args = ap.parse_args(argv)
+    today = args.today or dt.datetime.now(dt.timezone.utc).astimezone().date().isoformat()
+
+    books_path = data_dir / "books.json"
+    books_data = _read(books_path)
+    books: list[dict[str, Any]] = books_data["books"]
+    authors = _read(data_dir / "authors.json")["authors"]
+    taste = _read(data_dir / "taste.json")
+    awards = _read(data_dir / "award_catalog.json")["awards"]
+    before = json.dumps(books, sort_keys=True)
+    summary: dict[str, Any] = {}
+
+    # 1. Claude profiles
+    tags = cl.tag_vocabulary(taste)
+    cache_path = data_dir / "enrich_cache.json"
+    cache = cl.load_cache(cache_path)
+    use_claude = not args.no_claude and not args.dry_run
+    if use_claude and client is None:
+        client, api_errors = cl.make_client(log)
+    if not use_claude:
+        client = None
+    targets = [b for b in books if not (args.only_new and b.get("llm_profile"))]
+    log(f"Claude profiles: {len(targets)} book(s) to check against {len(tags)} subgenres")
+    kw = {"sleep": sleep} if sleep else {}
+    profiles, st = cl.enrich_books(targets, tags, cache, today, client, batch=args.batch,
+                                   api_errors=api_errors, log=log, **kw)
+    if st["requested"] > BATCH_HINT and not args.batch:
+        log(f"  tip: {st['requested']} uncached books; --batch halves the cost")
+    changed_books = 0
+    for b in books:
+        if b["id"] in profiles and cl.apply_profile(b, profiles[b["id"]]):
+            changed_books += 1
+    summary["claude"] = {**st, "books_changed": changed_books}
+    log(f"  {st}")
+
+    # 2. Embeddings
+    basis_path = data_dir / "embedding_basis.json"
+    basis = emb.load_basis(basis_path)
+    if embedder is None:
+        embedder = emb.embedder_for_basis(basis, args.embedder, log) if basis else emb.choose_embedder(args.embedder, log=log)
+    old_basis_id = (basis or {}).get("id")
+    basis, est = emb.embed_books(books, embedder, basis, today, refit=args.refit_basis,
+                                 only_new=args.only_new, log=log)
+    summary["embeddings"] = {**est, "basis": (basis or {}).get("id"), "embedder": embedder.id}
+    log(f"Embeddings: {summary['embeddings']}")
+
+    # 3. HyDE taste query
+    tq_path = data_dir / "taste_query.json"
+    old_tq = _read(tq_path) if tq_path.exists() else None
+    seeds = cl.taste_seeds(books, authors, taste)
+    text, key = cl.taste_query_text(seeds, cache, today, client, api_errors=api_errors, log=log)
+    if text is None and old_tq and old_tq.get("text"):
+        text, key = old_tq["text"], old_tq.get("input_hash")  # keep last week's query
+    taste_query = None
+    if text and basis:
+        vec = emb.embed_texts(embedder, [text], basis)[0]
+        taste_query = {
+            "schema_version": TASTE_QUERY_SCHEMA,
+            "generated": today if not old_tq or old_tq.get("text") != text else old_tq.get("generated", today),
+            "method": "hyde",
+            "model": cl.MODEL,
+            "prompt_version": cl.PROMPT_VERSION,
+            "input_hash": key,
+            "seed_ids": [b["id"] for b in seeds],
+            "text": text,
+            "embedder": embedder.id,
+            "basis_id": basis["id"],
+            "embedding": vec,
+        }
+    summary["taste_query"] = {"seeds": len(seeds), "written": bool(taste_query),
+                              "basis_changed": old_basis_id != (basis or {}).get("id")}
+    log(f"Taste query: {summary['taste_query']}")
+
+    # 4. Candidates
+    payload = cand.generate(books, authors, awards, taste, today)
+    summary["candidates"] = {"books": len(payload["books"]), "authors": len(payload["authors"]),
+                             "seeds": len(payload["seeds"])}
+    log(f"Candidates: {summary['candidates']}")
+
+    if args.dry_run:
+        log("Dry run: nothing written.")
+        return summary
+    if json.dumps(books, sort_keys=True) != before:
+        books_data["updated_at"] = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
+        _write(books_path, books_data)
+        log(f"Wrote {books_path}")
+    if basis:
+        emb.save_basis(basis_path, basis)
+    if use_claude or cache_path.exists():
+        cl.save_cache(cache_path, cache)
+    if taste_query:
+        _write(tq_path, taste_query)
+    _write(data_dir / "candidates.json", payload)
+    return summary
+
+
+def main() -> int:
+    run()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
