@@ -1,5 +1,7 @@
 export * from "./math"
 export * from "./features"
 export * from "./posterior"
+export * from "./archetypes"
+export * from "./asof"
 export * from "./active"
 export * from "./evaluate"

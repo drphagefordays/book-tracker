@@ -86,12 +86,17 @@ export function seriesKeyOf(book: BookRecord): string | null {
   return book.series ? slug(book.series) : null
 }
 
-/** Series key → ids of books in it that you've finished (for series:continuation). */
-export function finishedSeries(books: BookRecord[]): Map<string, Set<string>> {
+/**
+ * Series key → ids of books in it that you've finished (for series:continuation).
+ * With `before` (an ISO date, point-in-time evaluation), only books whose
+ * read_date is strictly before it count; a book without read_date never does.
+ */
+export function finishedSeries(books: BookRecord[], before?: string): Map<string, Set<string>> {
   const s = new Map<string, Set<string>>()
   for (const b of books) {
     const k = seriesKeyOf(b)
     if (!k || b.reading_status !== "read") continue
+    if (before !== undefined && !(b.read_date && b.read_date.slice(0, 10) < before)) continue
     if (!s.has(k)) s.set(k, new Set())
     s.get(k)!.add(b.id)
   }

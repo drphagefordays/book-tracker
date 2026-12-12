@@ -1,5 +1,73 @@
 {
  "_about": "scoreBooks() output from web/lib/scoring.ts; regenerate with gen_score_books_ts.ts",
+ "legacy_pairs": [
+  {
+   "a": {
+    "title": "Deep-Time Megastructures",
+    "tags": [
+     "hard-sf",
+     "cosmology",
+     "space-opera"
+    ]
+   },
+   "b": {
+    "title": "Imperial Diplomatic Intrigue",
+    "tags": [
+     "political-imperial-sf",
+     "space-opera"
+    ]
+   }
+  },
+  {
+   "a": {
+    "title": "Radical Alien Cognition",
+    "tags": [
+     "alien-biology-uplift",
+     "first-contact",
+     "hard-sf"
+    ]
+   },
+   "b": {
+    "title": "Humanist Found-Family SF",
+    "tags": [
+     "cozy-humanist-sf",
+     "first-contact"
+    ]
+   }
+  },
+  {
+   "a": {
+    "title": "Climate & Planetary Systems",
+    "tags": [
+     "climate-sf",
+     "near-future-tech"
+    ]
+   },
+   "b": {
+    "title": "Post-Human AI & Infosec",
+    "tags": [
+     "post-human-ai",
+     "near-future-tech"
+    ]
+   }
+  },
+  {
+   "a": {
+    "title": "Widescreen Space Opera",
+    "tags": [
+     "space-opera",
+     "cosmology"
+    ]
+   },
+   "b": {
+    "title": "Hard Engineering & Ideas",
+    "tags": [
+     "hard-sf",
+     "speculative-history"
+    ]
+   }
+  }
+ ],
  "cases": [
   {
    "name": "golden",
@@ -320,6 +388,38 @@
       "note": "Legacy, no soften entry"
      },
      {
+      "date": "2026-05-12",
+      "action": "matchup",
+      "target": "New Sky",
+      "pair": {
+       "a": {
+        "title": "New Sky",
+        "book_id": "new-sky"
+       },
+       "b": {
+        "title": "Orbit Rising",
+        "book_id": "orbit-rising"
+       },
+       "winner": "a"
+      }
+     },
+     {
+      "date": "2026-05-10",
+      "action": "matchup",
+      "target": "Orbit Down",
+      "pair": {
+       "a": {
+        "title": "Orbit Down",
+        "book_id": "orbit-down"
+       },
+       "b": {
+        "title": "Low Tide",
+        "book_id": "low-tide"
+       },
+       "winner": "a"
+      }
+     },
+     {
       "date": "2026-05-15T09:00:00Z",
       "action": "matchup",
       "target": "Orbit Down",
@@ -416,7 +516,7 @@
    "scored": [
     {
      "id": "orbit-down",
-     "match_score": 83,
+     "match_score": 80,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -425,7 +525,7 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 68,
+      "tierBase": 65,
       "affinityBonus": 0,
       "tagScore": 13,
       "awardScore": 0,
@@ -434,17 +534,17 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.699,
-      "sd": 0.995,
-      "pLike": 0.83,
-      "utility": 1.019,
+      "rating": 4.569,
+      "sd": 0.991,
+      "pLike": 0.796,
+      "utility": 0.889,
       "contributions": {
-       "bias": -0.06,
-       "tag": 0.436,
-       "tier": 0.585,
+       "bias": -0.044,
+       "tag": 0.363,
+       "tier": 0.5,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.059,
+       "imprint": 0.07,
        "series": 0,
        "emb": 0
       }
@@ -452,7 +552,7 @@
     },
     {
      "id": "orbit-rising",
-     "match_score": 83,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -462,27 +562,27 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 67,
-      "affinityBonus": 8,
-      "tagScore": 8,
+      "tierBase": 65,
+      "affinityBonus": 6,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.762,
-      "sd": 1.048,
-      "pLike": 0.833,
-      "utility": 1.082,
+      "rating": 4.444,
+      "sd": 1.028,
+      "pLike": 0.75,
+      "utility": 0.764,
       "contributions": {
-       "bias": -0.06,
-       "tag": 0.257,
-       "tier": 0.585,
+       "bias": -0.044,
+       "tag": 0.118,
+       "tier": 0.5,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0.3,
+       "series": 0.19,
        "emb": 0
       }
      }
@@ -499,23 +599,23 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -21,
+      "tagScore": -22,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.088,
+      "rating": 3.095,
       "sd": 0.961,
-      "pLike": 0.245,
-      "utility": -0.592,
+      "pLike": 0.248,
+      "utility": -0.585,
       "contributions": {
-       "bias": -0.06,
-       "tag": -0.57,
-       "tier": 0.038,
+       "bias": -0.044,
+       "tag": -0.571,
+       "tier": 0.03,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -526,7 +626,7 @@
     },
     {
      "id": "deep-lattice",
-     "match_score": 89,
+     "match_score": 87,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -536,24 +636,24 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 67,
+      "tierBase": 65,
       "affinityBonus": 0,
-      "tagScore": 12,
-      "awardScore": 10,
+      "tagScore": 10,
+      "awardScore": 12,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 5,
-      "sd": 1.024,
-      "pLike": 0.895,
-      "utility": 1.353,
+      "rating": 4.903,
+      "sd": 1.021,
+      "pLike": 0.871,
+      "utility": 1.223,
       "contributions": {
-       "bias": -0.06,
-       "tag": 0.369,
-       "tier": 0.585,
-       "honor": 0.459,
+       "bias": -0.044,
+       "tag": 0.305,
+       "tier": 0.5,
+       "honor": 0.462,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -563,7 +663,7 @@
     },
     {
      "id": "signal-fires",
-     "match_score": 48,
+     "match_score": 51,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -572,23 +672,23 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -1,
+      "tagScore": 1,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.71,
-      "sd": 0.972,
-      "pLike": 0.483,
-      "utility": 0.03,
+      "rating": 3.767,
+      "sd": 0.971,
+      "pLike": 0.507,
+      "utility": 0.087,
       "contributions": {
-       "bias": -0.06,
-       "tag": -0.021,
-       "tier": 0.038,
+       "bias": -0.044,
+       "tag": 0.027,
+       "tier": 0.03,
        "honor": 0.073,
        "pedigree": 0,
        "imprint": 0,
@@ -616,14 +716,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.203,
+      "rating": 3.201,
       "sd": 0.952,
-      "pLike": 0.283,
-      "utility": -0.477,
+      "pLike": 0.282,
+      "utility": -0.479,
       "contributions": {
-       "bias": -0.06,
-       "tag": -0.455,
-       "tier": 0.038,
+       "bias": -0.044,
+       "tag": -0.465,
+       "tier": 0.03,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -634,7 +734,7 @@
     },
     {
      "id": "grey-machines",
-     "match_score": 52,
+     "match_score": 47,
      "tier": "muted",
      "days_until_release": -345,
      "triggers_email": false,
@@ -645,23 +745,23 @@
      "breakdown": {
       "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 1,
+      "tagScore": -4,
       "awardScore": 6,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.796,
-      "sd": 0.971,
-      "pLike": 0.519,
-      "utility": 0.116,
+      "rating": 3.675,
+      "sd": 0.968,
+      "pLike": 0.469,
+      "utility": -0.005,
       "contributions": {
-       "bias": -0.06,
-       "tag": 0.043,
+       "bias": -0.044,
+       "tag": -0.094,
        "tier": 0,
        "honor": 0,
-       "pedigree": 0.132,
+       "pedigree": 0.133,
        "imprint": 0,
        "series": 0,
        "emb": 0
@@ -670,7 +770,7 @@
     },
     {
      "id": "middle-ground",
-     "match_score": 38,
+     "match_score": 40,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -679,26 +779,26 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
       "tagScore": -10,
       "awardScore": 0,
-      "imprintScore": 2,
+      "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.458,
+      "rating": 3.495,
       "sd": 0.968,
-      "pLike": 0.381,
-      "utility": -0.222,
+      "pLike": 0.396,
+      "utility": -0.185,
       "contributions": {
-       "bias": -0.06,
-       "tag": -0.259,
-       "tier": 0.038,
+       "bias": -0.044,
+       "tag": -0.241,
+       "tier": 0.03,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.059,
+       "imprint": 0.07,
        "series": 0,
        "emb": 0
       }
@@ -706,7 +806,7 @@
     },
     {
      "id": "unlogged-radar",
-     "match_score": 35,
+     "match_score": 36,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -714,7 +814,7 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 44,
+      "tierBase": 45,
       "affinityBonus": 0,
       "tagScore": -9,
       "awardScore": 0,
@@ -723,13 +823,13 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.408,
+      "rating": 3.425,
       "sd": 0.888,
-      "pLike": 0.35,
-      "utility": -0.272,
+      "pLike": 0.357,
+      "utility": -0.255,
       "contributions": {
-       "bias": -0.06,
-       "tag": -0.213,
+       "bias": -0.044,
+       "tag": -0.212,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
@@ -741,7 +841,7 @@
     },
     {
      "id": "slow-drift",
-     "match_score": 32,
+     "match_score": 33,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -750,7 +850,7 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
       "tagScore": -14,
       "awardScore": 0,
@@ -759,14 +859,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.306,
+      "rating": 3.325,
       "sd": 0.967,
-      "pLike": 0.323,
-      "utility": -0.374,
+      "pLike": 0.33,
+      "utility": -0.355,
       "contributions": {
-       "bias": -0.06,
-       "tag": -0.352,
-       "tier": 0.038,
+       "bias": -0.044,
+       "tag": -0.341,
+       "tier": 0.03,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -795,14 +895,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.354,
+      "rating": 3.367,
       "sd": 0.958,
-      "pLike": 0.34,
-      "utility": -0.326,
+      "pLike": 0.345,
+      "utility": -0.313,
       "contributions": {
-       "bias": -0.06,
-       "tag": -0.3,
-       "tier": 0.038,
+       "bias": -0.044,
+       "tag": -0.295,
+       "tier": 0.03,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -813,7 +913,7 @@
     },
     {
      "id": "new-sky",
-     "match_score": 50,
+     "match_score": 53,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -822,26 +922,26 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 44,
+      "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 4,
+      "tagScore": 5,
       "awardScore": 0,
-      "imprintScore": 2,
+      "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.751,
+      "rating": 3.807,
       "sd": 0.877,
-      "pLike": 0.501,
-      "utility": 0.071,
+      "pLike": 0.526,
+      "utility": 0.127,
       "contributions": {
-       "bias": -0.06,
-       "tag": 0.087,
+       "bias": -0.044,
+       "tag": 0.119,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.044,
+       "imprint": 0.052,
        "series": 0,
        "emb": 0
       }
@@ -1190,6 +1290,38 @@
       "note": "Legacy, no soften entry"
      },
      {
+      "date": "2026-05-12",
+      "action": "matchup",
+      "target": "New Sky",
+      "pair": {
+       "a": {
+        "title": "New Sky",
+        "book_id": "new-sky"
+       },
+       "b": {
+        "title": "Orbit Rising",
+        "book_id": "orbit-rising"
+       },
+       "winner": "a"
+      }
+     },
+     {
+      "date": "2026-05-10",
+      "action": "matchup",
+      "target": "Orbit Down",
+      "pair": {
+       "a": {
+        "title": "Orbit Down",
+        "book_id": "orbit-down"
+       },
+       "b": {
+        "title": "Low Tide",
+        "book_id": "low-tide"
+       },
+       "winner": "a"
+      }
+     },
+     {
       "date": "2026-05-15T09:00:00Z",
       "action": "matchup",
       "target": "Orbit Down",
@@ -1286,7 +1418,7 @@
    "scored": [
     {
      "id": "orbit-down",
-     "match_score": 83,
+     "match_score": 80,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -1295,26 +1427,26 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 67,
+      "tierBase": 65,
       "affinityBonus": 0,
-      "tagScore": 14,
+      "tagScore": 13,
       "awardScore": 0,
       "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.693,
-      "sd": 0.995,
-      "pLike": 0.828,
-      "utility": 1.013,
+      "rating": 4.57,
+      "sd": 0.991,
+      "pLike": 0.796,
+      "utility": 0.89,
       "contributions": {
-       "bias": -0.067,
-       "tag": 0.433,
-       "tier": 0.587,
+       "bias": -0.054,
+       "tag": 0.366,
+       "tier": 0.509,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.059,
+       "imprint": 0.069,
        "series": 0,
        "emb": 0
       }
@@ -1322,7 +1454,7 @@
     },
     {
      "id": "orbit-rising",
-     "match_score": 83,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -1332,27 +1464,27 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 67,
-      "affinityBonus": 8,
-      "tagScore": 8,
+      "tierBase": 65,
+      "affinityBonus": 6,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.747,
-      "sd": 1.048,
-      "pLike": 0.829,
-      "utility": 1.067,
+      "rating": 4.451,
+      "sd": 1.028,
+      "pLike": 0.752,
+      "utility": 0.771,
       "contributions": {
-       "bias": -0.067,
-       "tag": 0.247,
-       "tier": 0.587,
+       "bias": -0.054,
+       "tag": 0.118,
+       "tier": 0.509,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0.3,
+       "series": 0.198,
        "emb": 0
       }
      }
@@ -1378,14 +1510,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.079,
+      "rating": 3.082,
       "sd": 0.961,
-      "pLike": 0.242,
-      "utility": -0.601,
+      "pLike": 0.243,
+      "utility": -0.598,
       "contributions": {
-       "bias": -0.067,
-       "tag": -0.571,
-       "tier": 0.037,
+       "bias": -0.054,
+       "tag": -0.573,
+       "tier": 0.029,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -1396,7 +1528,7 @@
     },
     {
      "id": "deep-lattice",
-     "match_score": 89,
+     "match_score": 87,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -1406,24 +1538,24 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 67,
+      "tierBase": 65,
       "affinityBonus": 0,
-      "tagScore": 12,
-      "awardScore": 10,
+      "tagScore": 10,
+      "awardScore": 12,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.979,
-      "sd": 1.022,
-      "pLike": 0.885,
-      "utility": 1.299,
+      "rating": 4.887,
+      "sd": 1.02,
+      "pLike": 0.868,
+      "utility": 1.207,
       "contributions": {
-       "bias": -0.067,
-       "tag": 0.366,
-       "tier": 0.587,
-       "honor": 0.412,
+       "bias": -0.054,
+       "tag": 0.306,
+       "tier": 0.509,
+       "honor": 0.446,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -1433,7 +1565,7 @@
     },
     {
      "id": "signal-fires",
-     "match_score": 48,
+     "match_score": 50,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1444,22 +1576,22 @@
      "breakdown": {
       "tierBase": 46,
       "affinityBonus": 0,
-      "tagScore": -1,
+      "tagScore": 1,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.693,
-      "sd": 0.971,
-      "pLike": 0.477,
-      "utility": 0.013,
+      "rating": 3.758,
+      "sd": 0.97,
+      "pLike": 0.503,
+      "utility": 0.078,
       "contributions": {
-       "bias": -0.067,
-       "tag": -0.02,
-       "tier": 0.037,
-       "honor": 0.064,
+       "bias": -0.054,
+       "tag": 0.023,
+       "tier": 0.029,
+       "honor": 0.08,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -1486,14 +1618,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.196,
+      "rating": 3.193,
       "sd": 0.952,
-      "pLike": 0.28,
-      "utility": -0.484,
+      "pLike": 0.279,
+      "utility": -0.487,
       "contributions": {
-       "bias": -0.067,
-       "tag": -0.453,
-       "tier": 0.037,
+       "bias": -0.054,
+       "tag": -0.462,
+       "tier": 0.029,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -1504,7 +1636,7 @@
     },
     {
      "id": "grey-machines",
-     "match_score": 60,
+     "match_score": 56,
      "tier": "muted",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1513,25 +1645,25 @@
       "hard-sf"
      ],
      "breakdown": {
-      "tierBase": 44,
+      "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 2,
-      "awardScore": 14,
+      "tagScore": -4,
+      "awardScore": 15,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.008,
-      "sd": 0.986,
-      "pLike": 0.603,
-      "utility": 0.328,
+      "rating": 3.898,
+      "sd": 0.984,
+      "pLike": 0.56,
+      "utility": 0.218,
       "contributions": {
-       "bias": -0.067,
-       "tag": 0.029,
+       "bias": -0.054,
+       "tag": -0.098,
        "tier": 0,
-       "honor": 0.237,
-       "pedigree": 0.129,
+       "honor": 0.239,
+       "pedigree": 0.131,
        "imprint": 0,
        "series": 0,
        "emb": 0
@@ -1540,7 +1672,7 @@
     },
     {
      "id": "middle-ground",
-     "match_score": 38,
+     "match_score": 39,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1551,24 +1683,24 @@
      "breakdown": {
       "tierBase": 46,
       "affinityBonus": 0,
-      "tagScore": -10,
+      "tagScore": -9,
       "awardScore": 0,
       "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.453,
+      "rating": 3.485,
       "sd": 0.968,
-      "pLike": 0.379,
-      "utility": -0.227,
+      "pLike": 0.392,
+      "utility": -0.195,
       "contributions": {
-       "bias": -0.067,
-       "tag": -0.256,
-       "tier": 0.037,
+       "bias": -0.054,
+       "tag": -0.239,
+       "tier": 0.029,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.059,
+       "imprint": 0.069,
        "series": 0,
        "emb": 0
       }
@@ -1593,13 +1725,13 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.4,
-      "sd": 0.888,
-      "pLike": 0.346,
-      "utility": -0.28,
+      "rating": 3.413,
+      "sd": 0.887,
+      "pLike": 0.352,
+      "utility": -0.267,
       "contributions": {
-       "bias": -0.067,
-       "tag": -0.215,
+       "bias": -0.054,
+       "tag": -0.214,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
@@ -1611,7 +1743,7 @@
     },
     {
      "id": "slow-drift",
-     "match_score": 32,
+     "match_score": 33,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1622,21 +1754,21 @@
      "breakdown": {
       "tierBase": 46,
       "affinityBonus": 0,
-      "tagScore": -14,
+      "tagScore": -13,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.3,
+      "rating": 3.317,
       "sd": 0.967,
-      "pLike": 0.321,
-      "utility": -0.38,
+      "pLike": 0.327,
+      "utility": -0.363,
       "contributions": {
-       "bias": -0.067,
-       "tag": -0.349,
-       "tier": 0.037,
+       "bias": -0.054,
+       "tag": -0.338,
+       "tier": 0.029,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -1647,7 +1779,7 @@
     },
     {
      "id": "half-gone",
-     "match_score": 40,
+     "match_score": 42,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": true,
@@ -1659,21 +1791,21 @@
       "tierBase": 46,
       "affinityBonus": 0,
       "tagScore": -12,
-      "awardScore": 6,
+      "awardScore": 8,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.497,
-      "sd": 0.982,
-      "pLike": 0.398,
-      "utility": -0.183,
+      "rating": 3.543,
+      "sd": 0.981,
+      "pLike": 0.417,
+      "utility": -0.137,
       "contributions": {
-       "bias": -0.067,
-       "tag": -0.302,
-       "tier": 0.037,
-       "honor": 0.154,
+       "bias": -0.054,
+       "tag": -0.299,
+       "tier": 0.029,
+       "honor": 0.191,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -1683,7 +1815,7 @@
     },
     {
      "id": "new-sky",
-     "match_score": 55,
+     "match_score": 59,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1692,26 +1824,26 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 44,
+      "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 4,
-      "awardScore": 6,
-      "imprintScore": 1,
+      "tagScore": 5,
+      "awardScore": 7,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.873,
-      "sd": 0.897,
-      "pLike": 0.555,
-      "utility": 0.193,
+      "rating": 3.955,
+      "sd": 0.895,
+      "pLike": 0.591,
+      "utility": 0.275,
       "contributions": {
-       "bias": -0.067,
-       "tag": 0.088,
+       "bias": -0.054,
+       "tag": 0.117,
        "tier": 0,
-       "honor": 0.128,
+       "honor": 0.159,
        "pedigree": 0,
-       "imprint": 0.044,
+       "imprint": 0.052,
        "series": 0,
        "emb": 0
       }
@@ -2981,7 +3113,7 @@
    "taste": {
     "schema_version": 1,
     "updated_at": "2026-12-07T17:30:00+01:00",
-    "email_threshold": 85,
+    "email_threshold": 73,
     "tier_base_scores": {
      "core": 62,
      "watchlist": 46,
@@ -3425,7 +3557,7 @@
      "match_score": 73,
      "tier": "watchlist",
      "days_until_release": 185,
-     "triggers_email": false,
+     "triggers_email": true,
      "matched_tags": [
       "hard-sf",
       "post-human-ai",
@@ -3499,7 +3631,7 @@
      "match_score": 75,
      "tier": "watchlist",
      "days_until_release": -88,
-     "triggers_email": false,
+     "triggers_email": true,
      "matched_tags": [
       "hard-sf",
       "first-contact",
@@ -3680,7 +3812,7 @@
      "match_score": 74,
      "tier": "watchlist",
      "days_until_release": -39,
-     "triggers_email": false,
+     "triggers_email": true,
      "matched_tags": [
       "hard-sf",
       "space-opera",

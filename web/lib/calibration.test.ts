@@ -13,6 +13,7 @@ import {
   matVec,
   mulberry32,
   normCdf,
+  pairNoiseSd,
   predict,
   sub,
   tagWeightView,
@@ -26,6 +27,8 @@ import {
   describeProbe,
   expectedShrink,
   isTriageCandidate,
+  matchupNoise,
+  matchupProbe,
   matchupVector,
   ordinalInfoBits,
   pairKey,
@@ -282,11 +285,51 @@ describe("matchups (B4)", () => {
     expect(firstBits[firstBits.length - 1]).toBeLessThan(firstBits[0])
   })
 
-  it("matchupVector reproduces the scored direction", () => {
+  it("matchupVector + matchupNoise reproduce the scored question", () => {
     const m = model(ratedBooks)
-    const [p] = pickMatchups(m, ratedBooks, ARCHETYPES, new Set(), 1)
-    expect(questionBits(m.post, matchupVector(m, p.item), "pair")).toBeCloseTo(p.bits, 9)
-    expect(describeProbe(m, matchupVector(m, p.item), "pair").bits).toBeCloseTo(p.bits, 9)
+    const all = pickMatchups(m, ratedBooks, ARCHETYPES, new Set(), 1000, { topN: 8 })
+    for (const kind of ["archetype", "catalogue", "duel"]) {
+      const p = all.find((x) => x.item.kind === kind)!
+      // Independent re-scoring of the first card of each kind is only equal for the very first pick
+      // (later ones are marginal under the fantasy); check the noise level and the frozen-card probe instead.
+      expect(matchupNoise(m, p.item)).toBeCloseTo(pairNoiseSd(kind === "archetype" ? 0 : 2), 12)
+    }
+    const [first] = all
+    expect(questionBits(m.post, matchupVector(m, first.item), "pair", matchupNoise(m, first.item))).toBeCloseTo(first.bits, 9)
+    expect(matchupProbe(m, first.item).bits).toBeCloseTo(first.bits, 9)
+    expect(describeProbe(m, matchupVector(m, first.item), "pair", matchupNoise(m, first.item)).bits).toBeCloseTo(first.bits, 9)
+  })
+
+  it("book sides add their residual to the pair noise (catalogue and duel cards ask less than archetypes)", () => {
+    const m = model(ratedBooks)
+    const d = sub(m.vectors.get(ratedBooks[10].id)!, m.vectors.get(ratedBooks[11].id)!)
+    const v = dot(d, matVec(m.post.cov, d))
+    const mu = dot(d, m.post.mean)
+    expect(questionBits(m.post, d, "pair", pairNoiseSd(2))).toBeCloseTo(ordinalInfoBits(mu, v, pairNoiseSd(2), [0]), 12)
+    expect(questionBits(m.post, d, "pair", pairNoiseSd(2))).toBeLessThan(questionBits(m.post, d, "pair"))
+  })
+
+  it("duels are only dealt where the ratings leave the order open (equal ratings or an unrated read book)", () => {
+    const shelf = books.slice(0, 6).map((b, i) => ({
+      ...b,
+      reading_status: "read" as const,
+      read_date: "2026-04-01",
+      rating: [4, 4, 3, 5, undefined, 2][i],
+    }))
+    const bs = [...shelf, ...books.slice(6)]
+    const m = model(bs)
+    const duels = pickMatchups(m, bs, ARCHETYPES, new Set(), 1000).filter((p) => p.item.kind === "duel")
+    expect(duels.length).toBeGreaterThan(0)
+    const rating = (id?: string) => bs.find((b) => b.id === id)!.rating ?? 0
+    for (const p of duels) {
+      const ra = rating(p.item.a.book_id)
+      const rb = rating(p.item.b.book_id)
+      expect(ra > 0 && rb > 0 && ra !== rb).toBe(false)
+    }
+    // The 4★–4★ tie is offered, and so is the unrated read book.
+    const keys = new Set(duels.map((p) => pairKey(p.item.a, p.item.b)))
+    expect(keys.has(pairKey(bookSideOf(shelf[0]), bookSideOf(shelf[1])))).toBe(true)
+    expect(duels.some((p) => [p.item.a.book_id, p.item.b.book_id].includes(shelf[4].id))).toBe(true)
   })
 })
 
@@ -356,6 +399,10 @@ describe("performance (1,000 books)", () => {
     expect(tMat).toBeLessThan(200)
   })
 })
+
+function bookSideOf(b: BookRecord) {
+  return { title: b.title, book_id: b.id }
+}
 
 describe("sanity", () => {
   it("pairKey is order-independent and uses book ids when present", () => {

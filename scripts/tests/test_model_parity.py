@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import math
 import sys
@@ -130,3 +131,70 @@ def test_cov_stays_symmetric_and_positive_definite():
     assert all(cov[i][j] == cov[j][i] for i in range(n) for j in range(n))
     low = M.cholesky(cov)
     assert all(low[i][i] > 1e-6 for i in range(n))
+
+
+# ---- Audit fixes (Dec 2026): book residual, legacy pairs, tag reference, fingerprint ----
+
+SCORE_TS = json.loads((ROOT / "scripts" / "tests" / "fixtures" / "score_books_ts.json").read_text(encoding="utf-8"))
+
+
+def test_pair_noise_matches_ts():
+    for k, sd in GOLDEN["math"]["pair_noise_sd"]:
+        assert_close(M.pair_noise_sd(k), sd, f"pair_noise_sd({k})")
+    assert M.RATING_INCONSISTENCY**2 + M.BOOK_RESIDUAL**2 == pytest.approx(M.NOISE["rating"] ** 2)
+
+
+def test_duel_ordered_by_ratings_is_dropped():
+    obs = M.derive_observations(INP["books"], INP["taste"], INP["legacy_pairs"])
+    pairs = [o for o in obs if o["kind"] == "pair"]
+    assert not any("low-tide" in (o["a"].get("book_id"), o["b"].get("book_id")) for o in pairs)
+    both_books = [o for o in pairs if o["a"].get("book_id") and o["b"].get("book_id")]
+    assert len(both_books) == 1  # the unrated catalogue pair is kept
+    m = run()
+    assert M.book_sides_of(both_books[0], m.vectors) == 2
+
+
+def test_legacy_pairs_equal_ts_and_are_the_default():
+    assert M.LEGACY_PAIRS == SCORE_TS["legacy_pairs"]
+    taste = copy.deepcopy(INP["taste"])
+    taste["feedback_history"] = [{"date": "2026-05-01", "action": "matchup", "target": M.LEGACY_PAIRS[2]["a"]["title"]}]
+    default = M.build_model(INP["books"], INP["authors"], taste)
+    assert [o["kind"] for o in default.observations].count("pair") == 1
+    assert default.legacy_pairs == M.LEGACY_PAIRS
+    none = M.build_model(INP["books"], INP["authors"], taste, legacy_pairs=[])
+    assert [o["kind"] for o in none.observations].count("pair") == 0
+
+
+def test_custom_theme_does_not_move_other_priors():
+    taste = copy.deepcopy(INP["taste"])
+    taste["tag_weights"]["solarpunk-heists"] = {"label": "Solarpunk heists", "weight": 1.25}
+    s0 = M.build_feature_space(INP["taste"], INP["books"])
+    s1 = M.build_feature_space(taste, INP["books"])
+    m0, _ = M.prior_for(s0, INP["taste"])
+    m1, _ = M.prior_for(s1, taste)
+    for n in s0["names"]:
+        assert m1[s1["index"][n]] == m0[s0["index"][n]], n
+    assert M.reference_tag_weight({"tag_weights": {"custom": {"weight": 1.8}}}) == 1.0
+
+
+def test_fingerprint_matches_ts_and_detects_change():
+    m = run()
+    assert M.fingerprint(m) == GOLDEN["saved"]["fingerprint"]
+    assert m.post.fingerprint == GOLDEN["saved"]["fingerprint"]
+    books = copy.deepcopy(INP["books"])
+    for b in books:
+        if b["id"] == "orbit-down":
+            b["rating"] = 4.5
+    changed = M.build_model(books, INP["authors"], INP["taste"], legacy_pairs=INP["legacy_pairs"])
+    assert M.fingerprint(changed) != M.fingerprint(m)
+    assert M.fingerprint_text(["bias"], {"b": 1.1, "a": -0.0000001}, [], []) == '["perihelion-model-v1",["bias"],[["a",0],["b",1100000]],[],[]]'
+
+
+def test_finished_series_before():
+    books = [
+        {"id": "s1", "series": "Saga", "reading_status": "read", "read_date": "2026-02-01"},
+        {"id": "s2", "series": "Saga", "reading_status": "read"},
+    ]
+    assert M.finished_series(books) == {"saga": {"s1", "s2"}}
+    assert M.finished_series(books, "2026-02-02") == {"saga": {"s1"}}
+    assert M.finished_series(books, "2026-02-01") == {}
