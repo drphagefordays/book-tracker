@@ -5,21 +5,26 @@ description: Use when changing Perihelion's weekly wildcard (the one well-regard
 # Weekly wildcard
 
 ## Where
-- `web/lib/similarity.ts` `pickWildcard`, `isoWeek`, `hash01`.
-- `web/components/wildcard-card.tsx` — localStorage `perihelion_wildcard_v1` (skips, this week's pick).
+- `web/lib/wildcard.ts` — `pickWildcard`, `wildcardLearningValue`, `isWildcardEligible`, `WildcardPick` (owned here). Tests: `web/lib/wildcard.test.ts`.
+- `web/components/wildcard-card.tsx` renders it; localStorage `perihelion_wildcard_v1` keeps this week's pick and skips.
+- Legacy `pickWildcard` in `web/lib/similarity.ts` (cosine + jitter) is still what the card calls until the integrator rewires it; then discovery can delete it.
 
-## How it works now
-- alignment a = cosine(bookVector, tasteVector).
-- target = 20th percentile of a over all books.
-- Candidates: not read / reading / dnf / dismissed / cataloged / skipped.
-- score = quality × exp(−½((a−target)/0.25)²) × jitter, quality = 1 + min(1, (awardScore+imprintScore)/20), jitter = 0.85 + 0.3·hash(week:id).
-- `outside` = book tags with below-mean weight; reasons from honors/pedigree/imprint.
+## How it works
+`pickWildcard(model, books, week, skipped = [], onlyId?, labelOf?)`, with `model` from `buildModel` (lib/model).
+- Catalogue = non-muted `books`. m_b, v_b = posterior mean and variance of utility (`predict`; v excludes rating noise: we ask whether the book *is* top-quartile for you, and constant irreducible noise would only blur differences in model uncertainty).
+- median, bar = 50th / 75th percentile of m over the catalogue (Hyndman–Fan type 7).
+- Candidates: `isWildcardEligible` (not read / reading / dnf / rated / dismissed / cataloged / muted), m_b < median, not skipped.
+- quality = P(u_b > bar) = Φ((m_b − bar)/√v_b) (probability of improvement, Kushner 1964; serendipity = unexpected + relevant, Kaminskas & Bridge 2016). Pick argmax; books within `TIE_EPS` = 0.01 of the best are tied and chosen by `mulberry32(fnv1a("wildcard:<week>:<id>"))`.
+- `onlyId`: re-describes the kept pick if still eligible and not skipped (ignores the median, so the pick holds all week).
+- All candidates skipped: cycles round-robin, least recently skipped first. Fewer than 3 books, or nothing eligible below the median: null.
+- Fields: `alignment` = cosine(book's tag features, posterior tag means) in [−1, 1]; `outside` = tag keys with μᵢxᵢ ≤ −0.025★ (one slider notch), most negative first; `reasons` = Award winner/nominee, Award-winning author, `<imprint> imprint` (imprint feature > 0), "The radar is unsure about <label>" (tag with the largest share xᵢ(Σx)ᵢ of v_b whose posterior variance is still ≥ ½ its prior); plus `utility`, `utilitySd`, `median`, `bar`, `unsureAbout`, `learningBits`.
+- `wildcardLearningValue(model, book)`: BALD bits (active.ts) of a keep/dismiss answer, boost/dismiss probit cuts merged at 0.05, noise `NOISE.signal`.
+
+## Invariants
+Never picks a book with mean ≥ median (so never top quartile). Same model + week + skips → same pick. Pure; no clock.
 
 ## Limits
-20th percentile, width 0.25 and ±15% jitter are arbitrary; quality reuses score points; no use of uncertainty; the answer isn't fed back as targeted learning.
-
-## Planned direction (Phase 4, needs preference-model)
-wildcard = argmax over books with posterior mean < your median of P(u_b > your 75th-percentile utility). Wins by being uncertain and possibly great ('unexpected and relevant', Kaminskas & Bridge 2016). Seed with ISO week for weekly stability. Report the certainty gained from the answer.
+With no new events the posterior doesn't change, so the pick changes between weeks only among near-ties; a reader who ignores the card sees similar picks. The answer isn't yet logged as its own signal (it arrives as an ordinary boost/dismiss).
 
 ## Test
-Same week + same data → same pick; skip → next pick; pick never already read/dismissed.
+`cd web && npx vitest run lib/wildcard.test.ts` — weekly determinism, skip order and cycling, exclusions (read/reading/dnf/dismissed/cataloged/muted), uncertain-over-certain at equal mean, never top-quartile, tie rotation, null edge cases, learning value.
