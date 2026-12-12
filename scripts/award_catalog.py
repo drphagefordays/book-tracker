@@ -1,40 +1,41 @@
 """
 Award catalog shared by fetch_awards.py and build_feeds.py.
-Keep keys and boost names in step with web/lib/honors.ts.
+
+The catalog itself lives in data/award_catalog.json, the single source of
+truth also imported by web/lib/honors.ts (AWARD_CATALOG). Edit the JSON, not
+this file. tests/test_award_catalog.py and web/lib/honors.test.ts both check
+the keys and boost names.
 
 `patterns` match an award item's English label on Wikidata (lower-cased),
-e.g. "Hugo Award for Best Novel" or "World Fantasy Award—Novel".
+e.g. "Hugo Award for Best Novel" or "World Fantasy Award—Novel". Earlier
+entries win, so "International Booker Prize" precedes "Booker Prize".
 """
 
 from __future__ import annotations
 
+import datetime as dt
+import json
 import re
+from pathlib import Path
 from typing import Any
 
-AWARDS: list[dict[str, Any]] = [
-    {"key": "hugo", "label": "Hugo Award", "boost": "Hugo", "patterns": ["hugo award"]},
-    {"key": "nebula", "label": "Nebula Award", "boost": "Nebula", "patterns": ["nebula award"]},
-    {"key": "clarke", "label": "Arthur C. Clarke Award", "boost": "Arthur C. Clarke", "patterns": ["arthur c. clarke award"]},
-    {"key": "bsfa", "label": "BSFA Award", "boost": "BSFA", "patterns": ["bsfa award", "british science fiction association award"]},
-    {"key": "locus", "label": "Locus Award", "boost": "Locus", "patterns": ["locus award"]},
-    {"key": "pkd", "label": "Philip K. Dick Award", "boost": "Philip K. Dick", "patterns": ["philip k. dick award"]},
-    {"key": "campbell", "label": "John W. Campbell Memorial Award", "boost": "Campbell Memorial", "patterns": ["john w. campbell memorial award"]},
-    {"key": "world-fantasy", "label": "World Fantasy Award", "boost": "World Fantasy", "patterns": ["world fantasy award"]},
-    {"key": "british-fantasy", "label": "British Fantasy Award", "boost": "British Fantasy", "patterns": ["british fantasy award"]},
-    {"key": "kitschies", "label": "The Kitschies", "boost": "Kitschies", "patterns": ["kitschies", "kitschie"]},
-    {"key": "le-guin", "label": "Ursula K. Le Guin Prize", "boost": "Le Guin", "patterns": ["ursula k. le guin prize"]},
-    {"key": "otherwise", "label": "Otherwise Award", "boost": "Otherwise", "patterns": ["otherwise award", "james tiptree jr. award"]},
-    # International Booker before Booker so the longer name wins.
-    {"key": "international-booker", "label": "International Booker Prize", "boost": "Booker", "patterns": ["international booker prize"]},
-    {"key": "booker", "label": "Booker Prize", "boost": "Booker", "patterns": ["booker prize"]},
-    {"key": "womens-prize", "label": "Women's Prize for Fiction", "boost": "Women's Prize", "patterns": ["women's prize for fiction", "women’s prize for fiction"]},
-    {"key": "national-book", "label": "National Book Award", "boost": "National Book Award", "patterns": ["national book award for fiction"]},
-    {"key": "pulitzer", "label": "Pulitzer Prize for Fiction", "boost": "Pulitzer", "patterns": ["pulitzer prize for fiction"]},
-]
+CATALOG_PATH = Path(__file__).resolve().parent.parent / "data" / "award_catalog.json"
+
+
+def load_catalog(path: Path = CATALOG_PATH) -> list[dict[str, Any]]:
+    """The awards from data/award_catalog.json, in catalog order."""
+    return json.loads(path.read_text(encoding="utf-8"))["awards"]
+
+
+AWARDS: list[dict[str, Any]] = load_catalog()
 
 BY_KEY = {a["key"]: a for a in AWARDS}
 
 STAGES = ("finalist", "shortlist", "longlist")
+RESULTS = ("won", "nominated")
+
+# What a Wikidata "nominated for" (P1411) usually means for each award.
+DEFAULT_STAGE: dict[str, str] = {a["key"]: a["default_stage"] for a in AWARDS if a.get("default_stage")}
 
 
 def match_award(label: str) -> tuple[str, str | None] | None:
@@ -118,3 +119,54 @@ def merge_honor(existing: list[dict[str, Any]], new: dict[str, Any], today_iso: 
     entry.setdefault("detected", today_iso)
     existing.append(entry)
     return "added"
+
+
+# --- award season ------------------------------------------------------------
+# Which awards are expected to announce a list or a winner soon, from the
+# approximate month calendar in the catalog. Month granularity is all the
+# calendar supports: an announcement month counts as "soon" when any day of it
+# falls inside [today, today + 7·weeks]. Mirrors awardSeason() in
+# web/lib/honors.ts; both are tested against the same expected output.
+
+SEASON_KINDS = (("longlist", "longlist_months"), ("shortlist", "shortlist_months"))
+
+
+def _month_events(award: dict[str, Any]) -> list[tuple[str, int]]:
+    cal = award.get("calendar") or {}
+    out = [(kind, int(m)) for kind, field in SEASON_KINDS for m in cal.get(field) or []]
+    if cal.get("winner_month"):
+        out.append(("winner", int(cal["winner_month"])))
+    return out
+
+
+def award_season(today_iso: str, weeks: int) -> list[dict[str, Any]]:
+    """Awards with an announcement expected within `weeks` weeks of today.
+
+    Returns [{"key", "label", "short", "events": [{"kind", "month"}]}] where
+    kind is longlist / shortlist / winner and month is "YYYY-MM", ordered by
+    the earliest expected month, then catalog order. Pure: depends only on
+    today_iso, never on the clock.
+    """
+    start = dt.date.fromisoformat(today_iso[:10])
+    end = start + dt.timedelta(days=7 * max(0, int(weeks)))
+    month_start = (start.year, start.month)
+    month_end = (end.year, end.month)
+    out: list[tuple[str, int, dict[str, Any]]] = []
+    for order, award in enumerate(AWARDS):
+        events: list[dict[str, str]] = []
+        for kind, month in _month_events(award):
+            for year in range(start.year, end.year + 1):
+                if month_start <= (year, month) <= month_end:
+                    events.append({"kind": kind, "month": f"{year:04d}-{month:02d}"})
+        if not events:
+            continue
+        events.sort(key=lambda e: (e["month"], ["longlist", "shortlist", "winner"].index(e["kind"])))
+        out.append(
+            (
+                events[0]["month"],
+                order,
+                {"key": award["key"], "label": award["label"], "short": award["short"], "events": events},
+            )
+        )
+    out.sort(key=lambda t: (t[0], t[1]))
+    return [entry for _, _, entry in out]

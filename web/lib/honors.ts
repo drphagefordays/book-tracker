@@ -1,8 +1,11 @@
 import type { BookHonor, BookRecord, TasteData } from "./types"
+import catalogJson from "../../data/award_catalog.json"
 
 /*
- * Award catalog shared with scripts/award_catalog.py (keep the keys in step).
- * `boost` names the taste.award_boosts entry the award scores against.
+ * Award catalog: data/award_catalog.json is the single source of truth, also
+ * loaded by scripts/award_catalog.py. Edit the JSON, not this file.
+ * `boost` names the taste.award_boosts entry the award scores against (the
+ * preference model reads it through awardBoostOf, see lib/model/features.ts).
  */
 export interface AwardInfo {
   key: string
@@ -11,25 +14,36 @@ export interface AwardInfo {
   boost: string
 }
 
-export const AWARD_CATALOG: AwardInfo[] = [
-  { key: "hugo", label: "Hugo Award", short: "Hugo", boost: "Hugo" },
-  { key: "nebula", label: "Nebula Award", short: "Nebula", boost: "Nebula" },
-  { key: "clarke", label: "Arthur C. Clarke Award", short: "Clarke", boost: "Arthur C. Clarke" },
-  { key: "bsfa", label: "BSFA Award", short: "BSFA", boost: "BSFA" },
-  { key: "locus", label: "Locus Award", short: "Locus", boost: "Locus" },
-  { key: "pkd", label: "Philip K. Dick Award", short: "PKD", boost: "Philip K. Dick" },
-  { key: "campbell", label: "John W. Campbell Memorial Award", short: "Campbell", boost: "Campbell Memorial" },
-  { key: "world-fantasy", label: "World Fantasy Award", short: "World Fantasy", boost: "World Fantasy" },
-  { key: "british-fantasy", label: "British Fantasy Award", short: "British Fantasy", boost: "British Fantasy" },
-  { key: "kitschies", label: "The Kitschies", short: "Kitschies", boost: "Kitschies" },
-  { key: "le-guin", label: "Ursula K. Le Guin Prize", short: "Le Guin", boost: "Le Guin" },
-  { key: "otherwise", label: "Otherwise Award", short: "Otherwise", boost: "Otherwise" },
-  { key: "booker", label: "Booker Prize", short: "Booker", boost: "Booker" },
-  { key: "international-booker", label: "International Booker Prize", short: "Intl Booker", boost: "Booker" },
-  { key: "womens-prize", label: "Women's Prize for Fiction", short: "Women's Prize", boost: "Women's Prize" },
-  { key: "national-book", label: "National Book Award", short: "NBA", boost: "National Book Award" },
-  { key: "pulitzer", label: "Pulitzer Prize for Fiction", short: "Pulitzer", boost: "Pulitzer" },
-]
+/** Approximate announcement months (1–12); see the catalog's _about note. */
+export interface AwardCalendar {
+  approximate: boolean
+  longlist_months: number[]
+  shortlist_months: number[]
+  winner_month: number | null
+  note?: string
+}
+
+/** One catalog row as stored in data/award_catalog.json. */
+export interface AwardCatalogEntry extends AwardInfo {
+  /** Lower-cased substrings of the award's English Wikidata label. */
+  patterns: string[]
+  /** What a Wikidata "nominated for" usually means for this award. */
+  default_stage?: string
+  /** Categories this reader follows (informational). */
+  categories: string[]
+  calendar: AwardCalendar
+}
+
+export const AWARD_CATALOG_ENTRIES: AwardCatalogEntry[] = (
+  catalogJson as { awards: AwardCatalogEntry[] }
+).awards
+
+export const AWARD_CATALOG: AwardInfo[] = AWARD_CATALOG_ENTRIES.map(({ key, label, short, boost }) => ({
+  key,
+  label,
+  short,
+  boost,
+}))
 
 const BY_KEY = new Map(AWARD_CATALOG.map((a) => [a.key, a]))
 
@@ -79,10 +93,16 @@ export function summarizeHonors(honors: BookHonor[] | undefined): HonorSummary {
   }
 }
 
-/*
+/**
+ * LEGACY score only (lib/scoring.ts and build_feeds.py score_book). The
+ * preference model does not use this: there, honors are the features
+ * honor:won / honor:nominated / pedigree (boost/12, whole-word wordMatch, see
+ * lib/model/features.ts) with learned weights. Remove once the legacy score is.
+ *
  * A book's own honors outrank its author's pedigree: a win scores 1.5× the
  * award's boost, a finalist/shortlist nomination 1×, a longlist 0.5×.
  * Mirrors honor_score() in scripts/build_feeds.py.
+ * @deprecated Legacy match score only; use the model's honor features.
  */
 export function honorScore(honors: BookHonor[] | undefined, taste: TasteData): number {
   let best = 0
@@ -124,4 +144,64 @@ export function collectHonorAlerts(books: BookRecord[]): HonorAlert[] {
       b.date.localeCompare(a.date) ||
       Number(isWin(b.honor)) - Number(isWin(a.honor))
   )
+}
+
+/* ------------------------------------------------------------------------ *
+ * Award season: which awards are expected to announce a list or a winner
+ * soon, for the weekly scan brief. The catalog calendar is approximate and
+ * month-level, so an announcement month counts as "soon" when any day of it
+ * falls inside [today, today + 7·weeks]. Pure (no clock); mirrors
+ * award_season() in scripts/award_catalog.py, tested against the same
+ * expected output from both sides.
+ * ------------------------------------------------------------------------ */
+
+export type AwardSeasonKind = "longlist" | "shortlist" | "winner"
+
+export interface AwardSeasonEvent {
+  kind: AwardSeasonKind
+  /** Expected month, "YYYY-MM" (approximate). */
+  month: string
+}
+
+export interface AwardSeasonEntry {
+  key: string
+  label: string
+  short: string
+  events: AwardSeasonEvent[]
+}
+
+const KIND_ORDER: AwardSeasonKind[] = ["longlist", "shortlist", "winner"]
+
+function monthEvents(a: AwardCatalogEntry): [AwardSeasonKind, number][] {
+  const c = a.calendar
+  const out: [AwardSeasonKind, number][] = []
+  for (const m of c?.longlist_months ?? []) out.push(["longlist", m])
+  for (const m of c?.shortlist_months ?? []) out.push(["shortlist", m])
+  if (c?.winner_month) out.push(["winner", c.winner_month])
+  return out
+}
+
+export function awardSeason(todayIso: string, weeks: number): AwardSeasonEntry[] {
+  const [y, m, d] = todayIso.slice(0, 10).split("-").map(Number)
+  const startMs = Date.UTC(y, m - 1, d)
+  const end = new Date(startMs + 7 * Math.max(0, Math.trunc(weeks)) * 86_400_000)
+  const lo = y * 12 + (m - 1)
+  const hi = end.getUTCFullYear() * 12 + end.getUTCMonth()
+  const ranked: { first: string; order: number; entry: AwardSeasonEntry }[] = []
+  AWARD_CATALOG_ENTRIES.forEach((a, order) => {
+    const events: AwardSeasonEvent[] = []
+    for (const [kind, month] of monthEvents(a)) {
+      for (let year = y; year <= end.getUTCFullYear(); year++) {
+        const idx = year * 12 + (month - 1)
+        if (idx >= lo && idx <= hi) {
+          events.push({ kind, month: `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}` })
+        }
+      }
+    }
+    if (!events.length) return
+    events.sort((p, q) => p.month.localeCompare(q.month) || KIND_ORDER.indexOf(p.kind) - KIND_ORDER.indexOf(q.kind))
+    ranked.push({ first: events[0].month, order, entry: { key: a.key, label: a.label, short: a.short, events } })
+  })
+  ranked.sort((p, q) => p.first.localeCompare(q.first) || p.order - q.order)
+  return ranked.map((r) => r.entry)
 }
