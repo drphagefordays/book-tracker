@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """
-Perihelion — Sci-Fi Book Radar
-Zero-dependency scoring engine, feedback processor, Markdown sync,
-and static JSON / iCal (.ics) / RSS (.xml) feed generator.
+Perihelion — Sci-Fi Book Radar: the weekly build.
+
+Zero-dependency. Scores books with the Bayesian preference model
+(scripts/perihelion/feeds.py → model.py, the mirror of web/lib/scoring.ts
+scoreBooks), applies email reply commands as feedback events, tracks
+release-date changes and award alerts, writes the static JSON API, iCal and
+RSS feeds, Markdown views, and the scan brief (scripts/perihelion/scan_brief.py).
+
+    python scripts/build_feeds.py [--today YYYY-MM-DD] [--apply-feedback "promote Martha Wells"]
 """
 
 from __future__ import annotations
@@ -17,7 +23,13 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from award_catalog import BY_KEY as AWARD_BY_KEY, honor_key, honor_title, stage_label  # noqa: E402
+from award_catalog import BY_KEY as AWARD_BY_KEY
+from award_catalog import honor_key, honor_title, stage_label
+from perihelion import feeds, scan_brief
+from perihelion.feeds import (
+    apply_feedback_command,
+    score_books,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 HONOR_ALERT_WINDOW_DAYS = 7  # the digest is weekly
@@ -49,123 +61,6 @@ def parse_release_date(value: str | None) -> dt.date | None:
         except ValueError:
             continue
     return None
-
-
-def score_book(
-    book: dict[str, Any],
-    authors_by_id: dict[str, dict[str, Any]],
-    authors_by_name: dict[str, dict[str, Any]],
-    taste: dict[str, Any],
-    today: dt.date,
-) -> dict[str, Any]:
-    """Compute a deterministic 0-100 match score with a transparent breakdown."""
-    author_id = book.get("author_id") or slugify(book.get("author", ""))
-    author = authors_by_id.get(author_id) or authors_by_name.get(book.get("author", "").lower())
-
-    tier = author["tier"] if author else book.get("tier", "discovered")
-    if tier == "muted":
-        return {
-            "score": 0,
-            "tier": "muted",
-            "days_until_release": None,
-            "triggers_email": False,
-            "breakdown": {"muted": 0},
-        }
-
-    tier_bases = taste.get("tier_base_scores", {"core": 62, "watchlist": 46, "discovered": 34})
-    tier_base = float(tier_bases.get(tier, 34))
-
-    affinity = int(author.get("affinity", 3)) if author else 3
-    affinity_bonus = max(0, (affinity - 3)) * 3.0  # +0..+6
-
-    # Combine book tags + author tags
-    combined_tags = set(book.get("tags") or [])
-    if author:
-        combined_tags.update(author.get("tags") or [])
-
-    tag_weights = taste.get("tag_weights", {})
-    tag_points = 0.0
-    matched_tags: list[str] = []
-    for tag in sorted(combined_tags):
-        if tag in tag_weights:
-            w = float(tag_weights[tag].get("weight", 1.0))
-            tag_points += w * 5.0
-            matched_tags.append(tag)
-    tag_score = min(24.0, round(tag_points, 1))
-
-    # Award pedigree boost
-    award_boosts = taste.get("award_boosts", {})
-    award_score = 0.0
-    for award in book.get("awards") or []:
-        for key, pts in award_boosts.items():
-            if key.lower() in award.lower():
-                award_score = max(award_score, float(pts))
-
-    # The book's own wins and nominations outrank the author's pedigree.
-    award_score = max(award_score, honor_score(book.get("honors") or [], award_boosts))
-
-    # Publisher / imprint boost
-    imprint_boosts = taste.get("imprint_boosts", {})
-    imprint_score = 0.0
-    imprint = (book.get("imprint") or "").lower()
-    for key, pts in imprint_boosts.items():
-        if key.lower() in imprint:
-            imprint_score = max(imprint_score, float(pts))
-
-    # Launch-week urgency boost
-    rel_date = parse_release_date(book.get("release_date"))
-    days_until: int | None = None
-    launch_bonus = 0.0
-    if rel_date is not None:
-        days_until = (rel_date - today).days
-        if 0 <= days_until <= 7:
-            launch_bonus = float(taste.get("launch_week_boost", 6))
-
-    # Explicit user bookmark / dismiss signal
-    user_signal = book.get("user_signal")  # "liked" | "dismissed" | None
-    feedback_bonus = 8.0 if user_signal == "liked" else (-30.0 if user_signal == "dismissed" else 0.0)
-
-    raw_total = (
-        tier_base
-        + affinity_bonus
-        + tag_score
-        + award_score
-        + imprint_score
-        + launch_bonus
-        + feedback_bonus
-    )
-    final_score = max(0, min(100, int(round(raw_total))))
-    threshold = int(taste.get("email_threshold", 85))
-    triggers_email = (tier == "core") or (final_score >= threshold)
-
-    return {
-        "score": final_score,
-        "tier": tier,
-        "days_until_release": days_until,
-        "triggers_email": triggers_email,
-        "matched_tags": matched_tags,
-        "breakdown": {
-            "tier_base": round(tier_base, 1),
-            "affinity_bonus": round(affinity_bonus, 1),
-            "tag_score": round(tag_score, 1),
-            "award_score": round(award_score, 1),
-            "imprint_score": round(imprint_score, 1),
-            "launch_bonus": round(launch_bonus, 1),
-            "feedback_bonus": round(feedback_bonus, 1),
-        },
-    }
-
-
-def honor_score(honors: list[dict[str, Any]], award_boosts: dict[str, Any]) -> float:
-    """Win = 1.5x the award's boost, finalist/shortlist = 1x, longlist = 0.5x.
-    Mirrors honorScore() in web/lib/honors.ts."""
-    best = 0.0
-    for h in honors:
-        boost_key = AWARD_BY_KEY.get(h.get("award", ""), {}).get("boost", h.get("award", ""))
-        boost = float(award_boosts.get(boost_key, 5))
-        factor = 1.5 if h.get("result") == "won" else (0.5 if h.get("stage") == "longlist" else 1.0)
-        best = max(best, round(boost * factor, 1))
-    return best
 
 
 def update_honor_alerts(
@@ -282,68 +177,6 @@ def recent_release_changes(books: list[dict[str, Any]], today: dt.date, days: in
 def recent_honor_alerts(ledger: dict[str, Any], today: dt.date) -> list[dict[str, Any]]:
     cutoff = (today - dt.timedelta(days=HONOR_ALERT_WINDOW_DAYS)).isoformat()
     return [a for a in ledger.get("alerts", []) if a.get("alerted", "") >= cutoff]
-
-
-def apply_feedback_command(
-    command: str,
-    authors_data: dict[str, Any],
-    taste_data: dict[str, Any],
-    today_iso: str,
-) -> str:
-    """
-    Parse simple feedback commands (from Gmail replies or CLI):
-      promote <Author Name>
-      watch <Author Name>
-      add <Author Name>
-      mute <Author Name>
-    Updates authors.json and nudges taste.json tag weights accordingly.
-    """
-    m = re.match(r"^\s*(promote|watch|add|mute)\s*[:\-]?\s+(.+?)\s*$", command, re.IGNORECASE)
-    if not m:
-        return f"Ignored unrecognized command: {command}"
-
-    action = m.group(1).lower()
-    name = m.group(2).strip()
-    aid = slugify(name)
-    authors = authors_data["authors"]
-    existing = next((a for a in authors if a["id"] == aid or a["name"].lower() == name.lower()), None)
-
-    target_tier = "core" if action in ("promote", "add") else ("watchlist" if action == "watch" else "muted")
-    delta_weight = 0.08 if target_tier == "core" else (-0.08 if target_tier == "muted" else 0.03)
-
-    if existing:
-        existing["tier"] = target_tier
-        existing["affinity"] = 5 if target_tier == "core" else (4 if target_tier == "watchlist" else 1)
-        tags_to_nudge = existing.get("tags", [])
-    else:
-        new_entry = {
-            "id": aid,
-            "name": name,
-            "tier": target_tier,
-            "affinity": 5 if target_tier == "core" else (4 if target_tier == "watchlist" else 1),
-            "tags": ["space-opera", "hard-sf"] if target_tier != "muted" else [],
-            "notable_works": [],
-            "similar_to": [],
-        }
-        authors.append(new_entry)
-        tags_to_nudge = new_entry["tags"]
-
-    # Dynamically adapt taste weights
-    tag_weights = taste_data.get("tag_weights", {})
-    for tag in tags_to_nudge:
-        if tag in tag_weights:
-            cur = float(tag_weights[tag]["weight"])
-            tag_weights[tag]["weight"] = round(max(0.2, min(2.0, cur + delta_weight)), 2)
-
-    taste_data.setdefault("feedback_history", []).append(
-        {
-            "date": today_iso,
-            "action": action,
-            "target": name,
-            "note": f"Moved {name} to {target_tier} ({delta_weight:+.2f} tag weight nudge)",
-        }
-    )
-    return f"Applied: {action} -> {name} ({target_tier})"
 
 
 def generate_ics(books: list[dict[str, Any]]) -> str:
@@ -539,22 +372,62 @@ def sync_markdown(
     (ROOT / "seen_books.md").write_text("\n".join(seen_lines) + "\n", encoding="utf-8")
 
 
-def main() -> None:
+def _plain(x: float) -> float | int:
+    return int(x) if float(x).is_integer() else x
+
+
+def apply_feedback_commands(
+    commands: list[str],
+    books_data: dict[str, Any],
+    authors_data: dict[str, Any],
+    taste_data: dict[str, Any],
+    today_iso: str,
+) -> list[dict[str, Any]]:
+    """Apply email reply commands in order (feeds.apply_feedback_command); returns each result."""
+    return [apply_feedback_command(cmd, authors_data, taste_data, today_iso, books_data) for cmd in commands]
+
+
+def sort_for_feeds(scored_books: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Soonest valid release date first, then highest match score, then id (a total order)."""
+
+    def key(b: dict[str, Any]) -> tuple[int, str, int, str]:
+        d = parse_release_date(b.get("release_date"))
+        return (0 if d else 1, d.isoformat() if d else "9999-99-99", -int(b.get("match_score", 0)), b.get("id", ""))
+
+    return sorted(scored_books, key=key)
+
+
+def build_scored(
+    books_data: dict[str, Any],
+    authors_data: dict[str, Any],
+    taste_data: dict[str, Any],
+    today_iso: str,
+) -> tuple[feeds.ScanModel, list[dict[str, Any]]]:
+    """Score every book with the preference model (identical to TS scoreBooks)."""
+    books = books_data.get("books", [])
+    authors = authors_data.get("authors", [])
+    model = feeds.scan_model(books, authors, taste_data, today_iso)
+    return model, score_books(books, authors, taste_data, today_iso, model)
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Build Perihelion static API, feeds, and Markdown views.")
     parser.add_argument(
         "--apply-feedback",
         action="append",
         default=[],
-        help="Feedback command such as 'promote Martha Wells' or 'mute Author Name'",
+        help="Email reply command: promote|watch|add|mute <Author>, boost|dismiss <Book>, tune <subgenre> <weight>",
     )
     parser.add_argument(
         "--site-url",
         default="https://drphagefordays.github.io/book-tracker/",
         help="Canonical GitHub Pages URL for RSS metadata",
     )
-    args = parser.parse_args()
+    parser.add_argument("--today", default=None, help="ISO date to build for (default: today). Makes runs replayable.")
+    args = parser.parse_args(argv)
 
-    today = dt.date.today()
+    today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()  # noqa: DTZ011 (reader-local date)
+    today_iso = today.isoformat()
     now_iso = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
 
     authors_data = load_json(DATA_DIR / "authors.json")
@@ -563,13 +436,16 @@ def main() -> None:
     runs_data = load_json(DATA_DIR / "runs.json")
 
     if args.apply_feedback:
-        for cmd in args.apply_feedback:
-            result = apply_feedback_command(cmd, authors_data, taste_data, today.isoformat())
-            print(result)
-        authors_data["updated_at"] = now_iso
-        taste_data["updated_at"] = now_iso
-        save_json(DATA_DIR / "authors.json", authors_data)
-        save_json(DATA_DIR / "taste.json", taste_data)
+        results = apply_feedback_commands(args.apply_feedback, books_data, authors_data, taste_data, today_iso)
+        for r in results:
+            print(r["message"])
+        if any(r["status"] == "applied" for r in results):
+            authors_data["updated_at"] = now_iso
+            taste_data["updated_at"] = now_iso
+            books_data["updated_at"] = now_iso
+            save_json(DATA_DIR / "authors.json", authors_data)
+            save_json(DATA_DIR / "taste.json", taste_data)
+            save_json(DATA_DIR / "books.json", books_data)
 
     dates_path = DATA_DIR / "release_dates.json"
     dates_ledger = load_json(dates_path) if dates_path.exists() else {"schema_version": 1, "dates": {}}
@@ -579,20 +455,7 @@ def main() -> None:
         books_data["updated_at"] = now_iso
         save_json(DATA_DIR / "books.json", books_data)
 
-    authors_by_id = {a["id"]: a for a in authors_data["authors"]}
-    authors_by_name = {a["name"].lower(): a for a in authors_data["authors"]}
-
-    scored_books: list[dict[str, Any]] = []
-    for raw in books_data.get("books", []):
-        res = score_book(raw, authors_by_id, authors_by_name, taste_data, today)
-        enriched = dict(raw)
-        enriched["match_score"] = res["score"]
-        enriched["tier"] = res["tier"]
-        enriched["days_until_release"] = res["days_until_release"]
-        enriched["triggers_email"] = res["triggers_email"]
-        enriched["matched_tags"] = res.get("matched_tags", [])
-        enriched["score_breakdown"] = res["breakdown"]
-        scored_books.append(enriched)
+    model, scored_books = build_scored(books_data, authors_data, taste_data, today_iso)
 
     ledger_path = DATA_DIR / "honor_alerts.json"
     ledger = load_json(ledger_path) if ledger_path.exists() else {"schema_version": 1, "alerts": []}
@@ -601,24 +464,22 @@ def main() -> None:
     weekly_alerts = recent_honor_alerts(ledger, today)
     alerted_ids = {a["book_id"] for a in weekly_alerts}
     for b in scored_books:
+        # Ledger flag for the digest. triggers_email stays exactly the TS rule
+        # (which already fires for honors detected in the last 7 days).
         b["honor_alert"] = b["id"] in alerted_ids
-        if b["honor_alert"]:
-            b["triggers_email"] = True
 
-    # Sort by soonest valid release date, then highest match score
-    def sort_key(b: dict[str, Any]) -> tuple[int, str, int]:
-        d = parse_release_date(b.get("release_date"))
-        return (0 if d else 1, d.isoformat() if d else "9999-99-99", -int(b.get("match_score", 0)))
-
-    scored_books.sort(key=sort_key)
+    scored_books = sort_for_feeds(scored_books)
+    model_info = {"source": model.source, "events": model.post.events, "as_of": model.post.as_of}
 
     API_DIR.mkdir(parents=True, exist_ok=True)
     save_json(
         API_DIR / "upcoming.json",
         {
             "generated_at": now_iso,
+            "today": today_iso,
             "count": len(scored_books),
-            "email_threshold": taste_data.get("email_threshold", 85),
+            "email_threshold": _plain(feeds.email_threshold(taste_data)),
+            "model": model_info,
             "books": scored_books,
         },
     )
@@ -629,6 +490,7 @@ def main() -> None:
         API_DIR / "digest-latest.json",
         {
             "generated_at": now_iso,
+            "today": today_iso,
             "latest_run": runs_data["runs"][-1] if runs_data.get("runs") else None,
             # Award wins/nominations raised in the last week. The Tuesday email
             # leads with these whenever email_honor_alerts is true.
@@ -636,9 +498,15 @@ def main() -> None:
             "honor_alerts": weekly_alerts,
             # Release-date slips/pull-ins recorded in the last 30 days.
             "release_changes": recent_release_changes(scored_books, today),
-            "top_upcoming": sorted(scored_books, key=lambda b: -b["match_score"])[:10],
+            "model": model_info,
+            "top_upcoming": sorted(scored_books, key=lambda b: (-b["match_score"], b["id"]))[:10],
         },
     )
+
+    brief = scan_brief.build_brief(
+        books_data.get("books", []), authors_data.get("authors", []), taste_data, today_iso, model=model, scored=scored_books
+    )
+    scan_brief.write_brief(brief, API_DIR, DATA_DIR)
 
     (ROOT / "releases.ics").write_text(generate_ics(scored_books), encoding="utf-8")
     (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url, ledger["alerts"], recent_release_changes(scored_books, today)), encoding="utf-8")
@@ -646,7 +514,8 @@ def main() -> None:
 
     print(
         f"Built Perihelion feeds: {len(authors_data['authors'])} authors, "
-        f"{len(scored_books)} books, {len(runs_data.get('runs', []))} runs."
+        f"{len(scored_books)} books, {len(runs_data.get('runs', []))} runs; model {model.source} "
+        f"({model.post.events} events); scan brief written."
     )
     for a in new_alerts:
         print(f"  Award alert: {a['headline']}")

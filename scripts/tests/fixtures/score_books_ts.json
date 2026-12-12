@@ -1,0 +1,6520 @@
+{
+ "_about": "scoreBooks() output from web/lib/scoring.ts; regenerate with gen_score_books_ts.ts",
+ "cases": [
+  {
+   "name": "golden",
+   "today": "2026-12-12",
+   "books": [
+    {
+     "release_date": "2026-01-01",
+     "id": "orbit-down",
+     "title": "Orbit Down",
+     "author": "Ada Vance",
+     "author_id": "ada-vance",
+     "tags": [
+      "hard-sf",
+      "space-opera"
+     ],
+     "series": "Orbit Cycle",
+     "series_number": 1,
+     "reading_status": "read",
+     "rating": 5,
+     "read_date": "2026-03-01",
+     "imprint": "Orbit"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "orbit-rising",
+     "title": "Orbit Rising",
+     "author": "Ada Vance",
+     "tags": [
+      "hard-sf",
+      "post-human-ai"
+     ],
+     "series": "Orbit Cycle",
+     "series_number": 2
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "low-tide",
+     "title": "Low Tide",
+     "author": "Cyra Okafor",
+     "tags": [
+      "climate-sf",
+      "cozy-humanist-sf"
+     ],
+     "reading_status": "read",
+     "rating": 2,
+     "read_date": "2026-03-20",
+     "user_signal": "liked"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "deep-lattice",
+     "title": "Deep Lattice",
+     "author": "Ada Vance",
+     "tags": [
+      "hard-sf",
+      "first-contact"
+     ],
+     "user_signal": "liked",
+     "honors": [
+      {
+       "award": "hugo",
+       "result": "won",
+       "year": 2026
+      },
+      {
+       "award": "nebula",
+       "result": "nominated",
+       "stage": "finalist",
+       "year": 2026
+      }
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "signal-fires",
+     "title": "Signal Fires",
+     "author": "Cyra Okafor",
+     "tags": [
+      "first-contact"
+     ],
+     "user_signal": "liked",
+     "honors": [
+      {
+       "award": "clarke",
+       "result": "nominated",
+       "stage": "longlist"
+      },
+      {
+       "award": "unknown-prize",
+       "result": "nominated"
+      }
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "tea-and-moss",
+     "title": "Tea and Moss",
+     "author": "B. L. Quist",
+     "tags": [
+      "cozy-humanist-sf"
+     ],
+     "user_signal": "dismissed"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "grey-machines",
+     "title": "Grey Machines",
+     "author": "Dov Maren",
+     "tags": [
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "user_signal": "dismissed",
+     "awards": [
+      "Hugo Award winner (2019)",
+      "Locus Award"
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "middle-ground",
+     "title": "Middle Ground",
+     "author": "Bo Lindqvist",
+     "tags": [
+      "space-opera",
+      "cozy-humanist-sf"
+     ],
+     "user_signal": "seen",
+     "imprint": "Tor Books"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "unlogged-radar",
+     "title": "Unlogged Radar",
+     "author": "Nobody Known",
+     "tags": [
+      "climate-sf"
+     ],
+     "user_signal": "seen",
+     "tag_probs": {
+      "climate-sf": 0.9,
+      "first-contact": 0.4,
+      "not-a-tag": 1
+     },
+     "embedding": [
+      0.1,
+      -0.2,
+      0.3
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "slow-drift",
+     "title": "Slow Drift",
+     "author": "Bo Lindqvist",
+     "tags": [
+      "cozy-humanist-sf",
+      "space-opera"
+     ],
+     "reading_status": "dnf",
+     "pages": 400,
+     "current_page": 100,
+     "dnf_date": "2026-04-18",
+     "user_signal": "liked"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "half-gone",
+     "title": "Half Gone",
+     "author": "Cyra Okafor",
+     "tags": [
+      "climate-sf"
+     ],
+     "reading_status": "dnf",
+     "embedding": [
+      0.5,
+      0.25
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "new-sky",
+     "title": "New Sky",
+     "author": "Ezra Pell",
+     "tags": [
+      "first-contact",
+      "space-opera"
+     ],
+     "tier": "discovered",
+     "imprint": "DAW",
+     "tag_probs": {
+      "space-opera": 0.2
+     }
+    }
+   ],
+   "authors": [
+    {
+     "id": "ada-vance",
+     "name": "Ada Vance",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "space-opera"
+     ]
+    },
+    {
+     "id": "bo-lindqvist",
+     "name": "Bo Lindqvist",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "cozy-humanist-sf"
+     ],
+     "aliases": [
+      "B. L. Quist"
+     ]
+    },
+    {
+     "id": "cyra-okafor",
+     "name": "Cyra Okafor",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "first-contact",
+      "climate-sf"
+     ]
+    },
+    {
+     "id": "dov-maren",
+     "name": "Dov Maren",
+     "tier": "muted",
+     "affinity": 1,
+     "tags": [
+      "post-human-ai"
+     ]
+    }
+   ],
+   "taste": {
+    "schema_version": 1,
+    "updated_at": "2026-06-30T12:00:00+02:00",
+    "email_threshold": 85,
+    "tier_base_scores": {
+     "core": 62,
+     "watchlist": 46,
+     "discovered": 34
+    },
+    "tag_weights": {
+     "hard-sf": {
+      "label": "Hard SF",
+      "weight": 1.6
+     },
+     "space-opera": {
+      "label": "Space Opera",
+      "weight": 1.3
+     },
+     "first-contact": {
+      "label": "First Contact",
+      "weight": 1.1
+     },
+     "cozy-humanist-sf": {
+      "label": "Cozy",
+      "weight": 0.7
+     },
+     "climate-sf": {
+      "label": "Climate",
+      "weight": 0.9
+     },
+     "post-human-ai": {
+      "label": "AI",
+      "weight": 1
+     }
+    },
+    "award_boosts": {
+     "Hugo": 12,
+     "Nebula": 10,
+     "Arthur C. Clarke": 10,
+     "Locus": 8
+    },
+    "imprint_boosts": {
+     "Tor": 4,
+     "Orbit": 4,
+     "DAW": 3
+    },
+    "launch_week_boost": 6,
+    "feedback_history": [
+     {
+      "date": "2026-06-20",
+      "action": "tune",
+      "target": "cozy-humanist-sf",
+      "note": "Tuned Cozy",
+      "deltas": {
+       "cozy-humanist-sf": -0.2
+      }
+     },
+     {
+      "date": "2026-06-01",
+      "action": "matchup-soften",
+      "target": "Cozy Found Family",
+      "note": "Softened",
+      "deltas": {
+       "cozy-humanist-sf": -0.03
+      }
+     },
+     {
+      "date": "2026-06-01",
+      "action": "matchup",
+      "target": "Hard Engineering",
+      "note": "Preferred",
+      "deltas": {
+       "hard-sf": 0.07
+      }
+     },
+     {
+      "date": "2026-05-20",
+      "action": "matchup",
+      "target": "Climate Systems",
+      "note": "Legacy, no soften entry"
+     },
+     {
+      "date": "2026-05-15T09:00:00Z",
+      "action": "matchup",
+      "target": "Orbit Down",
+      "pair": {
+       "a": {
+        "title": "Orbit Down",
+        "book_id": "orbit-down"
+       },
+       "b": {
+        "title": "Gentle Archetype",
+        "tags": [
+         "cozy-humanist-sf",
+         "climate-sf"
+        ]
+       },
+       "winner": "a"
+      }
+     },
+     {
+      "date": "2026-05-01",
+      "action": "boost",
+      "target": "Signal Fires",
+      "book_id": "signal-fires",
+      "deltas": {
+       "first-contact": 0.04
+      }
+     },
+     {
+      "date": "2026-04-20",
+      "action": "dnf",
+      "target": "Slow Drift",
+      "book_id": "slow-drift"
+     },
+     {
+      "date": "2026-04-10",
+      "action": "calibrate-radar",
+      "target": "Middle Ground",
+      "book_id": "middle-ground"
+     },
+     {
+      "date": "2026-04-05",
+      "action": "calibrate-pass",
+      "target": "TEA AND MOSS"
+     },
+     {
+      "date": "2026-04-03",
+      "action": "dismiss",
+      "target": "Grey Machines",
+      "book_id": "grey-machines"
+     },
+     {
+      "date": "2026-04-02",
+      "action": "calibrate-must",
+      "target": "Signal Fires",
+      "book_id": "signal-fires"
+     },
+     {
+      "date": "2026-04-01",
+      "action": "calibrate-must",
+      "target": "Deep Lattice",
+      "book_id": "deep-lattice"
+     },
+     {
+      "date": "2026-03-10",
+      "action": "calibrate-must",
+      "target": "Low Tide",
+      "book_id": "low-tide"
+     },
+     {
+      "date": "2026-03-02",
+      "action": "rate",
+      "target": "Orbit Down",
+      "book_id": "orbit-down",
+      "deltas": {
+       "hard-sf": 0.05
+      }
+     },
+     {
+      "date": "2026-02-01",
+      "action": "core",
+      "target": "Ada Vance",
+      "deltas": {
+       "hard-sf": 0.08,
+       "space-opera": 0.08
+      }
+     },
+     {
+      "date": "2026-01-01",
+      "action": "init",
+      "target": "taste-profile"
+     }
+    ]
+   },
+   "scored": [
+    {
+     "id": "orbit-down",
+     "match_score": 83,
+     "tier": "core",
+     "days_until_release": -345,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 68,
+      "affinityBonus": 0,
+      "tagScore": 13,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.699,
+      "sd": 0.995,
+      "pLike": 0.83,
+      "utility": 1.019,
+      "contributions": {
+       "bias": -0.06,
+       "tag": 0.436,
+       "tier": 0.585,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.059,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "orbit-rising",
+     "match_score": 83,
+     "tier": "core",
+     "days_until_release": -345,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "post-human-ai",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 67,
+      "affinityBonus": 8,
+      "tagScore": 8,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.762,
+      "sd": 1.048,
+      "pLike": 0.833,
+      "utility": 1.082,
+      "contributions": {
+       "bias": -0.06,
+       "tag": 0.257,
+       "tier": 0.585,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0.3,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "low-tide",
+     "match_score": 25,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "climate-sf",
+      "cozy-humanist-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -21,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.088,
+      "sd": 0.961,
+      "pLike": 0.245,
+      "utility": -0.592,
+      "contributions": {
+       "bias": -0.06,
+       "tag": -0.57,
+       "tier": 0.038,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "deep-lattice",
+     "match_score": 89,
+     "tier": "core",
+     "days_until_release": -345,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "first-contact",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 67,
+      "affinityBonus": 0,
+      "tagScore": 12,
+      "awardScore": 10,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 5,
+      "sd": 1.024,
+      "pLike": 0.895,
+      "utility": 1.353,
+      "contributions": {
+       "bias": -0.06,
+       "tag": 0.369,
+       "tier": 0.585,
+       "honor": 0.459,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "signal-fires",
+     "match_score": 48,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "first-contact",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -1,
+      "awardScore": 3,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.71,
+      "sd": 0.972,
+      "pLike": 0.483,
+      "utility": 0.03,
+      "contributions": {
+       "bias": -0.06,
+       "tag": -0.021,
+       "tier": 0.038,
+       "honor": 0.073,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "tea-and-moss",
+     "match_score": 28,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "cozy-humanist-sf"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -18,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.203,
+      "sd": 0.952,
+      "pLike": 0.283,
+      "utility": -0.477,
+      "contributions": {
+       "bias": -0.06,
+       "tag": -0.455,
+       "tier": 0.038,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "grey-machines",
+     "match_score": 52,
+     "tier": "muted",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 45,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 6,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.796,
+      "sd": 0.971,
+      "pLike": 0.519,
+      "utility": 0.116,
+      "contributions": {
+       "bias": -0.06,
+       "tag": 0.043,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.132,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "middle-ground",
+     "match_score": 38,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "space-opera",
+      "cozy-humanist-sf"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -10,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.458,
+      "sd": 0.968,
+      "pLike": 0.381,
+      "utility": -0.222,
+      "contributions": {
+       "bias": -0.06,
+       "tag": -0.259,
+       "tier": 0.038,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.059,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "unlogged-radar",
+     "match_score": 35,
+     "tier": "discovered",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 44,
+      "affinityBonus": 0,
+      "tagScore": -9,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.408,
+      "sd": 0.888,
+      "pLike": 0.35,
+      "utility": -0.272,
+      "contributions": {
+       "bias": -0.06,
+       "tag": -0.213,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0.001
+      }
+     }
+    },
+    {
+     "id": "slow-drift",
+     "match_score": 32,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "cozy-humanist-sf",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -14,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.306,
+      "sd": 0.967,
+      "pLike": 0.323,
+      "utility": -0.374,
+      "contributions": {
+       "bias": -0.06,
+       "tag": -0.352,
+       "tier": 0.038,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "half-gone",
+     "match_score": 34,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "climate-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -12,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.354,
+      "sd": 0.958,
+      "pLike": 0.34,
+      "utility": -0.326,
+      "contributions": {
+       "bias": -0.06,
+       "tag": -0.3,
+       "tier": 0.038,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": -0.004
+      }
+     }
+    },
+    {
+     "id": "new-sky",
+     "match_score": 50,
+     "tier": "discovered",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "first-contact",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 44,
+      "affinityBonus": 0,
+      "tagScore": 4,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.751,
+      "sd": 0.877,
+      "pLike": 0.501,
+      "utility": 0.071,
+      "contributions": {
+       "bias": -0.06,
+       "tag": 0.087,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.044,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "golden_default_threshold",
+   "today": "2026-12-12",
+   "books": [
+    {
+     "release_date": "2026-01-01",
+     "id": "orbit-down",
+     "title": "Orbit Down",
+     "author": "Ada Vance",
+     "author_id": "ada-vance",
+     "tags": [
+      "hard-sf",
+      "space-opera"
+     ],
+     "series": "Orbit Cycle",
+     "series_number": 1,
+     "reading_status": "read",
+     "rating": 5,
+     "read_date": "2026-03-01",
+     "imprint": "Orbit"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "orbit-rising",
+     "title": "Orbit Rising",
+     "author": "Ada Vance",
+     "tags": [
+      "hard-sf",
+      "post-human-ai"
+     ],
+     "series": "Orbit Cycle",
+     "series_number": 2
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "low-tide",
+     "title": "Low Tide",
+     "author": "Cyra Okafor",
+     "tags": [
+      "climate-sf",
+      "cozy-humanist-sf"
+     ],
+     "reading_status": "read",
+     "rating": 2,
+     "read_date": "2026-03-20",
+     "user_signal": "liked"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "deep-lattice",
+     "title": "Deep Lattice",
+     "author": "Ada Vance",
+     "tags": [
+      "hard-sf",
+      "first-contact"
+     ],
+     "user_signal": "liked",
+     "honors": [
+      {
+       "award": "hugo",
+       "result": "won",
+       "year": 2026
+      },
+      {
+       "award": "nebula",
+       "result": "nominated",
+       "stage": "finalist",
+       "year": 2026
+      }
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "signal-fires",
+     "title": "Signal Fires",
+     "author": "Cyra Okafor",
+     "tags": [
+      "first-contact"
+     ],
+     "user_signal": "liked",
+     "honors": [
+      {
+       "award": "clarke",
+       "result": "nominated",
+       "stage": "longlist"
+      },
+      {
+       "award": "unknown-prize",
+       "result": "nominated"
+      }
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "tea-and-moss",
+     "title": "Tea and Moss",
+     "author": "B. L. Quist",
+     "tags": [
+      "cozy-humanist-sf"
+     ],
+     "user_signal": "dismissed"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "grey-machines",
+     "title": "Grey Machines",
+     "author": "Dov Maren",
+     "tags": [
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "user_signal": "dismissed",
+     "awards": [
+      "Hugo Award winner (2019)",
+      "Locus Award"
+     ],
+     "honors": [
+      {
+       "award": "clarke",
+       "result": "won",
+       "detected": "2026-12-10"
+      }
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "middle-ground",
+     "title": "Middle Ground",
+     "author": "Bo Lindqvist",
+     "tags": [
+      "space-opera",
+      "cozy-humanist-sf"
+     ],
+     "user_signal": "seen",
+     "imprint": "Tor Books"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "unlogged-radar",
+     "title": "Unlogged Radar",
+     "author": "Nobody Known",
+     "tags": [
+      "climate-sf"
+     ],
+     "user_signal": "seen",
+     "tag_probs": {
+      "climate-sf": 0.9,
+      "first-contact": 0.4,
+      "not-a-tag": 1
+     },
+     "embedding": [
+      0.1,
+      -0.2,
+      0.3
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "slow-drift",
+     "title": "Slow Drift",
+     "author": "Bo Lindqvist",
+     "tags": [
+      "cozy-humanist-sf",
+      "space-opera"
+     ],
+     "reading_status": "dnf",
+     "pages": 400,
+     "current_page": 100,
+     "dnf_date": "2026-04-18",
+     "user_signal": "liked"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "half-gone",
+     "title": "Half Gone",
+     "author": "Cyra Okafor",
+     "tags": [
+      "climate-sf"
+     ],
+     "reading_status": "dnf",
+     "embedding": [
+      0.5,
+      0.25
+     ],
+     "honors": [
+      {
+       "award": "hugo",
+       "result": "nominated",
+       "stage": "finalist",
+       "detected": "2026-12-09"
+      }
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "new-sky",
+     "title": "New Sky",
+     "author": "Ezra Pell",
+     "tags": [
+      "first-contact",
+      "space-opera"
+     ],
+     "tier": "discovered",
+     "imprint": "DAW",
+     "tag_probs": {
+      "space-opera": 0.2
+     },
+     "honors": [
+      {
+       "award": "nebula",
+       "result": "nominated",
+       "stage": "finalist",
+       "detected": "2026-12-01"
+      }
+     ]
+    }
+   ],
+   "authors": [
+    {
+     "id": "ada-vance",
+     "name": "Ada Vance",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "space-opera"
+     ]
+    },
+    {
+     "id": "bo-lindqvist",
+     "name": "Bo Lindqvist",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "cozy-humanist-sf"
+     ],
+     "aliases": [
+      "B. L. Quist"
+     ]
+    },
+    {
+     "id": "cyra-okafor",
+     "name": "Cyra Okafor",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "first-contact",
+      "climate-sf"
+     ]
+    },
+    {
+     "id": "dov-maren",
+     "name": "Dov Maren",
+     "tier": "muted",
+     "affinity": 1,
+     "tags": [
+      "post-human-ai"
+     ]
+    }
+   ],
+   "taste": {
+    "schema_version": 1,
+    "updated_at": "2026-06-30T12:00:00+02:00",
+    "tier_base_scores": {
+     "core": 62,
+     "watchlist": 46,
+     "discovered": 34
+    },
+    "tag_weights": {
+     "hard-sf": {
+      "label": "Hard SF",
+      "weight": 1.6
+     },
+     "space-opera": {
+      "label": "Space Opera",
+      "weight": 1.3
+     },
+     "first-contact": {
+      "label": "First Contact",
+      "weight": 1.1
+     },
+     "cozy-humanist-sf": {
+      "label": "Cozy",
+      "weight": 0.7
+     },
+     "climate-sf": {
+      "label": "Climate",
+      "weight": 0.9
+     },
+     "post-human-ai": {
+      "label": "AI",
+      "weight": 1
+     }
+    },
+    "award_boosts": {
+     "Hugo": 12,
+     "Nebula": 10,
+     "Arthur C. Clarke": 10,
+     "Locus": 8
+    },
+    "imprint_boosts": {
+     "Tor": 4,
+     "Orbit": 4,
+     "DAW": 3
+    },
+    "launch_week_boost": 6,
+    "feedback_history": [
+     {
+      "date": "2026-06-20",
+      "action": "tune",
+      "target": "cozy-humanist-sf",
+      "note": "Tuned Cozy",
+      "deltas": {
+       "cozy-humanist-sf": -0.2
+      }
+     },
+     {
+      "date": "2026-06-01",
+      "action": "matchup-soften",
+      "target": "Cozy Found Family",
+      "note": "Softened",
+      "deltas": {
+       "cozy-humanist-sf": -0.03
+      }
+     },
+     {
+      "date": "2026-06-01",
+      "action": "matchup",
+      "target": "Hard Engineering",
+      "note": "Preferred",
+      "deltas": {
+       "hard-sf": 0.07
+      }
+     },
+     {
+      "date": "2026-05-20",
+      "action": "matchup",
+      "target": "Climate Systems",
+      "note": "Legacy, no soften entry"
+     },
+     {
+      "date": "2026-05-15T09:00:00Z",
+      "action": "matchup",
+      "target": "Orbit Down",
+      "pair": {
+       "a": {
+        "title": "Orbit Down",
+        "book_id": "orbit-down"
+       },
+       "b": {
+        "title": "Gentle Archetype",
+        "tags": [
+         "cozy-humanist-sf",
+         "climate-sf"
+        ]
+       },
+       "winner": "a"
+      }
+     },
+     {
+      "date": "2026-05-01",
+      "action": "boost",
+      "target": "Signal Fires",
+      "book_id": "signal-fires",
+      "deltas": {
+       "first-contact": 0.04
+      }
+     },
+     {
+      "date": "2026-04-20",
+      "action": "dnf",
+      "target": "Slow Drift",
+      "book_id": "slow-drift"
+     },
+     {
+      "date": "2026-04-10",
+      "action": "calibrate-radar",
+      "target": "Middle Ground",
+      "book_id": "middle-ground"
+     },
+     {
+      "date": "2026-04-05",
+      "action": "calibrate-pass",
+      "target": "TEA AND MOSS"
+     },
+     {
+      "date": "2026-04-03",
+      "action": "dismiss",
+      "target": "Grey Machines",
+      "book_id": "grey-machines"
+     },
+     {
+      "date": "2026-04-02",
+      "action": "calibrate-must",
+      "target": "Signal Fires",
+      "book_id": "signal-fires"
+     },
+     {
+      "date": "2026-04-01",
+      "action": "calibrate-must",
+      "target": "Deep Lattice",
+      "book_id": "deep-lattice"
+     },
+     {
+      "date": "2026-03-10",
+      "action": "calibrate-must",
+      "target": "Low Tide",
+      "book_id": "low-tide"
+     },
+     {
+      "date": "2026-03-02",
+      "action": "rate",
+      "target": "Orbit Down",
+      "book_id": "orbit-down",
+      "deltas": {
+       "hard-sf": 0.05
+      }
+     },
+     {
+      "date": "2026-02-01",
+      "action": "core",
+      "target": "Ada Vance",
+      "deltas": {
+       "hard-sf": 0.08,
+       "space-opera": 0.08
+      }
+     },
+     {
+      "date": "2026-01-01",
+      "action": "init",
+      "target": "taste-profile"
+     }
+    ]
+   },
+   "scored": [
+    {
+     "id": "orbit-down",
+     "match_score": 83,
+     "tier": "core",
+     "days_until_release": -345,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 67,
+      "affinityBonus": 0,
+      "tagScore": 14,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.693,
+      "sd": 0.995,
+      "pLike": 0.828,
+      "utility": 1.013,
+      "contributions": {
+       "bias": -0.067,
+       "tag": 0.433,
+       "tier": 0.587,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.059,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "orbit-rising",
+     "match_score": 83,
+     "tier": "core",
+     "days_until_release": -345,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "post-human-ai",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 67,
+      "affinityBonus": 8,
+      "tagScore": 8,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.747,
+      "sd": 1.048,
+      "pLike": 0.829,
+      "utility": 1.067,
+      "contributions": {
+       "bias": -0.067,
+       "tag": 0.247,
+       "tier": 0.587,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0.3,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "low-tide",
+     "match_score": 24,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "climate-sf",
+      "cozy-humanist-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -22,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.079,
+      "sd": 0.961,
+      "pLike": 0.242,
+      "utility": -0.601,
+      "contributions": {
+       "bias": -0.067,
+       "tag": -0.571,
+       "tier": 0.037,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "deep-lattice",
+     "match_score": 89,
+     "tier": "core",
+     "days_until_release": -345,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "first-contact",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 67,
+      "affinityBonus": 0,
+      "tagScore": 12,
+      "awardScore": 10,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.979,
+      "sd": 1.022,
+      "pLike": 0.885,
+      "utility": 1.299,
+      "contributions": {
+       "bias": -0.067,
+       "tag": 0.366,
+       "tier": 0.587,
+       "honor": 0.412,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "signal-fires",
+     "match_score": 48,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "first-contact",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -1,
+      "awardScore": 3,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.693,
+      "sd": 0.971,
+      "pLike": 0.477,
+      "utility": 0.013,
+      "contributions": {
+       "bias": -0.067,
+       "tag": -0.02,
+       "tier": 0.037,
+       "honor": 0.064,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "tea-and-moss",
+     "match_score": 28,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "cozy-humanist-sf"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -18,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.196,
+      "sd": 0.952,
+      "pLike": 0.28,
+      "utility": -0.484,
+      "contributions": {
+       "bias": -0.067,
+       "tag": -0.453,
+       "tier": 0.037,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "grey-machines",
+     "match_score": 60,
+     "tier": "muted",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 44,
+      "affinityBonus": 0,
+      "tagScore": 2,
+      "awardScore": 14,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.008,
+      "sd": 0.986,
+      "pLike": 0.603,
+      "utility": 0.328,
+      "contributions": {
+       "bias": -0.067,
+       "tag": 0.029,
+       "tier": 0,
+       "honor": 0.237,
+       "pedigree": 0.129,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "middle-ground",
+     "match_score": 38,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "space-opera",
+      "cozy-humanist-sf"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -10,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.453,
+      "sd": 0.968,
+      "pLike": 0.379,
+      "utility": -0.227,
+      "contributions": {
+       "bias": -0.067,
+       "tag": -0.256,
+       "tier": 0.037,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.059,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "unlogged-radar",
+     "match_score": 35,
+     "tier": "discovered",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 44,
+      "affinityBonus": 0,
+      "tagScore": -9,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.4,
+      "sd": 0.888,
+      "pLike": 0.346,
+      "utility": -0.28,
+      "contributions": {
+       "bias": -0.067,
+       "tag": -0.215,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0.001
+      }
+     }
+    },
+    {
+     "id": "slow-drift",
+     "match_score": 32,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "cozy-humanist-sf",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -14,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.3,
+      "sd": 0.967,
+      "pLike": 0.321,
+      "utility": -0.38,
+      "contributions": {
+       "bias": -0.067,
+       "tag": -0.349,
+       "tier": 0.037,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "half-gone",
+     "match_score": 40,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": true,
+     "matched_tags": [
+      "climate-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -12,
+      "awardScore": 6,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.497,
+      "sd": 0.982,
+      "pLike": 0.398,
+      "utility": -0.183,
+      "contributions": {
+       "bias": -0.067,
+       "tag": -0.302,
+       "tier": 0.037,
+       "honor": 0.154,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": -0.004
+      }
+     }
+    },
+    {
+     "id": "new-sky",
+     "match_score": 55,
+     "tier": "discovered",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "first-contact",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 44,
+      "affinityBonus": 0,
+      "tagScore": 4,
+      "awardScore": 6,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.873,
+      "sd": 0.897,
+      "pLike": 0.555,
+      "utility": 0.193,
+      "contributions": {
+       "bias": -0.067,
+       "tag": 0.088,
+       "tier": 0,
+       "honor": 0.128,
+       "pedigree": 0,
+       "imprint": 0.044,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "shipped",
+   "today": "2026-12-12",
+   "books": [
+    {
+     "id": "alastair-reynolds-merlins-way",
+     "author": "Alastair Reynolds",
+     "author_id": "alastair-reynolds",
+     "title": "Merlin's Way",
+     "series": "Merlin",
+     "release_date": "2027-02-16",
+     "status": "New Announcement",
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "cosmology"
+     ],
+     "awards": [],
+     "imprint": "Gollancz",
+     "source_name": "Publisher / SFF Catalog",
+     "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
+     "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
+     "last_reported": "2026-12-07",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "adrian-tchaikovsky-the-grave-of-perfection",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "The Grave of Perfection",
+     "series": "Tyrant Philosophers",
+     "series_number": 5,
+     "release_date": "2027-02-09",
+     "status": "Date Updated",
+     "tags": [
+      "political-imperial-sf",
+      "speculative-history"
+     ],
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Head of Zeus",
+     "source_name": "Retailer / Bloomsbury Catalog",
+     "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet, updated from Feb 1 placeholder to Feb 9, 2027.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/2e/5c/7a/2e5c7aba-918a-aab9-8efd-842c12af30c4/1066900240.jpg/600x600bb.jpg",
+     "release_history": [
+      {
+       "date": "2027-02-01",
+       "changed_on": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "id": "adrian-tchaikovsky-the-eighth-face",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "The Eighth Face",
+     "release_date": "2027-03-16",
+     "status": "New Announcement",
+     "tags": [
+      "alien-biology-uplift",
+      "hard-sf",
+      "space-opera"
+     ],
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Tor",
+     "source_name": "Pan Macmillan / Hachette",
+     "synopsis": "On an isolated world, a monastic community of seven clone lineages lives by a wrecked Firstcomers starship—until a corpse washes ashore bearing an eighth, unknown face.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-07",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "cory-doctorow-unauthorized-bread-gn",
+     "author": "Cory Doctorow",
+     "author_id": "cory-doctorow",
+     "title": "Unauthorized Bread: A Radicalized Graphic Novel",
+     "release_date": "2027-04-20",
+     "status": "Date Updated",
+     "tags": [
+      "near-future-tech",
+      "political-imperial-sf"
+     ],
+     "awards": [],
+     "imprint": "First Second",
+     "source_name": "Publisher Announcement",
+     "synopsis": "Graphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.",
+     "url": "https://pluralistic.net/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://covers.openlibrary.org/b/id/15161672-L.jpg",
+     "release_history": [
+      {
+       "date": "2027-04-01",
+       "changed_on": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+     "author": "Ian McDonald",
+     "author_id": "ian-mcdonald",
+     "title": "Once Upon a Time on the Moon",
+     "series": "Luna",
+     "series_number": 5,
+     "release_date": "2027-06-17",
+     "status": "Date Updated",
+     "tags": [
+      "hard-sf",
+      "near-future-tech",
+      "political-imperial-sf",
+      "space-opera"
+     ],
+     "awards": [
+      "BSFA"
+     ],
+     "imprint": "Gollancz",
+     "source_name": "Hachette UK Catalog",
+     "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending ruthless lunar-colony politics with tight thriller plotting.",
+     "url": "https://www.fantasticfiction.com/m/ian-mcdonald/",
+     "last_reported": "2026-12-08",
+     "release_history": [
+      {
+       "date": "2027-06-01",
+       "changed_on": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "id": "adrian-tchaikovsky-the-last-song-of-ash",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "The Last Song of Ash",
+     "release_date": "2027-08-01",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "alien-biology-uplift"
+     ],
+     "awards": [],
+     "imprint": "Tor",
+     "source_name": "Tor Publishing Group",
+     "synopsis": "A debt-juggling performer discovers what her troupe leader has been hiding in a world bordered by the Ash, where dangerous magic is almost gone.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-07",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/9a/96/1e/9a961ef1-d44c-e9be-b0e2-3733f6c62e53/9781250495549.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "ann-leckie-by-a-whisker",
+     "author": "Ann Leckie",
+     "author_id": "ann-leckie",
+     "title": "By a Whisker",
+     "release_date": "2027-09-14",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "post-human-ai",
+      "political-imperial-sf"
+     ],
+     "awards": [
+      "Hugo",
+      "Nebula"
+     ],
+     "imprint": "Orbit",
+     "source_name": "Forthcoming Catalog",
+     "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
+     "url": "https://www.fantasticfiction.com/l/ann-leckie/",
+     "last_reported": "2026-12-07"
+    },
+    {
+     "id": "peter-f-hamilton-heavy-light",
+     "author": "Peter F. Hamilton",
+     "author_id": "peter-f-hamilton",
+     "title": "Heavy Light",
+     "release_date": "2027",
+     "status": "New Announcement",
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai",
+      "near-future-tech"
+     ],
+     "awards": [],
+     "imprint": "Pan Macmillan",
+     "source_name": "Author Update",
+     "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
+     "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
+     "last_reported": "2026-12-07"
+    },
+    {
+     "id": "christopher-ruocchio-the-smoke-of-sacrifice",
+     "author": "Christopher Ruocchio",
+     "author_id": "christopher-ruocchio",
+     "title": "The Smoke of Sacrifice",
+     "series": "Doomsong Saga",
+     "series_number": 1,
+     "release_date": "2027",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "awards": [],
+     "imprint": "DAW",
+     "source_name": "Author / Publisher News",
+     "synopsis": "Opening volume of the Doomsong Saga, a Mediterranean-inspired epic following the conclusion of the Sun Eater universe.",
+     "url": "https://www.sollanempire.com/",
+     "last_reported": "2026-12-07"
+    },
+    {
+     "id": "peter-watts-gremlin",
+     "author": "Peter Watts",
+     "author_id": "peter-watts",
+     "title": "Gremlin",
+     "series": "Sunflower Cycle",
+     "release_date": "2027-06-15",
+     "status": "Date Updated",
+     "pages": 208,
+     "isbn": "9781616964771",
+     "tags": [
+      "hard-sf",
+      "post-human-ai",
+      "first-contact",
+      "alien-biology-uplift"
+     ],
+     "awards": [
+      "Hugo"
+     ],
+     "imprint": "Tachyon",
+     "source_name": "Tachyon Publications",
+     "synopsis": "Direct sequel to The Freeze-Frame Revolution, returning to the deep-time wormhole-building starship Eriophora and its rebellious human crew.",
+     "url": "https://www.rifters.com/",
+     "last_reported": "2026-12-08",
+     "release_history": [
+      {
+       "date": "2027",
+       "changed_on": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "id": "kim-stanley-robinson-the-best-journey-in-the-world",
+     "author": "Kim Stanley Robinson",
+     "author_id": "kim-stanley-robinson",
+     "title": "The Best Journey in the World: An Antarctic Story",
+     "release_date": "2026-12-01",
+     "status": "Just Released",
+     "tags": [
+      "climate-sf",
+      "hard-sf",
+      "near-future-tech"
+     ],
+     "awards": [
+      "Hugo",
+      "Nebula"
+     ],
+     "imprint": "Little, Brown",
+     "source_name": "Kim Stanley Robinson Info",
+     "synopsis": "Just released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions, landscape, and climate history.",
+     "url": "https://www.kimstanleyrobinson.info/",
+     "last_reported": "2026-12-07",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4e/11/93/4e1193d0-0b4f-8f25-98f3-06ddb9509065/9780316570749.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "peter-watts-fold-catastrophes",
+     "author": "Peter Watts",
+     "author_id": "peter-watts",
+     "title": "Fold Catastrophes",
+     "release_date": "2026-09-15",
+     "status": "Recent (90d)",
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "post-human-ai",
+      "alien-biology-uplift"
+     ],
+     "awards": [
+      "Hugo"
+     ],
+     "imprint": "Subterranean",
+     "source_name": "90-Day Sweep",
+     "synopsis": "Short fiction collection gathering eleven hard-SF works by Peter Watts, anchored by the original novelette Game Theory.",
+     "url": "https://www.rifters.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/cc/e8/a7/cce8a7d5-2c0d-f3a6-2639-0382b611eb0d/9781616964689.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "neal-stephenson-d-heavy-water",
+     "author": "Neal Stephenson",
+     "author_id": "neal-stephenson",
+     "title": "D: Heavy Water",
+     "series": "Bomb Light",
+     "series_number": 2,
+     "release_date": "2026-10-13",
+     "status": "Recent (90d)",
+     "tags": [
+      "hard-sf",
+      "speculative-history",
+      "near-future-tech"
+     ],
+     "awards": [],
+     "imprint": "William Morrow",
+     "source_name": "Neal Stephenson / Publisher",
+     "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
+     "url": "https://www.nealstephenson.com/",
+     "last_reported": "2026-12-08"
+    },
+    {
+     "id": "becky-chambers-as-you-wake-break-the-shell",
+     "author": "Becky Chambers",
+     "author_id": "becky-chambers",
+     "title": "As You Wake, Break the Shell",
+     "release_date": "2026-10-13",
+     "status": "Recent (90d)",
+     "tags": [
+      "cozy-humanist-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "awards": [
+      "Hugo"
+     ],
+     "imprint": "Tor",
+     "source_name": "90-Day Sweep",
+     "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026.",
+     "url": "https://www.otherscribbles.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg"
+    },
+    {
+     "id": "yoon-ha-lee-code-and-codex",
+     "author": "Yoon Ha Lee",
+     "author_id": "yoon-ha-lee",
+     "title": "Code & Codex",
+     "release_date": "2026-10-27",
+     "status": "Recent (90d)",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf"
+     ],
+     "awards": [
+      "Locus"
+     ],
+     "imprint": "Saga Press",
+     "source_name": "Yoon Ha Lee / Saga Press",
+     "synopsis": "Standalone space opera centering on reality-altering linguistics, language magic, and resistance against a totalitarian Censorate.",
+     "url": "https://www.yoonhalee.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/32/52/e2/3252e2dd-0698-aa8d-9bcb-4b01eb0609a2/9781668059999.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "john-scalzi-monsters-of-ohio",
+     "author": "John Scalzi",
+     "author_id": "john-scalzi",
+     "title": "Monsters of Ohio",
+     "release_date": "2026-11-03",
+     "status": "Recent (90d)",
+     "tags": [
+      "cozy-humanist-sf",
+      "near-future-tech",
+      "space-opera"
+     ],
+     "awards": [],
+     "imprint": "Tor",
+     "source_name": "Pan Macmillan / Tor",
+     "synopsis": "Standalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.",
+     "url": "https://whatever.scalzi.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5c/c8/b0/5cc8b0f8-93fc-3d9f-21db-617e578da4cf/9780765389046.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "derek-kunsken-the-quantum-dawn",
+     "author": "Derek Künsken",
+     "author_id": "derek-kunsken",
+     "title": "The Quantum Dawn",
+     "series": "Quantum Evolution",
+     "series_number": 4,
+     "release_date": "2026-11-03",
+     "status": "Recent (90d)",
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai"
+     ],
+     "awards": [],
+     "imprint": "Solaris",
+     "source_name": "Simon & Schuster / Solaris",
+     "synopsis": "Volume 4 of the Quantum Evolution series, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.",
+     "url": "https://www.simonandschuster.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://covers.openlibrary.org/b/id/15271185-L.jpg"
+    },
+    {
+     "id": "christopher-ruocchio-songs-of-the-sun-eater",
+     "author": "Christopher Ruocchio",
+     "author_id": "christopher-ruocchio",
+     "title": "Songs of the Sun Eater",
+     "series": "Sun Eater",
+     "release_date": "2026-11-24",
+     "status": "Recent (90d)",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "awards": [],
+     "imprint": "DAW",
+     "source_name": "Penguin Random House",
+     "synopsis": "Expanded Sun Eater universe collection bringing together tales set across the Sollan Empire.",
+     "url": "https://www.sollanempire.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ea/28/e2/ea28e21a-4c5d-fc6b-8810-e651d02d7cad/9780756421519.d.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "gareth-l-powell-downdraft",
+     "author": "Gareth L. Powell",
+     "author_id": "gareth-l-powell",
+     "title": "Downdraft",
+     "release_date": "2027-10-01",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "post-human-ai"
+     ],
+     "awards": [
+      "BSFA"
+     ],
+     "imprint": "Stars and Sabers Publishing",
+     "source_name": "Stars and Sabers Publishing",
+     "synopsis": "Forthcoming science fiction thriller novella from BSFA Award winner Gareth L. Powell, centering on an amnesiac whose forgotten memories hold the key to averting catastrophe.",
+     "url": "https://www.garethlpowell.com/",
+     "last_reported": "2026-12-08"
+    },
+    {
+     "id": "adrian-tchaikovsky-odysseus-rising",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "Odysseus Rising",
+     "release_date": "2027-02-25",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "cosmology",
+      "hard-sf"
+     ],
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Audible Originals",
+     "source_name": "Audible UK",
+     "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-08"
+    },
+    {
+     "id": "james-s-a-corey-silence",
+     "author": "James S. A. Corey",
+     "author_id": "james-s-a-corey",
+     "title": "Silence",
+     "series": "The Captive's War",
+     "series_number": 2.5,
+     "release_date": "2027-05-18",
+     "status": "New Announcement",
+     "pages": 90,
+     "isbn": "9780316575331",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "first-contact"
+     ],
+     "awards": [
+      "Hugo",
+      "Locus"
+     ],
+     "imprint": "Orbit",
+     "source_name": "Hachette Book Group / Orbit",
+     "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
+     "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "ray-nayler-the-disintegration-loops",
+     "author": "Ray Nayler",
+     "author_id": "ray-nayler",
+     "title": "The Disintegration Loops",
+     "release_date": "2027-05-27",
+     "status": "New Announcement",
+     "pages": 352,
+     "tags": [
+      "near-future-tech",
+      "speculative-history",
+      "first-contact"
+     ],
+     "awards": [
+      "Locus"
+     ],
+     "imprint": "Orion",
+     "source_name": "W&N / FSG Catalog",
+     "synopsis": "Alternate 1956 Cold War sci-fi thriller where an OSS operative rides reverse-engineered alien 'Loops' to relive the memories of the dead amid a superpower tech race.",
+     "url": "https://www.raynayler.net/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg"
+    },
+    {
+     "id": "stephen-baxter-galaxy-engines",
+     "author": "Stephen Baxter",
+     "author_id": "stephen-baxter",
+     "title": "Galaxy Engines",
+     "series": "World Engines",
+     "series_number": 3,
+     "release_date": "2027-06-24",
+     "status": "New Announcement",
+     "pages": 480,
+     "isbn": "9781399614719",
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "cosmology",
+      "post-human-ai"
+     ],
+     "awards": [
+      "BSFA",
+      "Campbell Memorial"
+     ],
+     "imprint": "Gollancz",
+     "source_name": "Gollancz / Orion Catalog",
+     "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
+     "url": "https://www.stephen-baxter.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "adrian-tchaikovsky-reynard-triumphant",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "Reynard Triumphant",
+     "series": "Terrible Worlds",
+     "series_number": 10,
+     "release_date": "2027-08-05",
+     "status": "New Announcement",
+     "isbn": "9781806493807",
+     "tags": [
+      "space-opera",
+      "speculative-history",
+      "alien-biology-uplift"
+     ],
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Solaris",
+     "source_name": "Solaris / Fantastic Fiction",
+     "synopsis": "Book 10 in Adrian Tchaikovsky's Terrible Worlds speculative novella line, published in hardcover by Solaris in August 2027.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "christopher-ruocchio-sins-of-the-sun-eater",
+     "author": "Christopher Ruocchio",
+     "author_id": "christopher-ruocchio",
+     "title": "Sins of the Sun Eater",
+     "series": "Sun Eater",
+     "release_date": "2027-08-17",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "awards": [],
+     "imprint": "DAW",
+     "source_name": "Penguin Random House / DAW",
+     "synopsis": "Second traditional-publishing short-fiction omnibus in the Sun Eater universe from DAW Books, following November 2026's Songs of the Sun Eater.",
+     "url": "https://www.sollanempire.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg"
+    },
+    {
+     "id": "robert-charles-wilson-forty-million-summers",
+     "author": "Robert Charles Wilson",
+     "title": "Forty Million Summers",
+     "tier": "discovered",
+     "release_date": "2027-05-04",
+     "status": "New Announcement",
+     "pages": 368,
+     "isbn": "9781616964757",
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "cosmology",
+      "climate-sf"
+     ],
+     "awards": [
+      "Hugo"
+     ],
+     "imprint": "Tachyon",
+     "source_name": "Tachyon Publications",
+     "synopsis": "Hugo-winning author Robert Charles Wilson's first novel in a decade: fleeing ecological collapse, a scientist and his community leap 40 million years forward into a world of alien monoliths and interstellar war.",
+     "url": "https://tachyonpublications.com/",
+     "last_reported": "2026-12-08"
+    },
+    {
+     "id": "ken-liu-what-birds-have-vanished",
+     "author": "Ken Liu",
+     "title": "What Birds Have Vanished",
+     "tier": "discovered",
+     "series": "Julia Z",
+     "series_number": 2,
+     "release_date": "2027-05-04",
+     "status": "New Announcement",
+     "tags": [
+      "near-future-tech",
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "awards": [
+      "Hugo",
+      "Nebula",
+      "Locus"
+     ],
+     "imprint": "Simon & Schuster",
+     "source_name": "Simon & Schuster",
+     "synopsis": "Sequel to 2026 Locus SF finalist All That We See or Seem: former hacker Julia Z infiltrates a fortified genomics corporation to trace a vanished mathematician and save the man she loves.",
+     "url": "https://www.simonandschuster.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "ej-swift-when-there-are-wolves-again",
+     "author": "E.J. Swift",
+     "title": "When There Are Wolves Again",
+     "tier": "discovered",
+     "release_date": "2027-07-13",
+     "status": "New Announcement",
+     "isbn": "9780316619806",
+     "tags": [
+      "climate-sf",
+      "near-future-tech",
+      "speculative-history"
+     ],
+     "awards": [
+      "Arthur C. Clarke",
+      "BSFA"
+     ],
+     "imprint": "Orbit",
+     "source_name": "Orbit Books US",
+     "synopsis": "North American Orbit launch of the 2026 Arthur C. Clarke and BSFA Award-winning speculative climate novel following two women across fifty years of rewilding and Chornobyl's legacy.",
+     "url": "https://www.hachettebookgroup.com/",
+     "last_reported": "2026-12-08",
+     "honors": [
+      {
+       "award": "clarke",
+       "year": 2026,
+       "result": "won",
+       "announced": "2026-08-13",
+       "source": "https://www.clarkeaward.com/",
+       "detected": "2026-12-08"
+      },
+      {
+       "award": "bsfa",
+       "category": "Best Novel",
+       "year": 2026,
+       "result": "won",
+       "announced": "2026-04-05",
+       "source": "https://bsfa.co.uk/",
+       "detected": "2026-12-08"
+      }
+     ],
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg"
+    }
+   ],
+   "authors": [
+    {
+     "id": "neal-stephenson",
+     "name": "Neal Stephenson",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "near-future-tech",
+      "climate-sf",
+      "speculative-history"
+     ],
+     "notable_works": [
+      "Anathem",
+      "Seveneves",
+      "Termination Shock"
+     ],
+     "similar_to": [
+      "cory-doctorow",
+      "kim-stanley-robinson",
+      "andy-weir"
+     ]
+    },
+    {
+     "id": "stephen-baxter",
+     "name": "Stephen Baxter",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "cosmology",
+      "space-opera",
+      "first-contact"
+     ],
+     "notable_works": [
+      "Xeelee Sequence",
+      "Manifold: Time",
+      "Proxima"
+     ],
+     "similar_to": [
+      "alastair-reynolds",
+      "greg-egan",
+      "cixin-liu"
+     ]
+    },
+    {
+     "id": "alastair-reynolds",
+     "name": "Alastair Reynolds",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai",
+      "cosmology"
+     ],
+     "notable_works": [
+      "Revelation Space",
+      "House of Suns",
+      "Pushing Ice"
+     ],
+     "similar_to": [
+      "peter-f-hamilton",
+      "stephen-baxter",
+      "adrian-tchaikovsky"
+     ]
+    },
+    {
+     "id": "christopher-ruocchio",
+     "name": "Christopher Ruocchio",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "notable_works": [
+      "Empire of Silence",
+      "Howling Dark",
+      "Sun Eater"
+     ],
+     "similar_to": [
+      "arkady-martine",
+      "yoon-ha-lee",
+      "james-s-a-corey"
+     ]
+    },
+    {
+     "id": "james-s-a-corey",
+     "name": "James S. A. Corey",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "hard-sf",
+      "political-imperial-sf",
+      "first-contact"
+     ],
+     "notable_works": [
+      "Leviathan Wakes",
+      "The Expanse",
+      "The Mercy of Gods"
+     ],
+     "similar_to": [
+      "adrian-tchaikovsky",
+      "alastair-reynolds",
+      "peter-f-hamilton"
+     ]
+    },
+    {
+     "id": "john-scalzi",
+     "name": "John Scalzi",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "cozy-humanist-sf",
+      "near-future-tech"
+     ],
+     "notable_works": [
+      "Old Man's War",
+      "The Kaiju Preservation Society",
+      "Starter Villain"
+     ],
+     "similar_to": [
+      "martha-wells",
+      "andy-weir",
+      "becky-chambers"
+     ]
+    },
+    {
+     "id": "adrian-tchaikovsky",
+     "name": "Adrian Tchaikovsky",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "alien-biology-uplift",
+      "space-opera",
+      "hard-sf",
+      "first-contact"
+     ],
+     "notable_works": [
+      "Children of Time",
+      "Shards of Earth",
+      "Alien Clay"
+     ],
+     "similar_to": [
+      "ray-nayler",
+      "peter-watts",
+      "alastair-reynolds"
+     ]
+    },
+    {
+     "id": "emily-tesh",
+     "name": "Emily Tesh",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cozy-humanist-sf"
+     ],
+     "notable_works": [
+      "Some Desperate Glory",
+      "Silver in the Wood"
+     ],
+     "similar_to": [
+      "ann-leckie",
+      "arkady-martine",
+      "yoon-ha-lee"
+     ]
+    },
+    {
+     "id": "peter-f-hamilton",
+     "name": "Peter F. Hamilton",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "notable_works": [
+      "Pandora's Star",
+      "The Reality Dysfunction",
+      "Exodus"
+     ],
+     "similar_to": [
+      "alastair-reynolds",
+      "derek-kunsken",
+      "gareth-l-powell"
+     ]
+    },
+    {
+     "id": "arkady-martine",
+     "name": "Arkady Martine",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "political-imperial-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "notable_works": [
+      "A Memory Called Empire",
+      "A Desolation Called Peace"
+     ],
+     "similar_to": [
+      "ann-leckie",
+      "emily-tesh",
+      "malka-older"
+     ]
+    },
+    {
+     "id": "ann-leckie",
+     "name": "Ann Leckie",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "post-human-ai",
+      "political-imperial-sf"
+     ],
+     "notable_works": [
+      "Ancillary Justice",
+      "Translation State",
+      "Provenance"
+     ],
+     "similar_to": [
+      "arkady-martine",
+      "martha-wells",
+      "becky-chambers"
+     ]
+    },
+    {
+     "id": "becky-chambers",
+     "name": "Becky Chambers",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "cozy-humanist-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "notable_works": [
+      "The Long Way to a Small, Angry Planet",
+      "A Psalm for the Wild-Built"
+     ],
+     "similar_to": [
+      "martha-wells",
+      "emma-newman",
+      "malka-older"
+     ]
+    },
+    {
+     "id": "andy-weir",
+     "name": "Andy Weir",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "near-future-tech"
+     ],
+     "notable_works": [
+      "The Martian",
+      "Project Hail Mary"
+     ],
+     "similar_to": [
+      "neal-stephenson",
+      "john-scalzi",
+      "adrian-tchaikovsky"
+     ]
+    },
+    {
+     "id": "kim-stanley-robinson",
+     "name": "Kim Stanley Robinson",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "climate-sf",
+      "hard-sf",
+      "political-imperial-sf",
+      "near-future-tech"
+     ],
+     "notable_works": [
+      "Red Mars",
+      "The Ministry for the Future",
+      "Aurora"
+     ],
+     "similar_to": [
+      "paolo-bacigalupi",
+      "neal-stephenson",
+      "ian-mcdonald"
+     ]
+    },
+    {
+     "id": "cory-doctorow",
+     "name": "Cory Doctorow",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "near-future-tech",
+      "political-imperial-sf",
+      "speculative-history"
+     ],
+     "notable_works": [
+      "Walkaway",
+      "Red Team Blues",
+      "The Lost Cause"
+     ],
+     "similar_to": [
+      "neal-stephenson",
+      "kim-stanley-robinson",
+      "malka-older"
+     ]
+    },
+    {
+     "id": "ian-mcdonald",
+     "name": "Ian McDonald",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "near-future-tech",
+      "political-imperial-sf",
+      "space-opera",
+      "climate-sf"
+     ],
+     "notable_works": [
+      "River of Gods",
+      "Luna: New Moon",
+      "Hopeland"
+     ],
+     "similar_to": [
+      "kim-stanley-robinson",
+      "paolo-bacigalupi",
+      "alastair-reynolds"
+     ]
+    },
+    {
+     "id": "martha-wells",
+     "name": "Martha Wells",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "cozy-humanist-sf",
+      "post-human-ai",
+      "space-opera"
+     ],
+     "notable_works": [
+      "All Systems Red",
+      "Network Effect",
+      "Witch King"
+     ],
+     "similar_to": [
+      "ann-leckie",
+      "becky-chambers",
+      "john-scalzi"
+     ]
+    },
+    {
+     "id": "ted-chiang",
+     "name": "Ted Chiang",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "speculative-history"
+     ],
+     "notable_works": [
+      "Stories of Your Life and Others",
+      "Exhalation"
+     ],
+     "similar_to": [
+      "greg-egan",
+      "ray-nayler",
+      "neal-stephenson"
+     ]
+    },
+    {
+     "id": "greg-egan",
+     "name": "Greg Egan",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "post-human-ai",
+      "cosmology"
+     ],
+     "notable_works": [
+      "Permutation City",
+      "Diaspora",
+      "Schild's Ladder"
+     ],
+     "similar_to": [
+      "stephen-baxter",
+      "alastair-reynolds",
+      "peter-watts"
+     ]
+    },
+    {
+     "id": "peter-watts",
+     "name": "Peter Watts",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "alien-biology-uplift",
+      "post-human-ai"
+     ],
+     "notable_works": [
+      "Blindsight",
+      "Echopraxia",
+      "Starfish"
+     ],
+     "similar_to": [
+      "adrian-tchaikovsky",
+      "greg-egan",
+      "alastair-reynolds"
+     ]
+    },
+    {
+     "id": "yoon-ha-lee",
+     "name": "Yoon Ha Lee",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "space-opera",
+      "political-imperial-sf"
+     ],
+     "notable_works": [
+      "Ninefox Gambit",
+      "Machineries of Empire"
+     ],
+     "similar_to": [
+      "arkady-martine",
+      "emily-tesh",
+      "christopher-ruocchio"
+     ]
+    },
+    {
+     "id": "ray-nayler",
+     "name": "Ray Nayler",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "first-contact",
+      "alien-biology-uplift",
+      "near-future-tech",
+      "climate-sf"
+     ],
+     "notable_works": [
+      "The Mountain in the Sea",
+      "The Tusks of Extinction"
+     ],
+     "similar_to": [
+      "adrian-tchaikovsky",
+      "kim-stanley-robinson",
+      "ted-chiang"
+     ]
+    },
+    {
+     "id": "derek-kunsken",
+     "name": "Derek Künsken",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai"
+     ],
+     "notable_works": [
+      "The Quantum Magician",
+      "The House of Styx"
+     ],
+     "similar_to": [
+      "peter-f-hamilton",
+      "alastair-reynolds",
+      "james-s-a-corey"
+     ]
+    },
+    {
+     "id": "cixin-liu",
+     "name": "Cixin Liu",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "cosmology"
+     ],
+     "notable_works": [
+      "The Three-Body Problem",
+      "The Dark Forest"
+     ],
+     "similar_to": [
+      "stephen-baxter",
+      "alastair-reynolds",
+      "andy-weir"
+     ]
+    },
+    {
+     "id": "paolo-bacigalupi",
+     "name": "Paolo Bacigalupi",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "climate-sf",
+      "near-future-tech"
+     ],
+     "notable_works": [
+      "The Windup Girl",
+      "The Water Knife"
+     ],
+     "similar_to": [
+      "kim-stanley-robinson",
+      "ian-mcdonald",
+      "cory-doctorow"
+     ]
+    },
+    {
+     "id": "emma-newman",
+     "name": "Emma Newman",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "space-opera",
+      "near-future-tech",
+      "cozy-humanist-sf"
+     ],
+     "notable_works": [
+      "Planetfall",
+      "After Atlas"
+     ],
+     "similar_to": [
+      "becky-chambers",
+      "ann-leckie",
+      "martha-wells"
+     ]
+    },
+    {
+     "id": "gareth-l-powell",
+     "name": "Gareth L. Powell",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "space-opera",
+      "post-human-ai"
+     ],
+     "notable_works": [
+      "Embers of War",
+      "Stars and Bones"
+     ],
+     "similar_to": [
+      "peter-f-hamilton",
+      "alastair-reynolds",
+      "james-s-a-corey"
+     ]
+    },
+    {
+     "id": "malka-older",
+     "name": "Malka Older",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "political-imperial-sf",
+      "near-future-tech",
+      "cozy-humanist-sf"
+     ],
+     "notable_works": [
+      "Infomocracy",
+      "The Mimicking of Known Successes"
+     ],
+     "similar_to": [
+      "arkady-martine",
+      "cory-doctorow",
+      "becky-chambers"
+     ]
+    }
+   ],
+   "taste": {
+    "schema_version": 1,
+    "updated_at": "2026-12-07T17:30:00+01:00",
+    "email_threshold": 85,
+    "tier_base_scores": {
+     "core": 62,
+     "watchlist": 46,
+     "discovered": 34
+    },
+    "tag_weights": {
+     "hard-sf": {
+      "label": "Hard Science Fiction",
+      "weight": 1.4,
+      "description": "Physics-grounded engineering, orbital mechanics, rigorous speculation"
+     },
+     "space-opera": {
+      "label": "Grand Space Opera",
+      "weight": 1.35,
+      "description": "Interstellar civilizations, deep-time epics, megastructures"
+     },
+     "first-contact": {
+      "label": "First Contact",
+      "weight": 1.2,
+      "description": "Alien communication, xenolinguistics, cosmic encounters"
+     },
+     "political-imperial-sf": {
+      "label": "Political & Imperial SF",
+      "weight": 1.15,
+      "description": "Diplomacy, empires, institutional intrigue, post-colonial worlds"
+     },
+     "near-future-tech": {
+      "label": "Near-Future Tech & Society",
+      "weight": 1.1,
+      "description": "Infosec, economics, robotics, near-horizon disruption"
+     },
+     "post-human-ai": {
+      "label": "Post-Human & AI Minds",
+      "weight": 1.1,
+      "description": "Ship minds, uploaded consciousness, synthetic personhood"
+     },
+     "alien-biology-uplift": {
+      "label": "Alien Biology & Uplift",
+      "weight": 1.05,
+      "description": "Non-human cognition, evolutionary worlds, bio-engineering"
+     },
+     "climate-sf": {
+      "label": "Climate & Ecological SF",
+      "weight": 1,
+      "description": "Terraforming, climate adaptation, planetary ecology"
+     },
+     "cosmology": {
+      "label": "Deep-Time Cosmology",
+      "weight": 1,
+      "description": "Megascale physics, far-future universes, cosmic survival"
+     },
+     "cozy-humanist-sf": {
+      "label": "Humanist & Cozy SF",
+      "weight": 0.95,
+      "description": "Character-driven hope, found family, thoughtful everyday futures"
+     },
+     "speculative-history": {
+      "label": "Speculative History & Ideas",
+      "weight": 0.85,
+      "description": "Big-idea philosophical fiction, alternate tech histories"
+     }
+    },
+    "award_boosts": {
+     "Hugo": 12,
+     "Nebula": 10,
+     "Arthur C. Clarke": 10,
+     "Locus": 8,
+     "BSFA": 8,
+     "Philip K. Dick": 8,
+     "Campbell Memorial": 7,
+     "World Fantasy": 7,
+     "British Fantasy": 6,
+     "Kitschies": 6,
+     "Le Guin": 6,
+     "Otherwise": 5,
+     "Booker": 6,
+     "Women's Prize": 5,
+     "National Book Award": 6,
+     "Pulitzer": 6
+    },
+    "imprint_boosts": {
+     "Tor": 4,
+     "Orbit": 4,
+     "Gollancz": 4,
+     "DAW": 3,
+     "Solaris": 3,
+     "Subterranean": 3,
+     "Del Rey": 3
+    },
+    "launch_week_boost": 6,
+    "discovery_focus": [
+     "hard-sf",
+     "space-opera",
+     "first-contact"
+    ],
+    "feedback_history": [
+     {
+      "date": "2026-12-07",
+      "action": "init",
+      "target": "taste-profile",
+      "note": "Initialized from 16 Core Favorites and 12 Watchlist authors"
+     }
+    ]
+   },
+   "scored": [
+    {
+     "id": "alastair-reynolds-merlins-way",
+     "match_score": 80,
+     "tier": "core",
+     "days_until_release": 66,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera",
+      "cosmology",
+      "post-human-ai"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 9,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.638,
+      "sd": 1.047,
+      "pLike": 0.802,
+      "utility": 0.838,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.288,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-the-grave-of-perfection",
+     "match_score": 76,
+     "tier": "core",
+     "days_until_release": 59,
+     "triggers_email": true,
+     "matched_tags": [
+      "political-imperial-sf",
+      "speculative-history",
+      "alien-biology-uplift",
+      "space-opera",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 71,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 4,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.448,
+      "sd": 0.984,
+      "pLike": 0.761,
+      "utility": 0.648,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.023,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-the-eighth-face",
+     "match_score": 83,
+     "tier": "core",
+     "days_until_release": 94,
+     "triggers_email": true,
+     "matched_tags": [
+      "alien-biology-uplift",
+      "hard-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 4,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.746,
+      "sd": 1.054,
+      "pLike": 0.828,
+      "utility": 0.946,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.271,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "cory-doctorow-unauthorized-bread-gn",
+     "match_score": 70,
+     "tier": "core",
+     "days_until_release": 129,
+     "triggers_email": true,
+     "matched_tags": [
+      "near-future-tech",
+      "political-imperial-sf",
+      "speculative-history"
+     ],
+     "breakdown": {
+      "tierBase": 71,
+      "affinityBonus": 0,
+      "tagScore": -1,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.279,
+      "sd": 1.012,
+      "pLike": 0.699,
+      "utility": 0.479,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.021,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+     "match_score": 82,
+     "tier": "core",
+     "days_until_release": 187,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "near-future-tech",
+      "political-imperial-sf",
+      "space-opera",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 3,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.705,
+      "sd": 1.049,
+      "pLike": 0.819,
+      "utility": 0.905,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.255,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-the-last-song-of-ash",
+     "match_score": 78,
+     "tier": "core",
+     "days_until_release": 232,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "alien-biology-uplift",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 7,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.553,
+      "sd": 1.021,
+      "pLike": 0.784,
+      "utility": 0.753,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.203,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ann-leckie-by-a-whisker",
+     "match_score": 81,
+     "tier": "core",
+     "days_until_release": 276,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "post-human-ai",
+      "political-imperial-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 6,
+      "awardScore": 4,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.686,
+      "sd": 1.054,
+      "pLike": 0.813,
+      "utility": 0.886,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.186,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "peter-f-hamilton-heavy-light",
+     "match_score": 80,
+     "tier": "core",
+     "days_until_release": null,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai",
+      "near-future-tech"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 10,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.637,
+      "sd": 1.046,
+      "pLike": 0.802,
+      "utility": 0.837,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.337,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "christopher-ruocchio-the-smoke-of-sacrifice",
+     "match_score": 76,
+     "tier": "core",
+     "days_until_release": null,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 5,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.478,
+      "sd": 1.041,
+      "pLike": 0.758,
+      "utility": 0.678,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.14,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "peter-watts-gremlin",
+     "match_score": 73,
+     "tier": "watchlist",
+     "days_until_release": 185,
+     "triggers_email": false,
+     "matched_tags": [
+      "hard-sf",
+      "post-human-ai",
+      "first-contact",
+      "alien-biology-uplift"
+     ],
+     "breakdown": {
+      "tierBase": 61,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 4,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.421,
+      "sd": 1.071,
+      "pLike": 0.734,
+      "utility": 0.621,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.221,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "kim-stanley-robinson-the-best-journey-in-the-world",
+     "match_score": 78,
+     "tier": "core",
+     "days_until_release": -11,
+     "triggers_email": true,
+     "matched_tags": [
+      "climate-sf",
+      "hard-sf",
+      "near-future-tech",
+      "political-imperial-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 3,
+      "awardScore": 5,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.555,
+      "sd": 1.053,
+      "pLike": 0.778,
+      "utility": 0.755,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.105,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "peter-watts-fold-catastrophes",
+     "match_score": 75,
+     "tier": "watchlist",
+     "days_until_release": -88,
+     "triggers_email": false,
+     "matched_tags": [
+      "hard-sf",
+      "first-contact",
+      "post-human-ai",
+      "alien-biology-uplift"
+     ],
+     "breakdown": {
+      "tierBase": 61,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 5,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.466,
+      "sd": 1.073,
+      "pLike": 0.748,
+      "utility": 0.666,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.229,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "neal-stephenson-d-heavy-water",
+     "match_score": 71,
+     "tier": "core",
+     "days_until_release": -60,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "speculative-history",
+      "near-future-tech",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.333,
+      "sd": 1.042,
+      "pLike": 0.712,
+      "utility": 0.533,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.033,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "becky-chambers-as-you-wake-break-the-shell",
+     "match_score": 79,
+     "tier": "core",
+     "days_until_release": -60,
+     "triggers_email": true,
+     "matched_tags": [
+      "cozy-humanist-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 3,
+      "awardScore": 4,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.584,
+      "sd": 1.054,
+      "pLike": 0.786,
+      "utility": 0.784,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.084,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "yoon-ha-lee-code-and-codex",
+     "match_score": 72,
+     "tier": "watchlist",
+     "days_until_release": -46,
+     "triggers_email": false,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf"
+     ],
+     "breakdown": {
+      "tierBase": 62,
+      "affinityBonus": 0,
+      "tagScore": 7,
+      "awardScore": 3,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.342,
+      "sd": 1.013,
+      "pLike": 0.72,
+      "utility": 0.542,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.192,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "john-scalzi-monsters-of-ohio",
+     "match_score": 72,
+     "tier": "core",
+     "days_until_release": -39,
+     "triggers_email": true,
+     "matched_tags": [
+      "cozy-humanist-sf",
+      "near-future-tech",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.365,
+      "sd": 1.043,
+      "pLike": 0.722,
+      "utility": 0.565,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.015,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "derek-kunsken-the-quantum-dawn",
+     "match_score": 74,
+     "tier": "watchlist",
+     "days_until_release": -39,
+     "triggers_email": false,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai"
+     ],
+     "breakdown": {
+      "tierBase": 61,
+      "affinityBonus": 0,
+      "tagScore": 12,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.426,
+      "sd": 1.041,
+      "pLike": 0.742,
+      "utility": 0.626,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.338,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "christopher-ruocchio-songs-of-the-sun-eater",
+     "match_score": 76,
+     "tier": "core",
+     "days_until_release": -18,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 5,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.478,
+      "sd": 1.041,
+      "pLike": 0.758,
+      "utility": 0.678,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.14,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "gareth-l-powell-downdraft",
+     "match_score": 71,
+     "tier": "watchlist",
+     "days_until_release": 293,
+     "triggers_email": false,
+     "matched_tags": [
+      "space-opera",
+      "post-human-ai"
+     ],
+     "breakdown": {
+      "tierBase": 62,
+      "affinityBonus": 0,
+      "tagScore": 6,
+      "awardScore": 3,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.313,
+      "sd": 1.013,
+      "pLike": 0.711,
+      "utility": 0.513,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.163,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-odysseus-rising",
+     "match_score": 82,
+     "tier": "core",
+     "days_until_release": 75,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "cosmology",
+      "hard-sf",
+      "alien-biology-uplift",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 9,
+      "awardScore": 3,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.702,
+      "sd": 1.033,
+      "pLike": 0.822,
+      "utility": 0.902,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.277,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "james-s-a-corey-silence",
+     "match_score": 84,
+     "tier": "core",
+     "days_until_release": 157,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "first-contact",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 9,
+      "awardScore": 4,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.791,
+      "sd": 1.057,
+      "pLike": 0.838,
+      "utility": 0.991,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.291,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ray-nayler-the-disintegration-loops",
+     "match_score": 62,
+     "tier": "watchlist",
+     "days_until_release": 166,
+     "triggers_email": false,
+     "matched_tags": [
+      "near-future-tech",
+      "speculative-history",
+      "first-contact",
+      "alien-biology-uplift",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 61,
+      "affinityBonus": 0,
+      "tagScore": -3,
+      "awardScore": 4,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.065,
+      "sd": 1.03,
+      "pLike": 0.62,
+      "utility": 0.265,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.085,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "stephen-baxter-galaxy-engines",
+     "match_score": 83,
+     "tier": "core",
+     "days_until_release": 194,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera",
+      "cosmology",
+      "post-human-ai",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 9,
+      "awardScore": 3,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.754,
+      "sd": 1.059,
+      "pLike": 0.828,
+      "utility": 0.954,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.304,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-reynard-triumphant",
+     "match_score": 79,
+     "tier": "core",
+     "days_until_release": 236,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "speculative-history",
+      "alien-biology-uplift",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 4,
+      "awardScore": 3,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.568,
+      "sd": 1.035,
+      "pLike": 0.785,
+      "utility": 0.768,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.105,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "christopher-ruocchio-sins-of-the-sun-eater",
+     "match_score": 76,
+     "tier": "core",
+     "days_until_release": 248,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 5,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.478,
+      "sd": 1.041,
+      "pLike": 0.758,
+      "utility": 0.678,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.14,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "robert-charles-wilson-forty-million-summers",
+     "match_score": 63,
+     "tier": "discovered",
+     "days_until_release": 143,
+     "triggers_email": false,
+     "matched_tags": [
+      "hard-sf",
+      "first-contact",
+      "cosmology",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 5,
+      "awardScore": 6,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.076,
+      "sd": 0.947,
+      "pLike": 0.635,
+      "utility": 0.276,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.126,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ken-liu-what-birds-have-vanished",
+     "match_score": 62,
+     "tier": "discovered",
+     "days_until_release": 143,
+     "triggers_email": false,
+     "matched_tags": [
+      "near-future-tech",
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 4,
+      "awardScore": 6,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.04,
+      "sd": 0.938,
+      "pLike": 0.622,
+      "utility": 0.24,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.09,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ej-swift-when-there-are-wolves-again",
+     "match_score": 64,
+     "tier": "discovered",
+     "days_until_release": 213,
+     "triggers_email": true,
+     "matched_tags": [
+      "climate-sf",
+      "near-future-tech",
+      "speculative-history"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": -6,
+      "awardScore": 16,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.089,
+      "sd": 0.955,
+      "pLike": 0.639,
+      "utility": 0.289,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.136,
+       "tier": 0,
+       "honor": 0.25,
+       "pedigree": 0.125,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "shipped_default_threshold",
+   "today": "2026-12-12",
+   "books": [
+    {
+     "id": "alastair-reynolds-merlins-way",
+     "author": "Alastair Reynolds",
+     "author_id": "alastair-reynolds",
+     "title": "Merlin's Way",
+     "series": "Merlin",
+     "release_date": "2027-02-16",
+     "status": "New Announcement",
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "cosmology"
+     ],
+     "awards": [],
+     "imprint": "Gollancz",
+     "source_name": "Publisher / SFF Catalog",
+     "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
+     "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
+     "last_reported": "2026-12-07",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "adrian-tchaikovsky-the-grave-of-perfection",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "The Grave of Perfection",
+     "series": "Tyrant Philosophers",
+     "series_number": 5,
+     "release_date": "2027-02-09",
+     "status": "Date Updated",
+     "tags": [
+      "political-imperial-sf",
+      "speculative-history"
+     ],
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Head of Zeus",
+     "source_name": "Retailer / Bloomsbury Catalog",
+     "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet, updated from Feb 1 placeholder to Feb 9, 2027.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/2e/5c/7a/2e5c7aba-918a-aab9-8efd-842c12af30c4/1066900240.jpg/600x600bb.jpg",
+     "release_history": [
+      {
+       "date": "2027-02-01",
+       "changed_on": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "id": "adrian-tchaikovsky-the-eighth-face",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "The Eighth Face",
+     "release_date": "2027-03-16",
+     "status": "New Announcement",
+     "tags": [
+      "alien-biology-uplift",
+      "hard-sf",
+      "space-opera"
+     ],
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Tor",
+     "source_name": "Pan Macmillan / Hachette",
+     "synopsis": "On an isolated world, a monastic community of seven clone lineages lives by a wrecked Firstcomers starship—until a corpse washes ashore bearing an eighth, unknown face.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-07",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "cory-doctorow-unauthorized-bread-gn",
+     "author": "Cory Doctorow",
+     "author_id": "cory-doctorow",
+     "title": "Unauthorized Bread: A Radicalized Graphic Novel",
+     "release_date": "2027-04-20",
+     "status": "Date Updated",
+     "tags": [
+      "near-future-tech",
+      "political-imperial-sf"
+     ],
+     "awards": [],
+     "imprint": "First Second",
+     "source_name": "Publisher Announcement",
+     "synopsis": "Graphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.",
+     "url": "https://pluralistic.net/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://covers.openlibrary.org/b/id/15161672-L.jpg",
+     "release_history": [
+      {
+       "date": "2027-04-01",
+       "changed_on": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+     "author": "Ian McDonald",
+     "author_id": "ian-mcdonald",
+     "title": "Once Upon a Time on the Moon",
+     "series": "Luna",
+     "series_number": 5,
+     "release_date": "2027-06-17",
+     "status": "Date Updated",
+     "tags": [
+      "hard-sf",
+      "near-future-tech",
+      "political-imperial-sf",
+      "space-opera"
+     ],
+     "awards": [
+      "BSFA"
+     ],
+     "imprint": "Gollancz",
+     "source_name": "Hachette UK Catalog",
+     "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending ruthless lunar-colony politics with tight thriller plotting.",
+     "url": "https://www.fantasticfiction.com/m/ian-mcdonald/",
+     "last_reported": "2026-12-08",
+     "release_history": [
+      {
+       "date": "2027-06-01",
+       "changed_on": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "id": "adrian-tchaikovsky-the-last-song-of-ash",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "The Last Song of Ash",
+     "release_date": "2027-08-01",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "alien-biology-uplift"
+     ],
+     "awards": [],
+     "imprint": "Tor",
+     "source_name": "Tor Publishing Group",
+     "synopsis": "A debt-juggling performer discovers what her troupe leader has been hiding in a world bordered by the Ash, where dangerous magic is almost gone.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-07",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/9a/96/1e/9a961ef1-d44c-e9be-b0e2-3733f6c62e53/9781250495549.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "ann-leckie-by-a-whisker",
+     "author": "Ann Leckie",
+     "author_id": "ann-leckie",
+     "title": "By a Whisker",
+     "release_date": "2027-09-14",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "post-human-ai",
+      "political-imperial-sf"
+     ],
+     "awards": [
+      "Hugo",
+      "Nebula"
+     ],
+     "imprint": "Orbit",
+     "source_name": "Forthcoming Catalog",
+     "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
+     "url": "https://www.fantasticfiction.com/l/ann-leckie/",
+     "last_reported": "2026-12-07"
+    },
+    {
+     "id": "peter-f-hamilton-heavy-light",
+     "author": "Peter F. Hamilton",
+     "author_id": "peter-f-hamilton",
+     "title": "Heavy Light",
+     "release_date": "2027",
+     "status": "New Announcement",
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai",
+      "near-future-tech"
+     ],
+     "awards": [],
+     "imprint": "Pan Macmillan",
+     "source_name": "Author Update",
+     "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
+     "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
+     "last_reported": "2026-12-07"
+    },
+    {
+     "id": "christopher-ruocchio-the-smoke-of-sacrifice",
+     "author": "Christopher Ruocchio",
+     "author_id": "christopher-ruocchio",
+     "title": "The Smoke of Sacrifice",
+     "series": "Doomsong Saga",
+     "series_number": 1,
+     "release_date": "2027",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "awards": [],
+     "imprint": "DAW",
+     "source_name": "Author / Publisher News",
+     "synopsis": "Opening volume of the Doomsong Saga, a Mediterranean-inspired epic following the conclusion of the Sun Eater universe.",
+     "url": "https://www.sollanempire.com/",
+     "last_reported": "2026-12-07"
+    },
+    {
+     "id": "peter-watts-gremlin",
+     "author": "Peter Watts",
+     "author_id": "peter-watts",
+     "title": "Gremlin",
+     "series": "Sunflower Cycle",
+     "release_date": "2027-06-15",
+     "status": "Date Updated",
+     "pages": 208,
+     "isbn": "9781616964771",
+     "tags": [
+      "hard-sf",
+      "post-human-ai",
+      "first-contact",
+      "alien-biology-uplift"
+     ],
+     "awards": [
+      "Hugo"
+     ],
+     "imprint": "Tachyon",
+     "source_name": "Tachyon Publications",
+     "synopsis": "Direct sequel to The Freeze-Frame Revolution, returning to the deep-time wormhole-building starship Eriophora and its rebellious human crew.",
+     "url": "https://www.rifters.com/",
+     "last_reported": "2026-12-08",
+     "release_history": [
+      {
+       "date": "2027",
+       "changed_on": "2026-12-08"
+      }
+     ]
+    },
+    {
+     "id": "kim-stanley-robinson-the-best-journey-in-the-world",
+     "author": "Kim Stanley Robinson",
+     "author_id": "kim-stanley-robinson",
+     "title": "The Best Journey in the World: An Antarctic Story",
+     "release_date": "2026-12-01",
+     "status": "Just Released",
+     "tags": [
+      "climate-sf",
+      "hard-sf",
+      "near-future-tech"
+     ],
+     "awards": [
+      "Hugo",
+      "Nebula"
+     ],
+     "imprint": "Little, Brown",
+     "source_name": "Kim Stanley Robinson Info",
+     "synopsis": "Just released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions, landscape, and climate history.",
+     "url": "https://www.kimstanleyrobinson.info/",
+     "last_reported": "2026-12-07",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4e/11/93/4e1193d0-0b4f-8f25-98f3-06ddb9509065/9780316570749.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "peter-watts-fold-catastrophes",
+     "author": "Peter Watts",
+     "author_id": "peter-watts",
+     "title": "Fold Catastrophes",
+     "release_date": "2026-09-15",
+     "status": "Recent (90d)",
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "post-human-ai",
+      "alien-biology-uplift"
+     ],
+     "awards": [
+      "Hugo"
+     ],
+     "imprint": "Subterranean",
+     "source_name": "90-Day Sweep",
+     "synopsis": "Short fiction collection gathering eleven hard-SF works by Peter Watts, anchored by the original novelette Game Theory.",
+     "url": "https://www.rifters.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/cc/e8/a7/cce8a7d5-2c0d-f3a6-2639-0382b611eb0d/9781616964689.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "neal-stephenson-d-heavy-water",
+     "author": "Neal Stephenson",
+     "author_id": "neal-stephenson",
+     "title": "D: Heavy Water",
+     "series": "Bomb Light",
+     "series_number": 2,
+     "release_date": "2026-10-13",
+     "status": "Recent (90d)",
+     "tags": [
+      "hard-sf",
+      "speculative-history",
+      "near-future-tech"
+     ],
+     "awards": [],
+     "imprint": "William Morrow",
+     "source_name": "Neal Stephenson / Publisher",
+     "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
+     "url": "https://www.nealstephenson.com/",
+     "last_reported": "2026-12-08"
+    },
+    {
+     "id": "becky-chambers-as-you-wake-break-the-shell",
+     "author": "Becky Chambers",
+     "author_id": "becky-chambers",
+     "title": "As You Wake, Break the Shell",
+     "release_date": "2026-10-13",
+     "status": "Recent (90d)",
+     "tags": [
+      "cozy-humanist-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "awards": [
+      "Hugo"
+     ],
+     "imprint": "Tor",
+     "source_name": "90-Day Sweep",
+     "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026.",
+     "url": "https://www.otherscribbles.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg"
+    },
+    {
+     "id": "yoon-ha-lee-code-and-codex",
+     "author": "Yoon Ha Lee",
+     "author_id": "yoon-ha-lee",
+     "title": "Code & Codex",
+     "release_date": "2026-10-27",
+     "status": "Recent (90d)",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf"
+     ],
+     "awards": [
+      "Locus"
+     ],
+     "imprint": "Saga Press",
+     "source_name": "Yoon Ha Lee / Saga Press",
+     "synopsis": "Standalone space opera centering on reality-altering linguistics, language magic, and resistance against a totalitarian Censorate.",
+     "url": "https://www.yoonhalee.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/32/52/e2/3252e2dd-0698-aa8d-9bcb-4b01eb0609a2/9781668059999.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "john-scalzi-monsters-of-ohio",
+     "author": "John Scalzi",
+     "author_id": "john-scalzi",
+     "title": "Monsters of Ohio",
+     "release_date": "2026-11-03",
+     "status": "Recent (90d)",
+     "tags": [
+      "cozy-humanist-sf",
+      "near-future-tech",
+      "space-opera"
+     ],
+     "awards": [],
+     "imprint": "Tor",
+     "source_name": "Pan Macmillan / Tor",
+     "synopsis": "Standalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.",
+     "url": "https://whatever.scalzi.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5c/c8/b0/5cc8b0f8-93fc-3d9f-21db-617e578da4cf/9780765389046.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "derek-kunsken-the-quantum-dawn",
+     "author": "Derek Künsken",
+     "author_id": "derek-kunsken",
+     "title": "The Quantum Dawn",
+     "series": "Quantum Evolution",
+     "series_number": 4,
+     "release_date": "2026-11-03",
+     "status": "Recent (90d)",
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai"
+     ],
+     "awards": [],
+     "imprint": "Solaris",
+     "source_name": "Simon & Schuster / Solaris",
+     "synopsis": "Volume 4 of the Quantum Evolution series, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.",
+     "url": "https://www.simonandschuster.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://covers.openlibrary.org/b/id/15271185-L.jpg"
+    },
+    {
+     "id": "christopher-ruocchio-songs-of-the-sun-eater",
+     "author": "Christopher Ruocchio",
+     "author_id": "christopher-ruocchio",
+     "title": "Songs of the Sun Eater",
+     "series": "Sun Eater",
+     "release_date": "2026-11-24",
+     "status": "Recent (90d)",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "awards": [],
+     "imprint": "DAW",
+     "source_name": "Penguin Random House",
+     "synopsis": "Expanded Sun Eater universe collection bringing together tales set across the Sollan Empire.",
+     "url": "https://www.sollanempire.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ea/28/e2/ea28e21a-4c5d-fc6b-8810-e651d02d7cad/9780756421519.d.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "gareth-l-powell-downdraft",
+     "author": "Gareth L. Powell",
+     "author_id": "gareth-l-powell",
+     "title": "Downdraft",
+     "release_date": "2027-10-01",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "post-human-ai"
+     ],
+     "awards": [
+      "BSFA"
+     ],
+     "imprint": "Stars and Sabers Publishing",
+     "source_name": "Stars and Sabers Publishing",
+     "synopsis": "Forthcoming science fiction thriller novella from BSFA Award winner Gareth L. Powell, centering on an amnesiac whose forgotten memories hold the key to averting catastrophe.",
+     "url": "https://www.garethlpowell.com/",
+     "last_reported": "2026-12-08"
+    },
+    {
+     "id": "adrian-tchaikovsky-odysseus-rising",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "Odysseus Rising",
+     "release_date": "2027-02-25",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "cosmology",
+      "hard-sf"
+     ],
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Audible Originals",
+     "source_name": "Audible UK",
+     "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-08"
+    },
+    {
+     "id": "james-s-a-corey-silence",
+     "author": "James S. A. Corey",
+     "author_id": "james-s-a-corey",
+     "title": "Silence",
+     "series": "The Captive's War",
+     "series_number": 2.5,
+     "release_date": "2027-05-18",
+     "status": "New Announcement",
+     "pages": 90,
+     "isbn": "9780316575331",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "first-contact"
+     ],
+     "awards": [
+      "Hugo",
+      "Locus"
+     ],
+     "imprint": "Orbit",
+     "source_name": "Hachette Book Group / Orbit",
+     "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
+     "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "ray-nayler-the-disintegration-loops",
+     "author": "Ray Nayler",
+     "author_id": "ray-nayler",
+     "title": "The Disintegration Loops",
+     "release_date": "2027-05-27",
+     "status": "New Announcement",
+     "pages": 352,
+     "tags": [
+      "near-future-tech",
+      "speculative-history",
+      "first-contact"
+     ],
+     "awards": [
+      "Locus"
+     ],
+     "imprint": "Orion",
+     "source_name": "W&N / FSG Catalog",
+     "synopsis": "Alternate 1956 Cold War sci-fi thriller where an OSS operative rides reverse-engineered alien 'Loops' to relive the memories of the dead amid a superpower tech race.",
+     "url": "https://www.raynayler.net/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg"
+    },
+    {
+     "id": "stephen-baxter-galaxy-engines",
+     "author": "Stephen Baxter",
+     "author_id": "stephen-baxter",
+     "title": "Galaxy Engines",
+     "series": "World Engines",
+     "series_number": 3,
+     "release_date": "2027-06-24",
+     "status": "New Announcement",
+     "pages": 480,
+     "isbn": "9781399614719",
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "cosmology",
+      "post-human-ai"
+     ],
+     "awards": [
+      "BSFA",
+      "Campbell Memorial"
+     ],
+     "imprint": "Gollancz",
+     "source_name": "Gollancz / Orion Catalog",
+     "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
+     "url": "https://www.stephen-baxter.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "adrian-tchaikovsky-reynard-triumphant",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "Reynard Triumphant",
+     "series": "Terrible Worlds",
+     "series_number": 10,
+     "release_date": "2027-08-05",
+     "status": "New Announcement",
+     "isbn": "9781806493807",
+     "tags": [
+      "space-opera",
+      "speculative-history",
+      "alien-biology-uplift"
+     ],
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Solaris",
+     "source_name": "Solaris / Fantastic Fiction",
+     "synopsis": "Book 10 in Adrian Tchaikovsky's Terrible Worlds speculative novella line, published in hardcover by Solaris in August 2027.",
+     "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "christopher-ruocchio-sins-of-the-sun-eater",
+     "author": "Christopher Ruocchio",
+     "author_id": "christopher-ruocchio",
+     "title": "Sins of the Sun Eater",
+     "series": "Sun Eater",
+     "release_date": "2027-08-17",
+     "status": "New Announcement",
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "awards": [],
+     "imprint": "DAW",
+     "source_name": "Penguin Random House / DAW",
+     "synopsis": "Second traditional-publishing short-fiction omnibus in the Sun Eater universe from DAW Books, following November 2026's Songs of the Sun Eater.",
+     "url": "https://www.sollanempire.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg"
+    },
+    {
+     "id": "robert-charles-wilson-forty-million-summers",
+     "author": "Robert Charles Wilson",
+     "title": "Forty Million Summers",
+     "tier": "discovered",
+     "release_date": "2027-05-04",
+     "status": "New Announcement",
+     "pages": 368,
+     "isbn": "9781616964757",
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "cosmology",
+      "climate-sf"
+     ],
+     "awards": [
+      "Hugo"
+     ],
+     "imprint": "Tachyon",
+     "source_name": "Tachyon Publications",
+     "synopsis": "Hugo-winning author Robert Charles Wilson's first novel in a decade: fleeing ecological collapse, a scientist and his community leap 40 million years forward into a world of alien monoliths and interstellar war.",
+     "url": "https://tachyonpublications.com/",
+     "last_reported": "2026-12-08"
+    },
+    {
+     "id": "ken-liu-what-birds-have-vanished",
+     "author": "Ken Liu",
+     "title": "What Birds Have Vanished",
+     "tier": "discovered",
+     "series": "Julia Z",
+     "series_number": 2,
+     "release_date": "2027-05-04",
+     "status": "New Announcement",
+     "tags": [
+      "near-future-tech",
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "awards": [
+      "Hugo",
+      "Nebula",
+      "Locus"
+     ],
+     "imprint": "Simon & Schuster",
+     "source_name": "Simon & Schuster",
+     "synopsis": "Sequel to 2026 Locus SF finalist All That We See or Seem: former hacker Julia Z infiltrates a fortified genomics corporation to trace a vanished mathematician and save the man she loves.",
+     "url": "https://www.simonandschuster.com/",
+     "last_reported": "2026-12-08",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "ej-swift-when-there-are-wolves-again",
+     "author": "E.J. Swift",
+     "title": "When There Are Wolves Again",
+     "tier": "discovered",
+     "release_date": "2027-07-13",
+     "status": "New Announcement",
+     "isbn": "9780316619806",
+     "tags": [
+      "climate-sf",
+      "near-future-tech",
+      "speculative-history"
+     ],
+     "awards": [
+      "Arthur C. Clarke",
+      "BSFA"
+     ],
+     "imprint": "Orbit",
+     "source_name": "Orbit Books US",
+     "synopsis": "North American Orbit launch of the 2026 Arthur C. Clarke and BSFA Award-winning speculative climate novel following two women across fifty years of rewilding and Chornobyl's legacy.",
+     "url": "https://www.hachettebookgroup.com/",
+     "last_reported": "2026-12-08",
+     "honors": [
+      {
+       "award": "clarke",
+       "year": 2026,
+       "result": "won",
+       "announced": "2026-08-13",
+       "source": "https://www.clarkeaward.com/",
+       "detected": "2026-12-08"
+      },
+      {
+       "award": "bsfa",
+       "category": "Best Novel",
+       "year": 2026,
+       "result": "won",
+       "announced": "2026-04-05",
+       "source": "https://bsfa.co.uk/",
+       "detected": "2026-12-08"
+      }
+     ],
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg"
+    }
+   ],
+   "authors": [
+    {
+     "id": "neal-stephenson",
+     "name": "Neal Stephenson",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "near-future-tech",
+      "climate-sf",
+      "speculative-history"
+     ],
+     "notable_works": [
+      "Anathem",
+      "Seveneves",
+      "Termination Shock"
+     ],
+     "similar_to": [
+      "cory-doctorow",
+      "kim-stanley-robinson",
+      "andy-weir"
+     ]
+    },
+    {
+     "id": "stephen-baxter",
+     "name": "Stephen Baxter",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "cosmology",
+      "space-opera",
+      "first-contact"
+     ],
+     "notable_works": [
+      "Xeelee Sequence",
+      "Manifold: Time",
+      "Proxima"
+     ],
+     "similar_to": [
+      "alastair-reynolds",
+      "greg-egan",
+      "cixin-liu"
+     ]
+    },
+    {
+     "id": "alastair-reynolds",
+     "name": "Alastair Reynolds",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai",
+      "cosmology"
+     ],
+     "notable_works": [
+      "Revelation Space",
+      "House of Suns",
+      "Pushing Ice"
+     ],
+     "similar_to": [
+      "peter-f-hamilton",
+      "stephen-baxter",
+      "adrian-tchaikovsky"
+     ]
+    },
+    {
+     "id": "christopher-ruocchio",
+     "name": "Christopher Ruocchio",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "notable_works": [
+      "Empire of Silence",
+      "Howling Dark",
+      "Sun Eater"
+     ],
+     "similar_to": [
+      "arkady-martine",
+      "yoon-ha-lee",
+      "james-s-a-corey"
+     ]
+    },
+    {
+     "id": "james-s-a-corey",
+     "name": "James S. A. Corey",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "hard-sf",
+      "political-imperial-sf",
+      "first-contact"
+     ],
+     "notable_works": [
+      "Leviathan Wakes",
+      "The Expanse",
+      "The Mercy of Gods"
+     ],
+     "similar_to": [
+      "adrian-tchaikovsky",
+      "alastair-reynolds",
+      "peter-f-hamilton"
+     ]
+    },
+    {
+     "id": "john-scalzi",
+     "name": "John Scalzi",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "cozy-humanist-sf",
+      "near-future-tech"
+     ],
+     "notable_works": [
+      "Old Man's War",
+      "The Kaiju Preservation Society",
+      "Starter Villain"
+     ],
+     "similar_to": [
+      "martha-wells",
+      "andy-weir",
+      "becky-chambers"
+     ]
+    },
+    {
+     "id": "adrian-tchaikovsky",
+     "name": "Adrian Tchaikovsky",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "alien-biology-uplift",
+      "space-opera",
+      "hard-sf",
+      "first-contact"
+     ],
+     "notable_works": [
+      "Children of Time",
+      "Shards of Earth",
+      "Alien Clay"
+     ],
+     "similar_to": [
+      "ray-nayler",
+      "peter-watts",
+      "alastair-reynolds"
+     ]
+    },
+    {
+     "id": "emily-tesh",
+     "name": "Emily Tesh",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cozy-humanist-sf"
+     ],
+     "notable_works": [
+      "Some Desperate Glory",
+      "Silver in the Wood"
+     ],
+     "similar_to": [
+      "ann-leckie",
+      "arkady-martine",
+      "yoon-ha-lee"
+     ]
+    },
+    {
+     "id": "peter-f-hamilton",
+     "name": "Peter F. Hamilton",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "notable_works": [
+      "Pandora's Star",
+      "The Reality Dysfunction",
+      "Exodus"
+     ],
+     "similar_to": [
+      "alastair-reynolds",
+      "derek-kunsken",
+      "gareth-l-powell"
+     ]
+    },
+    {
+     "id": "arkady-martine",
+     "name": "Arkady Martine",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "political-imperial-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "notable_works": [
+      "A Memory Called Empire",
+      "A Desolation Called Peace"
+     ],
+     "similar_to": [
+      "ann-leckie",
+      "emily-tesh",
+      "malka-older"
+     ]
+    },
+    {
+     "id": "ann-leckie",
+     "name": "Ann Leckie",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "space-opera",
+      "post-human-ai",
+      "political-imperial-sf"
+     ],
+     "notable_works": [
+      "Ancillary Justice",
+      "Translation State",
+      "Provenance"
+     ],
+     "similar_to": [
+      "arkady-martine",
+      "martha-wells",
+      "becky-chambers"
+     ]
+    },
+    {
+     "id": "becky-chambers",
+     "name": "Becky Chambers",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "cozy-humanist-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "notable_works": [
+      "The Long Way to a Small, Angry Planet",
+      "A Psalm for the Wild-Built"
+     ],
+     "similar_to": [
+      "martha-wells",
+      "emma-newman",
+      "malka-older"
+     ]
+    },
+    {
+     "id": "andy-weir",
+     "name": "Andy Weir",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "near-future-tech"
+     ],
+     "notable_works": [
+      "The Martian",
+      "Project Hail Mary"
+     ],
+     "similar_to": [
+      "neal-stephenson",
+      "john-scalzi",
+      "adrian-tchaikovsky"
+     ]
+    },
+    {
+     "id": "kim-stanley-robinson",
+     "name": "Kim Stanley Robinson",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "climate-sf",
+      "hard-sf",
+      "political-imperial-sf",
+      "near-future-tech"
+     ],
+     "notable_works": [
+      "Red Mars",
+      "The Ministry for the Future",
+      "Aurora"
+     ],
+     "similar_to": [
+      "paolo-bacigalupi",
+      "neal-stephenson",
+      "ian-mcdonald"
+     ]
+    },
+    {
+     "id": "cory-doctorow",
+     "name": "Cory Doctorow",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "near-future-tech",
+      "political-imperial-sf",
+      "speculative-history"
+     ],
+     "notable_works": [
+      "Walkaway",
+      "Red Team Blues",
+      "The Lost Cause"
+     ],
+     "similar_to": [
+      "neal-stephenson",
+      "kim-stanley-robinson",
+      "malka-older"
+     ]
+    },
+    {
+     "id": "ian-mcdonald",
+     "name": "Ian McDonald",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "near-future-tech",
+      "political-imperial-sf",
+      "space-opera",
+      "climate-sf"
+     ],
+     "notable_works": [
+      "River of Gods",
+      "Luna: New Moon",
+      "Hopeland"
+     ],
+     "similar_to": [
+      "kim-stanley-robinson",
+      "paolo-bacigalupi",
+      "alastair-reynolds"
+     ]
+    },
+    {
+     "id": "martha-wells",
+     "name": "Martha Wells",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "cozy-humanist-sf",
+      "post-human-ai",
+      "space-opera"
+     ],
+     "notable_works": [
+      "All Systems Red",
+      "Network Effect",
+      "Witch King"
+     ],
+     "similar_to": [
+      "ann-leckie",
+      "becky-chambers",
+      "john-scalzi"
+     ]
+    },
+    {
+     "id": "ted-chiang",
+     "name": "Ted Chiang",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "speculative-history"
+     ],
+     "notable_works": [
+      "Stories of Your Life and Others",
+      "Exhalation"
+     ],
+     "similar_to": [
+      "greg-egan",
+      "ray-nayler",
+      "neal-stephenson"
+     ]
+    },
+    {
+     "id": "greg-egan",
+     "name": "Greg Egan",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "post-human-ai",
+      "cosmology"
+     ],
+     "notable_works": [
+      "Permutation City",
+      "Diaspora",
+      "Schild's Ladder"
+     ],
+     "similar_to": [
+      "stephen-baxter",
+      "alastair-reynolds",
+      "peter-watts"
+     ]
+    },
+    {
+     "id": "peter-watts",
+     "name": "Peter Watts",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "alien-biology-uplift",
+      "post-human-ai"
+     ],
+     "notable_works": [
+      "Blindsight",
+      "Echopraxia",
+      "Starfish"
+     ],
+     "similar_to": [
+      "adrian-tchaikovsky",
+      "greg-egan",
+      "alastair-reynolds"
+     ]
+    },
+    {
+     "id": "yoon-ha-lee",
+     "name": "Yoon Ha Lee",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "space-opera",
+      "political-imperial-sf"
+     ],
+     "notable_works": [
+      "Ninefox Gambit",
+      "Machineries of Empire"
+     ],
+     "similar_to": [
+      "arkady-martine",
+      "emily-tesh",
+      "christopher-ruocchio"
+     ]
+    },
+    {
+     "id": "ray-nayler",
+     "name": "Ray Nayler",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "first-contact",
+      "alien-biology-uplift",
+      "near-future-tech",
+      "climate-sf"
+     ],
+     "notable_works": [
+      "The Mountain in the Sea",
+      "The Tusks of Extinction"
+     ],
+     "similar_to": [
+      "adrian-tchaikovsky",
+      "kim-stanley-robinson",
+      "ted-chiang"
+     ]
+    },
+    {
+     "id": "derek-kunsken",
+     "name": "Derek Künsken",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai"
+     ],
+     "notable_works": [
+      "The Quantum Magician",
+      "The House of Styx"
+     ],
+     "similar_to": [
+      "peter-f-hamilton",
+      "alastair-reynolds",
+      "james-s-a-corey"
+     ]
+    },
+    {
+     "id": "cixin-liu",
+     "name": "Cixin Liu",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "hard-sf",
+      "first-contact",
+      "cosmology"
+     ],
+     "notable_works": [
+      "The Three-Body Problem",
+      "The Dark Forest"
+     ],
+     "similar_to": [
+      "stephen-baxter",
+      "alastair-reynolds",
+      "andy-weir"
+     ]
+    },
+    {
+     "id": "paolo-bacigalupi",
+     "name": "Paolo Bacigalupi",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "climate-sf",
+      "near-future-tech"
+     ],
+     "notable_works": [
+      "The Windup Girl",
+      "The Water Knife"
+     ],
+     "similar_to": [
+      "kim-stanley-robinson",
+      "ian-mcdonald",
+      "cory-doctorow"
+     ]
+    },
+    {
+     "id": "emma-newman",
+     "name": "Emma Newman",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "space-opera",
+      "near-future-tech",
+      "cozy-humanist-sf"
+     ],
+     "notable_works": [
+      "Planetfall",
+      "After Atlas"
+     ],
+     "similar_to": [
+      "becky-chambers",
+      "ann-leckie",
+      "martha-wells"
+     ]
+    },
+    {
+     "id": "gareth-l-powell",
+     "name": "Gareth L. Powell",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "space-opera",
+      "post-human-ai"
+     ],
+     "notable_works": [
+      "Embers of War",
+      "Stars and Bones"
+     ],
+     "similar_to": [
+      "peter-f-hamilton",
+      "alastair-reynolds",
+      "james-s-a-corey"
+     ]
+    },
+    {
+     "id": "malka-older",
+     "name": "Malka Older",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "political-imperial-sf",
+      "near-future-tech",
+      "cozy-humanist-sf"
+     ],
+     "notable_works": [
+      "Infomocracy",
+      "The Mimicking of Known Successes"
+     ],
+     "similar_to": [
+      "arkady-martine",
+      "cory-doctorow",
+      "becky-chambers"
+     ]
+    }
+   ],
+   "taste": {
+    "schema_version": 1,
+    "updated_at": "2026-12-07T17:30:00+01:00",
+    "tier_base_scores": {
+     "core": 62,
+     "watchlist": 46,
+     "discovered": 34
+    },
+    "tag_weights": {
+     "hard-sf": {
+      "label": "Hard Science Fiction",
+      "weight": 1.4,
+      "description": "Physics-grounded engineering, orbital mechanics, rigorous speculation"
+     },
+     "space-opera": {
+      "label": "Grand Space Opera",
+      "weight": 1.35,
+      "description": "Interstellar civilizations, deep-time epics, megastructures"
+     },
+     "first-contact": {
+      "label": "First Contact",
+      "weight": 1.2,
+      "description": "Alien communication, xenolinguistics, cosmic encounters"
+     },
+     "political-imperial-sf": {
+      "label": "Political & Imperial SF",
+      "weight": 1.15,
+      "description": "Diplomacy, empires, institutional intrigue, post-colonial worlds"
+     },
+     "near-future-tech": {
+      "label": "Near-Future Tech & Society",
+      "weight": 1.1,
+      "description": "Infosec, economics, robotics, near-horizon disruption"
+     },
+     "post-human-ai": {
+      "label": "Post-Human & AI Minds",
+      "weight": 1.1,
+      "description": "Ship minds, uploaded consciousness, synthetic personhood"
+     },
+     "alien-biology-uplift": {
+      "label": "Alien Biology & Uplift",
+      "weight": 1.05,
+      "description": "Non-human cognition, evolutionary worlds, bio-engineering"
+     },
+     "climate-sf": {
+      "label": "Climate & Ecological SF",
+      "weight": 1,
+      "description": "Terraforming, climate adaptation, planetary ecology"
+     },
+     "cosmology": {
+      "label": "Deep-Time Cosmology",
+      "weight": 1,
+      "description": "Megascale physics, far-future universes, cosmic survival"
+     },
+     "cozy-humanist-sf": {
+      "label": "Humanist & Cozy SF",
+      "weight": 0.95,
+      "description": "Character-driven hope, found family, thoughtful everyday futures"
+     },
+     "speculative-history": {
+      "label": "Speculative History & Ideas",
+      "weight": 0.85,
+      "description": "Big-idea philosophical fiction, alternate tech histories"
+     }
+    },
+    "award_boosts": {
+     "Hugo": 12,
+     "Nebula": 10,
+     "Arthur C. Clarke": 10,
+     "Locus": 8,
+     "BSFA": 8,
+     "Philip K. Dick": 8,
+     "Campbell Memorial": 7,
+     "World Fantasy": 7,
+     "British Fantasy": 6,
+     "Kitschies": 6,
+     "Le Guin": 6,
+     "Otherwise": 5,
+     "Booker": 6,
+     "Women's Prize": 5,
+     "National Book Award": 6,
+     "Pulitzer": 6
+    },
+    "imprint_boosts": {
+     "Tor": 4,
+     "Orbit": 4,
+     "Gollancz": 4,
+     "DAW": 3,
+     "Solaris": 3,
+     "Subterranean": 3,
+     "Del Rey": 3
+    },
+    "launch_week_boost": 6,
+    "discovery_focus": [
+     "hard-sf",
+     "space-opera",
+     "first-contact"
+    ],
+    "feedback_history": [
+     {
+      "date": "2026-12-07",
+      "action": "init",
+      "target": "taste-profile",
+      "note": "Initialized from 16 Core Favorites and 12 Watchlist authors"
+     }
+    ]
+   },
+   "scored": [
+    {
+     "id": "alastair-reynolds-merlins-way",
+     "match_score": 80,
+     "tier": "core",
+     "days_until_release": 66,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera",
+      "cosmology",
+      "post-human-ai"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 9,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.638,
+      "sd": 1.047,
+      "pLike": 0.802,
+      "utility": 0.838,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.288,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-the-grave-of-perfection",
+     "match_score": 76,
+     "tier": "core",
+     "days_until_release": 59,
+     "triggers_email": true,
+     "matched_tags": [
+      "political-imperial-sf",
+      "speculative-history",
+      "alien-biology-uplift",
+      "space-opera",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 71,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 4,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.448,
+      "sd": 0.984,
+      "pLike": 0.761,
+      "utility": 0.648,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.023,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-the-eighth-face",
+     "match_score": 83,
+     "tier": "core",
+     "days_until_release": 94,
+     "triggers_email": true,
+     "matched_tags": [
+      "alien-biology-uplift",
+      "hard-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 4,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.746,
+      "sd": 1.054,
+      "pLike": 0.828,
+      "utility": 0.946,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.271,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "cory-doctorow-unauthorized-bread-gn",
+     "match_score": 70,
+     "tier": "core",
+     "days_until_release": 129,
+     "triggers_email": true,
+     "matched_tags": [
+      "near-future-tech",
+      "political-imperial-sf",
+      "speculative-history"
+     ],
+     "breakdown": {
+      "tierBase": 71,
+      "affinityBonus": 0,
+      "tagScore": -1,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.279,
+      "sd": 1.012,
+      "pLike": 0.699,
+      "utility": 0.479,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.021,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+     "match_score": 82,
+     "tier": "core",
+     "days_until_release": 187,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "near-future-tech",
+      "political-imperial-sf",
+      "space-opera",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 3,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.705,
+      "sd": 1.049,
+      "pLike": 0.819,
+      "utility": 0.905,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.255,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-the-last-song-of-ash",
+     "match_score": 78,
+     "tier": "core",
+     "days_until_release": 232,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "alien-biology-uplift",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 7,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.553,
+      "sd": 1.021,
+      "pLike": 0.784,
+      "utility": 0.753,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.203,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ann-leckie-by-a-whisker",
+     "match_score": 81,
+     "tier": "core",
+     "days_until_release": 276,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "post-human-ai",
+      "political-imperial-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 6,
+      "awardScore": 4,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.686,
+      "sd": 1.054,
+      "pLike": 0.813,
+      "utility": 0.886,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.186,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "peter-f-hamilton-heavy-light",
+     "match_score": 80,
+     "tier": "core",
+     "days_until_release": null,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai",
+      "near-future-tech"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 10,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.637,
+      "sd": 1.046,
+      "pLike": 0.802,
+      "utility": 0.837,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.337,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "christopher-ruocchio-the-smoke-of-sacrifice",
+     "match_score": 76,
+     "tier": "core",
+     "days_until_release": null,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 5,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.478,
+      "sd": 1.041,
+      "pLike": 0.758,
+      "utility": 0.678,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.14,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "peter-watts-gremlin",
+     "match_score": 73,
+     "tier": "watchlist",
+     "days_until_release": 185,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "post-human-ai",
+      "first-contact",
+      "alien-biology-uplift"
+     ],
+     "breakdown": {
+      "tierBase": 61,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 4,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.421,
+      "sd": 1.071,
+      "pLike": 0.734,
+      "utility": 0.621,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.221,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "kim-stanley-robinson-the-best-journey-in-the-world",
+     "match_score": 78,
+     "tier": "core",
+     "days_until_release": -11,
+     "triggers_email": true,
+     "matched_tags": [
+      "climate-sf",
+      "hard-sf",
+      "near-future-tech",
+      "political-imperial-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 3,
+      "awardScore": 5,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.555,
+      "sd": 1.053,
+      "pLike": 0.778,
+      "utility": 0.755,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.105,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "peter-watts-fold-catastrophes",
+     "match_score": 75,
+     "tier": "watchlist",
+     "days_until_release": -88,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "first-contact",
+      "post-human-ai",
+      "alien-biology-uplift"
+     ],
+     "breakdown": {
+      "tierBase": 61,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 5,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.466,
+      "sd": 1.073,
+      "pLike": 0.748,
+      "utility": 0.666,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.229,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "neal-stephenson-d-heavy-water",
+     "match_score": 71,
+     "tier": "core",
+     "days_until_release": -60,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "speculative-history",
+      "near-future-tech",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.333,
+      "sd": 1.042,
+      "pLike": 0.712,
+      "utility": 0.533,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.033,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "becky-chambers-as-you-wake-break-the-shell",
+     "match_score": 79,
+     "tier": "core",
+     "days_until_release": -60,
+     "triggers_email": true,
+     "matched_tags": [
+      "cozy-humanist-sf",
+      "space-opera",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 3,
+      "awardScore": 4,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.584,
+      "sd": 1.054,
+      "pLike": 0.786,
+      "utility": 0.784,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.084,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "yoon-ha-lee-code-and-codex",
+     "match_score": 72,
+     "tier": "watchlist",
+     "days_until_release": -46,
+     "triggers_email": false,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf"
+     ],
+     "breakdown": {
+      "tierBase": 62,
+      "affinityBonus": 0,
+      "tagScore": 7,
+      "awardScore": 3,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.342,
+      "sd": 1.013,
+      "pLike": 0.72,
+      "utility": 0.542,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.192,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "john-scalzi-monsters-of-ohio",
+     "match_score": 72,
+     "tier": "core",
+     "days_until_release": -39,
+     "triggers_email": true,
+     "matched_tags": [
+      "cozy-humanist-sf",
+      "near-future-tech",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.365,
+      "sd": 1.043,
+      "pLike": 0.722,
+      "utility": 0.565,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.015,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "derek-kunsken-the-quantum-dawn",
+     "match_score": 74,
+     "tier": "watchlist",
+     "days_until_release": -39,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera",
+      "post-human-ai"
+     ],
+     "breakdown": {
+      "tierBase": 61,
+      "affinityBonus": 0,
+      "tagScore": 12,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.426,
+      "sd": 1.041,
+      "pLike": 0.742,
+      "utility": 0.626,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.338,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "christopher-ruocchio-songs-of-the-sun-eater",
+     "match_score": 76,
+     "tier": "core",
+     "days_until_release": -18,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 5,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.478,
+      "sd": 1.041,
+      "pLike": 0.758,
+      "utility": 0.678,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.14,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "gareth-l-powell-downdraft",
+     "match_score": 71,
+     "tier": "watchlist",
+     "days_until_release": 293,
+     "triggers_email": false,
+     "matched_tags": [
+      "space-opera",
+      "post-human-ai"
+     ],
+     "breakdown": {
+      "tierBase": 62,
+      "affinityBonus": 0,
+      "tagScore": 6,
+      "awardScore": 3,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.313,
+      "sd": 1.013,
+      "pLike": 0.711,
+      "utility": 0.513,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.163,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-odysseus-rising",
+     "match_score": 82,
+     "tier": "core",
+     "days_until_release": 75,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "cosmology",
+      "hard-sf",
+      "alien-biology-uplift",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 9,
+      "awardScore": 3,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.702,
+      "sd": 1.033,
+      "pLike": 0.822,
+      "utility": 0.902,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.277,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "james-s-a-corey-silence",
+     "match_score": 84,
+     "tier": "core",
+     "days_until_release": 157,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "first-contact",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 9,
+      "awardScore": 4,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.791,
+      "sd": 1.057,
+      "pLike": 0.838,
+      "utility": 0.991,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.291,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ray-nayler-the-disintegration-loops",
+     "match_score": 62,
+     "tier": "watchlist",
+     "days_until_release": 166,
+     "triggers_email": false,
+     "matched_tags": [
+      "near-future-tech",
+      "speculative-history",
+      "first-contact",
+      "alien-biology-uplift",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 61,
+      "affinityBonus": 0,
+      "tagScore": -3,
+      "awardScore": 4,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.065,
+      "sd": 1.03,
+      "pLike": 0.62,
+      "utility": 0.265,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.085,
+       "tier": 0.25,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "stephen-baxter-galaxy-engines",
+     "match_score": 83,
+     "tier": "core",
+     "days_until_release": 194,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera",
+      "cosmology",
+      "post-human-ai",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 9,
+      "awardScore": 3,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.754,
+      "sd": 1.059,
+      "pLike": 0.828,
+      "utility": 0.954,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.304,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-reynard-triumphant",
+     "match_score": 79,
+     "tier": "core",
+     "days_until_release": 236,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "speculative-history",
+      "alien-biology-uplift",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 4,
+      "awardScore": 3,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.568,
+      "sd": 1.035,
+      "pLike": 0.785,
+      "utility": 0.768,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.105,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "christopher-ruocchio-sins-of-the-sun-eater",
+     "match_score": 76,
+     "tier": "core",
+     "days_until_release": 248,
+     "triggers_email": true,
+     "matched_tags": [
+      "space-opera",
+      "political-imperial-sf",
+      "cosmology"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 5,
+      "awardScore": 0,
+      "imprintScore": 1,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.478,
+      "sd": 1.041,
+      "pLike": 0.758,
+      "utility": 0.678,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.14,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.038,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "robert-charles-wilson-forty-million-summers",
+     "match_score": 63,
+     "tier": "discovered",
+     "days_until_release": 143,
+     "triggers_email": false,
+     "matched_tags": [
+      "hard-sf",
+      "first-contact",
+      "cosmology",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 5,
+      "awardScore": 6,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.076,
+      "sd": 0.947,
+      "pLike": 0.635,
+      "utility": 0.276,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.126,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ken-liu-what-birds-have-vanished",
+     "match_score": 62,
+     "tier": "discovered",
+     "days_until_release": 143,
+     "triggers_email": false,
+     "matched_tags": [
+      "near-future-tech",
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 4,
+      "awardScore": 6,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.04,
+      "sd": 0.938,
+      "pLike": 0.622,
+      "utility": 0.24,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.09,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ej-swift-when-there-are-wolves-again",
+     "match_score": 64,
+     "tier": "discovered",
+     "days_until_release": 213,
+     "triggers_email": true,
+     "matched_tags": [
+      "climate-sf",
+      "near-future-tech",
+      "speculative-history"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": -6,
+      "awardScore": 16,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.089,
+      "sd": 0.955,
+      "pLike": 0.639,
+      "utility": 0.289,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.136,
+       "tier": 0,
+       "honor": 0.25,
+       "pedigree": 0.125,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    }
+   ]
+  }
+ ]
+}
