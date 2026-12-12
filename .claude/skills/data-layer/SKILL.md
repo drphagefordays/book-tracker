@@ -5,38 +5,39 @@ description: Use when changing how Perihelion loads, stores, merges or syncs dat
 # Data layer
 
 ## Where
-- `web/lib/types.ts` — BookRecord, Author, TasteData, FeedbackEntry, ScoredBook.
-- `web/lib/data.ts` — `loadInitialRadarData()` reads `data/{authors,taste,books,runs}.json` from disk at build time, falls back to raw.githubusercontent.
-- `web/components/book-radar-workspace.tsx` — `loadProfileData`, `persistLocal`, profiles (`perihelion_profiles_index_v1`, `perihelion_active_profile_v1`, per-profile state key), `handleCommitGitHub`, export/import.
+- `web/lib/types.ts` — BookRecord, Author, TasteData, FeedbackEntry, SavedPosterior.
+- `web/lib/data.ts` — `loadInitialRadarData()` (build time): reads `data/{authors,taste,books,runs}.json` from disk, else raw.githubusercontent; every file goes through `parseFile` (migrate + validate) and **throws** on bad JSON/schema. Only "file not found" falls through.
+- `web/lib/schema.ts` — dependency-free `validate(kind, json)` → `["path: message"]`, `parseFile`/`safeParseFile`, `migrate()` keyed by `schema_version` (`CURRENT_SCHEMA_VERSION = 1`, `MIGRATIONS[kind][v]` upgrades v→v+1; missing version = 1; newer version throws), and lenient `parseSnapshot()` for localStorage (drops bad items, reports `issues`, `snapshot: null` if unusable).
+- `web/lib/merge.ts` — field-level local/remote merge and book ids (below).
+- `web/lib/sync.ts` — `syncToGitHub({fetch, repo, branch, token, local, model, now, maxAttempts=3})`.
+- `web/components/book-radar-workspace.tsx` (integrator) — `loadProfileData`, `persistLocal`, profile keys (`perihelion_profiles_index_v1`, `perihelion_active_profile_v1`, `perihelion_local_state_v1` / `perihelion_profile_<id>_v1`), `handleCommitGitHub`, export/import.
 - `web/lib/follows.ts` — follows in `perihelion_follows_<profile>_v1`.
-- `scripts/build_feeds.py` — Python reader/writer of the same files.
+- `scripts/build_feeds.py` — Python reader/writer of the same files (no validation there yet).
 
-## How it works now
-- Build bakes the JSON into the static page. On mount, a profile's saved snapshot `{authorsData, tasteData, booksData}` replaces it.
-- Default profile: saved books win whole; remote books are added only if their id is missing locally.
-- Every handler builds new objects, calls `persistLocal(authors, taste, books)` → localStorage, sets dirty.
-- GitHub Sync: for each of authors/taste/books it GETs the sha then PUTs the whole file (PAT in localStorage).
-- Book id = `slugify(author)-slugify(title)`; author id = `slugify(name)`.
-- `schema_version` exists on files but nothing migrates or validates.
+## How it works
+- **Ownership per field** (`BOOK_FIELD_OWNER`, typed over `keyof BookRecord` so a new field must be classified). User: `user_signal, reading_status, rating, read_date, started_date, current_page, pages, queue_rank, dnf_date, user_note, is_cataloged`. Everything else (incl. unknown keys like legacy `isbn`) is catalog.
+- **`mergeBook(local, remote)`**: catalog fields = remote's, including absence (scan may delete a cover); for hand-logged (`is_cataloged`) books local fills gaps. User fields = local if defined, else remote. id = local (feedback/follows refer to it) unless another remote book owns it.
+- **`mergeBookList`**: remote order, matched one-to-one (`BookMatcher`); remote-only added when `addNew` (default profile; false for soft profiles so blank stays blank); local-only kept if `is_cataloged` or has user state, else dropped (pruned upstream). Output ids unique. Idempotent.
+- **Ids**: `bookMatchKeys` = `isbn:` (isbn13 or legacy isbn, ISBN-10 converted) → `ol:` → `wd:` → `slug:slug(author)-slug(title)` → `id:`; first key that hits an unclaimed book wins. `dedupeBooks` collapses duplicates within a list. Authors match by id, slug(name), or alias.
+- **Authors**: remote catalog fields + local `tier`, `affinity`, aliases (union). Local-only authors kept.
+- **Taste**: local prior wins (`email_threshold`, `launch_week_boost`, `discovery_focus`, per-key `tag_weights`/`tier_base_scores`/`award_boosts`/`imprint_boosts`; remote-only keys added). `feedback_history` = multiset union by `feedbackKey` (`date|action|target|book_id|pair`), newest first. `model` = local ?? remote.
+- **Sync** per file (books → authors → taste): GET (no-store) → validate remote → merge with local → skip if unchanged (`sameContent`, ignores `updated_at`) → PUT with that sha → on 409/422 redo from GET (max 3), each time from the untouched local snapshot. Taste gets the caller's `model`. Returns `merged` = what GitHub now holds. Invalid/oversized remote files are never overwritten.
 
 ## Invariants
-- `localIsoDate()` (reader's local date), never `toISOString()` for "today".
-- Scanner-owned fields (dates, tags, honors, covers, series, release_history) must not be overwritten by stale browser copies.
-- TS and Python must produce the same score for the same inputs.
+- `localIsoDate()` for "today", never `toISOString()`. Merge/sync take no clock (sync takes `now`).
+- Scanner-owned fields are never overwritten by stale browser copies; user fields never by the scan.
+- Same inputs → same merge; merge(merge(l, r), r) = merge(l, r).
+- Bad data fails loudly at build (data.ts) and on sync; the browser falls back via `parseSnapshot` without overwriting the saved string.
 
-## Known bugs
-- B2: stale local book copies hide scanner updates to existing books (`loadProfileData`).
-- B3: GitHub Sync overwrites whole files; reading the sha just before PUT defeats optimistic concurrency → lost updates of scanner commits.
-- B5: Python `apply_feedback_command` diverges from TS (all tags, +0.03 watch, no `deltas`).
-- B7: new authors get invented tags `space-opera`, `hard-sf`.
+## Known bugs / gaps
+- Wiring of `mergeProfileData`/`parseSnapshot` into `loadProfileData` and `syncToGitHub` into `handleCommitGitHub` is up to the integrator (B2/B3 are fixed only once wired).
+- Clearing a user field locally (rating → undefined) is undone by a remote copy that still has it; needs tombstones/event log.
+- B5: Python `apply_feedback_command` diverges from TS. B7: new authors get invented tags.
+- Python side has no schema validation/migrations yet.
 
-## Planned direction (overhaul plan, Phase 1)
-- Split stores: `data/catalog/*` (scanner only), `data/user/events.jsonl` (append-only user actions), `data/user/state.json` (derived snapshot).
-- Event sourcing: taste = f(prior, events); undo = drop event + replay.
-- Sync by appending events, retry on sha conflict; multi-device merge = event union by timestamp.
-- Stable ids: `isbn13`, `ol_work`, `wikidata`; author `aliases`.
-- Validate with zod (TS) + same JSON Schema (Python); explicit migrations keyed by `schema_version`.
-- Golden vectors `data/fixtures/scoring_cases.json` run by both Vitest and pytest.
+## Planned direction
+- Event log (`data/user/events.jsonl`) + catalog/user store split; taste = f(prior, events); sync appends events.
+- Same JSON Schema for Python; golden vectors run by Vitest and pytest.
 
 ## Test
-`cd web && npx next typegen && npx tsc --noEmit && npx eslint .`; build per book-tracker-dev notes. No test suite yet (Phase 0 adds Vitest/pytest + test-only CI).
+`cd web && npx vitest run lib/merge.test.ts lib/schema.test.ts lib/sync.test.ts` (sync uses an in-memory fake GitHub that commits between GET and PUT); `npx next typegen && npx tsc --noEmit && npx eslint lib/data.ts lib/merge.ts lib/sync.ts lib/schema.ts`.
