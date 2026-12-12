@@ -1,26 +1,37 @@
 /*
  * Cover lookup for books that have no stored cover_url (or whose stored
- * cover fails to load). Three sources are queried in parallel: Open Library,
- * Google Books and Apple Books. Every hit must pass the same checks before it
- * becomes a candidate, so a search that returns "a book by this author" no
- * longer becomes the cover:
+ * cover fails to load).
  *
- *   - title: the normalised titles must be equal, or share at least 75% of
- *     their words (Jaccard), comparing the full title and each side of a
- *     "Title: Subtitle" split. The old code cut titles at the colon, so
- *     "D: Heavy Water" searched for "D" and took the first Stephenson hit.
- *   - author: the author's surname must appear in the hit's author list.
- *   - year: the hit must not predate the book's release year by more than a
- *     year, which rejects older books with the same or a similar name.
+ * 1. ISBN first. When the book carries a valid ISBN (13, or 10 converted to
+ *    13), Open Library's edition cover
+ *    `https://covers.openlibrary.org/b/isbn/{isbn13}-L.jpg?default=false`
+ *    is the first candidate: it is the exact edition, so no fuzzy matching is
+ *    needed. `default=false` makes a missing cover a 404 instead of a 1x1
+ *    pixel, so the <img> error handler moves on to the next candidate.
+ * 2. Text search. Open Library, Google Books and Apple Books are queried in
+ *    parallel; every hit must pass the same checks before it becomes a
+ *    candidate:
+ *   - title: series suffixes "(Series #2)" / "[Series, Book 2]" are stripped,
+ *     then the normalised titles must be equal or share >= 75% of their words
+ *     (Jaccard), comparing the full title and each side of a
+ *     "Title: Subtitle" split.
+ *   - author: the surname (last name plus any particles before it: "Le Guin",
+ *     "de Bodard", "van Vogt"; hyphenated names kept whole) must appear as a
+ *     contiguous run in a hit author, ignoring spaces ("LeGuin" matches), and
+ *     when both sides give a first name or initial, the initials must agree
+ *     ("Ken Liu" is not "Liu Cixin"). "Surname, Given" is reordered.
+ *   - year: the hit must not predate the release year by more than a year.
  *
- * scripts/fetch_covers.py applies the same rules when it bakes covers into
- * data/books.json.
+ * scripts/fetch_covers.py applies the same rules; both are run against the
+ * shared table data/fixtures/cover_cases.json so they cannot drift.
  */
 
 export interface CoverQuery {
   title: string
   author: string
   releaseDate?: string
+  /** ISBN-13 (or ISBN-10) of the tracked edition; invalid values are ignored. */
+  isbn13?: string
 }
 
 const STOP = new Set(["the", "a", "an"])
@@ -41,13 +52,55 @@ function words(s: string): string[] {
     .filter((w) => w && !STOP.has(w))
 }
 
+// --- ISBN -------------------------------------------------------------------
+
+/**
+ * A valid ISBN-13 for `raw` (ISBN-13 or ISBN-10, hyphens/spaces allowed), or
+ * null. Check digits per ISO 2108: ISBN-13 weights 1,3,1,3...; sum ≡ 0 mod 10.
+ * ISBN-10 weights 10..1, sum ≡ 0 mod 11, 'X' = 10 in the last place only.
+ * ISBN-10 becomes 978 + first nine digits + a new ISBN-13 check digit.
+ */
+export function toIsbn13(raw: string | undefined | null): string | null {
+  const s = String(raw ?? "").replace(/[\s-]/g, "").toUpperCase()
+  if (/^97[89]\d{10}$/.test(s)) {
+    const sum = [...s].reduce((acc, c, i) => acc + Number(c) * (i % 2 ? 3 : 1), 0)
+    return sum % 10 === 0 ? s : null
+  }
+  if (/^\d{9}[\dX]$/.test(s)) {
+    const sum = [...s].reduce((acc, c, i) => acc + (c === "X" ? 10 : Number(c)) * (10 - i), 0)
+    if (sum % 11 !== 0) return null
+    const body = "978" + s.slice(0, 9)
+    const t = [...body].reduce((acc, c, i) => acc + Number(c) * (i % 2 ? 3 : 1), 0)
+    return body + String((10 - (t % 10)) % 10)
+  }
+  return null
+}
+
+/** Open Library's exact-edition cover URL (404 when it has none). */
+export function isbnCoverUrl(isbn13: string): string {
+  return `https://covers.openlibrary.org/b/isbn/${isbn13}-L.jpg?default=false`
+}
+
+// --- title ------------------------------------------------------------------
+
+/** Drop trailing "(Series #2)" / "[Series, Book 2]" groups. */
+export function stripSeriesSuffix(title: string): string {
+  let t = title.trim()
+  for (;;) {
+    const next = t.replace(/\s*(\([^()]*\)|\[[^[\]]*\])\s*$/, "").trim()
+    if (next === t || !next) return t
+    t = next
+  }
+}
+
 /** Full title plus each side of a "Title: Subtitle" split, when long enough. */
 export function titleVariants(title: string): string[] {
-  const out = [title]
-  const i = title.indexOf(":")
+  const base = stripSeriesSuffix(title)
+  const out = [base]
+  const i = base.indexOf(":")
   if (i > 0) {
-    const head = title.slice(0, i).trim()
-    const tail = title.slice(i + 1).trim()
+    const head = base.slice(0, i).trim()
+    const tail = base.slice(i + 1).trim()
     if (words(head).length >= 2 || normalize(head).length >= 6) out.push(head)
     if (words(tail).length >= 2) out.push(tail)
   }
@@ -71,12 +124,81 @@ export function titleMatches(bookTitle: string, hitTitle: string): boolean {
   )
 }
 
-export function authorMatches(bookAuthor: string, hitAuthors: string[]): boolean {
-  const parts = words(bookAuthor)
-  const surname = parts[parts.length - 1]
-  if (!surname) return false
-  return hitAuthors.some((a) => words(a).includes(surname))
+// --- author -----------------------------------------------------------------
+
+/** Lower-case particles that belong to the surname ("Le Guin", "van Vogt"). */
+const PARTICLES = new Set([
+  "de", "da", "di", "del", "della", "des", "du", "dos", "das", "do",
+  "le", "la", "van", "von", "der", "den", "ter", "ten", "st", "saint",
+  "al", "el", "bin", "ibn",
+])
+/** Generational suffixes, never a surname. */
+const SUFFIXES = new Set(["jr", "sr", "ii", "iii", "iv"])
+
+export interface NameParts {
+  /** Given names / initials, normalised, one entry per word. */
+  given: string[]
+  /** Surname words, normalised; hyphenated parts are separate words. */
+  surname: string[]
 }
+
+/**
+ * Split an author name into given names and surname. Rules: "Surname, Given"
+ * is reordered; generational suffixes are dropped; the surname is the last
+ * name unit (a hyphenated unit stays whole) plus any particle units directly
+ * before it, but the first unit is always kept as a given name, so "Da Chen"
+ * has surname "chen". A single-name author ("Moebius") has no given name.
+ */
+export function splitAuthorName(name: string): NameParts {
+  let raw = name.trim()
+  const parts = raw
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p) => p && !SUFFIXES.has(normalize(p)))
+  raw = parts.length === 2 ? `${parts[1]} ${parts[0]}` : parts.join(" ")
+  // Units are whitespace/period separated; a hyphenated unit keeps its parts together.
+  const units = raw
+    .split(/[\s.]+/)
+    .map((u) => normalize(u).split(" ").filter(Boolean))
+    .filter((u) => u.length)
+  while (units.length > 1 && units[units.length - 1].length === 1 && SUFFIXES.has(units[units.length - 1][0]))
+    units.pop()
+  if (!units.length) return { given: [], surname: [] }
+  let start = units.length - 1
+  while (start > 1 && units[start - 1].length === 1 && PARTICLES.has(units[start - 1][0])) start--
+  return { given: units.slice(0, start).flat(), surname: units.slice(start).flat() }
+}
+
+/** Split a hit's author field that lists several people ("A & B", "A; B"). */
+function splitAuthorList(authors: string[]): string[] {
+  return authors.flatMap((a) => a.split(/\s*(?:&|;|\band\b)\s*/i)).filter((a) => a.trim())
+}
+
+export function authorMatches(bookAuthor: string, hitAuthors: string[]): boolean {
+  const mine = splitAuthorName(bookAuthor)
+  if (!mine.surname.length) return false
+  const key = mine.surname.join("")
+  return splitAuthorList(hitAuthors).some((a) => {
+    const p = splitAuthorName(a)
+    const toks = [...p.given, ...p.surname]
+    for (let i = 0; i < toks.length; i++) {
+      for (let j = i + 1; j <= toks.length && j - i <= 4; j++) {
+        if (toks.slice(i, j).join("") !== key) continue
+        const theirGiven = [...toks.slice(0, i), ...toks.slice(j)]
+        if (!mine.given.length || !theirGiven.length) return true
+        if (theirGiven.some((g) => g[0] === mine.given[0][0])) return true
+      }
+    }
+    return false
+  })
+}
+
+/** Surname as a search term, e.g. "Le Guin" → "le guin". */
+export function surnameOf(author: string): string {
+  return splitAuthorName(author).surname.join(" ") || author
+}
+
+// --- year -------------------------------------------------------------------
 
 export function yearOk(releaseDate: string | undefined, hitYear: unknown): boolean {
   const mine = parseInt(String(releaseDate ?? "").slice(0, 4), 10)
@@ -85,9 +207,17 @@ export function yearOk(releaseDate: string | undefined, hitYear: unknown): boole
   return theirs >= mine - 1
 }
 
-function accept(q: CoverQuery, title: string, authors: string[], year: unknown) {
+/** Does a text-search hit describe this book? (title, author and year rules) */
+export function hitMatches(
+  q: Pick<CoverQuery, "title" | "author" | "releaseDate">,
+  title: string,
+  authors: string[],
+  year: unknown
+): boolean {
   return titleMatches(q.title, title) && authorMatches(q.author, authors) && yearOk(q.releaseDate, year)
 }
+
+const accept = hitMatches
 
 async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
   const res = await fetch(url, { signal })
@@ -132,7 +262,7 @@ async function fromOpenLibrary(q: CoverQuery, signal: AbortSignal): Promise<stri
 
 async function fromGoogleBooks(q: CoverQuery, signal: AbortSignal): Promise<string[]> {
   const out: string[] = []
-  const surname = words(q.author).pop() ?? q.author
+  const surname = surnameOf(q.author)
   for (const t of titleVariants(q.title)) {
     const url =
       "https://www.googleapis.com/books/v1/volumes?" +
@@ -198,12 +328,13 @@ export async function lookupCoverCandidates(
   q: CoverQuery,
   signal: AbortSignal
 ): Promise<string[]> {
+  const isbn = toIsbn13(q.isbn13)
   const lists = await Promise.all([
     fromOpenLibrary(q, signal),
     fromAppleBooks(q, signal),
     fromGoogleBooks(q, signal),
   ])
-  return [...new Set(lists.flat())]
+  return [...new Set([...(isbn ? [isbnCoverUrl(isbn)] : []), ...lists.flat()])]
 }
 
 /*
