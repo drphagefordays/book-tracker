@@ -36,7 +36,10 @@ import { Rating, RatingItem } from "@ui-sdk/react/rating"
 import type { Author, AuthorTier, ReadingStatus, TasteData } from "@/lib/types"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { REBEL_PATCHES, patchSrcById } from "@/lib/assets"
+import type { ResolvedTheme, ThemeDecisionArgs } from "@/lib/model"
+import type { ThemeAxis } from "@/lib/themes"
 import { TasteRadar } from "./taste-radar"
+import { ThemeCandidates, type ThemeOption } from "./theme-candidates"
 
 const GITHUB_PAGES_BASE = "https://drphagefordays.github.io/book-tracker/"
 
@@ -186,6 +189,13 @@ interface TasteDrawerProps {
   taste: TasteData
   onChangeThreshold: (val: number) => void
   onChangeWeight: (tagKey: string, val: number) => void
+  /** The model's theme distribution for the radar (themeDistribution). */
+  axes?: ThemeAxis[]
+  /** Candidate themes waiting for a decision (model.themes with status "candidate"). */
+  themeCandidates?: ResolvedTheme[]
+  /** Merge targets for a candidate: active themes and subgenres. */
+  themeTargets?: ThemeOption[]
+  onThemeDecision?: (args: ThemeDecisionArgs) => void
 }
 
 export function TasteDrawer({
@@ -194,6 +204,10 @@ export function TasteDrawer({
   taste,
   onChangeThreshold,
   onChangeWeight,
+  axes,
+  themeCandidates = [],
+  themeTargets = [],
+  onThemeDecision,
 }: TasteDrawerProps) {
   return (
     <Drawer open={open} onOpenChange={onOpenChange} side="right">
@@ -216,14 +230,23 @@ export function TasteDrawer({
 
         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto pr-1">
           <div className="rounded-lg border border-neutral-200 bg-neutral-50/60 p-3 dark:border-neutral-800 dark:bg-neutral-900/30">
-            <TasteRadar taste={taste} />
+            <TasteRadar taste={taste} axes={axes} />
           </div>
+
+          {onThemeDecision && (
+            <ThemeCandidates
+              candidates={themeCandidates}
+              labelOf={(key) => taste.tag_weights[key]?.label ?? themeTargets.find((o) => o.key === key)?.label ?? key}
+              mergeTargets={themeTargets}
+              onDecide={onThemeDecision}
+            />
+          )}
 
           <div className="rounded-lg border border-neutral-200 bg-neutral-50/70 p-3.5 dark:border-neutral-800 dark:bg-neutral-900/40">
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="font-medium">Watchlist Email Threshold</span>
-              <span className="font-mono font-semibold">
-                {taste.email_threshold} / 100
+              <span className="font-mono font-semibold" title="Email when the chance you'd rate a book 4★ or more reaches this">
+                {taste.email_threshold}% P(≥4★)
               </span>
             </div>
             <Slider

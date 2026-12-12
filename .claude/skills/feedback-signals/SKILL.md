@@ -9,7 +9,11 @@ description: Use when changing what a rating, calibration triage answer, boost, 
   `(state: {booksData, authorsData, tasteData}, args, todayIso) → {state, entry, undo?}`.
 - `web/lib/scoring.ts`: `scoreBooks` (model score), `ModelScoredBook`, `breakdownFromContributions`,
   `hasFreshHonor`, `DEFAULT_EMAIL_THRESHOLD`, `computeDiscoveryFocus(taste, model?)`, date helpers,
-  `legacyScoreBook` (old points score, evaluation only).
+  `legacyScoreBook` (old points score, evaluation only), and the display helpers (G1/D1):
+  `formatPrediction(prediction)` → "4.2★ ± 0.6" (one decimal, JS Math.round, stars clamped to
+  [`STARS_MIN`, `STARS_MAX`] = [0.5, 5], sd ≥ 0, "—" without a prediction), `describePrediction` (aria text),
+  `thresholdStars(thresholdPct, sd)` (the rating where P(≥4★) reaches the email threshold; dossier gauge tick).
+  `BookPrediction` lives in `types.ts` (re-exported here) so `ScoredBook.prediction?` can carry it.
 - Likelihoods and noise live in `web/lib/model/posterior.ts` (preference-model owns them).
 - Sliders: `recordTune` in `web/lib/taste-history.ts` (edits the prior; the only thing that changes `tag_weights`).
 - Handlers in `web/components/book-radar-workspace.tsx` call these and commit `{state}` (`applySignal`); toast Undo restores `undo`.
@@ -52,6 +56,11 @@ Scoring: `match_score = round(100·pLike)`; `matched_tags = definingTags` (B1);
 breakdown = sequential attribution of the score over groups (bias+tier, tag+emb, honor+pedigree, imprint,
 series→affinityBonus; launch and feedback 0), integer parts summing to match_score. Dismissed books
 get no −30 (B9); callers filter them.
+
+Display (G1): the reader never sees `match_score`; every score shown in the app goes through
+`formatPrediction(book.prediction)`. `match_score` stays for sorting, lanes and the email threshold.
+Python mirror `feeds.format_prediction`; both sides test `data/fixtures/format_prediction.json` (add a case
+there, never only on one side).
 
 Email threshold: `DEFAULT_EMAIL_THRESHOLD` = 73 (= 100·Φ(0.5/0.8), ≈4.25★ once certain); data/taste.json
 stores 73. On shipped data the prior gives 53–85; 85 never fired for non-core books, 73 fires for 3 watchlist books.

@@ -21,7 +21,7 @@ import {
   PanelRightOpenIcon,
 } from "lucide-react"
 import type { ScoredBook, TasteData } from "@/lib/types"
-import { formatRelativeDate } from "@/lib/scoring"
+import { describePrediction, formatPrediction, formatRelativeDate } from "@/lib/scoring"
 import { firstSubgenreEmblem } from "@/lib/assets"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
@@ -329,8 +329,11 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
                 {formatRelativeDate(book.days_until_release, book.release_date)}
               </span>
             </div>
-            <span className="shrink-0 rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold dark:border-neutral-700 dark:bg-neutral-950">
-              {book.match_score}
+            <span
+              className="shrink-0 rounded-md border border-neutral-200 bg-white px-2 py-0.5 font-mono text-xs font-semibold dark:border-neutral-700 dark:bg-neutral-950"
+              aria-label={describePrediction(book.prediction)}
+            >
+              {formatPrediction(book.prediction)}
             </span>
           </div>
           <h3 className="font-display mt-0.5 text-base font-semibold tracking-tight text-slate-100">
@@ -369,7 +372,7 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
               ["Release", book.release_date || "TBA"],
               ["Status", book.status || "Announced"],
               ["Imprint", book.imprint || "—"],
-              ["Match", `${book.match_score} / 100`],
+              ["Predicted", formatPrediction(book.prediction)],
             ].map(([k, v]) => (
               <div key={k}>
                 <dt className="font-mono text-[10px] uppercase text-neutral-500">{k}</dt>
@@ -416,7 +419,9 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
           )}
 
           <p className="flex flex-wrap gap-x-3 gap-y-0.5 font-mono text-[11px] text-neutral-500">
-            <span>Why {book.match_score}:</span>
+            <span>
+              Why {formatPrediction(book.prediction)} (P(≥4★) {book.match_score}%):
+            </span>
             <span>Tier {bd.tierBase}</span>
             <span>Affinity +{bd.affinityBonus}</span>
             <span>Tags +{bd.tagScore}</span>

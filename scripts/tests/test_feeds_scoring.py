@@ -226,3 +226,23 @@ def test_saved_posterior_keeps_merged_theme_sources():
     assert saved.source == "saved"
     j = saved.post.space["index"]["theme:generation-ships"]
     assert saved.vectors["middle-ground"][j] == 0.7  # gen-ark was merged into generation-ships
+
+
+# ---- G1: predicted stars ± sd, the display that replaces the 0–100 score ----------
+
+FORMAT_CASES = json.loads((ROOT / "data" / "fixtures" / "format_prediction.json").read_text(encoding="utf-8"))["cases"]
+
+
+@pytest.mark.parametrize("case", FORMAT_CASES, ids=[c["text"] + "-" + str(i) for i, c in enumerate(FORMAT_CASES)])
+def test_format_prediction_matches_ts_fixture(case):
+    """Same fixture as scoring.test.ts formatPrediction: identical strings in app and feeds."""
+    assert F.format_prediction(case["prediction"]) == case["text"]
+
+
+def test_format_prediction_every_scored_book():
+    c = CASES[sorted(CASES)[0]]
+    for b in F.score_books(c["books"], c["authors"], c["taste"], c["today"]):
+        text = F.format_prediction(b["prediction"])
+        stars = float(text.split("★")[0])
+        assert 0.5 <= stars <= 5
+        assert " ± " in text

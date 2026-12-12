@@ -5,6 +5,7 @@ import { Button } from "@ui-sdk/react/button"
 import { HistoryIcon, PauseIcon, PlayIcon } from "lucide-react"
 import type { TasteData } from "@/lib/types"
 import type { ModelInputs } from "@/lib/model"
+import type { ThemeAxis } from "@/lib/themes"
 import { biggestMovers, driftFrames } from "@/lib/taste-history"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { TasteRadar } from "./taste-radar"
@@ -17,6 +18,8 @@ interface TasteDriftProps {
   /** What the model is built from; driftFrames replays it. */
   inputs: ModelInputs
   todayIso: string | null
+  /** Live theme distribution (themeDistribution); replay frames override parent tag weights. */
+  axes?: ThemeAxis[]
 }
 
 /**
@@ -24,7 +27,7 @@ interface TasteDriftProps {
  * through past periods so you can watch your preferences shift. Today's
  * shape stays as a dashed outline for reference.
  */
-export function TasteDrift({ taste, inputs, todayIso }: TasteDriftProps) {
+export function TasteDrift({ taste, inputs, todayIso, axes }: TasteDriftProps) {
   const [replay, setReplay] = React.useState(false)
   const [index, setIndex] = React.useState(0)
   const [playing, setPlaying] = React.useState(false)
@@ -61,11 +64,24 @@ export function TasteDrift({ taste, inputs, todayIso }: TasteDriftProps) {
     return { ...taste, tag_weights }
   }, [replay, frame, taste])
 
+  // Replay keeps the live axes (so the shape doesn't jump) and swaps in each
+  // frame's subgenre weight; the frame has no sd, so the band is dropped.
+  const frameAxes = React.useMemo<ThemeAxis[] | undefined>(() => {
+    if (!axes || !replay || !frame) return axes
+    return axes.map((a) => ({
+      ...a,
+      weight: a.feature === "tag" && a.key in frame.weights ? frame.weights[a.key] : a.weight,
+      sd: 0,
+      children: [],
+    }))
+  }, [axes, replay, frame])
+
   const currentWeights = React.useMemo(() => {
     const out: Record<string, number> = {}
     for (const [k, w] of Object.entries(taste.tag_weights ?? {})) out[k] = Number(w.weight)
+    for (const a of axes ?? []) out[a.key] = a.weight
     return out
-  }, [taste.tag_weights])
+  }, [taste.tag_weights, axes])
 
   const movers =
     replay && frames.length > 1 && frame ? biggestMovers(frames[0], frame) : []
@@ -82,6 +98,7 @@ export function TasteDrift({ taste, inputs, todayIso }: TasteDriftProps) {
     <div className="taste-drift flex flex-col items-center gap-2" data-replay={replay || undefined}>
       <TasteRadar
         taste={frameTaste}
+        axes={frameAxes}
         compact
         ghost={replay && at < last ? currentWeights : undefined}
       />

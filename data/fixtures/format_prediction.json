@@ -1,0 +1,17 @@
+{
+  "_comment": "formatPrediction (web/lib/scoring.ts) and feeds.format_prediction (scripts/perihelion/feeds.py) must give these strings exactly (plan G1). One decimal, JS Math.round halves up, stars clamped to [0.5, 5], sd >= 0.",
+  "cases": [
+    {"prediction": {"rating": 4.2, "sd": 0.6}, "text": "4.2★ ± 0.6"},
+    {"prediction": {"rating": 4.25, "sd": 0.649}, "text": "4.3★ ± 0.6"},
+    {"prediction": {"rating": 3.849, "sd": 0.95}, "text": "3.8★ ± 1.0"},
+    {"prediction": {"rating": 3.85, "sd": 0.05}, "text": "3.9★ ± 0.1"},
+    {"prediction": {"rating": 5.4, "sd": 0.812}, "text": "5.0★ ± 0.8"},
+    {"prediction": {"rating": 0.2, "sd": 1.234}, "text": "0.5★ ± 1.2"},
+    {"prediction": {"rating": -1, "sd": 0.3}, "text": "0.5★ ± 0.3"},
+    {"prediction": {"rating": 3.0, "sd": 0}, "text": "3.0★ ± 0.0"},
+    {"prediction": {"rating": 3.0, "sd": -0.2}, "text": "3.0★ ± 0.0"},
+    {"prediction": {"rating": 4.95, "sd": 0.04}, "text": "5.0★ ± 0.0"},
+    {"prediction": {"rating": 3.769, "sd": 0.764}, "text": "3.8★ ± 0.8"},
+    {"prediction": null, "text": "—"}
+  ]
+}

@@ -27,6 +27,7 @@ import {
   UsersIcon,
 } from "lucide-react"
 import type { ScoredBook } from "@/lib/types"
+import { formatPrediction } from "@/lib/scoring"
 
 interface CommandPaletteProps {
   open: boolean
@@ -131,7 +132,7 @@ export function CommandPalette({
                     </span>
                   </span>
                   <span className="shrink-0 font-mono text-[11px] text-neutral-500">
-                    {book.match_score}
+                    {formatPrediction(book.prediction)}
                   </span>
                 </CommandItem>
               ))}

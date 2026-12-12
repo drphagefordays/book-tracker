@@ -5,7 +5,7 @@ import { CrosshairIcon, MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react"
 import type { Author, ScoredBook } from "@/lib/types"
 import type { DynamicTheme } from "@/lib/themes"
 import { primaryThemeForBook } from "@/lib/themes"
-import { formatRelativeDate } from "@/lib/scoring"
+import { describePrediction, formatPrediction, formatRelativeDate } from "@/lib/scoring"
 import { bookVector, cosine, hash01, nearestNeighbours } from "@/lib/similarity"
 import { spritePath } from "@/lib/assets"
 import { SpriteAnimation } from "./sprite-animation"
@@ -530,7 +530,7 @@ export function OrbitalBridge({
               <button
                 type="button"
                 data-active={isSelected || undefined}
-                aria-label={`${s.book.title} by ${s.book.author}, match ${s.book.match_score}`}
+                aria-label={`${s.book.title} by ${s.book.author}, ${describePrediction(s.book.prediction)}`}
                 onClick={(e) => {
                   e.stopPropagation()
                   setHovered(null)
@@ -589,7 +589,7 @@ export function OrbitalBridge({
                     {s.book.title}
                   </div>
                   <div className="font-mono text-[8.5px] tracking-wider text-slate-400">
-                    {terseCountdown(s.book.days_until_release)} · {s.book.match_score}
+                    {terseCountdown(s.book.days_until_release)} · {formatPrediction(s.book.prediction)}
                   </div>
                 </div>
               )}
@@ -667,7 +667,7 @@ export function OrbitalBridge({
                   {primaryThemeForBook(hovered.book, themes).label}
                 </span>
                 <span className="rounded border border-amber-400/35 bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-300">
-                  {hovered.book.match_score}
+                  {formatPrediction(hovered.book.prediction)}
                 </span>
               </div>
               <div className="font-display mt-1 line-clamp-2 text-sm leading-snug font-semibold text-white">

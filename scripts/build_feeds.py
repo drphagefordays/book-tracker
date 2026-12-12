@@ -201,7 +201,7 @@ def generate_ics(books: list[dict[str, Any]]) -> str:
         uid = f"{slugify(b.get('author', ''))}-{slugify(b.get('title', ''))}@perihelion.local"
         summary = f"Book Release: {b.get('title', 'Untitled')} — {b.get('author', 'Unknown')}"
         desc_parts = [
-            f"Match Score: {b.get('match_score', 0)}/100 ({b.get('tier', 'discovered').upper()})",
+            f"Predicted: {feeds.format_prediction(b.get('prediction'))} ({b.get('tier', 'discovered').upper()})",
             b.get("synopsis", ""),
             f"More info: {b.get('url', '')}" if b.get("url") else "",
         ]
@@ -269,7 +269,7 @@ def generate_rss(
         link = html.escape(b.get("url") or site_url)
         guid = html.escape(b.get("id") or f"{slugify(b.get('author', ''))}-{slugify(b.get('title', ''))}")
         desc = html.escape(
-            f"Match Score: {b.get('match_score', 0)}/100 | Tier: {b.get('tier', 'discovered')} | "
+            f"Predicted: {feeds.format_prediction(b.get('prediction'))} | Tier: {b.get('tier', 'discovered')} | "
             f"Status: {b.get('status', 'Announced')} — {b.get('synopsis', '')}"
         )
         items_xml.append(
@@ -338,7 +338,7 @@ def sync_markdown(
         "",
         "## Tracked Upcoming Books",
         "",
-        "| Score | Tier | Author | Title | Release Date | Status | Honors | Last Reported | Source |",
+        "| Predicted | Tier | Author | Title | Release Date | Status | Honors | Last Reported | Source |",
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for b in scored_books:
@@ -349,7 +349,7 @@ def sync_markdown(
             for h in b.get("honors") or []
         ) or "—"
         seen_lines.append(
-            f"| {b.get('match_score', 0)} | {b.get('tier', '')} | {b.get('author', '')} | "
+            f"| {feeds.format_prediction(b.get('prediction'))} | {b.get('tier', '')} | {b.get('author', '')} | "
             f"{b.get('title', '')} | {b.get('release_date', 'TBA')} | {b.get('status', '')} | {honors} | "
             f"{b.get('last_reported', '—')} | {url} |"
         )
@@ -516,7 +516,12 @@ def main(argv: list[str] | None = None) -> None:
             # Release-date slips/pull-ins recorded in the last 30 days.
             "release_changes": recent_release_changes(scored_books, today),
             "model": model_info,
-            "top_upcoming": sorted(scored_books, key=lambda b: (-b["match_score"], b["id"]))[:10],
+            # Sorted by match_score (internal); the email shows prediction_text
+            # ("4.2★ ± 0.6", feeds.format_prediction), never the 0–100 score (G1).
+            "top_upcoming": [
+                {**b, "prediction_text": feeds.format_prediction(b.get("prediction"))}
+                for b in sorted(scored_books, key=lambda b: (-b["match_score"], b["id"]))[:10]
+            ],
         },
     )
 

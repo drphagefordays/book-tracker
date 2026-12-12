@@ -45,6 +45,13 @@ def test_weekly_run_scores_with_model_and_writes_brief(repo):
     digest = read(repo / "api" / "digest-latest.json")
     scores = [b["match_score"] for b in digest["top_upcoming"]]
     assert scores == sorted(scores, reverse=True)
+    # G1: the reader sees predicted stars ± sd, never the 0–100 match score.
+    for b in digest["top_upcoming"]:
+        assert b["prediction_text"] == F.format_prediction(b["prediction"])
+    for name in ("feed.xml", "releases.ics", "seen_books.md"):
+        text = (repo / name).read_text(encoding="utf-8")
+        assert "★ ± " in text, name
+        assert "Match Score" not in text and "/100" not in text, name
 
 
 def test_brief_is_identical_across_runs(repo):
