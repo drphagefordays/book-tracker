@@ -5,30 +5,47 @@ description: Use when changing Perihelion's calibration deck (which triage cards
 # Calibration deck
 
 ## Where
-- `web/lib/taste-uncertainty.ts` — evidence counts, posterior variance, expected bits, greedy batch.
-- `web/components/calibration-deck.tsx` — UI + `TASTE_MATCHUPS` (4 fixed archetype pairs).
-- Workspace: `tagEvidence`, `triagePicks`, `matchupPicks`, `calFrozenIds`, `calFrozenMatchups`, `calRoundSeed`, `handleCalTriage`, `handleCalMatchup`, `handleCalAlreadyRead`.
+- `web/lib/calibration.ts` — all deck logic, on top of the Bayesian model (`web/lib/model/`). Tests: `web/lib/calibration.test.ts`.
+- `web/lib/taste-uncertainty.ts` — old count-based version; still imported by the workspace until it is rewired, then delete it.
+- `web/components/calibration-deck.tsx` — UI; its `TASTE_MATCHUPS` should become `ARCHETYPES` from calibration.ts.
+- Workspace: `triagePicks`, `matchupPicks`, `calProbes`, `calFrozenIds`, `calFrozenMatchups`, `calRoundSeed`, `handleCalTriage`, `handleCalMatchup`.
 
-## How it works now
-- Per tag: n = count of responses touching it; σ²(n) = 0.16/(1+n) (σ₀ = σₑ = 0.4).
-- Card value = Σ over its probed tags of ½ln(1+σ²/σₑ²), in bits. Probed tags = matched_tags[0:3] (alphabetical, B1).
-- Round of 3 chosen greedily, counting chosen tags as observed. Ties: higher match score (triage), rotation (matchups).
-- Round is frozen at first answer so cards don't reshuffle.
-- Certainty = mean over tags of 1 − σ/σ₀.
+## How it works
+- Questions are the model's own likelihoods. A triage card is ordinal probit (`TRIAGE_CUTS`, `NOISE.triage`). An A/B pick is a pairwise probit on x_a − x_b (`NOISE.pair`).
+- Value = mutual information I(answer; w), computed exactly by 20-node Gauss–Hermite over u ~ N(aᵀμ, aᵀΣa) (`ordinalInfoBits`). With one cut it is BALD (Houlsby et al. 2011) without the closed-form approximation.
+- Rounds: greedy under fantasised updates (Krause & Guestrin 2005). After each pick Σ becomes its expectation over the answers, Σ − κ·Σa(Σa)ᵀ with κ = Var(E[z|y])/S⁴ (`expectedShrink`, the model's ADF step averaged). μ is unchanged. Each step is O(N·d).
+- Ties: within 1e-6 bits, then caller `tiebreak` (higher first), then id (triage). For matchups, archetype > catalogue > duel, then id.
+- `pickTriageRound(model, books, k=3, {tiebreak, exclude})`: the pool is `isTriageCandidate` books (no signal, no reading_status, no rating, not catalogued).
+- `pickMatchups(model, books, archetypes=ARCHETYPES, answered, k=3, {topN=24, exclude})`. Pools:
+  - every pair of distinct archetype sides (28);
+  - pairs among the topN most uncertain unread, non-dismissed books ("which next?");
+  - **duels**: pairs among the topN most uncertain read or rated books ("which did you enjoy more?").
 
-## Known bugs / limits
-- The variance never influences how far an answer moves a weight → not a real posterior.
-- B8: 'Radar' (zero nudge) counts as evidence; contradicting answers shrink σ like agreeing ones.
-- B4: 4 fixed pairs, answered pairs not excluded, each repeat +0.07 → runaway to clamp.
-- Tags are treated as independent; book features beyond 3 tags ignored.
+  Pairs in `answered` (`answeredPairKeys(feedback_history)`, which also resolves legacy winner-only entries) are never dealt. No side appears twice in one round.
+- `pairKey` is order-independent: `book:<id>` or `arch:<title>`. `Matchup.id = "pair:" + key`. Log answers as `{action:"matchup", target: winner.title, book_id?, pair: pairRecord(m, side)}`.
+- `describeProbe(model, x, kind)`: up to 4 tags with |x_i| ≥ 0.1, each with its posterior sd in slider units (as `tagWeightView`), least certain first. `bits` is the current MI. Pick probes carry the marginal round bits. `matchupVector` rebuilds x_a − x_b for frozen cards.
+- `certainty(model)` = 1 − (det Σ_T / det Σ₀,T)^(1/(2d)) over tag features. This is the geometric-mean sd shrink and is clamped to [0,1].
+- `shouldStop(round)`: stop when the best card is below `STOP_BITS = 0.03` bits (≈2 % sd shrink, invisible under the 0.7★ rating noise), or when the round is empty. It returns a reason string. On the prior-only catalogue the best card is worth ~0.23 bits (triage) and ~0.31 bits (matchup).
 
-## Planned direction (Phase 3, needs preference-model)
-- Value = information gain on w: ½ln(1 + xᵀΣx/σ²); BALD for probit answers (Houlsby et al. 2011).
-- Greedy batch with fantasised rank-one Σ updates; log-det submodular → (1−1/e) bound (Krause & Guestrin 2005).
-- Generated matchups: pairs from catalogue/archetypes maximising IG of x_a − x_b; never repeat.
-- Read-book duels ('which did you enjoy more?') to put ratings on one scale (Bradley–Terry / Thurstone).
-- Stop when best expected gain < ~0.05 bits and say so.
-- Certainty = 1 − (det Σ / det Σ₀)^(1/d).
+## Invariants
+- No taste state here: everything is derived from `buildModel` (pure, deterministic, no clock).
+- B4 is fixed: answered pairs are excluded, matchups are generated rather than drawn from 4 fixed pairs, and each pick is a probit with diminishing effect.
+- B8 is fixed: Radar is the middle interval of the likelihood, so it pulls the mean toward the band and shrinks variance. Contradicting answers pull apart instead of counting as agreement.
+- A round of 1,000 books takes well under 200 ms (tested).
+
+## Known limits
+- The topN cap is a heuristic: Var(u_a − u_b) ≤ (σ_a + σ_b)². A good pair whose books both have moderate variance could be missed.
+- Duels treat "enjoyed more" as the same utility comparison as "rather read". There is no separate noise level for recall.
+- Data is thin (~28 books, no ratings), so early rounds are driven mostly by the prior covariance.
 
 ## Test
-Deterministic picks for fixed Σ; a repeated identical answer must yield diminishing change.
+`cd web && npx vitest run lib/calibration.test.ts` covers:
+- quadrature vs a dense reference;
+- BALD agreement;
+- deterministic picks and tiebreaks;
+- round spreading;
+- B4 (no repeats, diminishing bits) and B8;
+- describeProbe vs tagWeightView;
+- certainty;
+- stopping;
+- performance at 1,000 books.
