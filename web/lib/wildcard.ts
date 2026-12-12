@@ -24,7 +24,7 @@
  *
  * Why v_b excludes rating noise: the question is whether the book IS a
  * top-quartile book for you (latent utility), not whether one noisy rating
- * of it would land there. Rating noise (sd 0.7★, NOISE.rating) is the same
+ * of it would land there. Rating noise (sd 0.8★, NOISE.rating) is the same
  * for every book and irreducible, so adding it only inflates every variance
  * equally, compressing the differences in model (epistemic) uncertainty that
  * exploration is meant to reward, and it can't be learned away by asking.

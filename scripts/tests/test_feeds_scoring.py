@@ -85,31 +85,110 @@ def test_saved_posterior_is_drifted_to_today():
     assert post.as_of == "2027-12-12"
 
 
-def test_stale_saved_posterior_falls_back_to_replay():
+def _app_save(inp, taste, pairs=None):
+    """What the app writes on sync: savePosterior(buildModel(...)) with the app's legacy pairs."""
+    pairs = GOLDEN["inputs"]["legacy_pairs"] if pairs is None else pairs
+    m = M.build_model(inp["books"], inp["authors"], taste, legacy_pairs=pairs, today=inp["today"])
+    return M.save_posterior(m.post)
+
+
+def _scan(inp, taste, books=None, **kw):
+    return F.scan_model(books or inp["books"], inp["authors"], taste, inp["today"], legacy_pairs=GOLDEN["inputs"]["legacy_pairs"], **kw)
+
+
+def test_saved_posterior_used_only_on_fingerprint_match():
     inp = GOLDEN["inputs"]
     taste = copy.deepcopy(inp["taste"])
-    m = M.build_model(inp["books"], inp["authors"], taste, today=inp["today"])
-    saved = M.save_posterior(m.post)
-    saved["events"] = m.post.events - 1  # data now hold more evidence than the app saved
-    taste["model"] = saved
-    assert F.scan_model(inp["books"], inp["authors"], taste, inp["today"]).source == "replay"
+    taste["model"] = _app_save(inp, taste)
+    sm = _scan(inp, taste)
+    assert (sm.source, sm.reason) == ("saved", "fingerprint-match")
+    assert sm.fingerprint == taste["model"]["fingerprint"]
+    assert sm.info() == {"source": "saved", "reason": "fingerprint-match", "events": 14, "as_of": inp["today"], "fingerprint": sm.fingerprint}
+
+
+def test_stale_or_malformed_saved_posterior_falls_back_to_replay():
+    inp = GOLDEN["inputs"]
+    taste = copy.deepcopy(inp["taste"])
+    assert _scan(inp, taste).reason == "no-saved-model"
     taste["model"] = {"features": ["bias"], "mean": [0.0], "cov": [[0.09, 1]]}  # malformed
-    assert F.scan_model(inp["books"], inp["authors"], taste, inp["today"]).source == "replay"
+    assert (_scan(inp, taste).source, _scan(inp, taste).reason) == ("replay", "invalid-saved-model")
+    saved = _app_save(inp, taste)
+    taste["model"] = {**saved, "fingerprint": ""}  # saved before fingerprints existed
+    assert _scan(inp, taste).reason == "fingerprint-missing"
+    del taste["model"]["fingerprint"]
+    assert _scan(inp, taste).reason == "fingerprint-missing"
+    taste["model"] = {**saved, "fingerprint": "deadbeef"}
+    assert (_scan(inp, taste).source, _scan(inp, taste).reason) == ("replay", "fingerprint-mismatch")
 
 
-def test_saved_posterior_with_unknown_features_ignores_them():
-    """New tags since the save carry no weight; dropped ones count as 0 (predict_saved semantics)."""
+def test_new_subgenre_makes_saved_posterior_stale():
+    """A tag added since the save changes the feature names, so the replay scores (it knows the tag's prior)."""
     inp = GOLDEN["inputs"]
     taste = copy.deepcopy(inp["taste"])
-    m = M.build_model(inp["books"], inp["authors"], taste, today=inp["today"])
-    saved = M.save_posterior(m.post)
-    taste["model"] = saved
+    taste["model"] = _app_save(inp, taste)
     taste["tag_weights"]["brand-new-tag"] = {"label": "New", "weight": 2.0}
-    book = {"id": "probe", "title": "P", "author": "Ezra Pell", "tags": ["brand-new-tag"]}
-    sm = F.scan_model(inp["books"], inp["authors"], taste, inp["today"])
-    want = M.predict_saved(saved, ["bias"], [1.0])
-    assert sm.source == "saved"
-    assert sm.predict(book)["p_like"] == pytest.approx(want["p_like"], abs=1e-12)
+    sm = _scan(inp, taste)
+    assert (sm.source, sm.reason) == ("replay", "fingerprint-mismatch")
+    assert "tag:brand-new-tag" in sm.post.space["names"]
+
+
+def test_embedding_dims_must_match_books_and_basis():
+    inp = GOLDEN["inputs"]
+    taste = copy.deepcopy(inp["taste"])
+    taste["model"] = _app_save(inp, taste)
+    dims = sum(n.startswith("emb:") for n in taste["model"]["features"])
+    assert _scan(inp, taste, embedding_basis={"id": "b1", "k": dims}).reason == "fingerprint-match"
+    assert _scan(inp, taste, embedding_basis={"id": "b1", "k": dims + 1}).reason == ("embedding-mismatch" if dims else "fingerprint-match")
+    # A save that records its basis must match the current one (forward-compatible with savePosterior basis_id).
+    if dims:  # basis re-fitted on/after the save day, and the save records no basis_id
+        assert _scan(inp, taste, embedding_basis={"id": "b1", "k": dims, "fitted_on": inp["today"]}).reason == "embedding-mismatch"
+        assert _scan(inp, taste, embedding_basis={"id": "b1", "k": dims, "fitted_on": "2026-01-01"}).reason == "fingerprint-match"
+    taste["model"]["basis_id"] = "old"
+    assert _scan(inp, taste, embedding_basis={"id": "new", "k": dims}).reason == "embedding-mismatch"
+    del taste["model"]["basis_id"]
+    # Books re-embedded with another k: the saved emb dims no longer match the books.
+    books = copy.deepcopy(inp["books"])
+    for b in books:
+        b["embedding"] = [0.1] * (dims + 2)
+    assert _scan(inp, taste, books=books).reason == "embedding-mismatch"
+
+
+def _scores(inp, taste, books):
+    sm = _scan(inp, taste, books=books)
+    return sm, {s["id"]: s["prediction"]["pLike"] for s in F.score_books(books, inp["authors"], taste, inp["today"], sm)}
+
+
+@pytest.mark.parametrize("command", ["tune hard-sf 0.2", "dismiss Orbit Rising"])
+def test_reply_commands_change_scores_despite_older_saved_posterior(command):
+    """A2: the app saved a posterior (with legacy A/B picks), then an email reply arrived.
+
+    The old rule kept the save whenever saved.events >= replay events; the
+    replay skipped legacy pairs, so it always had fewer events and neither a
+    tune (no event) nor a dismiss (one event) could win. Now the fingerprint
+    differs, the scan replays, and the reply moves the scores.
+    """
+    inp = GOLDEN["inputs"]
+    taste = copy.deepcopy(inp["taste"])
+    books = copy.deepcopy(inp["books"])
+    taste["model"] = _app_save(inp, taste)
+    before_sm, before = _scores(inp, taste, books)
+    assert before_sm.source == "saved"
+
+    res = F.apply_feedback_command(command, {"authors": copy.deepcopy(inp["authors"])}, taste, inp["today"], {"books": books})
+    assert res["status"] == "applied"
+
+    old_replay = M.build_model(books, inp["authors"], taste, legacy_pairs=[], today=inp["today"])
+    assert taste["model"]["events"] >= old_replay.post.events  # the old rule would have kept the stale save
+
+    after_sm, after = _scores(inp, taste, books)
+    assert (after_sm.source, after_sm.reason) == ("replay", "fingerprint-mismatch")
+    changed = [k for k in before if abs(before[k] - after[k]) > 1e-3]
+    assert changed, "the reply did not reach the scores"
+    if command.startswith("tune"):
+        hard = [b["id"] for b in books if "hard-sf" in (b.get("tags") or [])]
+        assert hard and all(after[k] < before[k] for k in hard)
+    else:
+        assert after["orbit-rising"] < before["orbit-rising"]
 
 
 def test_days_until_and_fresh_honor_mirror_ts():

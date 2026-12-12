@@ -611,7 +611,7 @@ function RecapOrbit({ recap, onOpenBook }: { recap: YearRecap; onOpenBook: (id: 
             const d = new Date(`${b.read_date}T00:00:00Z`).getTime()
             const frac = Math.min(1, Math.max(0, (d - startOfYear) / 86_400_000 / daysInYear))
             const a = frac * 2 * Math.PI - Math.PI / 2
-            const r = radiusFor(b.rating)
+            const r = radiusFor(b.rating ?? undefined)
             const x = c + Math.cos(a) * r
             const y = c + Math.sin(a) * r
             const st = getSubgenreStyle(b.tags?.[0])

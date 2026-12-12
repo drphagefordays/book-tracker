@@ -115,14 +115,25 @@ class ScanModel:
 
     source: "replay" (rebuilt from data/*.json, exactly what the app's
     scoreBooks computes from the same data) or "saved" (taste.json `model`,
-    written by the app on sync).
+    written by the app on sync). reason: why that source was chosen (see
+    SAVED_MODEL_REASONS); fingerprint: the replay's fingerprint (model.py).
     """
 
-    def __init__(self, post: M.Posterior, features_of: Callable[[dict], M.Vec], vectors: dict[str, M.Vec], source: str) -> None:
+    def __init__(
+        self,
+        post: M.Posterior,
+        features_of: Callable[[dict], M.Vec],
+        vectors: dict[str, M.Vec],
+        source: str,
+        reason: str = "",
+        fingerprint: str = "",
+    ) -> None:
         self.post = post
         self.features_of = features_of
         self.vectors = vectors
         self.source = source
+        self.reason = reason
+        self.fingerprint = fingerprint
 
     def vector(self, book: dict) -> M.Vec:
         v = self.vectors.get(book.get("id", ""))
@@ -130,6 +141,16 @@ class ScanModel:
 
     def predict(self, book: dict) -> dict[str, float]:
         return M.predict(self.post, self.vector(book))
+
+    def info(self) -> dict[str, Any]:
+        """The `model` block of upcoming.json / digest-latest.json / scan-brief.json."""
+        return {
+            "source": self.source,
+            "reason": self.reason,
+            "events": self.post.events,
+            "as_of": self.post.as_of,
+            "fingerprint": self.fingerprint,
+        }
 
 
 def _saved_space(names: list[str]) -> dict:
@@ -178,27 +199,97 @@ def _valid_saved(saved: Any) -> bool:
     )
 
 
-def scan_model(books: list[dict], authors: list[dict], taste: dict, today_iso: str) -> ScanModel:
+#: Why scan_model chose its source (ScanModel.reason). "fingerprint-match" is
+#: the only reason the saved posterior is used.
+SAVED_MODEL_REASONS = (
+    "fingerprint-match",  # saved: same replay inputs as the data → same posterior
+    "no-saved-model",  # replay: taste.json has no `model`
+    "invalid-saved-model",  # replay: `model` is malformed (shapes, non-finite)
+    "fingerprint-missing",  # replay: saved before fingerprints existed (or empty)
+    "embedding-mismatch",  # replay: emb:* dims differ from the books / embedding_basis.json
+    "fingerprint-mismatch",  # replay: data changed since the save (reply command, new rating, slider…)
+)
+
+
+def _emb_dims(names: list[str]) -> int:
+    return sum(1 for n in names if isinstance(n, str) and n.startswith("emb:"))
+
+
+def _saved_staleness(saved: Any, replay: M.Model, embedding_basis: dict | None) -> str:
+    """The reason to distrust taste["model"], or "fingerprint-match" when it can be used."""
+    if saved is None:
+        return "no-saved-model"
+    if not _valid_saved(saved):
+        return "invalid-saved-model"
+    fp = saved.get("fingerprint")
+    if not isinstance(fp, str) or not fp:
+        return "fingerprint-missing"
+    dims = _emb_dims(saved["features"])
+    if dims != replay.post.space["embedding_dims"]:
+        return "embedding-mismatch"
+    if embedding_basis is not None:
+        k = embedding_basis.get("k")
+        if isinstance(k, int) and dims and dims != k:
+            return "embedding-mismatch"
+        # A save that records its basis must match the current one (forward-compatible:
+        # savePosterior does not write basis_id yet). Without it, a basis fitted on or
+        # after the day of the save means the book embeddings may have been rewritten
+        # under the saved emb:* weights; the replay is always correct, so be conservative.
+        sid, bid = saved.get("basis_id"), embedding_basis.get("id")
+        if sid and bid:
+            if sid != bid:
+                return "embedding-mismatch"
+        elif dims and str(embedding_basis.get("fitted_on") or "") >= str(saved.get("as_of") or "9999"):
+            return "embedding-mismatch"
+    if fp != M.fingerprint(replay):
+        return "fingerprint-mismatch"
+    return "fingerprint-match"
+
+
+def scan_model(
+    books: list[dict],
+    authors: list[dict],
+    taste: dict,
+    today_iso: str,
+    embedding_basis: dict | None = None,
+    legacy_pairs: list[dict] | None = None,
+) -> ScanModel:
     """The model the weekly scan scores with.
 
-    Uses the posterior the app saved (taste["model"]) when present, because
-    it can hold evidence the repo data lacks (e.g. legacy A/B picks that live
-    only in the browser). Falls back to replaying the events in data/*.json
-    from the slider prior (with no events that *is* the prior) when there is
-    no valid saved model, or when the data now hold more events than the
-    saved model saw (it is stale: ratings synced after the model was saved).
+    Replays the events in data/*.json from the slider prior (build_model,
+    with the deck's LEGACY_PAIRS like the app; no events = the prior), and
+    uses the posterior the app saved (taste["model"]) only when it is
+    provably the same posterior: its `fingerprint` equals the replay's
+    (model.fingerprint hashes feature names, sliders, every observation and
+    the legacy pairs), and its emb:* dimensions match the books and, when
+    data/embedding_basis.json exists, the basis' k (A2).
+
+    Why not "saved when it has seen at least as many events" (the old rule):
+    a `tune` reply changes the sliders, not the event count, and the app's
+    saved model counted legacy A/B picks the Python replay used to skip, so
+    a stale save kept winning and email replies never reached the scores.
+    With equal fingerprints the two posteriors agree to the 1e-6 rounding of
+    savePosterior, so nothing is lost by preferring the replay otherwise.
+
+    embedding_basis: parsed data/embedding_basis.json or None.
+    legacy_pairs: the archetype pairs legacy A/B entries resolve against
+    (default model.LEGACY_PAIRS, the app's archetypes.ts); tests pass the
+    golden pairs.
     """
-    replay = M.build_model(books, authors, taste, today=today_iso)
+    pairs = M.LEGACY_PAIRS if legacy_pairs is None else legacy_pairs
+    replay = M.build_model(books, authors, taste, legacy_pairs=pairs, today=today_iso)
+    fp = replay.post.fingerprint or M.fingerprint(replay)
     saved = taste.get("model")
-    if _valid_saved(saved) and int(saved.get("events") or 0) >= replay.post.events:
+    reason = _saved_staleness(saved, replay, embedding_basis)
+    if reason == "fingerprint-match":
         post = posterior_from_saved(saved, today_iso)
         read_series = M.finished_series(books)
 
         def features_of(b: dict) -> M.Vec:
             return M.feature_vector(b, post.space, authors, taste, M.award_boost_of, read_series)
 
-        return ScanModel(post, features_of, {b["id"]: features_of(b) for b in books}, "saved")
-    return ScanModel(replay.post, replay.features_of, replay.vectors, "replay")
+        return ScanModel(post, features_of, {b["id"]: features_of(b) for b in books}, "saved", reason, fp)
+    return ScanModel(replay.post, replay.features_of, replay.vectors, "replay", reason, fp)
 
 
 def email_threshold(taste: dict) -> float:

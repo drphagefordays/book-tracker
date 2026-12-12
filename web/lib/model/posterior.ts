@@ -385,7 +385,7 @@ export function deriveObservations(
         kind: "dnf",
         bookId: b.id,
         progress,
-        date: day(b.dnf_date) ?? latest(b.id, ["dnf"])?.date ?? fallback,
+        date: day(b.dnf_date ?? undefined) ?? latest(b.id, ["dnf"])?.date ?? fallback,
       })
       continue
     }

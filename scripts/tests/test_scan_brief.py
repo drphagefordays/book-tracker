@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import math
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -64,28 +64,136 @@ def test_data_gaps():
     assert SB.book_missing({"isbn13": "978", "pages": 1, "synopsis": "y" * 60, "tags": ["a"], "cover_url": "u"}) == []
 
 
-def test_information_formula_and_prior_tie():
+def test_triage_bits_is_ordinal_mutual_information():
+    """triage_bits = H[E P(Y|u)] − E H[P(Y|u)], checked against a seeded Monte Carlo estimate."""
+    rand = M.mulberry32(7)
+    for m, v in ((0.0, 0.1525), (0.6, 0.5), (-1.0, 0.05)):
+        s2 = M.NOISE["triage"] ** 2
+        marginal = SB._triage_probs(m, s2 + v)
+        n, cond = 20000, 0.0
+        for _ in range(n):
+            cond += SB._h(SB._triage_probs(m + math.sqrt(v) * M.gaussian(rand), s2))
+        want = SB._h(marginal) - cond / n
+        assert SB.triage_bits(m, v) == pytest.approx(want, abs=3e-3)
+    assert SB.triage_bits(0.0, 0.0) == 0.0
+    # Less than the Gaussian proxy ½log₂(1 + v/s²) at the prior: a 3-way answer carries less than a real-valued one.
+    assert SB.triage_bits(0.0, 0.1525) < 0.5 * math.log2(1 + 0.1525)
+    # Far from the cuts the answer is nearly certain and teaches little.
+    assert SB.triage_bits(3.0, 0.1525) < SB.triage_bits(0.05, 0.1525) / 5
+
+
+def test_look_for_lists_every_subgenre_with_probe_stats():
+    _, _, t = catalogue()
     out = brief()["look_for"]
-    bits = {s["tag"]: s["bits"] for s in out["subgenres"]}
-    want = 0.5 * math.log2(1 + (M.PRIOR_SD["bias"] ** 2 + M.PRIOR_SD["tag"] ** 2) / M.NOISE["rating"] ** 2)
-    # No ratings or signals in the catalogue: every subgenre ties at the prior value.
-    assert all(v == pytest.approx(want, abs=1e-4) for v in bits.values())
-    # Tie broken by fewest catalogue books carrying the tag, then key.
-    order = [(s["catalogue_books"], s["tag"]) for s in out["subgenres"]]
-    assert order == sorted(order)
+    assert out["week"] == "2026-W50" and out["seed"] == "brief:2026-W50" and out["bits"] == "triage-ordinal-probit"
+    assert sorted(s["tag"] for s in out["subgenres"]) == sorted(t["tag_weights"])
+    draws = [s["draw"] for s in out["subgenres"]]
+    assert draws == sorted(draws, reverse=True)
+    sd = math.sqrt(M.PRIOR_SD["bias"] ** 2 + M.PRIOR_SD["tag"] ** 2)
+    for s in out["subgenres"]:
+        assert s["utility_sd"] == pytest.approx(sd, abs=1e-4)  # no events: prior sd of bias + tag
+        assert s["bits"] == pytest.approx(SB.triage_bits(s["utility"], sd * sd), abs=1e-4)
+        assert 0 < s["p_like"] < 1
     assert "mo-muted" not in [x["id"] for x in out["authors"]]
 
 
-def test_ratings_shrink_information_where_evidence_landed():
+def test_thompson_draw_is_deterministic_per_week():
+    b, a, t = catalogue()
+    one = SB.build_brief(b, a, t, "2026-12-07")["look_for"]  # Monday of W50
+    two = SB.build_brief(b, a, t, "2026-12-13")["look_for"]  # Sunday of W50
+    assert one == two
+    weeks = {tuple(s["tag"] for s in SB.build_brief(b, a, t, d)["look_for"]["subgenres"]) for d in ("2026-12-14", "2026-12-21", "2026-12-28", "2027-01-04")}
+    assert len(weeks) > 1  # a fresh draw each week
+
+
+def test_shipped_prior_favours_hard_sf_and_space_opera_over_cozy():
+    """B1: with data/*.json (no events) the draw follows the sliders most weeks.
+
+    Prior tag means are TAG_SCALE·(slider − mean slider), sd 0.25 each, so
+    P(w̃_hard > w̃_cozy) = Φ(0.5·(1.40 − 0.95)/(0.25·√2)) ≈ 0.74 and
+    P(w̃_space > w̃_cozy) = Φ(0.5·0.40/0.354) ≈ 0.71: over 52 weeks we expect
+    ~38 and ~37 (binomial sd ≈ 3.2). We assert at least 34 for each, which a
+    coin flip (p = ½) reaches with probability < 2%, and that the count is
+    within 3 sd of the analytic rate. The rank is not frozen: cozy still
+    leads some weeks (exploration), so the assertion is a frequency.
+    """
+    load = lambda n: json.loads((ROOT / "data" / n).read_text(encoding="utf-8"))
+    books, authors, taste = load("books.json")["books"], load("authors.json")["authors"], load("taste.json")
+    from perihelion.feeds import scan_model
+
+    m = scan_model(books, authors, taste, TODAY)
+    assert m.post.events == 0
+    w = {k: v["weight"] for k, v in taste["tag_weights"].items()}
+    hard = space = cozy_top = 0
+    for k in range(52):
+        day = date(2027, 1, 4) + timedelta(weeks=k)
+        order = [s["tag"] for s in SB.look_for(m, books, authors, taste, day)["subgenres"]]
+        hard += order.index("hard-sf") < order.index("cozy-humanist-sf")
+        space += order.index("space-opera") < order.index("cozy-humanist-sf")
+        cozy_top += order[0] == "cozy-humanist-sf"
+    for count, other in ((hard, "hard-sf"), (space, "space-opera")):
+        p = M.norm_cdf(M.TAG_SCALE * (w[other] - w["cozy-humanist-sf"]) / (M.PRIOR_SD["tag"] * math.sqrt(2)))
+        assert count >= 34
+        assert abs(count - 52 * p) <= 3 * math.sqrt(52 * p * (1 - p))
+    assert cozy_top < 52 / 4
+
+
+def test_ratings_shrink_uncertainty_where_evidence_landed():
     books, a, t = catalogue()
     books = copy.deepcopy(books)
     for bk in books:
         if bk["id"] in ("s1", "s3", "hugo-nom", "far"):
             bk["rating"] = 4.5  # four space-opera ratings
     out = SB.build_brief(books, a, t, TODAY)["look_for"]
-    bits = {s["tag"]: s["bits"] for s in out["subgenres"]}
-    assert bits["first-contact"] > bits["space-opera"]
-    assert bits["space-opera"] == min(bits.values())
+    sd = {s["tag"]: s["utility_sd"] for s in out["subgenres"]}
+    assert sd["space-opera"] == min(sd.values())
+    assert sd["first-contact"] > sd["space-opera"]
+
+
+def test_new_authors_and_announced_untracked():
+    b, a, t = catalogue()
+    candidates = {
+        "authors": [
+            {"id": "ann-core", "rank": 1, "tracked": True, "tier": "core", "provenance": []},
+            {"id": "zed-new", "rank": 2, "score": 0.01, "tracked": False, "tier": None,
+             "provenance": [{"via": "author:ann-core", "edge": "similar_to", "share": 0.75}, {"via": "award:hugo", "edge": "nominee", "share": 0.25}]},
+        ]
+    }
+    forthcoming = {
+        "schema_version": 1, "generated": "2026-12-10", "source": "openlibrary", "authors_checked": 3,
+        "books": [
+            {"title": "Known", "author": "Ann Core", "author_id": "ann-core", "release_date": "2027-03-01", "ol_work": "OL1W", "source_url": "u1", "matched_existing_id": "s3"},
+            {"title": "Fresh Saga", "author": "Ann Core", "author_id": "ann-core", "release_date": "2027-05-01", "isbn13": "9781111111111", "ol_work": "OL2W", "source_url": "u2"},
+            {"title": "Wet Things", "author": "Bo Watch", "author_id": "bo-watch", "release_date": "2027-02-01", "ol_work": "OL3W", "source_url": "u3"},
+            {"title": "Hush", "author": "Mo Muted", "author_id": "mo-muted", "release_date": "2027-02-01", "ol_work": "OL4W", "source_url": "u4"},
+        ],
+    }
+    recall = {"generated": "2026-12-01", "reference": "data/reference/forthcoming.csv", "n": 10, "hits": 7, "recall": 0.7,
+              "wilson95": [0.397, 0.892], "misses": [{"title": "Lost", "author": "Ann Core", "release_date": "2027-01-01"}]}
+    out = SB.build_brief(b, a, t, TODAY, extras={"candidates": candidates, "forthcoming": forthcoming, "recall": recall})
+    assert [x["id"] for x in out["new_authors"]] == ["zed-new"]
+    assert out["new_authors"][0]["name"] == "Zed New"
+    assert out["new_authors"][0]["provenance"][0] == {"via": "author:ann-core", "label": "Ann Core", "edge": "similar_to", "share": 0.75}
+    au = out["announced_untracked"]
+    assert [x["title"] for x in au["books"]] == ["Fresh Saga", "Wet Things"]  # matched + muted skipped; core author first
+    assert au["age_days"] == 2
+    assert out["recall"]["hits"] == 7
+    md = SB.render_markdown(out)
+    assert "## New authors to check" in md and "Zed New" in md and "Ann Core (similar_to, 75%)" in md
+    assert "## Announced, not tracked" in md and "Fresh Saga" in md and "Hush" not in md
+    assert "7/10 reference books tracked" in md and "missed: Lost" in md
+    # Every extra is optional.
+    bare = SB.build_brief(b, a, t, TODAY)
+    assert bare["new_authors"] == [] and bare["announced_untracked"] is None and bare["recall"] is None
+    assert "data/forthcoming.json missing" in SB.render_markdown(bare)
+
+
+def test_load_extras_reads_optional_files(tmp_path):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "candidates.json").write_text('{"authors": []}')
+    (tmp_path / "data" / "forthcoming.json").write_text("not json")
+    ex = SB.load_extras(tmp_path)
+    assert ex == {"candidates": {"authors": []}, "forthcoming": None, "embedding_basis": None, "recall": None}
 
 
 def test_award_season_window_and_nominees():
@@ -116,8 +224,25 @@ def test_series_watch():
     assert saga["missing_numbers"] == [2] and saga["finished"] == 1 and saga["engaged"]
     wet = sw["wet"]
     assert wet["state"] == "next-announced" and wet["next"]["id"] == "w1"
-    assert wet["missing_numbers"] == [1]
+    assert wet["missing_numbers"] == [] and not wet["engaged"]  # B5: no backlist gaps for an unread series
     assert list(sw) == ["saga", "wet"]  # watch before announced
+
+
+def test_series_gaps_need_engagement():
+    """B5: a core author's unread series lists only the next instalment; a rating makes it engaged."""
+    books, a, t = catalogue()
+    books = copy.deepcopy(books)
+    for bk in books:
+        if bk["id"] == "s1":
+            bk.pop("reading_status")
+    saga = next(s for s in SB.build_brief(books, a, t, TODAY)["series_watch"] if s["key"] == "saga")
+    assert saga["core_author"] and not saga["engaged"] and saga["missing_numbers"] == []
+    assert saga["look_for_number"] == 4
+    md = SB.render_markdown(SB.build_brief(books, a, t, TODAY))
+    assert "catalogue lacks" not in md
+    next(bk for bk in books if bk["id"] == "s3")["rating"] = 4.0
+    saga = next(s for s in SB.build_brief(books, a, t, TODAY)["series_watch"] if s["key"] == "saga")
+    assert saga["engaged"] and saga["rated"] == 1 and saga["missing_numbers"] == [2]
 
 
 def test_period_bounds_and_is_released():

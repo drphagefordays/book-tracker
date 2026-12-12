@@ -66,3 +66,59 @@ def test_reply_commands_through_main_are_idempotent(repo):
     snap = {n: (repo / "data" / n).read_text() for n in ("taste.json", "authors.json", "books.json")}
     BF.main(["--today", TODAY, *cmds])
     assert {n: (repo / "data" / n).read_text() for n in snap} == snap
+
+
+def test_model_block_reports_source_and_reason(repo):
+    """A2: a saved posterior is used only on a fingerprint match; a reply after the save forces a replay."""
+    from perihelion import model as M
+
+    data = {n: read(repo / "data" / f"{n}.json") for n in ("books", "authors", "taste")}
+    m = M.build_model(data["books"]["books"], data["authors"]["authors"], data["taste"], today=TODAY)
+    taste = data["taste"]
+    taste["model"] = M.save_posterior(m.post)
+    (repo / "data" / "taste.json").write_text(json.dumps(taste), encoding="utf-8")
+    BF.main(["--today", TODAY])
+    up = read(repo / "api" / "upcoming.json")
+    assert up["model"]["source"] == "saved" and up["model"]["reason"] == "fingerprint-match"
+    assert read(repo / "api" / "digest-latest.json")["model"] == up["model"]
+    assert read(repo / "api" / "scan-brief.json")["model"]["reason"] == "fingerprint-match"
+    before = {b["id"]: b["match_score"] for b in up["books"]}
+
+    BF.main(["--today", TODAY, "--apply-feedback", "tune hard-sf 0.2"])
+    up = read(repo / "api" / "upcoming.json")
+    assert (up["model"]["source"], up["model"]["reason"]) == ("replay", "fingerprint-mismatch")
+    after = {b["id"]: b["match_score"] for b in up["books"]}
+    assert any(after[k] < before[k] for k in before)
+
+
+def test_brief_reads_optional_enrichment_files(repo):
+    """B2/B6: candidates.json, forthcoming.json and api/recall.json reach the brief when present."""
+    (repo / "data" / "candidates.json").write_text(json.dumps({"authors": [
+        {"id": "someone-new", "rank": 1, "tracked": False, "provenance": [{"via": "author:martha-wells", "edge": "similar_to", "share": 1.0}]}
+    ]}))
+    (repo / "data" / "forthcoming.json").write_text(json.dumps({
+        "schema_version": 1, "generated": "2026-12-10", "source": "openlibrary", "authors_checked": 1,
+        "books": [{"title": "A Brand New Novel", "author": "Martha Wells", "author_id": "martha-wells", "release_date": "2027-06-01", "ol_work": "OL9W", "source_url": "https://openlibrary.org/works/OL9W"}],
+    }))
+    (repo / "api").mkdir(exist_ok=True)
+    (repo / "api" / "recall.json").write_text(json.dumps({"generated": "2026-12-01", "reference": "data/reference/forthcoming.csv", "n": 4, "hits": 3, "recall": 0.75, "wilson95": [0.3, 0.95], "misses": []}))
+    BF.main(["--today", TODAY])
+    brief = read(repo / "api" / "scan-brief.json")
+    assert [a["id"] for a in brief["new_authors"]] == ["someone-new"]
+    assert [b["title"] for b in brief["announced_untracked"]["books"]] == ["A Brand New Novel"]
+    assert brief["recall"]["hits"] == 3
+    md = (repo / "data" / "scan-brief.md").read_text()
+    assert "Someone New" in md and "A Brand New Novel" in md and "3/4 reference books tracked" in md
+
+
+def test_invalid_scanner_edit_fails_before_writing(repo, capsys):
+    """B4: a malformed books.json stops the build with the problems listed; nothing is written."""
+    p = repo / "data" / "books.json"
+    data = read(p)
+    data["books"][0]["tags"] = "hard-sf"  # must be a list
+    p.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        BF.main(["--today", TODAY])
+    assert exc.value.code == 1
+    assert "tags" in capsys.readouterr().err
+    assert not (repo / "api").exists()

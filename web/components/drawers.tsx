@@ -520,11 +520,10 @@ export function LogBookDrawer({
   const [title, setTitle] = React.useState("")
   const [author, setAuthor] = React.useState("")
   const [status, setStatus] = React.useState<ReadingStatus>("read")
-  const [rating, setRating] = React.useState<number>(4.5)
-  const [selectedTags, setSelectedTags] = React.useState<string[]>([
-    "hard-sf",
-    "space-opera",
-  ])
+  // A1: no rating (0) and no tags until the reader picks them; recordLog
+  // keeps a rating only for status "read".
+  const [rating, setRating] = React.useState<number>(0)
+  const [selectedTags, setSelectedTags] = React.useState<string[]>([])
   const [note, setNote] = React.useState("")
 
   const toggleTag = (tag: string) => {
@@ -551,7 +550,7 @@ export function LogBookDrawer({
     setTitle("")
     setAuthor("")
     setNote("")
-    setRating(4.5)
+    setRating(0)
     onOpenChange(false)
   }
 

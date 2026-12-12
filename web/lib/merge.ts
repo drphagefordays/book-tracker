@@ -383,6 +383,38 @@ export function mergeProfileData(
   }
 }
 
+/**
+ * State to show and persist once a GitHub sync returns (plan A6).
+ *
+ * `syncToGitHub` merges the snapshot taken when the reader pressed Sync;
+ * its `merged` result is what GitHub now holds. The reader may have acted
+ * during the await (rated a book, answered a triage card, moved an author).
+ * Replacing state with `merged` would drop those actions, so instead the
+ * latest local state is rebased onto the sync result with the same
+ * field-ownership merge used at load time:
+ *  - user fields: latestLocal's, because they are at least as new as the
+ *    snapshot's (a null written by "clear" is kept, plan A3);
+ *  - catalog fields: merged's (the scanner's copy GitHub holds);
+ *  - feedback log: multiset union, so entries made during the sync and the
+ *    remote's entries both survive without doubling;
+ *  - books/authors only on GitHub: added (addNew, as for the default
+ *    profile, the only one that syncs);
+ *  - saved posterior: merged's, the one this sync just wrote (mergeTaste
+ *    alone would keep the older local copy).
+ * When nothing happened during the sync, the result has the same content as
+ * `merged` (merge idempotence), so it can be stored with `synced: true`
+ * exactly when `sameContent(result, merged)`.
+ *
+ * Limitation: an action *undone* during the sync (a log entry removed) comes
+ * back from the union, and a field reset to `undefined` instead of `null`
+ * comes back from merged. Both need the event log (plan C1).
+ */
+export function rebaseAfterSync(latestLocal: ProfileSnapshot, merged: ProfileSnapshot): ProfileSnapshot {
+  const out = mergeProfileData(latestLocal, merged, { addNew: true })
+  if (merged.tasteData.model !== undefined) out.tasteData = { ...out.tasteData, model: merged.tasteData.model }
+  return out
+}
+
 /** Canonical JSON (sorted keys) with `updated_at` dropped, for change detection. */
 export function contentKey(x: unknown): string {
   const canon = (v: unknown): unknown => {

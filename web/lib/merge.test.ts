@@ -14,6 +14,7 @@ import {
   mergeProfileData,
   mergeTaste,
   normalizeIsbn13,
+  rebaseAfterSync,
   sameBook,
   sameContent,
 } from "./merge"
@@ -190,5 +191,83 @@ describe("profile merge on the real data", () => {
     const m = out.booksData.books.find((b) => b.id === target.id)!
     expect(m.release_date).toBe(target.release_date)
     expect(m.rating).toBe(5)
+  })
+})
+
+/** A reader-cleared field. `null` until types.ts makes user fields nullable (plan I2). */
+const CLEARED = null as unknown as undefined
+
+describe("cleared user fields stay cleared (A3)", () => {
+  const authorsData = data("authors.json") as AuthorsData
+  const tasteData = data("taste.json") as TasteData
+  const booksData = data("books.json") as BooksData
+  it("mergeBook keeps a local null over a remote value", () => {
+    const m = mergeBook(book({ rating: CLEARED, dnf_date: CLEARED, user_signal: null }), book({ rating: 4, dnf_date: "2026-01-01", user_signal: "liked" }))
+    expect(m.rating).toBeNull()
+    expect(m.dnf_date).toBeNull()
+    expect(m.user_signal).toBeNull()
+  })
+  it("clear → save to localStorage → load with a remote rating → still cleared", async () => {
+    const { parseSnapshot } = await import("./schema")
+    const target = booksData.books[0]
+    const remote = { ...booksData, books: booksData.books.map((b) => (b.id === target.id ? { ...b, rating: 4, read_date: "2026-11-01" } : b)) }
+    const local = { ...booksData, books: booksData.books.map((b) => (b.id === target.id ? { ...b, rating: CLEARED, read_date: CLEARED } : b)) }
+    const saved = JSON.stringify({ authorsData, tasteData, booksData: local })
+    const { snapshot } = parseSnapshot(JSON.parse(saved))
+    const out = mergeProfileData(snapshot!, { authorsData, tasteData, booksData: remote }, { addNew: true })
+    const m = out.booksData.books.find((b) => b.id === target.id)!
+    expect(m.rating).toBeNull()
+    expect(m.read_date).toBeNull()
+    // and stays so on the next merge (idempotent)
+    expect(mergeProfileData(out, { authorsData, tasteData, booksData: remote }).booksData.books.find((b) => b.id === target.id)!.rating).toBeNull()
+  })
+  it("an undefined (not null) clear still loses to the remote: why signals must write null", () => {
+    expect(mergeBook(book({ rating: undefined }), book({ rating: 4 })).rating).toBe(4)
+  })
+})
+
+describe("rebaseAfterSync (A6)", () => {
+  const authorsData = data("authors.json") as AuthorsData
+  const tasteData = data("taste.json") as TasteData
+  const booksData = data("books.json") as BooksData
+  const model = { features: ["bias"], mean: [0.2], cov: [[1]], rating_mean: 3.8, as_of: "2026-12-12", events: 1 }
+  it("an action taken between the snapshot and the sync result survives", () => {
+    const [b0, b1] = booksData.books
+    // Snapshot sent to sync: b0 rated.
+    const snapshot = {
+      authorsData,
+      tasteData: { ...tasteData, feedback_history: [{ date: "2026-12-12", action: "rate", target: b0.title, book_id: b0.id }, ...tasteData.feedback_history] },
+      booksData: { ...booksData, books: booksData.books.map((b) => (b.id === b0.id ? { ...b, rating: 4 } : b)) },
+    }
+    // What GitHub now holds: the snapshot + a scanner change to b1's date + the fresh model.
+    const merged = {
+      authorsData,
+      tasteData: { ...snapshot.tasteData, model },
+      booksData: { ...snapshot.booksData, books: snapshot.booksData.books.map((b) => (b.id === b1.id ? { ...b, release_date: "2027-09-09" } : b)) },
+    }
+    // Meanwhile the reader dismissed b1, cleared b0's rating, and moved an author.
+    const latest = {
+      authorsData: { ...authorsData, authors: authorsData.authors.map((a, i) => (i === 0 ? { ...a, tier: "muted" as const } : a)) },
+      tasteData: { ...snapshot.tasteData, feedback_history: [{ date: "2026-12-12", action: "dismiss", target: b1.title, book_id: b1.id }, ...snapshot.tasteData.feedback_history] },
+      booksData: {
+        ...snapshot.booksData,
+        books: snapshot.booksData.books.map((b) => (b.id === b1.id ? { ...b, user_signal: "dismissed" as const } : b.id === b0.id ? { ...b, rating: CLEARED } : b)),
+      },
+    }
+    const out = rebaseAfterSync(latest, merged)
+    const get = (id: string) => out.booksData.books.find((b) => b.id === id)!
+    expect(get(b1.id).user_signal).toBe("dismissed") // action during sync kept
+    expect(get(b1.id).release_date).toBe("2027-09-09") // catalog from the sync result
+    expect(get(b0.id).rating).toBeNull() // clear during sync kept
+    expect(out.authorsData.authors[0].tier).toBe("muted")
+    expect(out.tasteData.feedback_history.filter((f) => f.action === "rate")).toHaveLength(1) // not doubled
+    expect(out.tasteData.feedback_history[0]).toMatchObject({ action: "dismiss" })
+    expect(out.tasteData.model).toEqual(model) // the posterior this sync wrote
+    expect(sameContent(out, merged)).toBe(false) // so the app must not mark it synced
+  })
+  it("with no action during the sync it equals the sync result (can be stored as synced)", () => {
+    const snap = { authorsData, tasteData, booksData }
+    const merged = { ...snap, tasteData: { ...tasteData, model } }
+    expect(sameContent(rebaseAfterSync(snap, merged), merged)).toBe(true)
   })
 })

@@ -213,6 +213,13 @@ def generate(books: list[dict[str, Any]], authors: list[dict[str, Any]], awards:
     by_name = {a["name"]: a["id"] for a in authors}
     muted = {a["id"] for a in authors if a.get("tier") == "muted"}
     tiers = {a["id"]: a.get("tier") for a in authors}
+    # Display name per author id: authors.json first, then the byline of a
+    # catalogued book. Untracked similar_to ids may have neither (name None);
+    # forthcoming.py then falls back to the de-slugged id.
+    names = {a["id"]: a["name"] for a in authors if a.get("name")}
+    for b in sorted(books, key=lambda b: b["id"]):
+        if b.get("author"):
+            names.setdefault(_author_id(b, by_name), b["author"])
 
     book_rows: list[dict[str, Any]] = []
     for b in books:
@@ -226,7 +233,8 @@ def generate(books: list[dict[str, Any]], authors: list[dict[str, Any]], awards:
         if n.startswith("author:") and n not in seeds and p > 0:
             aid = n[len("author:"):]
             if aid not in muted:
-                author_rows.append({"id": aid, "score": p, "tracked": aid in tiers, "tier": tiers.get(aid)})
+                author_rows.append({"id": aid, "name": names.get(aid), "score": p,
+                                    "tracked": aid in tiers, "tier": tiers.get(aid)})
     author_rows.sort(key=lambda r: (-r["score"], r["id"]))
 
     def finish(rows, prefix, limit):

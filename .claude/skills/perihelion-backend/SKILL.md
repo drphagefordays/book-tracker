@@ -97,6 +97,7 @@ No visual or CSS changes.
 | covers | `web/lib/covers.ts`, `scripts/fetch_covers.py` |
 | scanner-feeds | `scripts/build_feeds.py`, `scripts/perihelion/scan_brief.py`, `scripts/perihelion/feeds.py` |
 | weekly-enrichment | `scripts/perihelion/enrich/**`, `scripts/enrich.py` |
+| themes | `data/themes.json` (F1), theme candidate logic once built; coordinates with preference-model (features), weekly-enrichment (candidates), discovery (view) |
 | integrator | `web/components/book-radar-workspace.tsx`, `web/lib/types.ts`, `.github/workflows/test.yml`, wiring across owners |
 
 Need a change in a file you don't own? Don't make it. Put it in your final
