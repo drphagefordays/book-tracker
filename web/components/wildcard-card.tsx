@@ -3,8 +3,10 @@
 import * as React from "react"
 import { Button } from "@ui-sdk/react/button"
 import { ShuffleIcon, ArrowRightIcon } from "lucide-react"
-import type { Author, ScoredBook, TasteData } from "@/lib/types"
-import { isoWeek, pickWildcard } from "@/lib/similarity"
+import type { ScoredBook, TasteData } from "@/lib/types"
+import type { Model } from "@/lib/model"
+import { isoWeek } from "@/lib/similarity"
+import { pickWildcard } from "@/lib/wildcard"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
 import { BookCover } from "./book-cover"
 
@@ -12,7 +14,8 @@ const SKIP_KEY = "perihelion_wildcard_v1"
 
 interface WildcardCardProps {
   books: ScoredBook[]
-  authors: Author[]
+  /** The preference model (buildModel), built over the same books. */
+  model: Model
   taste: TasteData
   todayIso: string | null
   onOpen: (book: ScoredBook) => void
@@ -52,7 +55,7 @@ function saveWeek(state: WeekState) {
  * This week's wildcard: a well-regarded book from just outside your usual
  * orbit, so the radar doesn't only ever show you more of the same.
  */
-export function WildcardCard({ books, authors, taste, todayIso, onOpen }: WildcardCardProps) {
+export function WildcardCard({ books, model, taste, todayIso, onOpen }: WildcardCardProps) {
   const week = todayIso ? isoWeek(todayIso) : null
   const [state, setState] = React.useState<WeekState | null>(null)
 
@@ -67,11 +70,12 @@ export function WildcardCard({ books, authors, taste, todayIso, onOpen }: Wildca
   // it stops being eligible (read, started, dismissed).
   const pick = React.useMemo(() => {
     if (!week || state?.week !== week) return null
+    const labelOf = (t: string) => taste.tag_weights[t]?.label ?? t
     const kept = state.pickId
-      ? pickWildcard(books, authors, taste, week, state.skips, state.pickId)
+      ? pickWildcard(model, books, week, state.skips, state.pickId, labelOf)
       : null
-    return kept ?? pickWildcard(books, authors, taste, week, state.skips)
-  }, [week, state, books, authors, taste])
+    return kept ?? pickWildcard(model, books, week, state.skips, undefined, labelOf)
+  }, [week, state, books, model, taste])
 
   const pickId = pick?.book.id ?? null
   React.useEffect(() => {
@@ -104,6 +108,7 @@ export function WildcardCard({ books, authors, taste, todayIso, onOpen }: Wildca
         <div className="shrink-0">
           <BookCover
             bookId={book.id}
+            isbn13={book.isbn13 ?? book.isbn}
             title={book.title}
             author={book.author}
             coverUrl={book.cover_url}
@@ -122,7 +127,7 @@ export function WildcardCard({ books, authors, taste, todayIso, onOpen }: Wildca
             >
               Wildcard · week {week.slice(-2)}
             </h3>
-            <span className="font-mono text-[10.5px] text-neutral-500" title="Cosine alignment with your centred taste vector, −1 to +1">
+            <span className="font-mono text-[10.5px] text-neutral-500" title="Cosine between the book's subgenres and your learned subgenre weights, −1 to +1">
               fit {pick.alignment >= 0 ? "+" : ""}
               {pick.alignment.toFixed(2)}
             </span>

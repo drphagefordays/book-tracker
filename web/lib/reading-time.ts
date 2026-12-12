@@ -6,6 +6,8 @@
  * J. Memory & Language 109:104047, a meta-analysis of 190 studies), and a
  * trade-paperback page holds ~275 words, so ≈1.06 min/page, ≈57 pages an
  * hour. Individual speeds vary widely, so the UI labels this as typical.
+ * TYPICAL_MIN_PER_PAGE also sets the prior of the pace posterior
+ * (pacePosterior in reading-stats.ts).
  */
 export const TYPICAL_WPM = 260
 export const WORDS_PER_PAGE = 275

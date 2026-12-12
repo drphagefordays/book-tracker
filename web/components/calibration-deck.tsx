@@ -29,68 +29,15 @@ import { BookCover } from "./book-cover"
 import { DecodedText } from "./decoded-text"
 import { HonorChip } from "./honor-badge"
 import { sortHonors } from "@/lib/honors"
-import type { Probe } from "@/lib/taste-uncertainty"
+import type { Matchup, Probe } from "@/lib/calibration"
+import { PRIOR_SD, TAG_SCALE } from "@/lib/model"
 
-export interface TasteMatchup {
-  id: string
-  a: { title: string; sub: string; tags: string[] }
-  b: { title: string; sub: string; tags: string[] }
-}
-
-export const TASTE_MATCHUPS: TasteMatchup[] = [
-  {
-    id: "vs-1",
-    a: {
-      title: "Deep-Time Megastructures",
-      sub: "Reynolds · Baxter · Egan",
-      tags: ["hard-sf", "cosmology", "space-opera"],
-    },
-    b: {
-      title: "Imperial Diplomatic Intrigue",
-      sub: "Martine · Leckie · Older",
-      tags: ["political-imperial-sf", "space-opera"],
-    },
-  },
-  {
-    id: "vs-2",
-    a: {
-      title: "Radical Alien Cognition",
-      sub: "Tchaikovsky · Watts · Nayler",
-      tags: ["alien-biology-uplift", "first-contact", "hard-sf"],
-    },
-    b: {
-      title: "Humanist Found-Family SF",
-      sub: "Chambers · Wells · Scalzi",
-      tags: ["cozy-humanist-sf", "first-contact"],
-    },
-  },
-  {
-    id: "vs-3",
-    a: {
-      title: "Climate & Planetary Systems",
-      sub: "Robinson · Bacigalupi · McDonald",
-      tags: ["climate-sf", "near-future-tech"],
-    },
-    b: {
-      title: "Post-Human AI & Infosec",
-      sub: "Stephenson · Doctorow · Hamilton",
-      tags: ["post-human-ai", "near-future-tech"],
-    },
-  },
-  {
-    id: "vs-4",
-    a: {
-      title: "Widescreen Space Opera",
-      sub: "Hamilton · Corey · Ruocchio",
-      tags: ["space-opera", "cosmology"],
-    },
-    b: {
-      title: "Hard Engineering & Ideas",
-      sub: "Weir · Chiang · Stephenson",
-      tags: ["hard-sf", "speculative-history"],
-    },
-  },
-]
+/**
+ * A dealt A/B card: an archetype pair, two catalogue books, or a duel
+ * between books already read (lib/calibration.ts `Matchup`). `prompt` is
+ * the question for that kind; archetype cards keep the deck's own wording.
+ */
+export type TasteMatchup = Pick<Matchup, "id" | "a" | "b"> & { kind?: Matchup["kind"]; prompt?: string }
 
 interface CalibrationDeckProps {
   open: boolean
@@ -285,7 +232,9 @@ export function CalibrationDeck({
         ) : currentMatchup ? (
           <div className="space-y-2.5">
             <p className="text-xs text-neutral-500">
-              Which sci-fi vector pulls you harder right now?
+              {currentMatchup.kind && currentMatchup.kind !== "archetype" && currentMatchup.prompt
+                ? currentMatchup.prompt
+                : "Which sci-fi vector pulls you harder right now?"}
             </p>
             <ProbeLine probe={probes[currentMatchup.id]} taste={taste} />
             <div
@@ -360,6 +309,7 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
         >
           <BookCover
             bookId={book.id}
+            isbn13={book.isbn13 ?? book.isbn}
             title={book.title}
             author={book.author}
             coverUrl={book.cover_url}
@@ -524,6 +474,9 @@ function CertaintyGauge({ value }: { value: number }) {
   )
 }
 
+/** Prior sd of a subgenre weight on the slider scale (1 on the chip's uncertainty scale). */
+const PRIOR_TAG_SD = PRIOR_SD.tag / TAG_SCALE
+
 /** Why this card: the least-certain subgenres it asks about. */
 function ProbeLine({ probe, taste }: { probe?: Probe; taste: TasteData }) {
   if (!probe || probe.tags.length === 0) return null
@@ -533,7 +486,7 @@ function ProbeLine({ probe, taste }: { probe?: Probe; taste: TasteData }) {
       {probe.tags.map(({ tag, sd }) => {
         const st = getSubgenreStyle(tag)
         return (
-          <span key={tag} className="probe-chip inline-flex items-center gap-1" style={{ "--u": sd / 0.4 } as React.CSSProperties}>
+          <span key={tag} className="probe-chip inline-flex items-center gap-1" style={{ "--u": sd / PRIOR_TAG_SD } as React.CSSProperties}>
             <span className="size-1.5 rounded-full" style={{ backgroundColor: st.hex }} />
             <span className="text-neutral-700 dark:text-neutral-300">{taste.tag_weights[tag]?.label ?? tag}</span>
             <span title="Uncertainty of this weight (one standard deviation)">±{sd.toFixed(2)}</span>

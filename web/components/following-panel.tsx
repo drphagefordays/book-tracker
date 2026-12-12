@@ -17,6 +17,7 @@ import {
 import type { Author, ScoredBook } from "@/lib/types"
 import {
   isFollowed,
+  makeAuthorResolver,
   seriesIndex,
   seriesKey,
   seriesOf,
@@ -52,8 +53,10 @@ export function FollowingPanel({
   const followedAuthors = authors.filter((a) => follows.authors[a.id])
   const followedSeries = Object.values(follows.series)
   const allSeries = seriesIndex(books)
+  // Alias- and initials-aware author matching (lib/follows.ts).
+  const resolve = makeAuthorResolver(books, authors)
   const upcoming = books
-    .filter((b) => isFollowed(b, follows) && (b.days_until_release === null || b.days_until_release >= 0))
+    .filter((b) => isFollowed(b, follows, resolve) && (b.days_until_release === null || b.days_until_release >= 0))
     .sort((a, b) => (a.release_date || "9999").localeCompare(b.release_date || "9999"))
     .slice(0, 8)
   const suggestSeries = allSeries.filter((s) => !follows.series[seriesKey(s.name)]).slice(0, 6)

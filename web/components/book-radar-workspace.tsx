@@ -52,6 +52,7 @@ import {
 import type {
   AuthorsData,
   AuthorTier,
+  BookRecord,
   BooksData,
   ReadingStatus,
   RunsData,
@@ -59,16 +60,48 @@ import type {
   TasteData,
 } from "@/lib/types"
 import {
-  DNF_TASTE_DELTA,
   computeDiscoveryFocus,
   formatRelativeDate,
   localIsoDate,
-  ratingTasteDelta,
-  scoreBook,
+  scoreBooks,
   slugify,
+  type ModelScoredBook,
 } from "@/lib/scoring"
+import { buildModel, savePosterior, tagWeightView, type ModelInputs } from "@/lib/model"
+import {
+  ARCHETYPES,
+  LEGACY_PAIRS,
+  answeredPairKeys,
+  certainty,
+  describeProbe,
+  matchupVector,
+  pairRecord,
+  pickMatchups,
+  pickTriageRound,
+  shouldStop,
+  type Matchup,
+  type Probe,
+} from "@/lib/calibration"
+import {
+  recordAddAuthor,
+  recordAlreadyRead,
+  recordBoost,
+  recordDismiss,
+  recordDnf,
+  recordLog,
+  recordMatchup,
+  recordMoveAuthor,
+  recordRating,
+  recordTriage,
+  type SignalResult,
+  type SignalState,
+} from "@/lib/signals"
+import { mergeProfileData } from "@/lib/merge"
+import { parseSnapshot } from "@/lib/schema"
+import { syncToGitHub } from "@/lib/sync"
+import { NO_HINTS, compareByHints, type DiscoveryHints } from "@/lib/discovery-hints"
 import { BookDossier } from "./book-dossier"
-import { CalibrationDeck, TASTE_MATCHUPS, type TasteMatchup } from "./calibration-deck"
+import { CalibrationDeck, type TasteMatchup } from "./calibration-deck"
 import { CommandPalette } from "./command-palette"
 import { RatePrompt } from "./rate-prompt"
 import {
@@ -91,9 +124,9 @@ import { AwardWatchDrawer, type AlertTab } from "./award-watch"
 import { FollowingPanel } from "./following-panel"
 import {
   EMPTY_FOLLOWS,
-  authorIdOf,
   collectFollowAlerts,
   loadFollows,
+  makeAuthorResolver,
   markAlertsSeen,
   saveFollows,
   seriesKey,
@@ -104,15 +137,6 @@ import {
 } from "@/lib/follows"
 import { ReadingLogDrawer, type ReadingProgressPatch } from "./reading-log"
 import { rankQueue } from "@/lib/reading-stats"
-import {
-  describeProbe,
-  evidenceCounts,
-  matchupTags,
-  overallCertainty,
-  pickMostInformative,
-  probedTags,
-  type Probe,
-} from "@/lib/taste-uncertainty"
 import { awardInfo, collectHonorAlerts, honorStageLabel, isWin } from "@/lib/honors"
 import { TasteDrift } from "./taste-drift"
 import { WildcardCard } from "./wildcard-card"
@@ -135,6 +159,9 @@ const DEFAULT_PROFILE: SoftProfileMeta = {
 }
 
 const subscribeToNothing = () => () => {}
+
+/** Award key → taste.award_boosts name, for the model's honor features. */
+const AWARD_BOOST_OF = (key: string) => awardInfo(key).boost
 
 /*
  * Each upcoming release in the timeline gets a small orbit around its marker
@@ -175,6 +202,8 @@ interface BookRadarWorkspaceProps {
   initialTaste: TasteData
   initialBooks: BooksData
   initialRuns: RunsData
+  /** Weekly-enrichment tie-breakers for ranking (lib/discovery-hints.ts). */
+  discoveryHints?: DiscoveryHints
 }
 
 export function BookRadarWorkspace({
@@ -182,6 +211,7 @@ export function BookRadarWorkspace({
   initialTaste,
   initialBooks,
   initialRuns,
+  discoveryHints = NO_HINTS,
 }: BookRadarWorkspaceProps) {
   const [toaster] = React.useState(() => createToaster())
   React.useEffect(() => () => toaster.dismiss(), [toaster])
@@ -209,12 +239,15 @@ export function BookRadarWorkspace({
   const [boostWave, setBoostWave] = React.useState<{ bookId: string; seq: number } | null>(null)
   const [calMode, setCalMode] = React.useState<"triage" | "matchup">("triage")
   const [calIndex, setCalIndex] = React.useState(0)
-  const [calDeltas, setCalDeltas] = React.useState<Record<string, number>>({})
+  // The model's subgenre weights (slider scale) when the round started, so
+  // the end of a round can show how far the answers moved them.
+  const [calBaseline, setCalBaseline] = React.useState<Record<string, number> | null>(null)
   const [calRoundSeed, setCalRoundSeed] = React.useState(0)
-  // The round's books are frozen at the first answer, so answering a card
-  // (which takes it out of the pool) can't reshuffle the cards still to come.
+  // The round's cards are frozen at the first answer, so answering a card
+  // (which changes the model and the pool) can't reshuffle the cards still
+  // to come. Matchups are generated, so the cards themselves are frozen.
   const [calFrozenIds, setCalFrozenIds] = React.useState<string[] | null>(null)
-  const [calFrozenMatchups, setCalFrozenMatchups] = React.useState<string[] | null>(null)
+  const [calFrozenMatchups, setCalFrozenMatchups] = React.useState<Matchup[] | null>(null)
   const [ratePromptId, setRatePromptId] = React.useState<string | null>(null)
 
   const [commandOpen, setCommandOpen] = React.useState(false)
@@ -252,22 +285,25 @@ export function BookRadarWorkspace({
         const saved = JSON.parse(
           localStorage.getItem(profileStorageKey(profileId)) || "null"
         )
-        if (saved?.authorsData && saved?.tasteData && saved?.booksData) {
-          setAuthorsData(saved.authorsData)
-          setTasteData(saved.tasteData)
-          if (profileId === "default") {
-            const savedIds = new Set(
-              (saved.booksData.books ?? []).map((b: { id: string }) => b.id)
-            )
-            const mergedBooks = [...(saved.booksData.books ?? [])]
-            for (const rb of initialBooks.books) {
-              if (!savedIds.has(rb.id)) mergedBooks.push(rb)
-            }
-            setBooksData({ ...saved.booksData, books: mergedBooks })
-          } else {
-            setBooksData(saved.booksData)
-          }
-          setDirty(profileId === "default")
+        // Lenient parse: bad items are dropped, a broken snapshot is null
+        // (and the saved string is left alone, it may be the only copy).
+        const { snapshot, issues } = saved ? parseSnapshot(saved) : { snapshot: null, issues: [] }
+        if (issues.length) console.warn("Perihelion: saved profile had problems", issues)
+        if (snapshot) {
+          // Field-level merge with the build's data (B2): scanner-owned
+          // fields come from the fresh catalogue, reader-owned ones from the
+          // saved copy. A soft profile gets catalogue updates for the books
+          // it has but no new books, and keeps its own taste and log.
+          const isDefault = profileId === "default"
+          const merged = mergeProfileData(
+            snapshot,
+            { authorsData: initialAuthors, tasteData: initialTaste, booksData: initialBooks },
+            { addNew: isDefault }
+          )
+          setAuthorsData(merged.authorsData)
+          setTasteData(isDefault ? merged.tasteData : snapshot.tasteData)
+          setBooksData(merged.booksData)
+          setDirty(isDefault && saved.synced !== true)
           return
         }
       } catch {
@@ -334,6 +370,7 @@ export function BookRadarWorkspace({
             tasteData: nextTaste,
             booksData: nextBooks,
           })
+          // No `synced` flag: this copy has changes GitHub doesn't have yet.
         )
       } catch {
         // Ignore quota errors
@@ -348,7 +385,7 @@ export function BookRadarWorkspace({
     localStorage.setItem(ACTIVE_PROFILE_KEY, profileId)
     loadProfileData(profileId)
     setCalIndex(0)
-    setCalDeltas({})
+    setCalBaseline(null)
     setCalFrozenIds(null)
     setCalFrozenMatchups(null)
     setProfileOpen(false)
@@ -457,15 +494,17 @@ export function BookRadarWorkspace({
 
   const handleImportProfile = (jsonText: string) => {
     try {
-      const parsed = JSON.parse(jsonText)
-      if (!parsed?.authorsData || !parsed?.tasteData || !parsed?.booksData) {
-        throw new Error("Invalid Perihelion profile JSON")
+      const { snapshot, issues } = parseSnapshot(JSON.parse(jsonText))
+      if (!snapshot) {
+        throw new Error(issues[0] ?? "Invalid Perihelion profile JSON")
       }
-      setAuthorsData(parsed.authorsData)
-      setTasteData(parsed.tasteData)
-      setBooksData(parsed.booksData)
-      persistLocal(parsed.authorsData, parsed.tasteData, parsed.booksData)
-      toaster("Imported profile data into active session")
+      setAuthorsData(snapshot.authorsData)
+      setTasteData(snapshot.tasteData)
+      setBooksData(snapshot.booksData)
+      persistLocal(snapshot.authorsData, snapshot.tasteData, snapshot.booksData)
+      toaster("Imported profile data into active session", {
+        description: issues.length ? `Skipped ${issues.length} invalid entr${issues.length === 1 ? "y" : "ies"}` : undefined,
+      })
     } catch (err) {
       toaster("Import failed", {
         description: err instanceof Error ? err.message : "Invalid file",
@@ -473,11 +512,52 @@ export function BookRadarWorkspace({
     }
   }
 
-  const allScoredBooks = React.useMemo<ScoredBook[]>(() => {
-    return booksData.books
-      .map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso))
-      .filter((b) => b.tier !== "muted" && b.user_signal !== "dismissed")
-  }, [booksData.books, authorsData.authors, tasteData, todayIso])
+  // The one preference model (lib/model): slider prior + every recorded
+  // event, replayed. Everything that scores, ranks or calibrates reads it.
+  const modelInputs = React.useMemo<ModelInputs>(
+    () => ({
+      books: booksData.books,
+      authors: authorsData.authors,
+      taste: tasteData,
+      awardBoostOf: AWARD_BOOST_OF,
+      legacyPairs: LEGACY_PAIRS,
+      today: todayIso ?? undefined,
+    }),
+    [booksData.books, authorsData.authors, tasteData, todayIso]
+  )
+  const model = React.useMemo(() => buildModel(modelInputs), [modelInputs])
+
+  // Every book scored (dismissed and muted included: calibration and the
+  // wildcard need them); match_score = round(100·P(≥4★)).
+  const everyScoredBook = React.useMemo<ModelScoredBook[]>(
+    () => scoreBooks(booksData.books, authorsData.authors, tasteData, todayIso ?? "", model),
+    [booksData.books, authorsData.authors, tasteData, todayIso, model]
+  )
+  const scoredById = React.useMemo(
+    () => new Map(everyScoredBook.map((b) => [b.id, b])),
+    [everyScoredBook]
+  )
+  const allScoredBooks = React.useMemo<ModelScoredBook[]>(
+    () => everyScoredBook.filter((b) => b.tier !== "muted" && b.user_signal !== "dismissed"),
+    [everyScoredBook]
+  )
+
+  // The taste the model has learned, on the slider scale, for display (the
+  // radar, the focus chips). tasteData.tag_weights stays the slider prior.
+  const learnedTaste = React.useMemo<TasteData>(() => {
+    const view = tagWeightView(model.post, tasteData)
+    const tag_weights = { ...tasteData.tag_weights }
+    for (const [k, v] of Object.entries(view)) {
+      if (tag_weights[k]) tag_weights[k] = { ...tag_weights[k], weight: v.weight }
+    }
+    return { ...tasteData, tag_weights, discovery_focus: computeDiscoveryFocus(tasteData, model) }
+  }, [model, tasteData])
+
+  const authorOf = React.useMemo(
+    () => makeAuthorResolver(booksData.books, authorsData.authors),
+    [booksData.books, authorsData.authors]
+  )
+  const hintOrder = React.useMemo(() => compareByHints(discoveryHints), [discoveryHints])
 
   const honorAlerts = React.useMemo(
     () => collectHonorAlerts(allScoredBooks),
@@ -502,8 +582,8 @@ export function BookRadarWorkspace({
   }, [])
 
   const followAlerts = React.useMemo(
-    () => (follows ? collectFollowAlerts(allScoredBooks, follows) : []),
-    [allScoredBooks, follows]
+    () => (follows ? collectFollowAlerts(allScoredBooks, follows, authorsData.authors) : []),
+    [allScoredBooks, follows, authorsData.authors]
   )
   const unreadFollows = React.useMemo(() => {
     const seen = new Set(follows?.seen ?? [])
@@ -515,10 +595,10 @@ export function BookRadarWorkspace({
     saveFollows(activeProfileId, next)
   }
   const handleToggleFollowAuthor = (book: { author: string; author_id?: string }) => {
-    const id = authorIdOf(book as ScoredBook)
+    const id = authorOf(book as BookRecord)
     const base = follows ?? EMPTY_FOLLOWS
     const on = !base.authors[id]
-    updateFollows(toggleAuthor(base, id, allScoredBooks, localIsoDate()))
+    updateFollows(toggleAuthor(base, id, allScoredBooks, localIsoDate(), authorsData.authors))
     toaster(on ? `Following ${book.author}` : `Unfollowed ${book.author}`, {
       description: on ? "New announcements and date changes will ring the alert bell." : undefined,
     })
@@ -526,7 +606,7 @@ export function BookRadarWorkspace({
   const handleToggleFollowSeries = (name: string) => {
     const base = follows ?? EMPTY_FOLLOWS
     const on = !base.series[seriesKey(name)]
-    updateFollows(toggleSeries(base, name, allScoredBooks, localIsoDate()))
+    updateFollows(toggleSeries(base, name, allScoredBooks, localIsoDate(), authorsData.authors))
     toaster(on ? `Following the ${name} series` : `Unfollowed ${name}`)
   }
 
@@ -602,13 +682,18 @@ export function BookRadarWorkspace({
       )
     })
 
+    // Model ties (common with 11 hand tags) fall back to the weekly
+    // enrichment's candidate rank and taste-query similarity.
     return [...list].sort((a, b) =>
       sortBy === "score"
-        ? (b.rating ?? 0) * 20 + b.match_score - ((a.rating ?? 0) * 20 + a.match_score)
+        ? (b.rating ?? 0) * 20 + b.match_score - ((a.rating ?? 0) * 20 + a.match_score) ||
+          b.prediction.utility - a.prediction.utility ||
+          hintOrder(a, b)
         : (a.release_date || "9999").localeCompare(b.release_date || "9999") ||
-          b.match_score - a.match_score
+          b.match_score - a.match_score ||
+          hintOrder(a, b)
     )
-  }, [allScoredBooks, tierFilter, query, sortBy])
+  }, [allScoredBooks, tierFilter, query, sortBy, hintOrder])
 
   const selectedBook = React.useMemo(() => {
     return (
@@ -618,66 +703,70 @@ export function BookRadarWorkspace({
     )
   }, [visibleBooks, selectedBookId])
 
-  // Observations so far per subgenre, for uncertainty-targeted calibration.
-  const tagEvidence = React.useMemo(
-    // Every book counts here, including dismissed ones: a Pass is evidence too.
-    () =>
-      evidenceCounts(
-        tasteData,
-        booksData.books.map((b) => scoreBook(b, authorsData.authors, tasteData, todayIso)),
-        authorsData.authors,
-        TASTE_MATCHUPS
-      ),
-    [tasteData, booksData.books, authorsData.authors, todayIso]
-  )
-
-  // Each round deals the three cards expected to teach the most about the
-  // least certain subgenres (see lib/taste-uncertainty.ts).
+  // Calibration (lib/calibration.ts): each round deals the cards with the
+  // most expected information about the model, greedily under fantasised
+  // updates; a fresh round is not dealt once the best card is worth less
+  // than STOP_BITS.
   const triagePicks = React.useMemo(() => {
     void calRoundSeed
     if (calFrozenIds) {
       return calFrozenIds
-        .map((id) => booksData.books.find((b) => b.id === id))
-        .filter((b): b is NonNullable<typeof b> => Boolean(b))
-        .map((b) => {
-          const book = scoreBook(b, authorsData.authors, tasteData, todayIso)
-          return { item: book, probe: describeProbe(probedTags(book), tagEvidence) }
-        })
+        .map((id) => scoredById.get(id))
+        .filter((b): b is ModelScoredBook => Boolean(b))
+        .map((b) => ({
+          item: b,
+          probe: describeProbe(model, model.vectors.get(b.id) ?? model.featuresOf(b), "triage"),
+        }))
     }
-    const unrated = allScoredBooks.filter(
-      (b) =>
-        !b.user_signal &&
-        b.reading_status !== "read" &&
-        b.reading_status !== "dnf" &&
-        !b.is_cataloged
-    )
-    return pickMostInformative(unrated, probedTags, tagEvidence, 3, (b) => b.match_score)
-  }, [allScoredBooks, calRoundSeed, calFrozenIds, booksData.books, authorsData.authors, tasteData, todayIso, tagEvidence])
+    const round = pickTriageRound(model, allScoredBooks, 3, { tiebreak: (b) => b.match_score })
+    return shouldStop(round).stop ? [] : round
+  }, [allScoredBooks, calRoundSeed, calFrozenIds, scoredById, model])
   const triageQueue = React.useMemo(() => triagePicks.map((p) => p.item), [triagePicks])
+
+  const learnedWeights = React.useMemo(() => {
+    const out: Record<string, number> = {}
+    for (const [k, v] of Object.entries(learnedTaste.tag_weights)) out[k] = Number(v.weight)
+    return out
+  }, [learnedTaste])
 
   const freezeCalRound = () => {
     if (!calFrozenIds) setCalFrozenIds(triageQueue.map((b) => b.id))
+    if (!calBaseline) setCalBaseline(learnedWeights)
   }
 
-  const ratePromptBook = React.useMemo(() => {
-    if (!ratePromptId) return null
-    const b = booksData.books.find((x) => x.id === ratePromptId)
-    return b ? scoreBook(b, authorsData.authors, tasteData, todayIso) : null
-  }, [ratePromptId, booksData.books, authorsData.authors, tasteData, todayIso])
+  // How far this round's answers moved each learned subgenre weight.
+  const calDeltas = React.useMemo(() => {
+    const out: Record<string, number> = {}
+    if (!calBaseline) return out
+    for (const [k, w] of Object.entries(learnedWeights)) {
+      const d = Math.round((w - (calBaseline[k] ?? w)) * 100) / 100
+      if (d !== 0) out[k] = d
+    }
+    return out
+  }, [calBaseline, learnedWeights])
+
+  const ratePromptBook = React.useMemo(
+    () => (ratePromptId ? scoredById.get(ratePromptId) ?? null : null),
+    [ratePromptId, scoredById]
+  )
 
   const matchupPicks = React.useMemo(() => {
     void calRoundSeed
     if (calFrozenMatchups) {
-      return calFrozenMatchups
-        .map((id) => TASTE_MATCHUPS.find((m) => m.id === id))
-        .filter((m): m is TasteMatchup => Boolean(m))
-        .map((m) => ({ item: m, probe: describeProbe(matchupTags(m), tagEvidence) }))
+      return calFrozenMatchups.map((m) => ({
+        item: m,
+        probe: describeProbe(model, matchupVector(model, m), "pair"),
+      }))
     }
-    // Rotate the start so equally informative pairs take turns.
-    const offset = calRoundSeed % TASTE_MATCHUPS.length
-    const rotated = [...TASTE_MATCHUPS.slice(offset), ...TASTE_MATCHUPS.slice(0, offset)]
-    return pickMostInformative(rotated, matchupTags, tagEvidence, 3, (m) => -rotated.indexOf(m))
-  }, [calRoundSeed, calFrozenMatchups, tagEvidence])
+    const round = pickMatchups(
+      model,
+      everyScoredBook.filter((b) => b.tier !== "muted"),
+      ARCHETYPES,
+      answeredPairKeys(tasteData.feedback_history),
+      3
+    )
+    return shouldStop(round).stop ? [] : round
+  }, [calRoundSeed, calFrozenMatchups, model, everyScoredBook, tasteData.feedback_history])
   const matchupQueue = React.useMemo(() => matchupPicks.map((p) => p.item), [matchupPicks])
 
   const calProbes = React.useMemo(() => {
@@ -702,168 +791,67 @@ export function BookRadarWorkspace({
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [calOpen, dossierOpen])
 
-  const nudgeTaste = (
-    baseTaste: TasteData,
-    tags: string[],
-    delta: number,
-    action: string,
-    target: string,
-    note: string
-  ): { nextTaste: TasteData; applied: Record<string, number> } => {
-    const nextWeights = { ...baseTaste.tag_weights }
-    const applied: Record<string, number> = {}
-    for (const tag of tags.slice(0, 3)) {
-      if (nextWeights[tag]) {
-        const prev = Number(nextWeights[tag].weight)
-        const next = Math.round(Math.max(0.2, Math.min(2.0, prev + delta)) * 100) / 100
-        if (next !== prev) {
-          nextWeights[tag] = { ...nextWeights[tag], weight: next }
-          applied[tag] = Math.round((next - prev) * 100) / 100
-        }
-      }
-    }
-    const nextTaste: TasteData = {
-      ...baseTaste,
-      tag_weights: nextWeights,
-      feedback_history: [
-        {
-          date: localIsoDate(),
-          action,
-          target,
-          note,
-          ...(Object.keys(applied).length ? { deltas: applied } : {}),
-        },
-        ...baseTaste.feedback_history,
-      ],
-    }
-    nextTaste.discovery_focus = computeDiscoveryFocus(nextTaste)
-    return { nextTaste, applied }
+  // ---- Feedback: every action is a recorded event (lib/signals.ts) --------
+  // No handler touches tag_weights (only the sliders, which edit the prior);
+  // the model replays book state + the log on the next render.
+
+  const signalState = (): SignalState => ({ booksData, authorsData, tasteData })
+
+  /** Commit a signal's new state; false when it was a no-op. */
+  const applySignal = (r: SignalResult): boolean => {
+    if (!r.entry) return false
+    setBooksData(r.state.booksData)
+    setAuthorsData(r.state.authorsData)
+    setTasteData(r.state.tasteData)
+    persistLocal(r.state.authorsData, r.state.tasteData, r.state.booksData)
+    return true
+  }
+
+  /** Put back the exact state before a signal (toast Undo). */
+  const restoreState = (prev: SignalState) => {
+    setBooksData(prev.booksData)
+    setAuthorsData(prev.authorsData)
+    setTasteData(prev.tasteData)
+    persistLocal(prev.authorsData, prev.tasteData, prev.booksData)
   }
 
   const handleBoost = (bookId: string) => {
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target) return
-    const scored = scoreBook(target, authorsData.authors, tasteData)
     const turningOn = target.user_signal !== "liked"
-    const nextBooks: BooksData = {
-      ...booksData,
-      books: booksData.books.map((b) =>
-        b.id === bookId ? { ...b, user_signal: turningOn ? "liked" : null } : b
-      ),
-    }
-    const { nextTaste } = nudgeTaste(
-      tasteData,
-      scored.matched_tags,
-      turningOn ? 0.04 : -0.04,
-      "boost",
-      target.title,
-      turningOn ? `Boosted "${target.title}" (+8 match)` : `Unboosted "${target.title}"`
-    )
-    setBooksData(nextBooks)
-    setTasteData(nextTaste)
-    persistLocal(authorsData, nextTaste, nextBooks)
+    if (!applySignal(recordBoost(signalState(), { bookId }, localIsoDate()))) return
     if (turningOn) {
       setBoostWave({ bookId, seq: Date.now() })
     }
     toaster(turningOn ? `Boosted "${target.title}"` : `Removed boost`, {
-      description: turningOn ? "+8 match score & nudged matching subgenres" : undefined,
+      description: turningOn ? "Counted as a like: similar books move up" : undefined,
     })
   }
 
   const handleDismiss = (bookId: string) => {
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target) return
-    const prevSignal = target.user_signal ?? null
-    const scored = scoreBook(target, authorsData.authors, tasteData)
-    const nextBooks: BooksData = {
-      ...booksData,
-      books: booksData.books.map((b) =>
-        b.id === bookId ? { ...b, user_signal: "dismissed" } : b
-      ),
-    }
-    const { nextTaste } = nudgeTaste(
-      tasteData,
-      scored.matched_tags,
-      -0.03,
-      "dismiss",
-      target.title,
-      `Dismissed "${target.title}"`
-    )
-    setBooksData(nextBooks)
-    setTasteData(nextTaste)
-    persistLocal(authorsData, nextTaste, nextBooks)
+    const r = recordDismiss(signalState(), { bookId }, localIsoDate())
+    if (!applySignal(r)) return
     toaster(`Dismissed "${target.title}"`, {
       action: {
         label: "Undo",
-        onAction: () => {
-          // Restore both the signal and the taste nudge, and persist it, so
-          // the undo survives a reload.
-          const restoredBooks: BooksData = {
-            ...nextBooks,
-            books: nextBooks.books.map((b) =>
-              b.id === bookId ? { ...b, user_signal: prevSignal } : b
-            ),
-          }
-          setBooksData(restoredBooks)
-          setTasteData(tasteData)
-          persistLocal(authorsData, tasteData, restoredBooks)
-        },
+        // Restore the signal and the log, and persist it, so the undo
+        // survives a reload.
+        onAction: () => r.undo && restoreState(r.undo),
       },
     })
   }
 
   const handleCalTriage = (book: ScoredBook, choice: "pass" | "radar" | "must") => {
     freezeCalRound()
-    const signal = choice === "must" ? "liked" : choice === "pass" ? "dismissed" : "seen"
-    const nextBooks: BooksData = {
-      ...booksData,
-      books: booksData.books.map((b) =>
-        b.id === book.id ? { ...b, user_signal: signal } : b
-      ),
-    }
-    const delta = choice === "must" ? 0.06 : choice === "pass" ? -0.04 : 0
-    let nextTaste = tasteData
-    if (delta !== 0) {
-      const res = nudgeTaste(
-        tasteData,
-        book.matched_tags,
-        delta,
-        `calibrate-${choice}`,
-        book.title,
-        `Calibration (${choice}): "${book.title}"`
-      )
-      nextTaste = res.nextTaste
-      setCalDeltas((prev) => {
-        const merged = { ...prev }
-        for (const [k, v] of Object.entries(res.applied)) {
-          merged[k] = Math.round(((merged[k] ?? 0) + v) * 100) / 100
-        }
-        return merged
-      })
-    }
-    setBooksData(nextBooks)
-    setTasteData(nextTaste)
-    persistLocal(authorsData, nextTaste, nextBooks)
+    applySignal(recordTriage(signalState(), { bookId: book.id, choice }, localIsoDate()))
     setCalIndex((i) => i + 1)
   }
 
   const handleCalAlreadyRead = (book: ScoredBook) => {
     freezeCalRound()
-    const nextBooks: BooksData = {
-      ...booksData,
-      books: booksData.books.map((b) =>
-        b.id === book.id
-          ? {
-              ...b,
-              reading_status: "read",
-              read_date: b.read_date ?? localIsoDate(),
-              user_signal: b.user_signal ?? "seen",
-            }
-          : b
-      ),
-    }
-    setBooksData(nextBooks)
-    persistLocal(authorsData, tasteData, nextBooks)
+    applySignal(recordAlreadyRead(signalState(), { bookId: book.id }, localIsoDate()))
     setCalIndex((i) => i + 1)
     if (!book.rating) setRatePromptId(book.id)
     else toaster(`Marked "${book.title}" as Read`)
@@ -881,88 +869,32 @@ export function BookRadarWorkspace({
   }
 
   const handleCalMatchup = (matchup: TasteMatchup, side: "a" | "b") => {
-    if (!calFrozenMatchups) setCalFrozenMatchups(matchupQueue.map((m) => m.id))
-    const winner = side === "a" ? matchup.a : matchup.b
-    const loser = side === "a" ? matchup.b : matchup.a
-    const res1 = nudgeTaste(
-      tasteData,
-      winner.tags,
-      0.07,
-      "matchup",
-      winner.title,
-      `Preferred ${winner.title} over ${loser.title}`
-    )
-    const loserOnly = loser.tags.filter((t) => !winner.tags.includes(t))
-    const res2 = nudgeTaste(
-      res1.nextTaste,
-      loserOnly,
-      -0.03,
-      "matchup-soften",
-      loser.title,
-      `Softened ${loser.title}`
-    )
-    setTasteData(res2.nextTaste)
-    persistLocal(authorsData, res2.nextTaste, booksData)
-    setCalDeltas((prev) => {
-      const merged = { ...prev }
-      for (const [k, v] of [...Object.entries(res1.applied), ...Object.entries(res2.applied)]) {
-        merged[k] = Math.round(((merged[k] ?? 0) + v) * 100) / 100
-      }
-      return merged
-    })
+    if (!calFrozenMatchups) setCalFrozenMatchups(matchupQueue)
+    if (!calBaseline) setCalBaseline(learnedWeights)
+    // Logged as a `pair` record (both sides, with book ids or archetype
+    // tags), so the model compares x_a − x_b (Thurstone–Mosteller).
+    const pair = pairRecord(matchup, side)
+    applySignal(recordMatchup(signalState(), { a: pair.a, b: pair.b, winner: side }, localIsoDate()))
     setCalIndex((i) => i + 1)
   }
 
-  // Entering or leaving DNF also moves taste, so it has its own path.
+  // Entering or leaving DNF is its own recorded signal.
   const handleDnfChange = (bookId: string, status: ReadingStatus) => {
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target || target.reading_status === status) return
     const entering = status === "dnf"
-    const today = localIsoDate()
-    const scored = scoreBook(target, authorsData.authors, tasteData, todayIso)
-    const nextBooks: BooksData = {
-      ...booksData,
-      books: booksData.books.map((b) =>
-        b.id === bookId
-          ? {
-              ...b,
-              reading_status: status,
-              dnf_date: entering ? today : undefined,
-              started_date:
-                status === "reading" ? b.started_date ?? today : b.started_date,
-              read_date: status === "read" ? b.read_date ?? today : b.read_date,
-            }
-          : b
-      ),
-    }
-    const { nextTaste, applied } = nudgeTaste(
-      tasteData,
-      scored.matched_tags,
-      entering ? DNF_TASTE_DELTA : -DNF_TASTE_DELTA,
-      entering ? "dnf" : "un-dnf",
-      target.title,
-      entering ? `Did not finish "${target.title}"` : `Un-marked DNF on "${target.title}"`
-    )
-    setBooksData(nextBooks)
-    setTasteData(nextTaste)
-    persistLocal(authorsData, nextTaste, nextBooks)
+    const r = recordDnf(signalState(), { bookId, status }, localIsoDate())
+    if (!applySignal(r)) return
     if (!entering) {
       if (status === "read" && !target.rating) setRatePromptId(bookId)
       else toaster(`"${target.title}" is back on your list`)
       return
     }
-    const softened = Object.keys(applied).map((t) => tasteData.tag_weights[t]?.label ?? t)
     toaster(`Did not finish "${target.title}"`, {
-      description: softened.length
-        ? `Slightly softened ${softened.join(", ")} (weaker than a low rating)`
-        : undefined,
+      description: "Counted as a weak negative (weaker than a low rating, and weaker the further you got)",
       action: {
         label: "Undo",
-        onAction: () => {
-          setBooksData(booksData)
-          setTasteData(tasteData)
-          persistLocal(authorsData, tasteData, booksData)
-        },
+        onAction: () => r.undo && restoreState(r.undo),
       },
     })
   }
@@ -1037,170 +969,36 @@ export function BookRadarWorkspace({
   const handleRateBook = (bookId: string, rating: number) => {
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target) return
-    const scored = scoreBook(target, authorsData.authors, tasteData, todayIso)
-    const nextBooks: BooksData = {
-      ...booksData,
-      books: booksData.books.map((b) =>
-        b.id === bookId
-          ? {
-              ...b,
-              rating,
-              reading_status: b.reading_status ?? "read",
-              read_date: b.read_date ?? localIsoDate(),
-            }
-          : b
-      ),
-    }
-    // Proportional to the stars, net of any earlier rating of this book.
-    const delta =
-      Math.round((ratingTasteDelta(rating) - ratingTasteDelta(target.rating)) * 1000) / 1000
-    let nextTaste = tasteData
-    if (delta !== 0) {
-      nextTaste = nudgeTaste(
-        tasteData,
-        scored.matched_tags,
-        delta,
-        "rate",
-        target.title,
-        `Rated "${target.title}" ${rating.toFixed(1)}★`
-      ).nextTaste
-    }
-    setBooksData(nextBooks)
-    setTasteData(nextTaste)
-    persistLocal(authorsData, nextTaste, nextBooks)
+    applySignal(recordRating(signalState(), { bookId, rating }, localIsoDate()))
     toaster(`Rated "${target.title}" ${rating.toFixed(1)} ★`, {
-      description:
-        delta > 0
-          ? "Boosted matching subgenres in Taste Radar"
-          : delta < 0
-            ? "Softened matching subgenres in Taste Radar"
-            : undefined,
+      description: "Your taste model learned from it",
     })
   }
 
   const handleLogBook = (input: LogBookInput) => {
-    const id = `${slugify(input.author)}-${slugify(input.title)}`
-    const today = localIsoDate()
-    const existing = booksData.books.find((b) => b.id === id)
-    const nextBooks: BooksData = existing
-      ? {
-          ...booksData,
-          books: booksData.books.map((b) =>
-            b.id === id
-              ? {
-                  ...b,
-                  reading_status: input.reading_status,
-                  rating: input.rating,
-                  tags: input.tags.length ? input.tags : b.tags,
-                  user_note: input.user_note || b.user_note,
-                  read_date: input.reading_status === "read" ? today : b.read_date,
-                }
-              : b
-          ),
-        }
-      : {
-          ...booksData,
-          books: [
-            {
-              id,
-              title: input.title,
-              author: input.author,
-              author_id: slugify(input.author),
-              release_date: today,
-              status:
-                input.reading_status === "read"
-                  ? "Read"
-                  : input.reading_status === "reading"
-                    ? "Currently Reading"
-                    : "Reading List",
-              tags: input.tags,
-              synopsis: input.user_note || "Logged in your personal reading list.",
-              user_note: input.user_note || undefined,
-              reading_status: input.reading_status,
-              rating: input.rating,
-              read_date: input.reading_status === "read" ? today : undefined,
-              is_cataloged: true,
-              source_name: "Personal Library",
-            },
-            ...booksData.books,
-          ],
-        }
-
-    const delta =
-      Math.round(
-        (ratingTasteDelta(input.rating) - ratingTasteDelta(existing?.rating)) * 1000
-      ) / 1000
-    let nextTaste = tasteData
-    if (delta !== 0 && input.tags.length > 0) {
-      nextTaste = nudgeTaste(
-        tasteData,
-        input.tags,
-        delta,
-        "catalog",
-        input.title,
-        `Logged "${input.title}" (${input.rating.toFixed(1)}★)`
-      ).nextTaste
-    }
-
-    setBooksData(nextBooks)
-    setTasteData(nextTaste)
-    setSelectedBookId(id)
+    const r = recordLog(signalState(), input, localIsoDate())
+    applySignal(r)
+    if (r.entry?.book_id) setSelectedBookId(r.entry.book_id)
     if (input.reading_status === "read") setTierFilter("read")
     else if (input.reading_status === "reading") setTierFilter("reading")
     else setTierFilter("all")
-    persistLocal(authorsData, nextTaste, nextBooks)
     toaster(`Cataloged "${input.title}" (${input.rating.toFixed(1)} ★)`)
   }
 
   const handleAddAuthor = (name: string, tier: AuthorTier) => {
-    const id = slugify(name)
-    if (authorsData.authors.some((a) => a.id === id)) {
+    // B7: no invented tags; the author's books carry their own.
+    if (!applySignal(recordAddAuthor(signalState(), { name, tier }, localIsoDate()))) {
       toaster(`${name} is already in your roster`)
       return
     }
-    const nextAuthors: AuthorsData = {
-      ...authorsData,
-      authors: [
-        ...authorsData.authors,
-        {
-          id,
-          name,
-          tier,
-          affinity: tier === "core" ? 5 : 4,
-          tags: ["space-opera", "hard-sf"],
-          notable_works: [],
-          similar_to: [],
-        },
-      ],
-    }
-    setAuthorsData(nextAuthors)
-    persistLocal(nextAuthors, tasteData, booksData)
     toaster(`Added ${name} to ${tier}`)
   }
 
   const handleMoveAuthor = (authorId: string, tier: AuthorTier) => {
     const target = authorsData.authors.find((a) => a.id === authorId)
     if (!target) return
-    const nextAuthors: AuthorsData = {
-      ...authorsData,
-      authors: authorsData.authors.map((a) =>
-        a.id === authorId
-          ? { ...a, tier, affinity: tier === "core" ? 5 : tier === "watchlist" ? 4 : 1 }
-          : a
-      ),
-    }
-    const delta = tier === "core" ? 0.08 : tier === "muted" ? -0.08 : 0.02
-    const { nextTaste } = nudgeTaste(
-      tasteData,
-      target.tags,
-      delta,
-      tier,
-      target.name,
-      `Moved ${target.name} to ${tier}`
-    )
-    setAuthorsData(nextAuthors)
-    setTasteData(nextTaste)
-    persistLocal(nextAuthors, nextTaste, booksData)
+    // The tier is a model feature; moving an author changes their books' x.
+    applySignal(recordMoveAuthor(signalState(), { authorId, tier }, localIsoDate()))
     toaster(`Moved ${target.name} to ${tier}`)
   }
 
@@ -1210,35 +1008,39 @@ export function BookRadarWorkspace({
       toaster("Add your GitHub PAT in Sync & Feeds first")
       return
     }
-    const now = new Date().toISOString()
-    const putFile = async (path: string, obj: unknown, message: string) => {
-      const apiUrl = `https://api.github.com/repos/${ghRepo}/contents/${path}`
-      const headers = {
-        Authorization: `Bearer ${ghToken}`,
-        Accept: "application/vnd.github+json",
-        "Content-Type": "application/json",
-      }
-      let sha: string | undefined
-      const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(ghBranch)}`, { headers })
-      if (getRes.ok) sha = (await getRes.json()).sha
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(obj, null, 2) + "\n")))
-      const putRes = await fetch(apiUrl, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({ message, content: encoded, branch: ghBranch, sha }),
-      })
-      if (!putRes.ok) {
-        const err = await putRes.json().catch(() => ({}))
-        throw new Error(err.message || `HTTP ${putRes.status}`)
-      }
+    // The scan reads discovery_focus and the saved posterior (taste.model),
+    // so both are written from the model as it stands now.
+    const local = {
+      authorsData,
+      booksData,
+      tasteData: { ...tasteData, discovery_focus: computeDiscoveryFocus(tasteData, model) },
     }
-
     try {
       toaster("Committing calibration to GitHub…")
-      await putFile("data/authors.json", { ...authorsData, updated_at: now }, "Perihelion: update authors")
-      await putFile("data/taste.json", { ...tasteData, updated_at: now }, "Perihelion: update taste & discovery focus")
-      await putFile("data/books.json", { ...booksData, updated_at: now }, "Perihelion: update book signals")
-      localStorage.removeItem(LOCAL_STATE_KEY)
+      // Optimistic concurrency per file: GET → merge → PUT with sha, retry
+      // on conflict (lib/sync.ts), so a scan commit in between is kept (B3).
+      const { merged } = await syncToGitHub({
+        fetch: (input, init) => fetch(input, init),
+        repo: ghRepo,
+        branch: ghBranch,
+        token: ghToken,
+        local,
+        model: savePosterior(model.post),
+        now: new Date().toISOString(),
+      })
+      setAuthorsData(merged.authorsData)
+      setTasteData(merged.tasteData)
+      setBooksData(merged.booksData)
+      // Keep what GitHub now holds locally (the static build may lag behind
+      // the repo), marked as synced so it doesn't count as unsaved changes.
+      try {
+        localStorage.setItem(
+          profileStorageKey(activeProfileId),
+          JSON.stringify({ saved_at: new Date().toISOString(), synced: true, ...merged })
+        )
+      } catch {
+        // Ignore quota errors
+      }
       setDirty(false)
       toaster("Synced to GitHub", {
         description: "Tuesday's Antigravity run will use your latest calibration.",
@@ -1251,8 +1053,8 @@ export function BookRadarWorkspace({
   }
 
   const dynamicThemes = React.useMemo(
-    () => buildDynamicThemes(tasteData, allScoredBooks),
-    [tasteData, allScoredBooks]
+    () => buildDynamicThemes(learnedTaste, allScoredBooks),
+    [learnedTaste, allScoredBooks]
   )
 
   const handleAddCustomTheme = (e: React.FormEvent) => {
@@ -1308,7 +1110,9 @@ export function BookRadarWorkspace({
   const activeAuthorCount = authorsData.authors.filter((a) => a.tier !== "muted").length
   const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? DEFAULT_PROFILE
 
-  const certaintyPct = Math.round(overallCertainty(tagEvidence) * 100)
+  // Share of prior uncertainty about subgenre weights removed (det Σ ratio).
+  const tasteCertainty = certainty(model)
+  const certaintyPct = Math.round(tasteCertainty * 100)
 
   return (
     <div className="relative h-dvh w-screen overflow-hidden bg-[#04060b] text-foreground">
@@ -1657,7 +1461,7 @@ export function BookRadarWorkspace({
               follow={(() => {
                 const s = seriesOf(selectedBook)
                 return {
-                  author: Boolean(follows?.authors[authorIdOf(selectedBook)]),
+                  author: Boolean(follows?.authors[authorOf(selectedBook)]),
                   series: s,
                   seriesFollowed: Boolean(s && follows?.series[seriesKey(s.name)]),
                 }
@@ -1676,8 +1480,8 @@ export function BookRadarWorkspace({
               />
 
               <WildcardCard
-                books={allScoredBooks}
-                authors={authorsData.authors}
+                books={everyScoredBook}
+                model={model}
                 taste={tasteData}
                 todayIso={todayIso}
                 onOpen={handleOpenDossier}
@@ -1724,12 +1528,12 @@ export function BookRadarWorkspace({
               matchupQueue={matchupQueue}
               deltas={calDeltas}
               probes={calProbes}
-              certainty={overallCertainty(tagEvidence)}
-              taste={tasteData}
+              certainty={tasteCertainty}
+              taste={learnedTaste}
               onSwitchMode={() => {
                 setCalMode((m) => (m === "triage" ? "matchup" : "triage"))
                 setCalIndex(0)
-                setCalDeltas({})
+                setCalBaseline(null)
                 setCalFrozenIds(null)
                 setCalFrozenMatchups(null)
               }}
@@ -1740,7 +1544,7 @@ export function BookRadarWorkspace({
               onNextRound={() => {
                 setCalRoundSeed((s) => s + 1)
                 setCalIndex(0)
-                setCalDeltas({})
+                setCalBaseline(null)
                 setCalFrozenIds(null)
                 setCalFrozenMatchups(null)
               }}
@@ -1748,7 +1552,7 @@ export function BookRadarWorkspace({
             />
 
             <div className="grid grid-cols-1 items-center gap-4 rounded-lg border border-slate-800/90 bg-[#070b14]/90 p-4 sm:grid-cols-[200px_1fr]">
-              <TasteDrift taste={tasteData} todayIso={todayIso} />
+              <TasteDrift taste={learnedTaste} inputs={modelInputs} todayIso={todayIso} />
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10.5px] tracking-wider text-slate-400 uppercase">
@@ -1769,7 +1573,7 @@ export function BookRadarWorkspace({
                   Your polygon updates live as you triage or boost releases. Tuesday&apos;s scan focuses on:
                 </p>
                 <div className="flex flex-wrap gap-1.5">
-                  {(tasteData.discovery_focus ?? []).map((tag) => {
+                  {(learnedTaste.discovery_focus ?? []).map((tag) => {
                     const st = getSubgenreStyle(tag)
                     return (
                       <span
@@ -2093,6 +1897,7 @@ export function BookRadarWorkspace({
       <RatePrompt
         book={ratePromptBook}
         taste={tasteData}
+        model={model}
         onRate={handleRateBook}
         onClose={() => setRatePromptId(null)}
       />

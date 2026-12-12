@@ -11,7 +11,7 @@ import { DecodedText } from "./decoded-text"
 import { SpriteAnimation } from "./sprite-animation"
 
 const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-const COVER_CACHE_KEY = "perihelion_cover_cache_v3"
+const COVER_CACHE_KEY = "perihelion_cover_cache_v4" // same cache as book-cover.tsx
 
 const CARD_W = 210
 const CARD_H = 82
@@ -174,6 +174,9 @@ export function OrbitalTrajectory({
         if (hit) map[b.id] = hit
       }
     }
+    // localStorage is only readable after hydration (static export), so
+    // syncing from it in an effect is intended.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCachedCovers(map)
   }, [books])
 

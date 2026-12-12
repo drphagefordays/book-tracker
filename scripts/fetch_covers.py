@@ -2,14 +2,19 @@
 """
 Find verified covers for data/books.json.
 
-Sources (queried for every book): Open Library (by ISBN when the book has
-one, then by title + author), Apple Books and Google Books. A search hit is
-only used when it passes the same checks as web/lib/covers.ts:
+Sources (queried for every book): first Open Library's exact-edition cover
+by ISBN, when the book has a valid one (isbn13, isbn or isbns; ISBN-10 is
+converted, bad check digits are dropped); then a text search of Open Library,
+Apple Books and Google Books. A search hit is only used when it passes the
+same checks as web/lib/covers.ts (both run data/fixtures/cover_cases.json):
 
-  * title   - normalised titles are equal or share >= 75% of their words,
-              comparing the full title and each side of a "Title: Subtitle"
-              split (the old script searched "D: Heavy Water" as "D");
-  * author  - the author's surname is in the hit's author list;
+  * title   - "(Series #2)" suffixes stripped; normalised titles are equal or
+              share >= 75% of their words, comparing the full title and each
+              side of a "Title: Subtitle" split;
+  * author  - the surname (last name plus particles: "Le Guin", "de Bodard";
+              hyphenated kept whole) appears as a contiguous run in a hit
+              author, spaces ignored, and first initials agree when both sides
+              have a given name; "Surname, Given" is reordered;
   * year    - the hit is not more than a year older than the book's release
               year (rejects older books with the same name).
 
@@ -57,10 +62,48 @@ def words(s: str) -> list[str]:
     return [w for w in normalize(s).split(" ") if w and w not in STOP]
 
 
+def to_isbn13(raw: object) -> str | None:
+    """Valid ISBN-13 for an ISBN-13/ISBN-10 string, else None (ISO 2108 check digits)."""
+    s = re.sub(r"[\s-]", "", str(raw or "")).upper()
+    if re.fullmatch(r"97[89]\d{10}", s):
+        return s if sum(int(c) * (3 if i % 2 else 1) for i, c in enumerate(s)) % 10 == 0 else None
+    if re.fullmatch(r"\d{9}[\dX]", s):
+        if sum((10 if c == "X" else int(c)) * (10 - i) for i, c in enumerate(s)) % 11:
+            return None
+        body = "978" + s[:9]
+        t = sum(int(c) * (3 if i % 2 else 1) for i, c in enumerate(body))
+        return body + str((10 - t % 10) % 10)
+    return None
+
+
+def book_isbns(book: dict) -> list[str]:
+    raw = [book.get("isbn13"), book.get("isbn"), *(book.get("isbns") or [])]
+    out: list[str] = []
+    for r in raw:
+        v = to_isbn13(r)
+        if v and v not in out:
+            out.append(v)
+    return out
+
+
+def isbn_cover_url(isbn13: str) -> str:
+    return f"https://covers.openlibrary.org/b/isbn/{isbn13}-L.jpg?default=false"
+
+
+def strip_series_suffix(title: str) -> str:
+    t = title.strip()
+    while True:
+        nxt = re.sub(r"\s*(\([^()]*\)|\[[^\[\]]*\])\s*$", "", t).strip()
+        if nxt == t or not nxt:
+            return t
+        t = nxt
+
+
 def title_variants(title: str) -> list[str]:
-    out = [title]
-    if ":" in title:
-        head, tail = (p.strip() for p in title.split(":", 1))
+    base = strip_series_suffix(title)
+    out = [base]
+    if ":" in base:
+        head, tail = (p.strip() for p in base.split(":", 1))
         if len(words(head)) >= 2 or len(normalize(head)) >= 6:
             out.append(head)
         if len(words(tail)) >= 2:
@@ -81,9 +124,54 @@ def title_matches(mine: str, theirs: str) -> bool:
     return any(x == y or jaccard(x, y) >= 0.75 for x in m for y in t)
 
 
+PARTICLES = {
+    "de", "da", "di", "del", "della", "des", "du", "dos", "das", "do",
+    "le", "la", "van", "von", "der", "den", "ter", "ten", "st", "saint",
+    "al", "el", "bin", "ibn",
+}
+SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+
+
+def split_author_name(name: str) -> tuple[list[str], list[str]]:
+    """(given, surname) words; mirrors splitAuthorName in covers.ts."""
+    parts = [p.strip() for p in name.strip().split(",")]
+    parts = [p for p in parts if p and normalize(p) not in SUFFIXES]
+    raw = f"{parts[1]} {parts[0]}" if len(parts) == 2 else " ".join(parts)
+    units = [u for u in (normalize(x).split() for x in re.split(r"[\s.]+", raw)) if u]
+    while len(units) > 1 and len(units[-1]) == 1 and units[-1][0] in SUFFIXES:
+        units.pop()
+    if not units:
+        return [], []
+    start = len(units) - 1
+    while start > 1 and len(units[start - 1]) == 1 and units[start - 1][0] in PARTICLES:
+        start -= 1
+    return [w for u in units[:start] for w in u], [w for u in units[start:] for w in u]
+
+
+def split_author_list(authors: list[str]) -> list[str]:
+    return [a for x in authors for a in re.split(r"\s*(?:&|;|\band\b)\s*", x, flags=re.I) if a.strip()]
+
+
 def author_matches(mine: str, theirs: list[str]) -> bool:
-    parts = words(mine)
-    return bool(parts) and any(parts[-1] in words(a) for a in theirs)
+    given, surname = split_author_name(mine)
+    if not surname:
+        return False
+    key = "".join(surname)
+    for a in split_author_list(theirs):
+        g, s = split_author_name(a)
+        toks = g + s
+        for i in range(len(toks)):
+            for j in range(i + 1, min(len(toks), i + 4) + 1):
+                if "".join(toks[i:j]) != key:
+                    continue
+                their_given = toks[:i] + toks[j:]
+                if not given or not their_given or any(w[0] == given[0][0] for w in their_given):
+                    return True
+    return False
+
+
+def surname_of(author: str) -> str:
+    return " ".join(split_author_name(author)[1]) or author
 
 
 def year_ok(release: str | None, hit: object) -> bool:
@@ -114,9 +202,8 @@ def get_json(url: str) -> dict:
 
 
 def from_open_library(book: dict) -> list[str]:
-    out: list[str] = []
-    for isbn in book.get("isbns") or ([book["isbn"]] if book.get("isbn") else []):
-        out.append(f"https://covers.openlibrary.org/b/isbn/{isbn}-L.jpg?default=false")
+    out: list[str] = [isbn_cover_url(i) for i in book_isbns(book)]
+    n_isbn = len(out)
     for t in title_variants(book["title"]):
         q = urllib.parse.urlencode({
             "title": t, "author": book["author"], "limit": 10,
@@ -133,14 +220,14 @@ def from_open_library(book: dict) -> list[str]:
             full = f"{d.get('title', '')}: {d['subtitle']}" if d.get("subtitle") else d.get("title", "")
             if accept(book, full, d.get("author_name", []), d.get("first_publish_year")):
                 out.append(f"https://covers.openlibrary.org/b/id/{d['cover_i']}-L.jpg?default=false")
-        if len(out):
+        if len(out) > n_isbn:
             break
     return out
 
 
 def from_google_books(book: dict) -> list[str]:
     out: list[str] = []
-    surname = (words(book["author"]) or [book["author"]])[-1]
+    surname = surname_of(book["author"])
     for t in title_variants(book["title"]):
         q = urllib.parse.urlencode({
             "q": f'intitle:"{t}" inauthor:"{surname}"', "maxResults": 10, "printType": "books",

@@ -12,6 +12,10 @@ export interface Author {
   tags: string[]
   notable_works?: string[]
   similar_to?: string[]
+  /** Other spellings of the name (pen names, initials) used for matching. */
+  aliases?: string[]
+  /** Wikidata QID, e.g. "Q123", when known. */
+  wikidata?: string
 }
 
 export interface AuthorsData {
@@ -31,8 +35,44 @@ export interface FeedbackEntry {
   action: string
   target: string
   note?: string
-  /** Subgenre weight changes this entry applied, so taste drift can be replayed. */
+  /**
+   * Legacy: subgenre weight changes this entry applied. Since the Bayesian
+   * model (Dec 2026) weights are derived by replaying events, and only
+   * slider tunes (action "tune") still carry deltas, because sliders edit
+   * the prior.
+   */
   deltas?: Record<string, number>
+  /** The book this entry is about (newer entries; older ones only have the title in target). */
+  book_id?: string
+  /** For A/B picks: what was compared and which side won. */
+  pair?: PairRecord
+}
+
+/** One side of an A/B pick: a catalogue book, or an archetype given by its tags. */
+export interface PairSide {
+  title: string
+  book_id?: string
+  tags?: string[]
+}
+
+export interface PairRecord {
+  a: PairSide
+  b: PairSide
+  winner: "a" | "b"
+}
+
+/** The preference model's posterior, saved so the Python scan can score with it. */
+export interface SavedPosterior {
+  /** Feature names, in the order of mean and covariance. */
+  features: string[]
+  mean: number[]
+  /** Full covariance, row-major. */
+  cov: number[][]
+  /** Reader's mean rating used to centre utilities. */
+  rating_mean: number
+  /** ISO date of the last event included. */
+  as_of: string
+  events: number
 }
 
 export interface TasteData {
@@ -46,6 +86,8 @@ export interface TasteData {
   launch_week_boost: number
   discovery_focus?: string[]
   feedback_history: FeedbackEntry[]
+  /** Written by the app on sync; read by scripts/build_feeds.py. */
+  model?: SavedPosterior
 }
 
 export type HonorResult = "won" | "nominated"
@@ -107,6 +149,44 @@ export interface BookRecord {
   release_history?: ReleaseDateChange[]
   user_note?: string
   is_cataloged?: boolean
+  /** ISBN-13 of the edition tracked, when known (covers, dedupe). */
+  isbn13?: string
+  /**
+   * Legacy ISBN as the scanner writes it in data/books.json (ISBN-10 or
+   * ISBN-13, any punctuation). Readers take `isbn13 ?? isbn`; merge.ts and
+   * covers.ts normalise both to ISBN-13.
+   */
+  isbn?: string
+  /** Open Library work id, e.g. "OL12345W". */
+  ol_work?: string
+  /** Wikidata QID of the work. */
+  wikidata?: string
+  /**
+   * Subgenre probabilities from the weekly enrichment (Claude or embedding
+   * tagger), tag key → 0–1. Blended with hand tags in the model features.
+   */
+  tag_probs?: Record<string, number>
+  /** Low-dimensional synopsis embedding (PCA of a sentence embedding), from the weekly scan. */
+  embedding?: number[]
+  /** Claude enrichment from the weekly scan (scripts/perihelion/enrich/claude.py). */
+  llm_profile?: LlmProfile
+}
+
+/** What the weekly enrichment asked Claude about a book (catalog-owned). */
+export interface LlmProfile {
+  /** Normalised description (25–200 words); embedded in place of the synopsis. */
+  description: string
+  /** Claude's confidence in the profile, 0–1. */
+  confidence: number
+  series: {
+    name: string | null
+    number: number | null
+    confidence: number
+  }
+  model: string
+  prompt_version: string
+  /** sha256 of (kind, model, prompt_version, inputs): the cache key. */
+  input_hash: string
 }
 
 /** One earlier release date of a book, recorded when the date changed. */
