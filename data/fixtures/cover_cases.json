@@ -1,0 +1,634 @@
+{
+  "_doc": "Shared cover-matching cases. Run by web/lib/covers.test.ts and scripts/tests/test_fetch_covers.py; both must give the same answers.",
+  "match_cases": [
+    {
+      "why": "exact title, author, year",
+      "book": {
+        "title": "The Grave of Perfection",
+        "author": "Adrian Tchaikovsky",
+        "release_date": "2027-02-09"
+      },
+      "hit": {
+        "title": "The Grave of Perfection",
+        "authors": [
+          "Adrian Tchaikovsky"
+        ],
+        "year": 2027
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "colon title: hit has only the head",
+      "book": {
+        "title": "D: Heavy Water",
+        "author": "Neal Stephenson",
+        "release_date": "2026-10-13"
+      },
+      "hit": {
+        "title": "D",
+        "authors": [
+          "Neal Stephenson"
+        ],
+        "year": 2026
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "colon title: full title hit",
+      "book": {
+        "title": "D: Heavy Water",
+        "author": "Neal Stephenson",
+        "release_date": "2026-10-13"
+      },
+      "hit": {
+        "title": "D: Heavy Water",
+        "authors": [
+          "Neal Stephenson"
+        ],
+        "year": "2026-10-13"
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "subtitle dropped by the hit",
+      "book": {
+        "title": "Unauthorized Bread: A Radicalized Graphic Novel",
+        "author": "Cory Doctorow",
+        "release_date": "2027-04-20"
+      },
+      "hit": {
+        "title": "Unauthorized Bread",
+        "authors": [
+          "Cory Doctorow"
+        ],
+        "year": 2027
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "different book, same author",
+      "book": {
+        "title": "The Eighth Face",
+        "author": "Adrian Tchaikovsky",
+        "release_date": "2027-03-16"
+      },
+      "hit": {
+        "title": "Children of Time",
+        "authors": [
+          "Adrian Tchaikovsky"
+        ],
+        "year": 2015
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "older book with the same title",
+      "book": {
+        "title": "Silence",
+        "author": "James S. A. Corey",
+        "release_date": "2027-05-18"
+      },
+      "hit": {
+        "title": "Silence",
+        "authors": [
+          "Shusaku Endo"
+        ],
+        "year": 1966
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "same title, same surname, too old",
+      "book": {
+        "title": "Gremlin",
+        "author": "Peter Watts",
+        "release_date": "2027-06-15"
+      },
+      "hit": {
+        "title": "Gremlin",
+        "authors": [
+          "Peter Watts"
+        ],
+        "year": 2019
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "hit one year before release (ARC/early edition)",
+      "book": {
+        "title": "Gremlin",
+        "author": "Peter Watts",
+        "release_date": "2027-06-15"
+      },
+      "hit": {
+        "title": "Gremlin",
+        "authors": [
+          "Peter Watts"
+        ],
+        "year": 2026
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "missing hit year is not held against it",
+      "book": {
+        "title": "Downdraft",
+        "author": "Gareth L. Powell",
+        "release_date": "2027-10-01"
+      },
+      "hit": {
+        "title": "Downdraft",
+        "authors": [
+          "Gareth L. Powell"
+        ],
+        "year": null
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "series suffix on the hit",
+      "book": {
+        "title": "Songs of the Sun Eater",
+        "author": "Christopher Ruocchio",
+        "release_date": "2026-11-24"
+      },
+      "hit": {
+        "title": "Songs of the Sun Eater (Sun Eater #7)",
+        "authors": [
+          "Christopher Ruocchio"
+        ],
+        "year": 2026
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "series suffix with brackets on the hit",
+      "book": {
+        "title": "Galaxy Engines",
+        "author": "Stephen Baxter",
+        "release_date": "2027-06-24"
+      },
+      "hit": {
+        "title": "Galaxy Engines [World Engines, Book 2]",
+        "authors": [
+          "Stephen Baxter"
+        ],
+        "year": 2027
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "series suffix on the book title",
+      "book": {
+        "title": "The Quantum Dawn (Quantum Evolution #4)",
+        "author": "Derek Künsken",
+        "release_date": "2026-11-03"
+      },
+      "hit": {
+        "title": "The Quantum Dawn",
+        "authors": [
+          "Derek Kunsken"
+        ],
+        "year": 2026
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "series suffix does not rescue a different title",
+      "book": {
+        "title": "Sins of the Sun Eater",
+        "author": "Christopher Ruocchio",
+        "release_date": "2027-08-17"
+      },
+      "hit": {
+        "title": "Songs of the Sun Eater (Sun Eater #7)",
+        "authors": [
+          "Christopher Ruocchio"
+        ],
+        "year": 2026
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "diacritics normalised in author",
+      "book": {
+        "title": "The Quantum Dawn",
+        "author": "Derek Künsken",
+        "release_date": "2026-11-03"
+      },
+      "hit": {
+        "title": "The Quantum Dawn",
+        "authors": [
+          "Derek Kunsken"
+        ],
+        "year": 2026
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "particle surname Le Guin",
+      "book": {
+        "title": "The Dispossessed",
+        "author": "Ursula K. Le Guin"
+      },
+      "hit": {
+        "title": "The Dispossessed",
+        "authors": [
+          "Ursula K. Le Guin"
+        ],
+        "year": 1974
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "particle surname written closed up",
+      "book": {
+        "title": "The Dispossessed",
+        "author": "Ursula K. Le Guin"
+      },
+      "hit": {
+        "title": "The Dispossessed",
+        "authors": [
+          "Ursula K. LeGuin"
+        ],
+        "year": 1974
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "particle surname inverted",
+      "book": {
+        "title": "The Dispossessed",
+        "author": "Ursula K. Le Guin"
+      },
+      "hit": {
+        "title": "The Dispossessed",
+        "authors": [
+          "Le Guin, Ursula K."
+        ],
+        "year": 1974
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "particle surname: last word alone is not enough",
+      "book": {
+        "title": "The Dispossessed",
+        "author": "Ursula K. Le Guin"
+      },
+      "hit": {
+        "title": "The Dispossessed",
+        "authors": [
+          "Ursula Guin"
+        ],
+        "year": 1974
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "particle de Bodard",
+      "book": {
+        "title": "The Red Scholar's Wake",
+        "author": "Aliette de Bodard"
+      },
+      "hit": {
+        "title": "The Red Scholar's Wake",
+        "authors": [
+          "Aliette de Bodard"
+        ],
+        "year": 2022
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "particle de Bodard vs plain Bodard",
+      "book": {
+        "title": "The Red Scholar's Wake",
+        "author": "Aliette de Bodard"
+      },
+      "hit": {
+        "title": "The Red Scholar's Wake",
+        "authors": [
+          "Jean Bodard"
+        ],
+        "year": 2022
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "particle van Vogt with initials",
+      "book": {
+        "title": "Slan",
+        "author": "A. E. van Vogt"
+      },
+      "hit": {
+        "title": "Slan",
+        "authors": [
+          "Van Vogt, A. E."
+        ],
+        "year": 1946
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "hyphenated surname kept whole",
+      "book": {
+        "title": "Mexican Gothic",
+        "author": "Silvia Moreno-Garcia"
+      },
+      "hit": {
+        "title": "Mexican Gothic",
+        "authors": [
+          "Silvia Moreno-Garcia"
+        ],
+        "year": 2020
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "hyphenated surname: half is not enough",
+      "book": {
+        "title": "Mexican Gothic",
+        "author": "Silvia Moreno-Garcia"
+      },
+      "hit": {
+        "title": "Mexican Gothic",
+        "authors": [
+          "Silvia Garcia"
+        ],
+        "year": 2020
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "hyphenated surname written with a space",
+      "book": {
+        "title": "Mexican Gothic",
+        "author": "Silvia Moreno-Garcia"
+      },
+      "hit": {
+        "title": "Mexican Gothic",
+        "authors": [
+          "Silvia Moreno Garcia"
+        ],
+        "year": 2020
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "hyphen particle El-Mohtar",
+      "book": {
+        "title": "This Is How You Lose the Time War",
+        "author": "Amal El-Mohtar"
+      },
+      "hit": {
+        "title": "This Is How You Lose the Time War",
+        "authors": [
+          "Amal El-Mohtar",
+          "Max Gladstone"
+        ],
+        "year": 2019
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "single-name author",
+      "book": {
+        "title": "Arzach",
+        "author": "Moebius"
+      },
+      "hit": {
+        "title": "Arzach",
+        "authors": [
+          "Moebius"
+        ],
+        "year": 1976
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "single-name author vs full-name hit containing it",
+      "book": {
+        "title": "Arzach",
+        "author": "Moebius"
+      },
+      "hit": {
+        "title": "Arzach",
+        "authors": [
+          "Jean Moebius Giraud"
+        ],
+        "year": 1976
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "single-name author not present",
+      "book": {
+        "title": "Arzach",
+        "author": "Moebius"
+      },
+      "hit": {
+        "title": "Arzach",
+        "authors": [
+          "Jean Giraud"
+        ],
+        "year": 1976
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "initials vs full given name",
+      "book": {
+        "title": "The Poppy War",
+        "author": "R. F. Kuang"
+      },
+      "hit": {
+        "title": "The Poppy War",
+        "authors": [
+          "Rebecca F. Kuang"
+        ],
+        "year": 2018
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "initials without spaces",
+      "book": {
+        "title": "When There Are Wolves Again",
+        "author": "E.J. Swift",
+        "release_date": "2027-07-13"
+      },
+      "hit": {
+        "title": "When There Are Wolves Again",
+        "authors": [
+          "E. J. Swift"
+        ],
+        "year": 2027
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "initial 'A.' is not a stop word",
+      "book": {
+        "title": "Silence",
+        "author": "James S. A. Corey",
+        "release_date": "2027-05-18"
+      },
+      "hit": {
+        "title": "Silence",
+        "authors": [
+          "Corey, James S.A."
+        ],
+        "year": 2027
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "same surname, different first initial",
+      "book": {
+        "title": "What Birds Have Vanished",
+        "author": "Ken Liu",
+        "release_date": "2027-05-04"
+      },
+      "hit": {
+        "title": "What Birds Have Vanished",
+        "authors": [
+          "Cixin Liu"
+        ],
+        "year": 2027
+      },
+      "expect": "reject"
+    },
+    {
+      "why": "surname-first order, same person",
+      "book": {
+        "title": "The Three-Body Problem",
+        "author": "Cixin Liu"
+      },
+      "hit": {
+        "title": "The Three-Body Problem",
+        "authors": [
+          "Liu Cixin"
+        ],
+        "year": 2014
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "hit lists only the surname",
+      "book": {
+        "title": "Monsters of Ohio",
+        "author": "John Scalzi",
+        "release_date": "2026-11-03"
+      },
+      "hit": {
+        "title": "Monsters of Ohio",
+        "authors": [
+          "Scalzi"
+        ],
+        "year": 2026
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "several authors in one field",
+      "book": {
+        "title": "Code & Codex",
+        "author": "Yoon Ha Lee",
+        "release_date": "2026-10-27"
+      },
+      "hit": {
+        "title": "Code and Codex",
+        "authors": [
+          "Someone Else & Yoon Ha Lee"
+        ],
+        "year": 2026
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "generational suffix dropped",
+      "book": {
+        "title": "A Canticle for Leibowitz",
+        "author": "Walter M. Miller Jr."
+      },
+      "hit": {
+        "title": "A Canticle for Leibowitz",
+        "authors": [
+          "Miller, Walter M., Jr."
+        ],
+        "year": 1959
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "given name that looks like a particle",
+      "book": {
+        "title": "Colors of the Mountain",
+        "author": "Da Chen"
+      },
+      "hit": {
+        "title": "Colors of the Mountain",
+        "authors": [
+          "Da Chen"
+        ],
+        "year": 1999
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "surname missing entirely",
+      "book": {
+        "title": "Downdraft",
+        "author": "Gareth L. Powell",
+        "release_date": "2027-10-01"
+      },
+      "hit": {
+        "title": "Downdraft",
+        "authors": [
+          "Someone Else"
+        ],
+        "year": 2027
+      },
+      "expect": "reject"
+    }
+  ],
+  "isbn_cases": [
+    {
+      "input": "9781616964771",
+      "isbn13": "9781616964771"
+    },
+    {
+      "input": "978-0-316-57533-1",
+      "isbn13": "9780316575331"
+    },
+    {
+      "input": "9781616964772",
+      "isbn13": null
+    },
+    {
+      "input": "0-306-40615-2",
+      "isbn13": "9780306406157"
+    },
+    {
+      "input": "080442957X",
+      "isbn13": "9780804429573"
+    },
+    {
+      "input": "0306406153",
+      "isbn13": null
+    },
+    {
+      "input": "1234567890123",
+      "isbn13": null
+    },
+    {
+      "input": "",
+      "isbn13": null
+    },
+    {
+      "input": "97816169647",
+      "isbn13": null
+    }
+  ]
+}
