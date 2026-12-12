@@ -84,7 +84,7 @@ def _r3(x: float) -> float:
 
 BREAKDOWN_STEPS: list[tuple[str, tuple[str, ...]]] = [
     ("tierBase", ("bias", "tier")),
-    ("tagScore", ("tag", "emb")),
+    ("tagScore", ("tag", "theme", "emb")),
     ("awardScore", ("honor", "pedigree")),
     ("imprintScore", ("imprint",)),
     ("affinityBonus", ("series",)),
@@ -153,16 +153,21 @@ class ScanModel:
         }
 
 
-def _saved_space(names: list[str]) -> dict:
+def _saved_space(names: list[str], theme_sources: dict[str, list[str]] | None = None) -> dict:
+    themes = [n[6:] for n in names if n.startswith("theme:")]
     return {
         "names": list(names),
         "index": {n: i for i, n in enumerate(names)},
         "tags": [n[4:] for n in names if n.startswith("tag:")],
         "embedding_dims": sum(1 for n in names if n.startswith("emb:")),
+        "themes": themes,
+        # Merged keys count for their target (resolve_themes); taken from the replay's space.
+        "theme_sources": {t: (theme_sources or {}).get(t, [t]) for t in themes},
     }
 
 
-def posterior_from_saved(saved: dict, today_iso: str | None) -> M.Posterior:
+def posterior_from_saved(saved: dict, today_iso: str | None,
+                         theme_sources: dict[str, list[str]] | None = None) -> M.Posterior:
     """Rebuild a Posterior from taste.json `model` and drift it to today.
 
     The saved posterior has no prior variances, but they are a pure function
@@ -171,7 +176,7 @@ def posterior_from_saved(saved: dict, today_iso: str | None) -> M.Posterior:
     the same one the app would apply if it rebuilt the model today.
     """
     names = list(saved["features"])
-    space = _saved_space(names)
+    space = _saved_space(names, theme_sources)
     prior_var = [M.PRIOR_SD.get(M.group_of(n), 0.2) ** 2 for n in names]
     post = M.Posterior(space, [float(x) for x in saved["mean"]], [[float(x) for x in r] for r in saved["cov"]], prior_var)
     post.rating_mean = float(saved.get("rating_mean", M.RATING_PRIOR_MEAN))
@@ -253,6 +258,7 @@ def scan_model(
     today_iso: str,
     embedding_basis: dict | None = None,
     legacy_pairs: list[dict] | None = None,
+    themes: dict | None = None,
 ) -> ScanModel:
     """The model the weekly scan scores with.
 
@@ -277,12 +283,12 @@ def scan_model(
     golden pairs.
     """
     pairs = M.LEGACY_PAIRS if legacy_pairs is None else legacy_pairs
-    replay = M.build_model(books, authors, taste, legacy_pairs=pairs, today=today_iso)
+    replay = M.build_model(books, authors, taste, legacy_pairs=pairs, today=today_iso, themes=themes)
     fp = replay.post.fingerprint or M.fingerprint(replay)
     saved = taste.get("model")
     reason = _saved_staleness(saved, replay, embedding_basis)
     if reason == "fingerprint-match":
-        post = posterior_from_saved(saved, today_iso)
+        post = posterior_from_saved(saved, today_iso, replay.post.space.get("theme_sources"))
         read_series = M.finished_series(books)
 
         def features_of(b: dict) -> M.Vec:
@@ -366,9 +372,15 @@ TUNE_STEP = 0.05
 TUNE_MIN, TUNE_MAX = 0.2, 2.0
 
 _COMMAND = re.compile(
-    r"^\s*(promote|watch|add|mute|boost|dismiss|tune)\s*[:\-]?\s+(.+?)\s*$",
+    r"^\s*(promote|watch|add|mute|boost|dismiss|tune|theme)\s*[:\-]?\s+(.+?)\s*$",
     re.IGNORECASE,
 )
+_THEME_ARG = re.compile(r"^(accept|reject|rename|merge)\s+(.+)$", re.IGNORECASE)
+_THEME_SPLIT = {
+    "accept": re.compile(r"^(.+?)\s+(?:under|parent)\s+(.+)$", re.IGNORECASE),
+    "rename": re.compile(r"^(.+?)\s+(?:to|as|=)\s+(.+)$", re.IGNORECASE),
+    "merge": re.compile(r"^(.+?)\s+(?:into|with|->|=>)\s+(.+)$", re.IGNORECASE),
+}
 _TUNE_ARG = re.compile(r"^(.+?)\s*(?:=|to|:)?\s*(-?\d+(?:\.\d+)?)$", re.IGNORECASE)
 
 
@@ -508,12 +520,55 @@ def _record_tune(history: list[dict], tag: str, label: str, change: float, today
     return [{"date": today_iso, "action": "tune", "target": tag, "note": f"Tuned {label}", "deltas": {tag: M.js_round(change * 1000) / 1000}}, *history]
 
 
+def _unquote(text: str) -> str:
+    return text.strip().strip("\"'“”‘’").strip()
+
+
+def _theme_command(arg: str, taste: dict, today_iso: str, books_data: dict | None, authors_data: dict,
+                   themes_data: dict | None) -> dict:
+    """theme accept|reject|rename|merge …: the same log entry as recordThemeDecision (signals.ts),
+    built by model.theme_decision_entry (TS themeDecisionEntry; golden-tested)."""
+    m = _THEME_ARG.match(arg)
+    if not m:
+        return _result("ignored", "Ignored: theme needs accept|reject|rename|merge and a theme, "
+                                  f"e.g. 'theme accept solarpunk' (got {arg!r})")
+    decision, rest = m.group(1).lower(), m.group(2).strip()
+    args: dict[str, str] = {"decision": decision, "theme": _unquote(rest)}
+    split = _THEME_SPLIT.get(decision)
+    sm = split.match(rest) if split else None
+    if decision == "accept" and sm:
+        args["theme"], args["parent"] = _unquote(sm.group(1)), _resolve_tag(taste, _unquote(sm.group(2)))
+    elif decision == "rename":
+        if not sm:
+            return _result("ignored", f"Ignored: rename needs 'theme rename <theme> to <label>' (got {arg!r})")
+        args["theme"], args["label"] = _unquote(sm.group(1)), _unquote(sm.group(2))
+    elif decision == "merge":
+        if not sm:
+            return _result("ignored", f"Ignored: merge needs 'theme merge <theme> into <theme>' (got {arg!r})")
+        args["theme"], args["into"] = _unquote(sm.group(1)), _resolve_tag(taste, _unquote(sm.group(2)))
+    themes = M.resolve_themes(themes_data, taste, (books_data or {}).get("books") or [], authors_data.get("authors") or [])
+    entry, reason = M.theme_decision_entry(themes, taste, args, today_iso)
+    if entry is None:
+        status = "noop" if "already" in reason else "ignored"
+        return _result(status, f"{'No change' if status == 'noop' else 'Ignored'}: {reason}")
+    _log(taste, entry)
+    return _result("applied", f"Applied: {entry['note']}", entry)
+
+
+def _resolve_tag(taste: dict, ref: str) -> str:
+    """A subgenre named by key or label → its key (else the text unchanged, for theme lookup)."""
+    weights = taste.get("tag_weights") or {}
+    low = ref.lower()
+    return next((k for k in sorted(weights) if k.lower() == low or str(weights[k].get("label", "")).lower() == low), ref)
+
+
 def apply_feedback_command(
     command: str,
     authors_data: dict,
     taste_data: dict,
     today_iso: str,
     books_data: dict | None = None,
+    themes_data: dict | None = None,
 ) -> dict:
     """Apply one email reply command; mutates the data dicts in place.
 
@@ -525,6 +580,13 @@ def apply_feedback_command(
       boost <Book title|id>  user_signal liked      (model: probit u > 0.2)
       dismiss <Book title|id> user_signal dismissed (model: probit u < −0.1)
       tune <subgenre> <w>    set the slider to w (0.2–2.0, step 0.05), logged as a tune with deltas
+      theme accept <theme> [under <subgenre>]   activate a candidate theme (plan F4)
+      theme reject <theme>                      retire it
+      theme rename <theme> to <label>           change its label (key stays)
+      theme merge <theme> into <theme|subgenre> fold it into another (keys mapped)
+        Themes are named by key, label or alias (data/themes.json, themes_data).
+        Logged as theme-* entries with a `theme` record, identical to the app's
+        recordThemeDecision; no prediction moves until books with the theme are rated.
 
     Tier moves are not taste observations (tier is a model feature), so they
     log "author-move" and touch no tag weights (B5). Idempotent: a command
@@ -538,4 +600,6 @@ def apply_feedback_command(
         return _author_command(action, arg, authors_data, taste_data, today_iso)
     if action in BOOK_ACTIONS:
         return _book_command(action, arg, books_data, taste_data, today_iso)
+    if action == "theme":
+        return _theme_command(arg, taste_data, today_iso, books_data, authors_data, themes_data)
     return _tune_command(arg, taste_data, today_iso)

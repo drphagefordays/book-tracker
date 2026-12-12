@@ -28,6 +28,10 @@
  *   recordAddAuthor   new author, tags as given (B7)    author-add (to)   none (tier is a feature)
  *   recordMoveAuthor  tier + affinity                   author-move       none (tier is a feature)
  *                                                       (from, to)
+ *   recordThemeDecision —                               theme-accept /    none: changes the feature space
+ *                                                       reject / rename / (an accepted child theme is a new
+ *                                                       merge + theme      feature, prior mean 0: no prediction
+ *                                                                          moves until books with it are rated)
  *
  * The sds above are copied from NOISE / pairNoiseSd in lib/model/posterior.ts
  * (preference-model owns them and justifies each there); if they change,
@@ -52,9 +56,10 @@ import type {
   PairSide,
   ReadingStatus,
   TasteData,
+  ThemesData,
 } from "./types"
 import { slugify } from "./scoring"
-import { type Model, type Vec, TAG_SCALE, applyObservation } from "./model"
+import { type Model, type ThemeDecisionArgs, type Vec, TAG_SCALE, applyObservation, resolveThemes, themeDecisionEntry } from "./model"
 
 export interface SignalState {
   booksData: BooksData
@@ -508,4 +513,37 @@ export function ratingPull(model: Pick<Model, "post">, x: Vec, rating: number): 
     out[t] = Math.round(((post.mean[i] - before.mean[i]) / TAG_SCALE) * 1000) / 1000
   }
   return out
+}
+
+// ---- themes (plan F4) -------------------------------------------------------------
+
+export interface ThemeDecisionResult extends SignalResult {
+  /** Why nothing was recorded (entry null), e.g. "\"Solarpunk\" is already active". */
+  reason: string
+}
+
+/**
+ * Accept, reject, rename or merge a theme (data/themes.json, plan F).
+ * Writes only a log entry (`theme-accept|reject|rename|merge` with a `theme`
+ * record); the vocabulary in force is resolveThemes(themesData, taste), so
+ * the decision syncs and replays like every other event, and a merge maps
+ * the old key to the new one wherever features are built (theme_probs of
+ * the merged key count for the target). Same entries as the email reply
+ * `theme …` (feeds.py), pinned by the golden fixture.
+ *
+ * `themesData` is the build's data/themes.json (RadarData.themesData). No-ops
+ * (unknown theme, already in that state, a slider-backed theme rejected or
+ * merged) return entry null and a reason for the toast.
+ */
+export function recordThemeDecision(
+  state: SignalState,
+  args: ThemeDecisionArgs,
+  todayIso: string,
+  themesData?: ThemesData | null
+): ThemeDecisionResult {
+  const taste = state.tasteData
+  const themes = resolveThemes(themesData, taste, state.booksData.books, state.authorsData.authors)
+  const { entry, reason } = themeDecisionEntry(themes, taste, args, todayIso)
+  if (!entry) return { ...noop(state), reason }
+  return { ...done(state, {}, entry), reason: "" }
 }

@@ -25,6 +25,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import unicodedata
 from datetime import date
 from typing import Any, Callable, Iterable
 
@@ -261,14 +262,17 @@ def word_match(label: str, key: str) -> bool:
     return re.search(f"(^|[^a-z0-9]){esc}($|[^a-z0-9])", label.lower()) is not None
 
 
-def build_feature_space(taste: dict, books: list[dict]) -> dict:
+def build_feature_space(taste: dict, books: list[dict], themes: list[dict] | None = None) -> dict:
     tags = sorted((taste.get("tag_weights") or {}).keys())
+    theme_keys = theme_feature_keys(themes or [])
+    theme_sources = {t["key"]: [t["key"], *t["merged_from"]] for t in (themes or []) if t["key"] in theme_keys}
     embedding_dims = 0
     for b in books:
         embedding_dims = max(embedding_dims, len(b.get("embedding") or []))
     names = (
         ["bias"]
         + [f"tag:{t}" for t in tags]
+        + [f"theme:{t}" for t in theme_keys]
         + [
             "tier:core",
             "tier:watchlist",
@@ -280,7 +284,27 @@ def build_feature_space(taste: dict, books: list[dict]) -> dict:
         ]
         + [f"emb:{i}" for i in range(embedding_dims)]
     )
-    return {"names": names, "index": {n: i for i, n in enumerate(names)}, "tags": tags, "embedding_dims": embedding_dims}
+    return {
+        "names": names,
+        "index": {n: i for i, n in enumerate(names)},
+        "tags": tags,
+        "embedding_dims": embedding_dims,
+        "themes": theme_keys,
+        "theme_sources": theme_sources,
+    }
+
+
+def theme_value(book: dict, sources: list[str]) -> float:
+    """themeValue: max clamped theme_probs over the theme's source keys."""
+    p = book.get("theme_probs")
+    if not p:
+        return 0.0
+    v = 0.0
+    for k in sources:
+        x = _finite_number(p.get(k))
+        if x is not None:
+            v = max(v, min(1.0, x))
+    return v
 
 
 _AWARD_BOOST_CACHE: dict[str, str] | None = None
@@ -370,6 +394,8 @@ def feature_vector(
     author = find_author(book, authors)
     for tag, value in tag_values(book, author).items():
         put(f"tag:{tag}", value)
+    for t in space.get("themes") or []:
+        put(f"theme:{t}", theme_value(book, (space.get("theme_sources") or {}).get(t, [t])))
 
     tier = (author or {}).get("tier") if author and author.get("tier") is not None else None
     if tier is None:
@@ -439,7 +465,7 @@ TRIAGE_CUTS = {"pass_below": -0.25, "must_above": 0.35}
 BOOST_ABOVE = 0.2
 DISMISS_BELOW = -0.1
 DNF_DEFAULT_PROGRESS = 0.3
-PRIOR_SD = {"bias": 0.3, "tag": 0.25, "tier": 0.3, "honor": 0.2, "pedigree": 0.15, "imprint": 0.1, "series": 0.3, "emb": 0.15}
+PRIOR_SD = {"bias": 0.3, "tag": 0.25, "theme": 0.15, "tier": 0.3, "honor": 0.2, "pedigree": 0.15, "imprint": 0.1, "series": 0.3, "emb": 0.15}
 PRIOR_MEAN = {
     "tier:core": 0.5,
     "tier:watchlist": 0.25,
@@ -807,6 +833,7 @@ class Model:
         self.side_vector = side_vector
         self.sliders = sliders or {}
         self.legacy_pairs = legacy_pairs or []
+        self.themes: list[dict] = []
 
 
 def _micro(x: float) -> int:
@@ -857,8 +884,10 @@ def build_model(
     legacy_pairs: list[dict] | None = None,
     until: str | None = None,
     today: str | None = None,
+    themes: dict | None = None,
 ) -> Model:
-    return replay_model(books, authors, taste, award_boost, legacy_pairs, until, today)
+    """themes: data/themes.json (resolved with the taste log; active child themes become features)."""
+    return replay_model(books, authors, taste, award_boost, legacy_pairs, until, today, themes=themes)
 
 
 def replay_model(
@@ -870,8 +899,10 @@ def replay_model(
     until: str | None = None,
     today: str | None = None,
     visit: Callable[[dict, Posterior, int, dict[str, Vec]], None] | None = None,
+    themes: dict | None = None,
 ) -> Model:
-    space = build_feature_space(taste, books)
+    resolved = resolve_themes(themes, taste, books, authors)
+    space = build_feature_space(taste, books, resolved)
     read_series = finished_series(books)
 
     def features_of(b: dict) -> Vec:
@@ -906,6 +937,7 @@ def replay_model(
     if today:
         drift(post, today)
     model = Model(post, vectors, observations, features_of, side_vector, slider_weights(taste), legacy_pairs)
+    model.themes = resolved
     post.fingerprint = fingerprint(model)
     return model
 
@@ -982,6 +1014,16 @@ def tag_weight_view(post: Posterior, taste: dict) -> dict[str, dict[str, float]]
     return out
 
 
+def theme_view(post: Posterior) -> dict[str, dict[str, float]]:
+    """themeView: each child theme's deviation from its parent on the slider scale."""
+    out: dict[str, dict[str, float]] = {}
+    for t in post.space.get("themes") or []:
+        i = post.space["index"][f"theme:{t}"]
+        d = js_round((post.mean[i] / TAG_SCALE) * 100) / 100
+        out[t] = {"delta": d + 0.0, "sd": js_round((math.sqrt(post.cov[i][i]) / TAG_SCALE) * 1000) / 1000}
+    return out
+
+
 def save_posterior(post: Posterior) -> dict:
     return {
         "features": post.space["names"][:],
@@ -1010,3 +1052,239 @@ def predict_saved(saved: dict, names: list[str], x: Vec) -> dict[str, float]:
     post = Posterior(space, list(saved["mean"]), [list(r) for r in saved["cov"]], zeros(len(xs)))
     post.rating_mean = saved["rating_mean"]
     return predict(post, xs)
+
+
+# ---- themes.ts ----------------------------------------------------------------
+
+THEME_ACTIONS = ["theme-accept", "theme-reject", "theme-rename", "theme-merge"]
+
+
+def norm_label(text: str) -> str:
+    """normLabel: NFKD, combining marks dropped, lower-case, non-alphanumerics → single spaces."""
+    s = unicodedata.normalize("NFKD", text)
+    s = re.sub("[\u0300-\u036f]", "", s).lower()
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
+def theme_key(label: str) -> str:
+    return norm_label(label).replace(" ", "-") or "theme"
+
+
+def _hand_tag_values(book: dict, authors: list[dict]) -> dict[str, float]:
+    v: dict[str, float] = {}
+    for i, t in enumerate(book.get("tags") or []):
+        v[t] = max(v.get(t, 0.0), math.pow(0.8, i))
+    aid = book.get("author_id") or ""
+    name = (book.get("author") or "").lower()
+    author = next(
+        (a for a in authors
+         if (aid and a.get("id") == aid) or a.get("name", "").lower() == name
+         or any(x.lower() == name for x in (a.get("aliases") or []))),
+        None,
+    )
+    for t in (author or {}).get("tags") or []:
+        v[t] = v.get(t, 0.0) + 0.35
+    return v
+
+
+def co_occurrence_parent(key: str, taste: dict, books: list[dict], authors: list[dict]) -> str | None:
+    tags = taste.get("tag_weights") or {}
+    parents = [t for t in BASE_TAGS if t in tags and t != key]
+    score: dict[str, float] = {}
+    for b in books:
+        v = _hand_tag_values(b, authors)
+        xk = v.get(key, 0.0)
+        if xk <= 0:
+            continue
+        for p in parents:
+            if v.get(p, 0.0) > 0:
+                score[p] = score.get(p, 0.0) + xk * v[p]
+    best: str | None = None
+    for p in parents:
+        if score.get(p, 0.0) > 0 and (best is None or score[p] > score[best] + 1e-12):
+            best = p
+    return best
+
+
+def _decisions_of(taste: dict) -> list[tuple[dict, str]]:
+    out = []
+    for idx, f in enumerate(taste.get("feedback_history") or []):
+        rec = f.get("theme")
+        if f.get("action") not in THEME_ACTIONS or not isinstance(rec, dict) or not isinstance(rec.get("key"), str):
+            continue
+        out.append((rec, _day(f.get("date")) or _EPOCH, idx))
+    out.sort(key=lambda x: (x[1], -x[2]))
+    return [(r, d) for r, d, _ in out]
+
+
+def resolve_themes(file: dict | None, taste: dict, books: list[dict] | None = None,
+                   authors: list[dict] | None = None) -> list[dict]:
+    """resolveThemes: themes.json + migrated custom tags + logged decisions, sorted by key."""
+    books = books or []
+    authors = authors or []
+    tags = taste.get("tag_weights") or {}
+    by_key: dict[str, dict] = {}
+    for e in (file or {}).get("themes") or []:
+        k = e.get("key") if isinstance(e, dict) else None
+        if not isinstance(k, str) or not k or k in by_key or k in BASE_TAGS:
+            continue
+        parent = e.get("parent")
+        t = dict(e)
+        t["parent"] = parent if parent and parent in tags and parent != k else None
+        t["aliases"] = list(e.get("aliases") or [])
+        t["feature"] = "tag" if k in tags else "theme"
+        t["merged_from"] = []
+        by_key[k] = t
+    fallback = _day(taste.get("updated_at")) or _EPOCH
+    for key in sorted(tags):
+        if key in BASE_TAGS or key in by_key:
+            continue
+        dates = sorted(
+            _day(f.get("date")) or fallback
+            for f in taste.get("feedback_history") or []
+            if f.get("target") == key or key in (f.get("deltas") or {})
+        )
+        t = {"key": key, "label": tags[key].get("label") or key}
+        if tags[key].get("description"):
+            t["description"] = tags[key]["description"]
+        t.update({
+            "parent": co_occurrence_parent(key, taste, books, authors),
+            "aliases": [],
+            "status": "active",
+            "added": dates[0] if dates else fallback,
+            "support": sum(1 for b in books if _hand_tag_values(b, authors).get(key, 0.0) > 0),
+            "feature": "tag",
+            "source": "migration",
+            "merged_from": [],
+        })
+        by_key[key] = t
+
+    for rec, d in _decisions_of(taste):
+        hit = by_key.get(rec["key"])
+        if hit is None:
+            continue
+        t = hit
+        dec = rec.get("decision")
+        if dec == "accept":
+            if t.get("merged_into"):
+                continue
+            t["status"] = "active"
+            p = rec.get("parent")
+            if p and p in tags and p != t["key"]:
+                t["parent"] = p
+            t["decided"] = d
+        elif dec == "reject":
+            if t["feature"] == "tag":
+                continue
+            t["status"] = "retired"
+            t["decided"] = d
+        elif dec == "rename":
+            label = rec.get("label")
+            if isinstance(label, str) and label.strip():
+                old = t.get("label")
+                t["label"] = label.strip()
+                if old and old not in t["aliases"]:
+                    t["aliases"].append(old)
+                t["decided"] = d
+        elif dec == "merge":
+            into = rec.get("into")
+            if not into or into == t["key"] or t["feature"] == "tag" or t.get("merged_into"):
+                continue
+            target = by_key.get(into)
+            if target is None and into not in tags:
+                continue
+            if target is not None and (target.get("merged_into") or target["key"] == t["key"]):
+                continue
+            was_active = t.get("status") == "active"
+            t["status"] = "retired"
+            t["merged_into"] = into
+            t["decided"] = d
+            if target is not None:
+                for a in [t["key"], t.get("label"), *t["aliases"]]:
+                    if a and a not in target["aliases"] and a != target.get("label"):
+                        target["aliases"].append(a)
+                for k in [t["key"], *t["merged_from"]]:
+                    if k not in target["merged_from"]:
+                        target["merged_from"].append(k)
+                if was_active and target.get("status") == "candidate":
+                    target["status"] = "active"
+                target["decided"] = d
+    return [by_key[k] for k in sorted(by_key)]
+
+
+def theme_feature_keys(themes: list[dict]) -> list[str]:
+    return [t["key"] for t in themes if t.get("status") == "active" and t.get("feature") == "theme"]
+
+
+def find_theme(themes: list[dict], text: str) -> dict | None:
+    n = norm_label(text)
+    if not n:
+        return None
+    for test in (
+        lambda t: t["key"] == text,
+        lambda t: norm_label(t["key"]) == n,
+        lambda t: norm_label(t.get("label") or "") == n,
+        lambda t: any(norm_label(a) == n for a in t["aliases"]),
+    ):
+        for t in themes:
+            if test(t):
+                return t
+    return None
+
+
+def theme_decision_entry(themes: list[dict], taste: dict, args: dict, today: str) -> tuple[dict | None, str]:
+    """themeDecisionEntry: (log entry or None, reason). args: decision, theme, label?, into?, parent?"""
+    t = find_theme(themes, args.get("theme") or "")
+    if t is None:
+        return None, f'unknown theme "{args.get("theme")}"'
+    tags = taste.get("tag_weights") or {}
+    dec = args.get("decision")
+    if dec == "accept":
+        raw = args.get("parent")
+        parent = raw if raw and raw in tags else None
+        if raw and not parent:
+            return None, f'unknown parent "{raw}"'
+        if t.get("merged_into"):
+            return None, f'"{t["label"]}" was merged into {t["merged_into"]}'
+        if t.get("status") == "active" and (not parent or parent == t.get("parent")):
+            return None, f'"{t["label"]}" is already active'
+        rec = {"decision": "accept", "key": t["key"]}
+        if parent:
+            rec["parent"] = parent
+        note = f'Accepted theme "{t["label"]}"' + (f" under {tags[parent]['label']}" if parent else "")
+        return {"date": today, "action": "theme-accept", "target": t["key"], "theme": rec, "note": note}, ""
+    if dec == "reject":
+        if t["feature"] == "tag":
+            return None, f'"{t["label"]}" is a slider; remove the slider instead'
+        if t.get("status") == "retired":
+            return None, f'"{t["label"]}" is already retired'
+        return {"date": today, "action": "theme-reject", "target": t["key"],
+                "theme": {"decision": "reject", "key": t["key"]}, "note": f'Rejected theme "{t["label"]}"'}, ""
+    if dec == "rename":
+        label = (args.get("label") or "").strip()
+        if not label:
+            return None, "rename needs a new label"
+        if label == t["label"]:
+            return None, f'"{t["label"]}" already has that label'
+        return {"date": today, "action": "theme-rename", "target": t["key"],
+                "theme": {"decision": "rename", "key": t["key"], "label": label},
+                "note": f'Renamed theme "{t["label"]}" to "{label}"'}, ""
+    if dec == "merge":
+        if t["feature"] == "tag":
+            return None, f'"{t["label"]}" is a slider; it cannot be merged'
+        if t.get("merged_into"):
+            return None, f'"{t["label"]}" was already merged into {t["merged_into"]}'
+        raw = (args.get("into") or "").strip()
+        into = None if raw in tags else find_theme(themes, raw)
+        into_key = raw if raw in tags else (into["key"] if into else None)
+        if not into_key:
+            return None, f'unknown theme "{raw}"'
+        if into_key == t["key"]:
+            return None, "cannot merge a theme into itself"
+        if into and into.get("merged_into"):
+            return None, f'"{into["label"]}" was merged into {into["merged_into"]}'
+        into_label = into["label"] if into else (tags.get(into_key) or {}).get("label") or into_key
+        return {"date": today, "action": "theme-merge", "target": t["key"],
+                "theme": {"decision": "merge", "key": t["key"], "into": into_key},
+                "note": f'Merged theme "{t["label"]}" into "{into_label}"'}, ""
+    return None, f"unknown decision {dec!r}"

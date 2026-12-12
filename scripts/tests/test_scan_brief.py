@@ -193,7 +193,7 @@ def test_load_extras_reads_optional_files(tmp_path):
     (tmp_path / "data" / "candidates.json").write_text('{"authors": []}')
     (tmp_path / "data" / "forthcoming.json").write_text("not json")
     ex = SB.load_extras(tmp_path)
-    assert ex == {"candidates": {"authors": []}, "forthcoming": None, "embedding_basis": None, "recall": None}
+    assert ex == {"candidates": {"authors": []}, "forthcoming": None, "embedding_basis": None, "themes": None, "recall": None}
 
 
 def test_award_season_window_and_nominees():

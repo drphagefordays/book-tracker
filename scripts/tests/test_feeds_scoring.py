@@ -23,7 +23,8 @@ CASES = {c["name"]: c for c in TS["cases"]}
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_score_books_matches_ts(name):
     c = CASES[name]
-    got = F.score_books(c["books"], c["authors"], c["taste"], c["today"])
+    model = F.scan_model(c["books"], c["authors"], c["taste"], c["today"], themes=c["themes"]) if c.get("themes") else None
+    got = F.score_books(c["books"], c["authors"], c["taste"], c["today"], model)
     assert [g["id"] for g in got] == [s["id"] for s in c["scored"]]
     for g, t in zip(got, c["scored"]):
         for k, v in t.items():
@@ -206,3 +207,22 @@ def test_breakdown_sums_to_match_score():
     c = CASES["shipped"]
     for g in F.score_books(c["books"], c["authors"], c["taste"], c["today"]):
         assert sum(g["breakdown"].values()) == g["match_score"]
+
+
+def test_themed_case_puts_theme_weight_in_tag_score():
+    c = CASES["golden_themed"]
+    by = {s["id"]: s for s in c["scored"]}
+    assert by["orbit-rising"]["prediction"]["contributions"]["theme"] != 0
+    for s in c["scored"]:
+        assert sum(s["breakdown"].values()) == s["match_score"]
+
+
+def test_saved_posterior_keeps_merged_theme_sources():
+    """The saved path featurises theme_probs of merged keys like the replay (theme_sources)."""
+    c = CASES["golden_themed"]
+    replay = F.scan_model(c["books"], c["authors"], c["taste"], c["today"], themes=c["themes"])
+    taste = {**c["taste"], "model": M.save_posterior(replay.post)}
+    saved = F.scan_model(c["books"], c["authors"], taste, c["today"], themes=c["themes"])
+    assert saved.source == "saved"
+    j = saved.post.space["index"]["theme:generation-ships"]
+    assert saved.vectors["middle-ground"][j] == 0.7  # gen-ark was merged into generation-ships

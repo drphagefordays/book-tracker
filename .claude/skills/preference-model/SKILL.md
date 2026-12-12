@@ -11,6 +11,7 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
   - `posterior.ts`: prior (`sliderWeights`, `referenceTagWeight`, `BASE_TAGS`), noise (`NOISE`,
     `RATING_INCONSISTENCY`, `BOOK_RESIDUAL`, `pairNoiseSd`), `deriveObservations`, `updateLinear`,
     `replayModel`/`buildModel`, `predict`, `tagWeightView`, `fingerprint`/`fingerprintText`, `savePosterior`.
+  - `themes.ts`: open theme vocabulary (plan F): `resolveThemes`, `themeDecisionEntry`, `coOccurrenceParent` (see the themes skill).
   - `archetypes.ts`: `ARCHETYPES` (the deck's four A/B pairs) and `LEGACY_PAIRS`. Re-exported by `lib/calibration.ts`.
   - `asof.ts`: point-in-time views for evaluation (`sliderTasteAt`, `tasteAsOf`, `authorsAsOf`, `honorsAsOf`,
     `candidateAsOf`, `pointInTimeFeatures`, `unreplayableTierMoves`).
@@ -37,6 +38,11 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
   means and sds are in `PRIOR_MEAN`/`PRIOR_SD`.
 - r̄ is causal: the shrunk mean (3.8, 3 pseudo-ratings) of the ratings replayed so far. When it moves, the
   bias weight moves the other way.
+- Child themes (plan F2): `ModelInputs.themes` (data/themes.json) resolved with the taste log; each active child theme with
+  `feature: "theme"` is a feature `theme:<key>` right after the tags, value = clamped `theme_probs` (max over merged keys),
+  prior mean 0, `PRIOR_SD.theme` 0.15 (hierarchical shrinkage, Gelman & Hill 2007). The book keeps its `tag:<parent>`.
+  Adding one changes no posterior mean until a book carrying it is observed. `themeView(post)` = δ/TAG_SCALE ± sd.
+  Migrated custom themes (tag_weights keys outside BASE_TAGS) stay `tag:` features. Group `theme` → breakdown `tagScore`.
 - Signals (noise sd, stars):
 
   | Signal | Likelihood |
@@ -100,6 +106,8 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
 - `Model.sliders`/`legacyPairs` are optional only so that hand-built test models compile. `replayModel` always sets them.
 
 ## Tests
+- `lib/model/themes.test.ts`: zero-change invariant, candidates inert, learning a deviation, merged keys, migration, replay order.
+  Golden `themed` section + `test_model_parity.py` theme tests (resolution, features, posterior, theme_view, decision entries).
 - `cd web && npx vitest run lib/model`: model, golden, evaluate, `residual.test.ts` (pair noise, duel drop,
   legacy default, tag reference, fingerprint), `asof.test.ts` (causal features, prior epochs, baselines),
   `evaluate-cli.test.ts` (CLI on a synthetic export, also run as a subprocess).

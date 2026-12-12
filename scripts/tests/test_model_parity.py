@@ -198,3 +198,76 @@ def test_finished_series_before():
     assert M.finished_series(books) == {"saga": {"s1", "s2"}}
     assert M.finished_series(books, "2026-02-02") == {"saga": {"s1"}}
     assert M.finished_series(books, "2026-02-01") == {}
+
+
+# ---- themes (plan F): child-theme features, resolution, decisions ----------------------
+
+TH = GOLDEN["themed"]
+
+
+def themed_model(**kw):
+    return M.build_model(INP["books"], INP["authors"], TH["taste"], legacy_pairs=INP["legacy_pairs"],
+                         themes=TH["themes_file"], today=INP["today"], **kw)
+
+
+def test_themes_resolve_like_ts():
+    m = themed_model()
+    assert_close(m.themes, TH["resolved"], "resolved")
+    assert M.resolve_themes(TH["themes_file"], TH["taste"], INP["books"], INP["authors"]) == m.themes
+
+
+def test_themed_features_posterior_and_view_match_ts():
+    m = themed_model()
+    assert m.post.space["names"] == TH["features"]
+    for bid, vec in TH["vectors"].items():
+        assert_close(m.vectors[bid], vec, f"vectors.{bid}")
+    assert_close(snapshot(m), snake(TH["posterior"]), "themed.posterior")
+    assert_close(M.contributions(m.post, m.vectors["low-tide"]), TH["contributions"], "themed.contributions")
+    assert_close(M.theme_view(m.post), TH["theme_view"], "theme_view")
+    assert_close(M.save_posterior(m.post), TH["saved"], "themed.saved")
+    assert M.fingerprint(m) == TH["saved"]["fingerprint"]
+
+
+def test_theme_decision_entries_match_ts():
+    themes = M.resolve_themes(TH["themes_file"], TH["taste"], INP["books"], INP["authors"])
+    for case in TH["decisions"]:
+        entry, reason = M.theme_decision_entry(themes, TH["taste"], case["args"], "2026-12-12")
+        assert entry == case["entry"], case["args"]
+        assert reason == case["reason"], case["args"]
+
+
+def test_adding_an_active_theme_changes_no_prediction_mean():
+    """A new active child theme (prior mean 0) leaves every posterior mean unchanged while no
+    observed book carries it; books without it keep sd and pLike too."""
+    taste = copy.deepcopy(INP["taste"])
+    books = copy.deepcopy(INP["books"])
+    for b in books:
+        b.pop("theme_probs", None)
+        # Only in an A/B pair with each other (x_a − x_b has theme 0): no evidence on the theme.
+        if b["id"] in ("orbit-rising", "new-sky"):
+            b["theme_probs"] = {"fresh": 0.9}
+    base = M.build_model(books, INP["authors"], taste, legacy_pairs=INP["legacy_pairs"], today=INP["today"])
+    themes = {"schema_version": 2, "updated_at": "", "themes": [
+        {"key": "fresh", "label": "Fresh", "parent": "space-opera", "status": "active", "added": "2026-12-01"}]}
+    new = M.build_model(books, INP["authors"], taste, legacy_pairs=INP["legacy_pairs"], today=INP["today"], themes=themes)
+    assert "theme:fresh" in new.post.space["names"]
+    for b in books:
+        p0 = M.predict(base.post, base.vectors[b["id"]])
+        p1 = M.predict(new.post, new.vectors[b["id"]])
+        assert abs(p0["rating"] - p1["rating"]) < 1e-12, b["id"]
+        if b["id"] not in ("orbit-rising", "new-sky"):
+            assert abs(p0["sd"] - p1["sd"]) < 1e-12 and abs(p0["p_like"] - p1["p_like"]) < 1e-12
+        else:
+            assert p1["sd"] > p0["sd"]  # honest extra uncertainty on the new theme
+
+
+def test_migrated_custom_theme_keeps_its_tag_feature():
+    taste = copy.deepcopy(INP["taste"])
+    taste["tag_weights"]["solar-sails"] = {"label": "Solar sails", "weight": 1.25}
+    a = M.build_model(INP["books"], INP["authors"], taste, legacy_pairs=INP["legacy_pairs"])
+    b = M.build_model(INP["books"], INP["authors"], taste, legacy_pairs=INP["legacy_pairs"],
+                      themes={"schema_version": 2, "updated_at": "", "themes": []})
+    assert a.post.space["names"] == b.post.space["names"]
+    assert a.post.mean == b.post.mean
+    mig = next(t for t in b.themes if t["key"] == "solar-sails")
+    assert mig["feature"] == "tag" and mig["source"] == "migration" and mig["parent"] == "climate-sf"

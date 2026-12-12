@@ -39,6 +39,8 @@
 import type { Author, BookRecord, FeedbackEntry, PairSide, SavedPosterior, TasteData } from "../types"
 import { type Mat, type Vec, dot, fnv1a, matVec, normCdf, quad, sub, truncatedMoments, zeros } from "./math"
 import { LEGACY_PAIRS } from "./archetypes"
+import { type ResolvedTheme, resolveThemes } from "./themes"
+import type { ThemesData } from "../types"
 import {
   type AwardBoostOf,
   type FeatureSpace,
@@ -131,10 +133,26 @@ export const DISMISS_BELOW = -0.1
 /** Progress assumed for a DNF without page data (no data; a third in is a guess). */
 export const DNF_DEFAULT_PROGRESS = 0.3
 
-/** Prior sd per feature group (stars per unit feature). */
+/**
+ * Prior sd per feature group (stars per unit feature).
+ *
+ * theme 0.15: a child theme (lib/model/themes.ts) is a deviation δ from its
+ * parent subgenre, prior N(0, 0.15²): hierarchical shrinkage (Gelman & Hill
+ * 2007, ch. 12–13), where the within-group sd is smaller than the
+ * between-group sd (tag 0.25), because "solarpunk" is a kind of climate SF
+ * and should start where climate SF is. 0.15 lets a fully-present child
+ * (x = 1) sit about ±0.3★ (2 sd) from its parent before evidence, a little
+ * over one half-star rating step: closely related themes can differ, but not
+ * by as much as unrelated subgenres. Same scale as the embedding dims (also
+ * fine-grained content). Thin data: one rating moves δ by at most
+ * 0.15²/(0.15² + 0.8²) ≈ 3% of its residual, so a child needs ~25+ rated
+ * books before its own evidence outweighs the prior; until then it mostly
+ * adds honest uncertainty (exploration), not a different mean.
+ */
 export const PRIOR_SD: Record<string, number> = {
   bias: 0.3,
   tag: 0.25,
+  theme: 0.15,
   tier: 0.3,
   honor: 0.2,
   pedigree: 0.15,
@@ -562,6 +580,12 @@ export interface ModelInputs {
   until?: string
   /** Drift the covariance forward to this date after the last event. */
   today?: string
+  /**
+   * data/themes.json (plan F). Resolved with the taste log (resolveThemes):
+   * active child themes become `theme:<key>` features. Omitted → no child
+   * features (custom tag_weights themes still count as tags, as always).
+   */
+  themes?: ThemesData | null
 }
 
 export interface Model {
@@ -574,6 +598,8 @@ export interface Model {
   sliders?: Record<string, number>
   /** Legacy archetype pairs the replay resolved winner-only A/B entries against. */
   legacyPairs?: ArchetypePair[]
+  /** The theme vocabulary in force (resolveThemes of inputs.themes + the log). */
+  themes?: ResolvedTheme[]
 }
 
 /**
@@ -663,7 +689,8 @@ export function fingerprint(model: Pick<Model, "post" | "observations" | "slider
 
 /** buildModel with a hook before each event (prequential evaluation, drift timelines). */
 export function replayModel(inp: ModelInputs, visit?: ReplayVisitor, opts: ReplayOptions = {}): Model {
-  const space = buildFeatureSpace(inp.taste, inp.books)
+  const themes = resolveThemes(inp.themes, inp.taste, inp.books, inp.authors)
+  const space = buildFeatureSpace(inp.taste, inp.books, themes)
   const readSeries = finishedSeries(inp.books)
   const featuresOf = (b: BookRecord) =>
     featureVector(b, space, inp.authors, inp.taste, inp.awardBoostOf, readSeries)
@@ -720,7 +747,7 @@ export function replayModel(inp: ModelInputs, visit?: ReplayVisitor, opts: Repla
   })
   if (inp.today) drift(post, inp.today)
   const sliders = sliderWeights(inp.taste)
-  const model: Model = { post, vectors, observations, featuresOf, sideVector, sliders, legacyPairs }
+  const model: Model = { post, vectors, observations, featuresOf, sideVector, sliders, legacyPairs, themes }
   post.fingerprint = fingerprint(model)
   return model
 }
@@ -826,6 +853,23 @@ export function tagWeightView(
     const w = wbar + post.mean[i] / TAG_SCALE
     out[t] = {
       weight: Math.round(Math.max(0.2, Math.min(2, w)) * 100) / 100,
+      sd: Math.round((Math.sqrt(post.cov[i][i]) / TAG_SCALE) * 1000) / 1000,
+    }
+  }
+  return out
+}
+
+/**
+ * Posterior of each child theme's deviation δ from its parent, on the slider
+ * scale (δ / TAG_SCALE): 0 = "like its parent". Rounded like tagWeightView.
+ */
+export function themeView(post: Posterior): Record<string, { delta: number; sd: number }> {
+  const out: Record<string, { delta: number; sd: number }> = {}
+  for (const t of post.space.themes ?? []) {
+    const i = post.space.index[`theme:${t}`]
+    const d = Math.round((post.mean[i] / TAG_SCALE) * 100) / 100
+    out[t] = {
+      delta: d === 0 ? 0 : d,
       sd: Math.round((Math.sqrt(post.cov[i][i]) / TAG_SCALE) * 1000) / 1000,
     }
   }

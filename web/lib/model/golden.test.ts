@@ -14,7 +14,7 @@
 import { describe, expect, it } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
-import type { Author, BookRecord, TasteData } from "../types"
+import type { Author, BookRecord, TasteData, ThemesData } from "../types"
 import { awardInfo } from "../honors"
 import {
   type ArchetypePair,
@@ -32,6 +32,8 @@ import {
   predict,
   savePosterior,
   tagWeightView,
+  themeDecisionEntry,
+  themeView,
   truncatedMoments,
 } from "./index"
 
@@ -116,9 +118,10 @@ export const FIXTURE_BOOKS: BookRecord[] = [
   book({ id: "orbit-down", title: "Orbit Down", author: "Ada Vance", author_id: "ada-vance", tags: ["hard-sf", "space-opera"],
     series: "Orbit Cycle", series_number: 1, reading_status: "read", rating: 5, read_date: "2026-03-01", imprint: "Orbit" }),
   book({ id: "orbit-rising", title: "Orbit Rising", author: "Ada Vance", tags: ["hard-sf", "post-human-ai"],
-    series: "Orbit Cycle", series_number: 2 }),
+    series: "Orbit Cycle", series_number: 2, theme_probs: { "generation-ships": 0.9 } }),
   book({ id: "low-tide", title: "Low Tide", author: "Cyra Okafor", tags: ["climate-sf", "cozy-humanist-sf"],
-    reading_status: "read", rating: 2, read_date: "2026-03-20", user_signal: "liked" }),
+    reading_status: "read", rating: 2, read_date: "2026-03-20", user_signal: "liked",
+    theme_probs: { solarpunk: 0.8, biopunk: 0.3 } }),
   book({ id: "deep-lattice", title: "Deep Lattice", author: "Ada Vance", tags: ["hard-sf", "first-contact"], user_signal: "liked",
     honors: [
       { award: "hugo", result: "won", year: 2026 },
@@ -133,21 +136,57 @@ export const FIXTURE_BOOKS: BookRecord[] = [
   book({ id: "grey-machines", title: "Grey Machines", author: "Dov Maren", tags: ["post-human-ai", "hard-sf"], user_signal: "dismissed",
     awards: ["Hugo Award winner (2019)", "Locus Award"] }),
   book({ id: "middle-ground", title: "Middle Ground", author: "Bo Lindqvist", tags: ["space-opera", "cozy-humanist-sf"],
-    user_signal: "seen", imprint: "Tor Books" }),
+    user_signal: "seen", imprint: "Tor Books", theme_probs: { "gen-ark": 0.7, "generation-ships": 0.2 } }),
   book({ id: "unlogged-radar", title: "Unlogged Radar", author: "Nobody Known", tags: ["climate-sf"], user_signal: "seen",
     tag_probs: { "climate-sf": 0.9, "first-contact": 0.4, "not-a-tag": 1 }, embedding: [0.1, -0.2, 0.3] }),
   book({ id: "slow-drift", title: "Slow Drift", author: "Bo Lindqvist", tags: ["cozy-humanist-sf", "space-opera"],
     reading_status: "dnf", pages: 400, current_page: 100, dnf_date: "2026-04-18", user_signal: "liked" }),
-  book({ id: "half-gone", title: "Half Gone", author: "Cyra Okafor", tags: ["climate-sf"], reading_status: "dnf",
-    embedding: [0.5, 0.25] }),
+  book({ id: "half-gone", title: "Half Gone", author: "Cyra Okafor", tags: ["climate-sf", "solar-sails"], reading_status: "dnf",
+    embedding: [0.5, 0.25], theme_probs: { solarpunk: 0.6, "xeno-linguistics": 1.4 } }),
   book({ id: "new-sky", title: "New Sky", author: "Ezra Pell", tags: ["first-contact", "space-opera"], tier: "discovered",
-    imprint: "DAW", tag_probs: { "space-opera": 0.2 } }),
+    imprint: "DAW", tag_probs: { "space-opera": 0.2 }, theme_probs: { "generation-ships": 0.4, solarpunk: -0.2 } }),
 ]
 
 export const FIXTURE_LEGACY_PAIRS: ArchetypePair[] = [
   { a: { title: "Hard Engineering", tags: ["hard-sf", "post-human-ai"] }, b: { title: "Cozy Found Family", tags: ["cozy-humanist-sf"] } },
   { a: { title: "Space Battles", tags: ["space-opera"] }, b: { title: "Climate Systems", tags: ["climate-sf", "first-contact"] } },
 ]
+
+/**
+ * Theme fixture (plan F): data/themes.json plus a taste whose log decides on
+ * them and whose tag_weights hold one custom theme (migrated, tag-backed).
+ * Covers: candidate accepted with a parent override, active in the file,
+ * candidate merged into an active theme (its theme_probs count), candidate
+ * rejected, candidate renamed but left a candidate, a base-tag key (dropped),
+ * a duplicate key (first wins), a decision on an unknown key (ignored).
+ */
+export const FIXTURE_THEMES: ThemesData = {
+  schema_version: 2,
+  updated_at: "2026-11-01",
+  themes: [
+    { key: "solarpunk", label: "Solarpunk", parent: "cozy-humanist-sf", status: "candidate", added: "2026-10-01", support: 3,
+      aliases: ["hopeful eco futures"], source: "enrichment" },
+    { key: "generation-ships", label: "Generation ships", parent: "space-opera", status: "active", added: "2026-09-01", support: 4 },
+    { key: "gen-ark", label: "Ark ships", parent: "space-opera", status: "candidate", added: "2026-10-01", support: 3 },
+    { key: "biopunk", label: "Biopunk", parent: "post-human-ai", status: "candidate", added: "2026-10-01", support: 3 },
+    { key: "xeno-linguistics", label: "Xeno linguistics", parent: "first-contact", status: "candidate", added: "2026-10-01", support: 3 },
+    { key: "hard-sf", label: "Hard SF dup", parent: null, status: "active", added: "2026-10-01" },
+    { key: "solarpunk", label: "Duplicate", parent: null, status: "retired", added: "2026-10-01" },
+  ],
+}
+
+export const FIXTURE_THEMED_TASTE: TasteData = {
+  ...FIXTURE_TASTE,
+  tag_weights: { ...FIXTURE_TASTE.tag_weights, "solar-sails": tagWeight("Solar sails", 1.25) },
+  feedback_history: [
+    { date: "2026-06-25", action: "theme-rename", target: "xeno-linguistics", theme: { decision: "rename", key: "xeno-linguistics", label: "Xenolinguistics" } },
+    { date: "2026-06-25", action: "theme-merge", target: "gen-ark", theme: { decision: "merge", key: "gen-ark", into: "generation-ships" } },
+    { date: "2026-06-24", action: "theme-reject", target: "biopunk", theme: { decision: "reject", key: "biopunk" } },
+    { date: "2026-06-24", action: "theme-accept", target: "ghost", theme: { decision: "accept", key: "ghost" } },
+    { date: "2026-03-05", action: "theme-accept", target: "solarpunk", theme: { decision: "accept", key: "solarpunk", parent: "climate-sf" } },
+    ...FIXTURE_TASTE.feedback_history,
+  ],
+}
 
 export const FIXTURE_UNTIL = "2026-04-15"
 export const FIXTURE_TODAY = "2026-12-12"
@@ -173,6 +212,55 @@ function snapshot(m: Model) {
     as_of: m.post.asOf,
     events: m.post.events,
     predictions: preds,
+  }
+}
+
+function buildThemed() {
+  const m = buildModel({
+    books: FIXTURE_BOOKS,
+    authors: FIXTURE_AUTHORS,
+    taste: FIXTURE_THEMED_TASTE,
+    awardBoostOf: boostOf,
+    legacyPairs: FIXTURE_LEGACY_PAIRS,
+    themes: FIXTURE_THEMES,
+    today: FIXTURE_TODAY,
+  })
+  const vectors: Record<string, number[]> = {}
+  for (const b of FIXTURE_BOOKS) vectors[b.id] = m.vectors.get(b.id)!
+  const themes = m.themes!
+  const today = "2026-12-12"
+  const commands = [
+    { decision: "accept", theme: "Xenolinguistics" },
+    { decision: "accept", theme: "xeno linguistics", parent: "space-opera" },
+    { decision: "accept", theme: "solarpunk" },
+    { decision: "accept", theme: "solarpunk", parent: "cozy-humanist-sf" },
+    { decision: "accept", theme: "solarpunk", parent: "nope" },
+    { decision: "accept", theme: "gen-ark" },
+    { decision: "reject", theme: "Generation ships" },
+    { decision: "reject", theme: "biopunk" },
+    { decision: "reject", theme: "Solar sails" },
+    { decision: "rename", theme: "hopeful eco futures", label: "Hopepunk" },
+    { decision: "rename", theme: "solarpunk", label: " Solarpunk " },
+    { decision: "rename", theme: "solarpunk" },
+    { decision: "merge", theme: "Xenolinguistics", into: "first-contact" },
+    { decision: "merge", theme: "Xenolinguistics", into: "solarpunk" },
+    { decision: "merge", theme: "Xenolinguistics", into: "xeno-linguistics" },
+    { decision: "merge", theme: "Xenolinguistics", into: "gen-ark" },
+    { decision: "merge", theme: "Xenolinguistics", into: "nothing" },
+    { decision: "merge", theme: "solar-sails", into: "solarpunk" },
+    { decision: "accept", theme: "unknown thing" },
+  ] as const
+  return {
+    taste: FIXTURE_THEMED_TASTE,
+    themes_file: FIXTURE_THEMES,
+    resolved: themes,
+    features: m.post.space.names,
+    vectors,
+    posterior: snapshot(m),
+    contributions: contributions(m.post, vectors["low-tide"]),
+    theme_view: themeView(m.post),
+    saved: savePosterior(m.post),
+    decisions: commands.map((c) => ({ args: c, ...themeDecisionEntry(themes, FIXTURE_THEMED_TASTE, { ...c }, today) })),
   }
 }
 
@@ -226,6 +314,7 @@ function buildGolden() {
     saved: savePosterior(full.post),
     until: snapshot(run({ until: FIXTURE_UNTIL })),
     today: snapshot(run({ today: FIXTURE_TODAY })),
+    themed: buildThemed(),
   }
 }
 

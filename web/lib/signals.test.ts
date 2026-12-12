@@ -19,7 +19,9 @@ import {
   recordRating,
   recordTriage,
   ratingPull,
+  recordThemeDecision,
 } from "./signals"
+import type { ThemesData } from "./types"
 
 // Fixed dates: nothing here depends on the clock.
 const TODAY = "2026-12-12"
@@ -439,5 +441,51 @@ describe("ratingPull", () => {
     expect(ratingPull(m0, x, 5)[own]).toBeGreaterThan(0)
     expect(ratingPull(m0, x, 1)[own]).toBeLessThan(0)
     expect(tagWeightView(m0.post, fresh().tasteData)).toEqual(before)
+  })
+})
+
+describe("recordThemeDecision (F4)", () => {
+  const themes: ThemesData = {
+    schema_version: 2,
+    updated_at: "",
+    themes: [
+      { key: "solarpunk", label: "Solarpunk", parent: "climate-sf", status: "candidate", added: "2026-12-01" },
+      { key: "drowned", label: "Drowned worlds", parent: "climate-sf", status: "active", added: "2026-12-01" },
+    ],
+  }
+  const withProbs = (s: SignalState): SignalState => ({
+    ...s,
+    booksData: {
+      ...s.booksData,
+      books: s.booksData.books.map((b, i) => (i < 3 ? { ...b, theme_probs: { solarpunk: 0.9 } } : b)),
+    },
+  })
+
+  it("accept logs an entry, activates the theme, and moves no prediction mean", () => {
+    const s = withProbs(fresh())
+    const r = recordThemeDecision(s, { decision: "accept", theme: "Solarpunk" }, TODAY, themes)
+    expect(r.entry).toMatchObject({ action: "theme-accept", target: "solarpunk", theme: { decision: "accept", key: "solarpunk" } })
+    expectCommon(s, r)
+    const before = buildModel({ books: s.booksData.books, authors: s.authorsData.authors, taste: s.tasteData, awardBoostOf: (k) => awardInfo(k).boost, today: TODAY, themes })
+    const after = buildModel({ books: r.state.booksData.books, authors: r.state.authorsData.authors, taste: r.state.tasteData, awardBoostOf: (k) => awardInfo(k).boost, today: TODAY, themes })
+    expect(after.post.space.names).toContain("theme:solarpunk")
+    expect(before.post.space.names).not.toContain("theme:solarpunk")
+    for (const b of s.booksData.books) {
+      const p0 = predict(before.post, before.vectors.get(b.id)!)
+      const p1 = predict(after.post, after.vectors.get(b.id)!)
+      expect(Math.abs(p0.rating - p1.rating)).toBeLessThan(1e-12)
+    }
+  })
+
+  it("no-ops carry a reason; merges map keys", () => {
+    const s = fresh()
+    const again = recordThemeDecision(s, { decision: "accept", theme: "drowned worlds" }, TODAY, themes)
+    expect(again.entry).toBeNull()
+    expect(again.reason).toContain("already active")
+    expect(again.state).toBe(s)
+    const m = recordThemeDecision(s, { decision: "merge", theme: "solarpunk", into: "Drowned worlds" }, TODAY, themes)
+    expect(m.entry?.theme).toEqual({ decision: "merge", key: "solarpunk", into: "drowned" })
+    const after = recordThemeDecision(m.state, { decision: "reject", theme: "solarpunk" }, TODAY, themes)
+    expect(after.reason).toContain("already retired")
   })
 })

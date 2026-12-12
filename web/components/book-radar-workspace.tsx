@@ -58,6 +58,7 @@ import type {
   RunsData,
   ScoredBook,
   TasteData,
+  ThemesData,
 } from "@/lib/types"
 import {
   computeDiscoveryFocus,
@@ -204,6 +205,8 @@ interface BookRadarWorkspaceProps {
   initialRuns: RunsData
   /** Weekly-enrichment tie-breakers for ranking (lib/discovery-hints.ts). */
   discoveryHints?: DiscoveryHints
+  /** Theme vocabulary from data/themes.json (plan F); decisions replay from feedback_history. */
+  themesData?: ThemesData
 }
 
 export function BookRadarWorkspace({
@@ -212,6 +215,7 @@ export function BookRadarWorkspace({
   initialBooks,
   initialRuns,
   discoveryHints = NO_HINTS,
+  themesData,
 }: BookRadarWorkspaceProps) {
   const [toaster] = React.useState(() => createToaster())
   React.useEffect(() => () => toaster.dismiss(), [toaster])
@@ -527,8 +531,9 @@ export function BookRadarWorkspace({
       awardBoostOf: AWARD_BOOST_OF,
       legacyPairs: LEGACY_PAIRS,
       today: todayIso ?? undefined,
+      themes: themesData,
     }),
-    [booksData.books, authorsData.authors, tasteData, todayIso]
+    [booksData.books, authorsData.authors, tasteData, todayIso, themesData]
   )
   const model = React.useMemo(() => buildModel(modelInputs), [modelInputs])
 

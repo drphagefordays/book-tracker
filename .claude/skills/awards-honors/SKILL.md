@@ -4,38 +4,141 @@ description: Use when changing Perihelion's award catalog, how honors or author 
 ---
 # Awards and honors
 
-## Where
-- **Catalog: `data/award_catalog.json`** is the only source of truth for every award: key, label, short, boost, Wikidata label `patterns`, `default_stage`, `categories` (informational), and an **approximate** `calendar` (longlist/shortlist months, winner month, note). Edit the JSON and nothing else.
-  - TS: `web/lib/honors.ts` imports it → `AWARD_CATALOG_ENTRIES` (full rows), `AWARD_CATALOG` (key/label/short/boost), `awardInfo`.
-  - Python: `scripts/award_catalog.py` loads it → `AWARDS`, `BY_KEY`, `DEFAULT_STAGE`, `match_award`, `merge_honor`, `honor_key`.
-- `scripts/fetch_awards.py`: Wikidata P166 (won) / P1411 (nominated), `--fixture`, `--add`, `--from-csv`; `--books`/`--today` override the file and the `detected` date.
-- `scripts/build_feeds.py` (scanner-feeds owns it): legacy `honor_score`, `update_honor_alerts` → ledger `data/honor_alerts.json`, `api/honor-alerts.json`, digest `email_honor_alerts`, RSS.
-- App: `collectHonorAlerts`, Award Watch bell, seen keys in `perihelion_honor_seen_v1`.
+Read `perihelion-backend/SKILL.md` and `.claude/BACKEND_PLAN.md` first. This mechanic owns
+`web/lib/honors.ts`, `scripts/award_catalog.py`, `data/award_catalog.json`, `scripts/fetch_awards.py`.
+It does **not** own the honor features (`web/lib/model/features.ts`, `scripts/perihelion/model.py`:
+preference-model), the alert ledger (`scripts/build_feeds.py`: scanner-feeds), the brief's award section
+(`scripts/perihelion/scan_brief.py`: scanner-feeds), the award graph (`scripts/perihelion/enrich/candidates.py`:
+weekly-enrichment) or the Award Watch UI (`web/components/book-radar-workspace.tsx`: integrator).
 
-## How it works now
-- **Scoring is the preference model's job.** `lib/model/features.ts`: `honor:won`, `honor:nominated` (strongest own honor, boost/12, longlist ×0.5), `pedigree` (author's `awards` strings, whole-word `wordMatch` against `taste.award_boosts`, boost/12). The boost names come from the catalog via `awardBoostOf = (k) => awardInfo(k).boost`; weights are learned.
-- `honorScore` (TS) / `honor_score` (Py) are **legacy** (old match score only), marked `@deprecated`: win 1.5×, finalist/shortlist 1×, longlist 0.5×, unknown boost 5.
-- `awardSeason(todayIso, weeks)` / `award_season(today_iso, weeks)`: awards with a list or winner announcement expected within the window (month-level: a month counts if any day of it is in `[today, today+7·weeks]`, current month included). Returns `[{key, label, short, events: [{kind: longlist|shortlist|winner, month: "YYYY-MM"}]}]`, earliest first then catalog order. Pure; for the weekly scan brief. Calendar months are from general knowledge, not official schedules.
-- Wikidata title match uses the covers' shared normalisation (`fetch_covers.words`: NFKD, accents, `&`→and, articles dropped), but stays exact (or equal main title before `:`, ≥4 chars), stricter than covers' Jaccard.
-- CSV import (`book_id,award,result,stage,year,category,source,announced`): award may be key, label or short; stage defaults from `default_stage` for nominations; wins must have no stage; year 4-digit; announced `YYYY-MM-DD`; source http(s). Any invalid row → exit 2, nothing written.
-- `merge_honor`: same slot (award, category case-insensitive, year) upgrades nominee→winner or to a later stage, never downgrades a win; new entries get `detected`.
-- Alert key = book|award|category|year|result, so nominee → winner alerts again; ledger is idempotent.
+## Data shapes
+- `BookHonor` (`web/lib/types.ts`): `{award: catalog key, category?, year?, result: "won"|"nominated",
+  stage?: "finalist"|"shortlist"|"longlist" (nominations only), announced?: ISO, detected?: ISO, source?: URL}`
+  in `books[].honors`. Schema (`schema.ts`/`schema.py`) checks only `award` is a string and `result` is won|nominated.
+- `books[].awards: string[]`: free-text **pedigree** labels (awards the author won for earlier work), stored per
+  book, not on the author record. 18 of 28 books carry them; only 1 book has `honors` (2 wins) on main.
+- `taste.award_boosts`: boost name → points (Hugo 12, Nebula 10, Arthur C. Clarke 10, Locus/BSFA/Philip K. Dick 8,
+  Campbell Memorial/World Fantasy 7, British Fantasy/Kitschies/Le Guin/Booker/National Book Award/Pulitzer 6,
+  Otherwise/Women's Prize 5). Hand-set; these are feature *scales*, the model learns the weights.
+
+## Where (file:function)
+- **`data/award_catalog.json`**: single source of truth, `{schema_version: 1, _about, awards: [...]}`; 17 awards,
+  each `key, label, short, boost, patterns, default_stage, categories (informational), calendar
+  {approximate, longlist_months, shortlist_months, winner_month, note}`. Edit the JSON, never the loaders.
+- `web/lib/honors.ts` (imports the JSON; Turbopack root = repo root, see `web/next.config.ts`):
+  - `AWARD_CATALOG_ENTRIES` (full rows), `AWARD_CATALOG` (key/label/short/boost), `awardInfo(key)`
+    (unknown key → `{key, label: key, short: key, boost: key}`).
+  - `isWin`, `honorStageLabel` (Won/Finalist/Shortlist/Longlist/Nominee), `honorTitle` ("Hugo Award · Best Novel · 2027"),
+    `sortHonors` (won < finalist/shortlist/other < longlist, then newest year), `summarizeHonors`.
+  - `honorScore(honors, taste)` **@deprecated**, used only by `scoring.ts:legacyScoreBook`.
+  - `honorKey(bookId, h)` = `book|award|category|year|result`; `collectHonorAlerts(books)` → `HonorAlert[]`
+    dated `detected ?? announced ?? ""`, newest first, wins first on ties.
+  - `awardSeason(todayIso, weeks)` → `AwardSeasonEntry[]` (see below).
+- `scripts/award_catalog.py`: `load_catalog`, `AWARDS`, `BY_KEY`, `STAGES`, `RESULTS`, `DEFAULT_STAGE`,
+  `match_award(label)`, `honor_key`, `honor_slot`, `stage_label`, `honor_title`, `merge_honor`, `award_season`.
+- `scripts/fetch_awards.py`: `titles_match`, `run_query` (SPARQL), `honors_from_bindings`, `_award_key`,
+  `parse_honor_csv`, `main` (modes: Wikidata, `--fixture`, `--add`, `--from-csv`; `--book`, `--books`, `--today`, `--dry-run`).
+- Consumers: `features.ts:featureVector` / `model.py:feature_vector` + `model.py:award_boost_of`;
+  `scoring.ts:hasFreshHonor` / `feeds.py:has_fresh_honor` (email trigger); `build_feeds.py:update_honor_alerts`,
+  `recent_honor_alerts`, RSS in `generate_rss`, markdown Honors column; `scan_brief.py:award_watch`;
+  `candidates.py:build_graph` (award nodes); workspace `AWARD_BOOST_OF`, `collectHonorAlerts`, `HONOR_SEEN_KEY`.
+
+## How it works
+**Scoring (preference model, not here).** `awardBoostOf = (k) => awardInfo(k).boost` (Python `award_boost_of`,
+same fallback to the key). `featureVector`:
+- `honor:won` = max over the book's wins of `award_boosts[boost] ?? 5` / `AWARD_SCALE` (12, so a Hugo win = 1).
+- `honor:nominated` = same max over nominations, ×0.5 for `stage: longlist`.
+- `pedigree` = max over `book.awards` labels of boost/12 where `wordMatch(label, boostName)` (whole word, case-insensitive).
+- Priors (`posterior.ts`): mean `honor:won` 0.3★, `honor:nominated` 0.15★, `pedigree` 0.15★; sd `honor` 0.2,
+  `pedigree` 0.15. Weights are learned from ratings/triage like any other feature.
+- Fallback 5 = the lowest boost in use; an unknown award still counts a little.
+
+**Legacy score.** `honorScore`: max over honors of `round1(boost × factor)`, factor won 1.5 / longlist 0.5 / else 1,
+unknown boost 5. `legacyScoreBook` combines it with substring (not whole-word) pedigree matching. No Python twin
+exists any more (Python scores only through the model).
+
+**Detection (fetch_awards.py).**
+- Wikidata: one SPARQL per distinct author (`rdfs:label "<author>"@en`, P50), P166 → won, P1411 → nominated,
+  year from qualifier P585, source from reference P854; 1 s sleep between authors; HTTP 429 stops all further
+  lookups (`break` out of the book loop); other errors log and treat the author as empty. Skips `tier: muted` and
+  `user_signal: dismissed` books.
+- `titles_match`: normalise with `fetch_covers.words` (NFKD, accents stripped, `&`→and, articles dropped); exact
+  match, or equal main title before `:` with ≥4 chars. Deliberately stricter than covers' 75 % Jaccard.
+- `match_award`: first catalog award (in order) whose pattern is a substring of the lower-cased label; the remainder
+  after stripping a leading `for`/dash is the category ("Hugo Award for Best Novel" → `("hugo", "Best Novel")`).
+- Nominations get `stage = DEFAULT_STAGE[key]`; a win and nomination for the same (award, category, year) keep the win.
+- `--add BOOK --award K --result R [--stage --year --category --announced --source]`: no validation beyond argparse
+  choices; stage dropped for wins; **no** default stage for nominations.
+- `--from-csv`: header `book_id,award,result,stage,year,category,source,announced` (first three required, unknown
+  columns are an error). Award = key, label, short or a pattern match. Stage ∈ STAGES or empty (defaults from
+  `default_stage` for nominations); wins must have no stage; year 1900–2100; announced `YYYY-MM-DD`; source http(s).
+  Any bad row → all errors printed to stderr, exit 2, nothing written. File read as `utf-8-sig` (Excel BOM).
+- `merge_honor(existing, new, today)`: slot = (award, lower(category), year). Win in slot → "same" (never downgraded).
+  New win or later stage (longlist 1 < shortlist = finalist = none 2) → update fields, drop stage on win,
+  `detected = today`, "upgraded". Otherwise fill missing source/announced/category, "same". New slot → append with
+  `detected` defaulted to today, "added".
+- Writes `books.json` (with wall-clock `updated_at`) only if there were changes and not `--dry-run`.
+
+**Alerts.** `build_feeds.py:update_honor_alerts` adds one ledger entry per unseen `honor_key` (skipping muted/
+dismissed), to `data/honor_alerts.json` (sorted by alerted, key, descending) and `api/honor-alerts.json`.
+`recent_honor_alerts` = alerted in the last `HONOR_ALERT_WINDOW_DAYS` (7) → digest `honor_alerts`,
+`email_honor_alerts`, per-book `honor_alert`, and RSS items (first 20, guid `honor:<key>`). Separately
+`triggers_email` fires on `hasFreshHonor` (detected, else announced, within 7 days). The app's Award Watch shows
+`collectHonorAlerts(allScoredBooks)` minus keys in `localStorage["perihelion_honor_seen_v1"]`.
+
+**Award season.** `awardSeason` / `award_season`: for each catalog award, every longlist/shortlist/winner month
+whose calendar month overlaps `[today, today + 7·max(0, trunc(weeks))]` (month granularity, current month
+included, wraps the year). Events sorted by month then kind (longlist, shortlist, winner); awards by first month,
+then catalog order. Only the date part of `todayIso` is read. `scan_brief.award_watch` uses `AWARD_SEASON_WEEKS = 6`
+and lists tracked non-winning nominees from this or last year. Calendars are approximate general knowledge, never
+used for scoring.
 
 ## Invariants
-- Keys and boost names are fixed by `EXPECTED_BOOSTS` in both tests; every boost must exist in `taste.award_boosts`.
-- Pattern order matters: "International Booker Prize" before "Booker Prize".
+- **TS/Python catalog parity**: both read the same JSON. `EXPECTED_BOOSTS` (key → boost) is duplicated in
+  `web/lib/honors.test.ts` and `scripts/tests/test_award_catalog.py`; change both together. Every `boost` must be a
+  key of `data/taste.json` `award_boosts`.
+- `honorKey` ≡ `honor_key`, `honorStageLabel` ≡ `stage_label`, `honorTitle` ≡ `honor_title`, `awardSeason` ≡
+  `award_season` (same golden table `SEASON_GOLDEN` in both tests). `match_award`/`merge_honor` are Python-only.
+- Honor features are identical in `features.ts` and `model.py` (preference-model's golden fixture enforces it).
+- Pattern order matters: `international-booker` precedes `booker`; earlier, more specific patterns win.
+- Keys are stable ids stored in user data; renaming a key orphans existing honors and alert keys.
 - No clock reads in pure functions; scripts take `--today`.
-- `web/next.config.ts` must let Turbopack compile `../data/award_catalog.json` (`turbopack.root` = repo root).
 
-## Limits
-- Strongest-honor max() in the features discards multiple honors; boosts are hand-set priors.
-- Awards measure quality/consensus, not fit to this reader; data is thin (a handful of honored books).
-- Wikidata lags announcements by days to weeks; cloud sandbox can't reach Wikidata.
-- The calendar is approximate (Hugo/Clarke/Campbell/Otherwise/Kitschies dates drift).
+## Tests
+- `cd web && npx vitest run lib/honors.test.ts` (12 tests: catalog/boosts, calendar sanity, `awardInfo` fallback,
+  `awardSeason` golden + wrap + purity, legacy `honorScore`, `honorKey`, `collectHonorAlerts`, honor features).
+- `python3 -m pytest scripts/tests/test_award_catalog.py scripts/tests/test_fetch_awards.py scripts/tests/test_honor_alerts.py -q`
+  (22 tests: catalog, `match_award`, season golden, fixture/dry-run/CSV modes, ledger idempotence, re-alert on win,
+  muted/dismissed). Brief side: `scripts/tests/test_scan_brief.py::test_award_season_window_and_nominees`.
+- Checks: `cd web && npx next typegen && npx tsc --noEmit && npx eslint lib/honors.ts lib/honors.test.ts`.
+- Never call Wikidata in tests; use `--fixture` (`{book_id: [SPARQL bindings]}`) and `--books`/`--today` on a tmp file.
 
-## Planned direction
-- Shortlist page parsers for the main awards in award season, recorded via `--from-csv` with source URLs.
-- Ballots feed the discovery award graph.
+## Pitfalls
+- Renaming a boost in the catalog without renaming it in `taste.award_boosts` silently drops the honor to the
+  fallback 5; the `EXPECTED_BOOSTS` tests exist to catch this.
+- Several awards share a boost (`booker` and `international-booker` → "Booker"); `award_boosts` is keyed by boost, not award key.
+- `pedigree` reads `book.awards`, not `authors.json`; `wordMatch` needs the boost name as whole words in the
+  label (boost "Hugo" matches "Hugo Award winner"; boost "Arthur C. Clarke" does not match a label "Clarke Award").
+- A stage-only upgrade (longlist → shortlist) keeps the same `honorKey` (result unchanged), so it raises **no** new alert.
+- Wikidata nominations without P585 get `year: None`, a different slot from a dated record of the same honor →
+  possible duplicate honor and duplicate alert.
+- The first `build_feeds.py` run with a new or deleted ledger alerts every existing honor at once.
+- App Award Watch does not skip muted/dismissed books; the Python ledger does.
+- `--add` reports and rewrites even on "same", gives nominations no default stage, and does not validate dates or URLs (CSV does).
+- Wikidata author lookup is an exact English label: pen names/aliases miss.
+- Calendar months are approximate; never derive scoring or deadlines from them.
 
-## Test
-`cd web && npx vitest run lib/honors.test.ts`; `python3 -m pytest scripts/tests -q` (`test_award_catalog.py`, `test_fetch_awards.py` fixture + CSV modes, `test_honor_alerts.py` ledger re-alert/idempotence). Both sides share `EXPECTED_BOOSTS` and the `awardSeason` golden.
+## Thin-data limits
+- With 1 honored book, 0 ratings and 18 pedigree books, the honor/pedigree weights are their priors; no method
+  for learning per-award weights (hierarchical per-award features, counting multiple honors) can be validated
+  until there are dozens of rated honored books. `max()` over honors discards multiple honors on purpose (less
+  variance with no data). Awards measure consensus quality, not fit to this reader.
+- Wikidata lags announcements by days to weeks; the cloud sandbox cannot reach Wikidata (run on David's machine).
+
+## Open items (BACKEND_PLAN.md)
+- **C4** todo: shortlist/winner page parsers for Hugo, Nebula, Clarke, BSFA, Locus, Kitschies, PKD in award season, emitting `--from-csv` rows with source URLs; fixture-tested.
+- **C10** todo (+ weekly-enrichment): ballot nominees not yet tracked into `award_catalog.json`/a ballots file and the PPR graph in `candidates.py`, so candidates reach untracked books.
+- **E1** done for this skill (this rewrite).
+- **G1** todo (feedback-signals/scanner-feeds): stars ± sd display; alerts and digest text here are unaffected.
+- **I9** todo (scanner-feeds): `api/honor-alerts.json` `generated_at` from the clock; `fetch_awards.py` `updated_at` likewise.
+- Untracked follow-ups (no plan id yet): stage-upgrade alerts; dedupe year-less Wikidata nominations; `--add` parity with CSV validation; muted filter in `collectHonorAlerts`; remove `honorScore` with `legacyScoreBook`.

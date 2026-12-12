@@ -46,6 +46,10 @@ SCHEMA_V2_DATE = "2026-12-12"
 THRESHOLD_MIGRATED_ACTION = "threshold-migrated"
 
 KINDS = ("authors", "taste", "books", "runs")
+#: Validated when present (check_dir), never required.
+OPTIONAL_KINDS = ("themes",)
+THEME_DECISIONS = ("accept", "reject", "rename", "merge")
+THEME_STATUSES = ("candidate", "active", "retired")
 
 AUTHOR_TIERS = ("core", "watchlist", "muted")
 BOOK_TIERS = AUTHOR_TIERS + ("discovered",)
@@ -186,6 +190,34 @@ def _check_feedback(c: _Checker, v: Any, p: str) -> None:
     c.opt(v, "to", p, _one_of(*AUTHOR_TIERS), "|".join(AUTHOR_TIERS))
     c.opt(v, "deltas", p, _num_record, "Record<string, number>")
     c.opt(v, "pair", p, _is_pair, "{a, b, winner: a|b}")
+    c.opt(
+        v, "theme", p,
+        lambda x: _is_obj(x) and x.get("decision") in THEME_DECISIONS and _is_str(x.get("key")),
+        "{decision: accept|reject|rename|merge, key, label?, into?, parent?}",
+    )
+
+
+def _is_llm_themes(x: Any) -> bool:
+    return x is None or (isinstance(x, list) and all(
+        _is_obj(t) and _is_str(t.get("label")) and _is_num(t.get("confidence")) for t in x))
+
+
+def _check_theme(c: _Checker, v: Any, p: str) -> None:
+    if not _is_obj(v):
+        return c.add(p, f"expected object, got {describe(v)}")
+    c.req(v, "key", p, lambda x: _is_str(x) and len(x) > 0, "non-empty string")
+    c.req(v, "label", p, _is_str, "string")
+    c.req(v, "status", p, _one_of(*THEME_STATUSES), "|".join(THEME_STATUSES))
+    c.req(v, "added", p, _is_str, "string")
+    for k in ("parent", "description", "merged_into", "nearest", "centroid_basis_id"):
+        c.opt(v, k, p, _is_str, "string")
+    for k in ("aliases", "examples"):
+        c.opt(v, k, p, _is_str_arr, "string[]")
+    for k in ("support", "cohesion", "nearest_cos"):
+        c.opt(v, k, p, _is_num, "number")
+    c.opt(v, "feature", p, _one_of("theme", "tag"), "theme|tag")
+    c.opt(v, "source", p, _one_of("enrichment", "migration", "app"), "enrichment|migration|app")
+    c.opt(v, "centroid", p, lambda x: isinstance(x, list) and all(_is_num(e) for e in x), "number[]")
 
 
 _BOOK_STR_FIELDS = (
@@ -204,6 +236,7 @@ def _is_llm_profile(x: Any) -> bool:
         and _is_str(x.get("model"))
         and _is_str(x.get("prompt_version"))
         and _is_str(x.get("input_hash"))
+        and _is_llm_themes(x.get("themes"))
     )
 
 
@@ -237,6 +270,7 @@ def _check_book(c: _Checker, v: Any, p: str) -> None:
         "{date, changed_on}[]",
     )
     c.opt(v, "tag_probs", p, _num_record, "Record<string, number>")
+    c.opt(v, "theme_probs", p, _num_record, "Record<string, number>")
     c.opt(v, "embedding", p, lambda x: isinstance(x, list) and all(_is_num(e) for e in x), "number[]")
     c.opt(
         v, "llm_profile", p, _is_llm_profile,
@@ -331,11 +365,29 @@ def _validate_runs(c: _Checker, v: Any, p: str) -> None:
     _check_list(c, v, "runs", p, _check_run)
 
 
+def _validate_themes(c: _Checker, v: Any, p: str) -> None:
+    if not _is_obj(v):
+        return c.add(p, f"expected object, got {describe(v)}")
+    _check_header(c, v, p)
+    _check_list(c, v, "themes", p, _check_theme)
+    if not isinstance(v.get("themes"), list):
+        return
+    seen: dict[str, int] = {}
+    for i, t in enumerate(v["themes"]):
+        if not _is_obj(t) or not _is_str(t.get("key")):
+            continue
+        if t["key"] in seen:
+            c.add(f"{p}.themes[{i}].key", f'duplicate key "{t["key"]}" (also at [{seen[t["key"]]}])')
+        else:
+            seen[t["key"]] = i
+
+
 _VALIDATORS = {
     "authors": _validate_authors,
     "taste": _validate_taste,
     "books": _validate_books,
     "runs": _validate_runs,
+    "themes": _validate_themes,
 }
 
 
@@ -563,6 +615,21 @@ def check_dir(data_dir: Path | str) -> tuple[dict[str, Any], list[str]]:
         problems += [f"{name}: {p}" for p in validate(kind, migrated)]
         if kind == "books" and _is_obj(migrated) and isinstance(migrated.get("books"), list):
             problems += [f"{name}: {p}" for p in duplicate_problems(migrated["books"])]
+        out[kind] = migrated
+    for kind in OPTIONAL_KINDS:
+        name = f"{kind}.json"
+        if not (data_dir / name).exists():
+            continue
+        raw, errs = _read(data_dir / name)
+        if errs:
+            problems += errs
+            continue
+        try:
+            migrated = migrate(kind, raw)
+        except SchemaError as err:
+            problems += [f"{name}: {p}" for p in err.problems]
+            continue
+        problems += [f"{name}: {p}" for p in validate(kind, migrated)]
         out[kind] = migrated
     return out, problems
 

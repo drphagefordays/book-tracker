@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
-import type { Author, AuthorsData, BookRecord, BooksData, TasteData } from "./types"
+import type { Author, AuthorsData, BookRecord, BooksData, TasteData, ThemesData } from "./types"
 import { awardInfo } from "./honors"
 import { buildModel, type Model, type Posterior } from "./model"
 import {
   buildList,
   explorePositions,
   exploreSlots,
+  frontierElements,
+  frontierSlots,
   isCandidate,
   listCalibration,
   rankForYou,
@@ -227,7 +229,7 @@ describe("buildList (MMR + explore slots)", () => {
   it("is more diverse and better calibrated than pure ranking", () => {
     const pure = rankForYou(m, cat, { authors: [], taste: t, limit: 5 })
     expect(pure.every((r) => r.book.tags![0] === "hard-sf")).toBe(true)
-    const list = buildList(m, cat, { authors: [], taste: t, k: 5, exploreK: 0, week: "2026-W50" })
+    const list = buildList(m, cat, { authors: [], taste: t, k: 5, exploreK: 0, frontierK: 0, week: "2026-W50" })
     expect(list.length).toBe(5)
     expect(list[0].book.id).toBe(pure[0].book.id) // the best book still leads
     const subgenres = new Set(list.map((x) => x.book.tags![0]))
@@ -237,7 +239,7 @@ describe("buildList (MMR + explore slots)", () => {
     const calMmr = listCalibration(list, m, cat)!
     expect(calMmr.kl).toBeLessThan(calPure.kl)
     // λ = 1 is pure ranking.
-    const greedy = buildList(m, cat, { authors: [], taste: t, k: 5, exploreK: 0, lambda: 1, week: "2026-W50" })
+    const greedy = buildList(m, cat, { authors: [], taste: t, k: 5, exploreK: 0, frontierK: 0, lambda: 1, week: "2026-W50" })
     expect(greedy.map((x) => x.book.id)).toEqual(pure.map((x) => x.book.id))
   })
 
@@ -273,5 +275,58 @@ describe("explorePositions", () => {
     expect(explorePositions(5, 1)).toEqual([3])
     expect(explorePositions(2, 1)).toEqual([1])
     expect(explorePositions(3, 2)).toEqual([1, 2])
+  })
+})
+
+describe("frontier slot (F5)", () => {
+  const t: TasteData = {
+    ...taste,
+    feedback_history: [],
+    tag_weights: {
+      "climate-sf": { label: "Climate SF", weight: 1.8 },
+      "space-opera": { label: "Space Opera", weight: 1.0 },
+    },
+  }
+  const known: Author = { id: "known", name: "Known Author", tier: "core", affinity: 5, tags: ["space-opera"] }
+  const cat: BookRecord[] = [
+    // Three rated books by "known": not frontier.
+    ...[1, 2, 3].map((i) => book(`k-read-${i}`, { author: "Known Author", author_id: "known", tags: ["space-opera"], reading_status: "read", rating: 4 })),
+    ...[1, 2, 3].map((i) => book(`k-new-${i}`, { author: "Known Author", author_id: "known", tags: ["space-opera"] })),
+    book("solar-1", { author: "Known Author", author_id: "known", tags: ["climate-sf"], theme_probs: { solarpunk: 0.9 } }),
+    book("other", { author: "Known Author", author_id: "known", tags: ["climate-sf"] }),
+  ]
+  const themes: ThemesData = {
+    schema_version: 2,
+    updated_at: "",
+    themes: [{ key: "solarpunk", label: "Solarpunk", parent: "climate-sf", status: "active", added: "2026-12-01" }],
+  }
+  const m = buildModel({ books: cat, authors: [known], taste: t, awardBoostOf: boostOf, themes, today: TODAY })
+
+  it("only books with an under-evidenced author or theme qualify, named theme first", () => {
+    expect(frontierElements(m, cat, cat.find((b) => b.id === "k-new-1")!, { authors: [known], themes: m.themes })).toEqual([])
+    const el = frontierElements(m, cat, cat.find((b) => b.id === "solar-1")!, { authors: [known], themes: m.themes, taste: t })
+    expect(el).toEqual([{ kind: "theme", key: "solarpunk", label: "Solarpunk", rated: 0, parent: "climate-sf", parentLabel: "Climate SF" }])
+  })
+
+  it("picks the frontier book and explains it through the parent", () => {
+    const f = frontierSlots(m, cat, "2026-W50", 1, { authors: [known], themes: m.themes, taste: t })
+    expect(f).toHaveLength(1)
+    expect(f[0].book.id).toBe("solar-1")
+    expect(f[0].explanation.startsWith("new theme for you: Solarpunk, because you like Climate SF")).toBe(true)
+    expect(f).toEqual(frontierSlots(m, [...cat].reverse(), "2026-W50", 1, { authors: [known], themes: m.themes, taste: t }))
+  })
+
+  it("buildList closes with the frontier slot, never duplicating", () => {
+    const cat2 = [...cat, book("solar-2", { author: "Known Author", author_id: "known", tags: ["space-opera"], theme_probs: { solarpunk: 0.8 } })]
+    const m2 = buildModel({ books: cat2, authors: [known], taste: t, awardBoostOf: boostOf, themes, today: TODAY })
+    const l = buildList(m2, cat2, { authors: [known], taste: t, themes: m2.themes, week: "2026-W50", k: 5, exploreK: 1 })
+    expect(l[l.length - 1]).toMatchObject({ slot: "frontier", frontier: { kind: "theme", key: "solarpunk" } })
+    expect(new Set(l.map((x) => x.book.id)).size).toBe(l.length)
+    expect(buildList(m, cat, { authors: [known], taste: t, week: "2026-W50", k: 5, frontierK: 0 }).some((x) => x.slot === "frontier")).toBe(false)
+  })
+
+  it("ranked explanations name the child theme through its parent", () => {
+    const r = rankForYou(m, cat, { authors: [known], taste: t, themes: m.themes }).find((x) => x.book.id === "solar-1")!
+    expect(r.explanation).toContain("Solarpunk, because you like Climate SF")
   })
 })
