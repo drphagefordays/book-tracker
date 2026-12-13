@@ -112,9 +112,12 @@ def test_shipped_prior_favours_hard_sf_and_space_opera_over_cozy():
     Prior tag means are TAG_SCALE·(slider − mean slider), sd 0.25 each, so
     P(w̃_hard > w̃_cozy) = Φ(0.5·(1.40 − 0.95)/(0.25·√2)) ≈ 0.74 and
     P(w̃_space > w̃_cozy) = Φ(0.5·0.40/0.354) ≈ 0.71: over 52 weeks we expect
-    ~38 and ~37 (binomial sd ≈ 3.2). We assert at least 34 for each, which a
-    coin flip (p = ½) reaches with probability < 2%, and that the count is
-    within 3 sd of the analytic rate. The rank is not frozen: cozy still
+    ~0.74 and ~0.71 of the weeks. Over 260 weeks (binomial sd ≈ 7) we assert
+    at least 60% for each, which a coin flip (p = ½) reaches with probability
+    < 0.1%, and that the count is within 3 sd of the analytic rate. (52 weeks
+    was too few: one draw stream per week over a 23-tag vector gave 29/52 for
+    hard SF after 6a1a1db added six sliders, ~3 sd low, while the rate over
+    520 weeks stayed at 0.75.) The rank is not frozen: cozy still
     leads some weeks (exploration), so the assertion is a frequency.
     """
     load = lambda n: json.loads((ROOT / "data" / n).read_text(encoding="utf-8"))
@@ -125,7 +128,8 @@ def test_shipped_prior_favours_hard_sf_and_space_opera_over_cozy():
     assert m.post.events == 0
     w = {k: v["weight"] for k, v in taste["tag_weights"].items()}
     hard = space = cozy_top = 0
-    for k in range(52):
+    N = 260
+    for k in range(N):
         day = date(2027, 1, 4) + timedelta(weeks=k)
         order = [s["tag"] for s in SB.look_for(m, books, authors, taste, day)["subgenres"]]
         hard += order.index("hard-sf") < order.index("cozy-humanist-sf")
@@ -133,9 +137,9 @@ def test_shipped_prior_favours_hard_sf_and_space_opera_over_cozy():
         cozy_top += order[0] == "cozy-humanist-sf"
     for count, other in ((hard, "hard-sf"), (space, "space-opera")):
         p = M.norm_cdf(M.TAG_SCALE * (w[other] - w["cozy-humanist-sf"]) / (M.PRIOR_SD["tag"] * math.sqrt(2)))
-        assert count >= 34
-        assert abs(count - 52 * p) <= 3 * math.sqrt(52 * p * (1 - p))
-    assert cozy_top < 52 / 4
+        assert count >= 0.6 * N
+        assert abs(count - N * p) <= 3 * math.sqrt(N * p * (1 - p))
+    assert cozy_top < N / 4
 
 
 def test_ratings_shrink_uncertainty_where_evidence_landed():
