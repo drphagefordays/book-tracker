@@ -31,17 +31,24 @@ weekly-enrichment) or the Award Watch UI (`web/components/book-radar-workspace.t
   - `isWin`, `honorStageLabel` (Won/Finalist/Shortlist/Longlist/Nominee), `honorTitle` ("Hugo Award · Best Novel · 2027"),
     `sortHonors` (won < finalist/shortlist/other < longlist, then newest year), `summarizeHonors`.
   - `honorScore(honors, taste)` **@deprecated**, used only by `scoring.ts:legacyScoreBook`.
-  - `honorKey(bookId, h)` = `book|award|category|year|result`; `collectHonorAlerts(books)` → `HonorAlert[]`
-    dated `detected ?? announced ?? ""`, newest first, wins first on ties.
+  - `honorKey(bookId, h)` = `book|award|category|year|result` (display keys).
+  - `honorAlertKey(bookId, h)` = `honorKey` + `|longlist` while a nomination is on a longlist;
+    `honorAlertAliases(bookId, h)` = keys meaning "already alerted" (the alert key; the same with the year blank;
+    for a longlist, the pre-stage `honorKey`).
+  - `collectHonorAlerts(books)` → `HonorAlert[]` (`key`, `aliases`, `book`, `honor`, `date`), skipping
+    `tier: muted` and `user_signal: dismissed` books, dated `detected ?? announced ?? ""`, newest first, wins first
+    on ties. `unseenHonorAlerts(alerts, seen)` (no alias seen) and `seenAlertKeys(alerts, seen)` (seen plus keys
+    seen through an alias, for `award-watch.tsx`'s `seen.has(a.key)`).
   - `awardSeason(todayIso, weeks)` → `AwardSeasonEntry[]` (see below).
 - `scripts/award_catalog.py`: `load_catalog`, `AWARDS`, `BY_KEY`, `STAGES`, `RESULTS`, `DEFAULT_STAGE`,
-  `match_award(label)`, `honor_key`, `honor_slot`, `stage_label`, `honor_title`, `merge_honor`, `award_season`.
-- `scripts/fetch_awards.py`: `titles_match`, `run_query` (SPARQL), `honors_from_bindings`, `_award_key`,
-  `parse_honor_csv`, `main` (modes: Wikidata, `--fixture`, `--add`, `--from-csv`; `--book`, `--books`, `--today`, `--dry-run`).
+  `match_award(label)`, `honor_key`, `STAGE_RANK`/`stage_rank`, `honor_alert_key`, `honor_alert_aliases`, `honor_slot`,
+  `same_honor`, `stage_label`, `honor_title`, `merge_honor`, `award_season`.
+- `scripts/fetch_awards.py`: `titles_match`, `run_query` (SPARQL), `retry_delay`, `query_with_backoff`
+  (`RateLimited`), `honors_from_bindings`, `_award_key`, `honor_field_errors`, `parse_honor_csv`, `main` (modes: Wikidata, `--fixture`, `--add`, `--from-csv`; `--book`, `--books`, `--today`, `--dry-run`).
 - Consumers: `features.ts:featureVector` / `model.py:feature_vector` + `model.py:award_boost_of`;
   `scoring.ts:hasFreshHonor` / `feeds.py:has_fresh_honor` (email trigger); `build_feeds.py:update_honor_alerts`,
   `recent_honor_alerts`, RSS in `generate_rss`, markdown Honors column; `scan_brief.py:award_watch`;
-  `candidates.py:build_graph` (award nodes); workspace `AWARD_BOOST_OF`, `collectHonorAlerts`, `HONOR_SEEN_KEY`.
+  `candidates.py:build_graph` (award nodes); workspace `AWARD_BOOST_OF`, `collectHonorAlerts`, `unseenHonorAlerts`, `seenAlertKeys`, `HONOR_SEEN_KEY`.
 
 ## How it works
 **Scoring (preference model, not here).** `awardBoostOf = (k) => awardInfo(k).boost` (Python `award_boost_of`,
@@ -59,32 +66,44 @@ exists any more (Python scores only through the model).
 
 **Detection (fetch_awards.py).**
 - Wikidata: one SPARQL per distinct author (`rdfs:label "<author>"@en`, P50), P166 → won, P1411 → nominated,
-  year from qualifier P585, source from reference P854; 1 s sleep between authors; HTTP 429 stops all further
-  lookups (`break` out of the book loop); other errors log and treat the author as empty. Skips `tier: muted` and
-  `user_signal: dismissed` books.
+  year from qualifier P585, source from reference P854; 1 s sleep between authors. Skips `tier: muted` and
+  `user_signal: dismissed` books. Other errors log and treat the author as empty.
+- HTTP 429 (`query_with_backoff`): wait `Retry-After` seconds if numeric, else 15·2^k s (15, 30, 60; the last spans
+  one full 60-s WDQS query-time window), capped at 120 s, and retry the same author up to `RATE_LIMIT_RETRIES` = 3
+  times; then that author is skipped (honors kept as they are) and the loop continues. Circuit breaker: after
+  `BREAKER_AUTHORS` = 3 consecutive authors give up, or when the `BACKOFF_BUDGET_S` = 600 s run budget is spent,
+  the remaining lookups are skipped. Skipped authors are listed on stderr. No jitter (one client).
 - `titles_match`: normalise with `fetch_covers.words` (NFKD, accents stripped, `&`→and, articles dropped); exact
   match, or equal main title before `:` with ≥4 chars. Deliberately stricter than covers' 75 % Jaccard.
 - `match_award`: first catalog award (in order) whose pattern is a substring of the lower-cased label; the remainder
   after stripping a leading `for`/dash is the category ("Hugo Award for Best Novel" → `("hugo", "Best Novel")`).
-- Nominations get `stage = DEFAULT_STAGE[key]`; a win and nomination for the same (award, category, year) keep the win.
-- `--add BOOK --award K --result R [--stage --year --category --announced --source]`: no validation beyond argparse
-  choices; stage dropped for wins; **no** default stage for nominations.
+- Nominations get `stage = DEFAULT_STAGE[key]`; a win and a nomination of the same honor (`same_honor`, so a
+  year-less nomination pairs with a dated win) keep the win; dated rows are merged before year-less ones.
+- `--add BOOK --award K --result R [--stage --year --category --announced --source]`: same checks as a CSV row via
+  `honor_field_errors` (award key/label/short/pattern, result, stage ∈ STAGES and none on a win, year 1900–2100,
+  announced `YYYY-MM-DD`, source http(s)); any error → stderr, exit 2, nothing written. Nominations without
+  `--stage` get `default_stage`. Outcome "same" prints "already recorded" and is not a change (no write).
 - `--from-csv`: header `book_id,award,result,stage,year,category,source,announced` (first three required, unknown
   columns are an error). Award = key, label, short or a pattern match. Stage ∈ STAGES or empty (defaults from
   `default_stage` for nominations); wins must have no stage; year 1900–2100; announced `YYYY-MM-DD`; source http(s).
   Any bad row → all errors printed to stderr, exit 2, nothing written. File read as `utf-8-sig` (Excel BOM).
-- `merge_honor(existing, new, today)`: slot = (award, lower(category), year). Win in slot → "same" (never downgraded).
-  New win or later stage (longlist 1 < shortlist = finalist = none 2) → update fields, drop stage on win,
-  `detected = today`, "upgraded". Otherwise fill missing source/announced/category, "same". New slot → append with
-  `detected` defaulted to today, "added".
+- `merge_honor(existing, new, today)`: match = exact slot (award, lower(category), year), else a `same_honor` record
+  (same award and category, a year missing on either side; newest year if several). A book is eligible for an
+  award category in one year, so year-less and dated records of it are one honor. Match not a win and `stage_rank`
+  higher (longlist 1 < shortlist = finalist = none 2 < won 3) → update fields, drop stage on win,
+  `detected = today`, "upgraded". Otherwise fill missing year/source/announced → "updated" (written, no new
+  alert), or "same". A win is never downgraded. No match → append with `detected` defaulted to today, "added".
 - Writes `books.json` (with wall-clock `updated_at`) only if there were changes and not `--dry-run`.
 
-**Alerts.** `build_feeds.py:update_honor_alerts` adds one ledger entry per unseen `honor_key` (skipping muted/
-dismissed), to `data/honor_alerts.json` (sorted by alerted, key, descending) and `api/honor-alerts.json`.
+**Alerts.** `build_feeds.py:update_honor_alerts` adds one ledger entry per `honor_alert_key` none of whose
+`honor_alert_aliases` is in the ledger (skipping muted/dismissed); legacy longlist entries (stage-less key) are
+renamed to the `|longlist` key first. So nominee → winner and longlist → shortlist each alert once, and filling in
+a year later does not re-alert. Ledger at `data/honor_alerts.json` (sorted by alerted, key, descending) and `api/honor-alerts.json`.
 `recent_honor_alerts` = alerted in the last `HONOR_ALERT_WINDOW_DAYS` (7) → digest `honor_alerts`,
 `email_honor_alerts`, per-book `honor_alert`, and RSS items (first 20, guid `honor:<key>`). Separately
 `triggers_email` fires on `hasFreshHonor` (detected, else announced, within 7 days). The app's Award Watch shows
-`collectHonorAlerts(allScoredBooks)` minus keys in `localStorage["perihelion_honor_seen_v1"]`.
+`unseenHonorAlerts(collectHonorAlerts(allScoredBooks), seen)` with `seen` from
+`localStorage["perihelion_honor_seen_v1"]`; the drawer gets `seenAlertKeys(...)`.
 
 **Award season.** `awardSeason` / `award_season`: for each catalog award, every longlist/shortlist/winner month
 whose calendar month overlaps `[today, today + 7·max(0, trunc(weeks))]` (month granularity, current month
@@ -97,19 +116,24 @@ used for scoring.
 - **TS/Python catalog parity**: both read the same JSON. `EXPECTED_BOOSTS` (key → boost) is duplicated in
   `web/lib/honors.test.ts` and `scripts/tests/test_award_catalog.py`; change both together. Every `boost` must be a
   key of `data/taste.json` `award_boosts`.
-- `honorKey` ≡ `honor_key`, `honorStageLabel` ≡ `stage_label`, `honorTitle` ≡ `honor_title`, `awardSeason` ≡
-  `award_season` (same golden table `SEASON_GOLDEN` in both tests). `match_award`/`merge_honor` are Python-only.
+- `honorKey` ≡ `honor_key`, `honorAlertKey` ≡ `honor_alert_key`, `honorAlertAliases` ≡ `honor_alert_aliases`
+  (golden table `ALERT_KEY_GOLDEN` in `honors.test.ts` and `test_honor_alerts.py`), `honorStageLabel` ≡ `stage_label`, `honorTitle` ≡ `honor_title`, `awardSeason` ≡
+  `award_season` (same golden table `SEASON_GOLDEN` in both tests). `match_award`/`merge_honor`/`same_honor` are Python-only.
+- Alert keys of wins and non-longlist nominations equal `honorKey`: don't change that, or every stored seen-list
+  and ledger entry re-alerts. A new stage below shortlist would need its own key suffix and alias.
 - Honor features are identical in `features.ts` and `model.py` (preference-model's golden fixture enforces it).
 - Pattern order matters: `international-booker` precedes `booker`; earlier, more specific patterns win.
 - Keys are stable ids stored in user data; renaming a key orphans existing honors and alert keys.
 - No clock reads in pure functions; scripts take `--today`.
 
 ## Tests
-- `cd web && npx vitest run lib/honors.test.ts` (12 tests: catalog/boosts, calendar sanity, `awardInfo` fallback,
-  `awardSeason` golden + wrap + purity, legacy `honorScore`, `honorKey`, `collectHonorAlerts`, honor features).
+- `cd web && npx vitest run lib/honors.test.ts` (16 tests: catalog/boosts, calendar sanity, `awardInfo` fallback,
+  `awardSeason` golden + wrap + purity, legacy `honorScore`, `honorKey`, `collectHonorAlerts`, honor features,
+  alert-key golden, longlist → shortlist unread, legacy/year-less aliases, muted/dismissed skipped).
 - `python3 -m pytest scripts/tests/test_award_catalog.py scripts/tests/test_fetch_awards.py scripts/tests/test_honor_alerts.py -q`
-  (22 tests: catalog, `match_award`, season golden, fixture/dry-run/CSV modes, ledger idempotence, re-alert on win,
-  muted/dismissed). Brief side: `scripts/tests/test_scan_brief.py::test_award_season_window_and_nominees`.
+  (34 tests: catalog, `match_award`, season golden, fixture/dry-run/CSV modes, ledger idempotence, re-alert on win
+  and on longlist → shortlist, legacy-ledger migration, year fill without re-alert, year-less merge and dedupe,
+  `--add` defaults/validation/"same", 429 backoff + continue, circuit breaker). Brief side: `scripts/tests/test_scan_brief.py::test_award_season_window_and_nominees`.
 - Checks: `cd web && npx next typegen && npx tsc --noEmit && npx eslint lib/honors.ts lib/honors.test.ts`.
 - Never call Wikidata in tests; use `--fixture` (`{book_id: [SPARQL bindings]}`) and `--books`/`--today` on a tmp file.
 
@@ -119,12 +143,13 @@ used for scoring.
 - Several awards share a boost (`booker` and `international-booker` → "Booker"); `award_boosts` is keyed by boost, not award key.
 - `pedigree` reads `book.awards`, not `authors.json`; `wordMatch` needs the boost name as whole words in the
   label (boost "Hugo" matches "Hugo Award winner"; boost "Arthur C. Clarke" does not match a label "Clarke Award").
-- A stage-only upgrade (longlist → shortlist) keeps the same `honorKey` (result unchanged), so it raises **no** new alert.
-- Wikidata nominations without P585 get `year: None`, a different slot from a dated record of the same honor →
-  possible duplicate honor and duplicate alert.
+- A legacy ledger/seen entry for a longlist that was *already* upgraded before H9 shares the shortlist's key, so
+  that one upgrade is not re-alerted (unavoidable; no nominations on main). Renamed legacy longlist ledger keys
+  change their RSS guid once.
+- `same_honor` assumes one eligibility year per book, award and category; a genuinely second-year nomination of the
+  same book with a missing year would merge into the newest dated record.
+- Honors already duplicated in `books.json` (year-less + dated) are not cleaned up retroactively; new merges stop it.
 - The first `build_feeds.py` run with a new or deleted ledger alerts every existing honor at once.
-- App Award Watch does not skip muted/dismissed books; the Python ledger does.
-- `--add` reports and rewrites even on "same", gives nominations no default stage, and does not validate dates or URLs (CSV does).
 - Wikidata author lookup is an exact English label: pen names/aliases miss.
 - Calendar months are approximate; never derive scoring or deadlines from them.
 
@@ -141,4 +166,6 @@ used for scoring.
 - **E1** done for this skill (this rewrite).
 - **G1** todo (feedback-signals/scanner-feeds): stars ± sd display; alerts and digest text here are unaffected.
 - **I9** todo (scanner-feeds): `api/honor-alerts.json` `generated_at` from the clock; `fetch_awards.py` `updated_at` likewise.
-- Untracked follow-ups (no plan id yet): stage-upgrade alerts; dedupe year-less Wikidata nominations; `--add` parity with CSV validation; muted filter in `collectHonorAlerts`; remove `honorScore` with `legacyScoreBook`.
+- **H9** done (pending merge): year-less dedupe, stage-aware alert keys (TS + Python), `--add` validation, muted/dismissed
+  filter in `collectHonorAlerts`, 429 backoff, stale comments.
+- Untracked follow-up: remove `honorScore` with `legacyScoreBook`.

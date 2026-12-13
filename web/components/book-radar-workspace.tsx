@@ -140,7 +140,7 @@ import {
 } from "@/lib/follows"
 import { ReadingLogDrawer, type ReadingProgressPatch } from "./reading-log"
 import { rankQueue } from "@/lib/reading-stats"
-import { awardInfo, collectHonorAlerts, honorStageLabel, isWin } from "@/lib/honors"
+import { awardInfo, collectHonorAlerts, honorStageLabel, isWin, seenAlertKeys, unseenHonorAlerts } from "@/lib/honors"
 import { TasteDrift } from "./taste-drift"
 import { WildcardCard } from "./wildcard-card"
 import { BookConstellation } from "./book-constellation"
@@ -598,7 +598,11 @@ export function BookRadarWorkspace({
     [allScoredBooks]
   )
   const unreadHonors = React.useMemo(
-    () => (seenHonors ? honorAlerts.filter((a) => !seenHonors.has(a.key)) : []),
+    () => (seenHonors ? unseenHonorAlerts(honorAlerts, seenHonors) : []),
+    [honorAlerts, seenHonors]
+  )
+  const seenHonorKeys = React.useMemo(
+    () => seenAlertKeys(honorAlerts, seenHonors ?? new Set()),
     [honorAlerts, seenHonors]
   )
 
@@ -1521,7 +1525,7 @@ export function BookRadarWorkspace({
                   : null
               }
               follow={(() => {
-                const s = seriesOf(selectedBook)
+                const s = seriesOf(selectedBook, booksData.books)
                 return {
                   author: Boolean(follows?.authors[authorOf(selectedBook)]),
                   series: s,
@@ -1983,7 +1987,7 @@ export function BookRadarWorkspace({
         open={awardsOpen}
         onOpenChange={setAwardsOpen}
         alerts={honorAlerts}
-        seen={seenHonors ?? new Set()}
+        seen={seenHonorKeys}
         onOpenBook={(bookId, key) => {
           markHonorsSeen([key])
           setAwardsOpen(false)

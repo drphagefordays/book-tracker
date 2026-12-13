@@ -1,0 +1,2397 @@
+{
+  "generated_by": "scripts/tests/fixtures/gen_series_ts.ts",
+  "cases": [
+    {
+      "name": "data",
+      "today": "2026-12-13",
+      "books": [
+        {
+          "id": "alastair-reynolds-merlins-way",
+          "author": "Alastair Reynolds",
+          "author_id": "alastair-reynolds",
+          "title": "Merlin's Way",
+          "series": "Merlin",
+          "release_date": "2027-02-16",
+          "status": "New Announcement",
+          "tags": [
+            "hard-sf",
+            "space-opera",
+            "cosmology"
+          ],
+          "awards": [],
+          "imprint": "Gollancz",
+          "source_name": "Publisher / SFF Catalog",
+          "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
+          "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
+          "last_reported": "2026-12-07",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "adrian-tchaikovsky-the-grave-of-perfection",
+          "author": "Adrian Tchaikovsky",
+          "author_id": "adrian-tchaikovsky",
+          "title": "The Grave of Perfection",
+          "series": "Tyrant Philosophers",
+          "series_number": 5,
+          "release_date": "2027-02-09",
+          "status": "Date Updated",
+          "tags": [
+            "political-imperial-sf",
+            "speculative-history"
+          ],
+          "awards": [
+            "Arthur C. Clarke"
+          ],
+          "imprint": "Head of Zeus",
+          "source_name": "Retailer / Bloomsbury Catalog",
+          "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet, updated from Feb 1 placeholder to Feb 9, 2027.",
+          "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/2e/5c/7a/2e5c7aba-918a-aab9-8efd-842c12af30c4/1066900240.jpg/600x600bb.jpg",
+          "release_history": [
+            {
+              "date": "2027-02-01",
+              "changed_on": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "id": "adrian-tchaikovsky-the-eighth-face",
+          "author": "Adrian Tchaikovsky",
+          "author_id": "adrian-tchaikovsky",
+          "title": "The Eighth Face",
+          "release_date": "2027-03-16",
+          "status": "New Announcement",
+          "tags": [
+            "alien-biology-uplift",
+            "hard-sf",
+            "space-opera"
+          ],
+          "awards": [
+            "Arthur C. Clarke"
+          ],
+          "imprint": "Tor",
+          "source_name": "Pan Macmillan / Hachette",
+          "synopsis": "On an isolated world, a monastic community of seven clone lineages lives by a wrecked Firstcomers starship—until a corpse washes ashore bearing an eighth, unknown face.",
+          "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+          "last_reported": "2026-12-07",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "cory-doctorow-unauthorized-bread-gn",
+          "author": "Cory Doctorow",
+          "author_id": "cory-doctorow",
+          "title": "Unauthorized Bread: A Radicalized Graphic Novel",
+          "release_date": "2027-04-20",
+          "status": "Date Updated",
+          "tags": [
+            "near-future-tech",
+            "political-imperial-sf"
+          ],
+          "awards": [],
+          "imprint": "First Second",
+          "source_name": "Publisher Announcement",
+          "synopsis": "Graphic novel adaptation of Doctorow's near-future DRM resistance novella about hacking corporate-locked smart appliances to survive.",
+          "url": "https://pluralistic.net/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://covers.openlibrary.org/b/id/15161672-L.jpg",
+          "release_history": [
+            {
+              "date": "2027-04-01",
+              "changed_on": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+          "author": "Ian McDonald",
+          "author_id": "ian-mcdonald",
+          "title": "Once Upon a Time on the Moon",
+          "series": "Luna",
+          "series_number": 5,
+          "release_date": "2027-06-17",
+          "status": "Date Updated",
+          "tags": [
+            "hard-sf",
+            "near-future-tech",
+            "political-imperial-sf",
+            "space-opera"
+          ],
+          "awards": [
+            "BSFA"
+          ],
+          "imprint": "Gollancz",
+          "source_name": "Hachette UK Catalog",
+          "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending ruthless lunar-colony politics with tight thriller plotting.",
+          "url": "https://www.fantasticfiction.com/m/ian-mcdonald/",
+          "last_reported": "2026-12-08",
+          "release_history": [
+            {
+              "date": "2027-06-01",
+              "changed_on": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "id": "adrian-tchaikovsky-the-last-song-of-ash",
+          "author": "Adrian Tchaikovsky",
+          "author_id": "adrian-tchaikovsky",
+          "title": "The Last Song of Ash",
+          "release_date": "2027-08-01",
+          "status": "New Announcement",
+          "tags": [
+            "space-opera",
+            "alien-biology-uplift"
+          ],
+          "awards": [],
+          "imprint": "Tor",
+          "source_name": "Tor Publishing Group",
+          "synopsis": "A debt-juggling performer discovers what her troupe leader has been hiding in a world bordered by the Ash, where dangerous magic is almost gone.",
+          "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+          "last_reported": "2026-12-07",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/9a/96/1e/9a961ef1-d44c-e9be-b0e2-3733f6c62e53/9781250495549.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "ann-leckie-by-a-whisker",
+          "author": "Ann Leckie",
+          "author_id": "ann-leckie",
+          "title": "By a Whisker",
+          "release_date": "2027-09-14",
+          "status": "New Announcement",
+          "tags": [
+            "space-opera",
+            "post-human-ai",
+            "political-imperial-sf"
+          ],
+          "awards": [
+            "Hugo",
+            "Nebula"
+          ],
+          "imprint": "Orbit",
+          "source_name": "Forthcoming Catalog",
+          "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
+          "url": "https://www.fantasticfiction.com/l/ann-leckie/",
+          "last_reported": "2026-12-07"
+        },
+        {
+          "id": "peter-f-hamilton-heavy-light",
+          "author": "Peter F. Hamilton",
+          "author_id": "peter-f-hamilton",
+          "title": "Heavy Light",
+          "release_date": "2027",
+          "status": "New Announcement",
+          "tags": [
+            "hard-sf",
+            "space-opera",
+            "post-human-ai",
+            "near-future-tech"
+          ],
+          "awards": [],
+          "imprint": "Pan Macmillan",
+          "source_name": "Author Update",
+          "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
+          "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
+          "last_reported": "2026-12-07"
+        },
+        {
+          "id": "christopher-ruocchio-the-smoke-of-sacrifice",
+          "author": "Christopher Ruocchio",
+          "author_id": "christopher-ruocchio",
+          "title": "The Smoke of Sacrifice",
+          "series": "Doomsong Saga",
+          "series_number": 1,
+          "release_date": "2027",
+          "status": "New Announcement",
+          "tags": [
+            "space-opera",
+            "political-imperial-sf",
+            "cosmology"
+          ],
+          "awards": [],
+          "imprint": "DAW",
+          "source_name": "Author / Publisher News",
+          "synopsis": "Opening volume of the Doomsong Saga, a Mediterranean-inspired epic following the conclusion of the Sun Eater universe.",
+          "url": "https://www.sollanempire.com/",
+          "last_reported": "2026-12-07"
+        },
+        {
+          "id": "peter-watts-gremlin",
+          "author": "Peter Watts",
+          "author_id": "peter-watts",
+          "title": "Gremlin",
+          "series": "Sunflower Cycle",
+          "release_date": "2027-06-15",
+          "status": "Date Updated",
+          "pages": 208,
+          "isbn": "9781616964771",
+          "tags": [
+            "hard-sf",
+            "post-human-ai",
+            "first-contact",
+            "alien-biology-uplift"
+          ],
+          "awards": [
+            "Hugo"
+          ],
+          "imprint": "Tachyon",
+          "source_name": "Tachyon Publications",
+          "synopsis": "Direct sequel to The Freeze-Frame Revolution, returning to the deep-time wormhole-building starship Eriophora and its rebellious human crew.",
+          "url": "https://www.rifters.com/",
+          "last_reported": "2026-12-08",
+          "release_history": [
+            {
+              "date": "2027",
+              "changed_on": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "id": "kim-stanley-robinson-the-best-journey-in-the-world",
+          "author": "Kim Stanley Robinson",
+          "author_id": "kim-stanley-robinson",
+          "title": "The Best Journey in the World: An Antarctic Story",
+          "release_date": "2026-12-01",
+          "status": "Just Released",
+          "tags": [
+            "climate-sf",
+            "hard-sf",
+            "near-future-tech"
+          ],
+          "awards": [
+            "Hugo",
+            "Nebula"
+          ],
+          "imprint": "Little, Brown",
+          "source_name": "Kim Stanley Robinson Info",
+          "synopsis": "Just released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions, landscape, and climate history.",
+          "url": "https://www.kimstanleyrobinson.info/",
+          "last_reported": "2026-12-07",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4e/11/93/4e1193d0-0b4f-8f25-98f3-06ddb9509065/9780316570749.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "peter-watts-fold-catastrophes",
+          "author": "Peter Watts",
+          "author_id": "peter-watts",
+          "title": "Fold Catastrophes",
+          "release_date": "2026-09-15",
+          "status": "Recent (90d)",
+          "tags": [
+            "hard-sf",
+            "first-contact",
+            "post-human-ai",
+            "alien-biology-uplift"
+          ],
+          "awards": [
+            "Hugo"
+          ],
+          "imprint": "Subterranean",
+          "source_name": "90-Day Sweep",
+          "synopsis": "Short fiction collection gathering eleven hard-SF works by Peter Watts, anchored by the original novelette Game Theory.",
+          "url": "https://www.rifters.com/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/cc/e8/a7/cce8a7d5-2c0d-f3a6-2639-0382b611eb0d/9781616964689.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "neal-stephenson-d-heavy-water",
+          "author": "Neal Stephenson",
+          "author_id": "neal-stephenson",
+          "title": "D: Heavy Water",
+          "series": "Bomb Light",
+          "series_number": 2,
+          "release_date": "2026-10-13",
+          "status": "Recent (90d)",
+          "tags": [
+            "hard-sf",
+            "speculative-history",
+            "near-future-tech"
+          ],
+          "awards": [],
+          "imprint": "William Morrow",
+          "source_name": "Neal Stephenson / Publisher",
+          "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
+          "url": "https://www.nealstephenson.com/",
+          "last_reported": "2026-12-08"
+        },
+        {
+          "id": "becky-chambers-as-you-wake-break-the-shell",
+          "author": "Becky Chambers",
+          "author_id": "becky-chambers",
+          "title": "As You Wake, Break the Shell",
+          "release_date": "2026-10-13",
+          "status": "Recent (90d)",
+          "tags": [
+            "cozy-humanist-sf",
+            "space-opera",
+            "first-contact"
+          ],
+          "awards": [
+            "Hugo"
+          ],
+          "imprint": "Tor",
+          "source_name": "90-Day Sweep",
+          "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026.",
+          "url": "https://www.otherscribbles.com/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg"
+        },
+        {
+          "id": "yoon-ha-lee-code-and-codex",
+          "author": "Yoon Ha Lee",
+          "author_id": "yoon-ha-lee",
+          "title": "Code & Codex",
+          "release_date": "2026-10-27",
+          "status": "Recent (90d)",
+          "tags": [
+            "space-opera",
+            "political-imperial-sf"
+          ],
+          "awards": [
+            "Locus"
+          ],
+          "imprint": "Saga Press",
+          "source_name": "Yoon Ha Lee / Saga Press",
+          "synopsis": "Standalone space opera centering on reality-altering linguistics, language magic, and resistance against a totalitarian Censorate.",
+          "url": "https://www.yoonhalee.com/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/32/52/e2/3252e2dd-0698-aa8d-9bcb-4b01eb0609a2/9781668059999.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "john-scalzi-monsters-of-ohio",
+          "author": "John Scalzi",
+          "author_id": "john-scalzi",
+          "title": "Monsters of Ohio",
+          "release_date": "2026-11-03",
+          "status": "Recent (90d)",
+          "tags": [
+            "cozy-humanist-sf",
+            "near-future-tech",
+            "space-opera"
+          ],
+          "awards": [],
+          "imprint": "Tor",
+          "source_name": "Pan Macmillan / Tor",
+          "synopsis": "Standalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.",
+          "url": "https://whatever.scalzi.com/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5c/c8/b0/5cc8b0f8-93fc-3d9f-21db-617e578da4cf/9780765389046.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "derek-kunsken-the-quantum-dawn",
+          "author": "Derek Künsken",
+          "author_id": "derek-kunsken",
+          "title": "The Quantum Dawn",
+          "series": "Quantum Evolution",
+          "series_number": 4,
+          "release_date": "2026-11-03",
+          "status": "Recent (90d)",
+          "tags": [
+            "hard-sf",
+            "space-opera",
+            "post-human-ai"
+          ],
+          "awards": [],
+          "imprint": "Solaris",
+          "source_name": "Simon & Schuster / Solaris",
+          "synopsis": "Volume 4 of the Quantum Evolution series, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.",
+          "url": "https://www.simonandschuster.com/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://covers.openlibrary.org/b/id/15271185-L.jpg"
+        },
+        {
+          "id": "christopher-ruocchio-songs-of-the-sun-eater",
+          "author": "Christopher Ruocchio",
+          "author_id": "christopher-ruocchio",
+          "title": "Songs of the Sun Eater",
+          "series": "Sun Eater",
+          "release_date": "2026-11-24",
+          "status": "Recent (90d)",
+          "tags": [
+            "space-opera",
+            "political-imperial-sf",
+            "cosmology"
+          ],
+          "awards": [],
+          "imprint": "DAW",
+          "source_name": "Penguin Random House",
+          "synopsis": "Expanded Sun Eater universe collection bringing together tales set across the Sollan Empire.",
+          "url": "https://www.sollanempire.com/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ea/28/e2/ea28e21a-4c5d-fc6b-8810-e651d02d7cad/9780756421519.d.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "gareth-l-powell-downdraft",
+          "author": "Gareth L. Powell",
+          "author_id": "gareth-l-powell",
+          "title": "Downdraft",
+          "release_date": "2027-10-01",
+          "status": "New Announcement",
+          "tags": [
+            "space-opera",
+            "post-human-ai"
+          ],
+          "awards": [
+            "BSFA"
+          ],
+          "imprint": "Stars and Sabers Publishing",
+          "source_name": "Stars and Sabers Publishing",
+          "synopsis": "Forthcoming science fiction thriller novella from BSFA Award winner Gareth L. Powell, centering on an amnesiac whose forgotten memories hold the key to averting catastrophe.",
+          "url": "https://www.garethlpowell.com/",
+          "last_reported": "2026-12-08"
+        },
+        {
+          "id": "adrian-tchaikovsky-odysseus-rising",
+          "author": "Adrian Tchaikovsky",
+          "author_id": "adrian-tchaikovsky",
+          "title": "Odysseus Rising",
+          "release_date": "2027-02-25",
+          "status": "New Announcement",
+          "tags": [
+            "space-opera",
+            "cosmology",
+            "hard-sf"
+          ],
+          "awards": [
+            "Arthur C. Clarke"
+          ],
+          "imprint": "Audible Originals",
+          "source_name": "Audible UK",
+          "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
+          "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+          "last_reported": "2026-12-08"
+        },
+        {
+          "id": "james-s-a-corey-silence",
+          "author": "James S. A. Corey",
+          "author_id": "james-s-a-corey",
+          "title": "Silence",
+          "series": "The Captive's War",
+          "series_number": 2.5,
+          "release_date": "2027-05-18",
+          "status": "New Announcement",
+          "pages": 90,
+          "isbn": "9780316575331",
+          "tags": [
+            "space-opera",
+            "political-imperial-sf",
+            "first-contact"
+          ],
+          "awards": [
+            "Hugo",
+            "Locus"
+          ],
+          "imprint": "Orbit",
+          "source_name": "Hachette Book Group / Orbit",
+          "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
+          "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "ray-nayler-the-disintegration-loops",
+          "author": "Ray Nayler",
+          "author_id": "ray-nayler",
+          "title": "The Disintegration Loops",
+          "release_date": "2027-05-27",
+          "status": "New Announcement",
+          "pages": 352,
+          "tags": [
+            "near-future-tech",
+            "speculative-history",
+            "first-contact"
+          ],
+          "awards": [
+            "Locus"
+          ],
+          "imprint": "Orion",
+          "source_name": "W&N / FSG Catalog",
+          "synopsis": "Alternate 1956 Cold War sci-fi thriller where an OSS operative rides reverse-engineered alien 'Loops' to relive the memories of the dead amid a superpower tech race.",
+          "url": "https://www.raynayler.net/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg"
+        },
+        {
+          "id": "stephen-baxter-galaxy-engines",
+          "author": "Stephen Baxter",
+          "author_id": "stephen-baxter",
+          "title": "Galaxy Engines",
+          "series": "World Engines",
+          "series_number": 3,
+          "release_date": "2027-06-24",
+          "status": "New Announcement",
+          "pages": 480,
+          "isbn": "9781399614719",
+          "tags": [
+            "hard-sf",
+            "space-opera",
+            "cosmology",
+            "post-human-ai"
+          ],
+          "awards": [
+            "BSFA",
+            "Campbell Memorial"
+          ],
+          "imprint": "Gollancz",
+          "source_name": "Gollancz / Orion Catalog",
+          "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
+          "url": "https://www.stephen-baxter.com/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "adrian-tchaikovsky-reynard-triumphant",
+          "author": "Adrian Tchaikovsky",
+          "author_id": "adrian-tchaikovsky",
+          "title": "Reynard Triumphant",
+          "series": "Terrible Worlds",
+          "series_number": 10,
+          "release_date": "2027-08-05",
+          "status": "New Announcement",
+          "isbn": "9781806493807",
+          "tags": [
+            "space-opera",
+            "speculative-history",
+            "alien-biology-uplift"
+          ],
+          "awards": [
+            "Arthur C. Clarke"
+          ],
+          "imprint": "Solaris",
+          "source_name": "Solaris / Fantastic Fiction",
+          "synopsis": "Book 10 in Adrian Tchaikovsky's Terrible Worlds speculative novella line, published in hardcover by Solaris in August 2027.",
+          "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "christopher-ruocchio-sins-of-the-sun-eater",
+          "author": "Christopher Ruocchio",
+          "author_id": "christopher-ruocchio",
+          "title": "Sins of the Sun Eater",
+          "series": "Sun Eater",
+          "release_date": "2027-08-17",
+          "status": "New Announcement",
+          "tags": [
+            "space-opera",
+            "political-imperial-sf",
+            "cosmology"
+          ],
+          "awards": [],
+          "imprint": "DAW",
+          "source_name": "Penguin Random House / DAW",
+          "synopsis": "Second traditional-publishing short-fiction omnibus in the Sun Eater universe from DAW Books, following November 2026's Songs of the Sun Eater.",
+          "url": "https://www.sollanempire.com/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg"
+        },
+        {
+          "id": "robert-charles-wilson-forty-million-summers",
+          "author": "Robert Charles Wilson",
+          "title": "Forty Million Summers",
+          "tier": "discovered",
+          "release_date": "2027-05-04",
+          "status": "New Announcement",
+          "pages": 368,
+          "isbn": "9781616964757",
+          "tags": [
+            "hard-sf",
+            "first-contact",
+            "cosmology",
+            "climate-sf"
+          ],
+          "awards": [
+            "Hugo"
+          ],
+          "imprint": "Tachyon",
+          "source_name": "Tachyon Publications",
+          "synopsis": "Hugo-winning author Robert Charles Wilson's first novel in a decade: fleeing ecological collapse, a scientist and his community leap 40 million years forward into a world of alien monoliths and interstellar war.",
+          "url": "https://tachyonpublications.com/",
+          "last_reported": "2026-12-08"
+        },
+        {
+          "id": "ken-liu-what-birds-have-vanished",
+          "author": "Ken Liu",
+          "title": "What Birds Have Vanished",
+          "tier": "discovered",
+          "series": "Julia Z",
+          "series_number": 2,
+          "release_date": "2027-05-04",
+          "status": "New Announcement",
+          "tags": [
+            "near-future-tech",
+            "post-human-ai",
+            "hard-sf"
+          ],
+          "awards": [
+            "Hugo",
+            "Nebula",
+            "Locus"
+          ],
+          "imprint": "Simon & Schuster",
+          "source_name": "Simon & Schuster",
+          "synopsis": "Sequel to 2026 Locus SF finalist All That We See or Seem: former hacker Julia Z infiltrates a fortified genomics corporation to trace a vanished mathematician and save the man she loves.",
+          "url": "https://www.simonandschuster.com/",
+          "last_reported": "2026-12-08",
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg"
+        },
+        {
+          "id": "ej-swift-when-there-are-wolves-again",
+          "author": "E.J. Swift",
+          "title": "When There Are Wolves Again",
+          "tier": "discovered",
+          "release_date": "2027-07-13",
+          "status": "New Announcement",
+          "isbn": "9780316619806",
+          "tags": [
+            "climate-sf",
+            "near-future-tech",
+            "speculative-history"
+          ],
+          "awards": [
+            "Arthur C. Clarke",
+            "BSFA"
+          ],
+          "imprint": "Orbit",
+          "source_name": "Orbit Books US",
+          "synopsis": "North American Orbit launch of the 2026 Arthur C. Clarke and BSFA Award-winning speculative climate novel following two women across fifty years of rewilding and Chornobyl's legacy.",
+          "url": "https://www.hachettebookgroup.com/",
+          "last_reported": "2026-12-08",
+          "honors": [
+            {
+              "award": "clarke",
+              "year": 2026,
+              "result": "won",
+              "announced": "2026-08-13",
+              "source": "https://www.clarkeaward.com/",
+              "detected": "2026-12-08"
+            },
+            {
+              "award": "bsfa",
+              "category": "Best Novel",
+              "year": 2026,
+              "result": "won",
+              "announced": "2026-04-05",
+              "source": "https://bsfa.co.uk/",
+              "detected": "2026-12-08"
+            }
+          ],
+          "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg"
+        }
+      ],
+      "detect": {
+        "alastair-reynolds-merlins-way": {
+          "name": "Merlin",
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "adrian-tchaikovsky-the-grave-of-perfection": {
+          "name": "Tyrant Philosophers",
+          "number": 5,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit",
+          "size": 5,
+          "final": true
+        },
+        "adrian-tchaikovsky-the-eighth-face": null,
+        "cory-doctorow-unauthorized-bread-gn": null,
+        "ian-mcdonald-once-upon-a-time-on-the-moon": {
+          "name": "Luna",
+          "number": 5,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "adrian-tchaikovsky-the-last-song-of-ash": null,
+        "ann-leckie-by-a-whisker": null,
+        "peter-f-hamilton-heavy-light": null,
+        "christopher-ruocchio-the-smoke-of-sacrifice": {
+          "name": "Doomsong Saga",
+          "number": 1,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "peter-watts-gremlin": {
+          "name": "Sunflower Cycle",
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "kim-stanley-robinson-the-best-journey-in-the-world": null,
+        "peter-watts-fold-catastrophes": null,
+        "neal-stephenson-d-heavy-water": {
+          "name": "Bomb Light",
+          "number": 2,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "becky-chambers-as-you-wake-break-the-shell": null,
+        "yoon-ha-lee-code-and-codex": null,
+        "john-scalzi-monsters-of-ohio": null,
+        "derek-kunsken-the-quantum-dawn": {
+          "name": "Quantum Evolution",
+          "number": 4,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "christopher-ruocchio-songs-of-the-sun-eater": {
+          "name": "Sun Eater",
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "gareth-l-powell-downdraft": null,
+        "adrian-tchaikovsky-odysseus-rising": null,
+        "james-s-a-corey-silence": {
+          "name": "The Captive's War",
+          "number": 2.5,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "ray-nayler-the-disintegration-loops": null,
+        "stephen-baxter-galaxy-engines": {
+          "name": "World Engines",
+          "number": 3,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "adrian-tchaikovsky-reynard-triumphant": {
+          "name": "Terrible Worlds",
+          "number": 10,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "christopher-ruocchio-sins-of-the-sun-eater": {
+          "name": "Sun Eater",
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "robert-charles-wilson-forty-million-summers": null,
+        "ken-liu-what-birds-have-vanished": {
+          "name": "Julia Z",
+          "number": 2,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "ej-swift-when-there-are-wolves-again": null
+      },
+      "index": [
+        {
+          "key": "bomb-light",
+          "name": "Bomb Light",
+          "books": [
+            "neal-stephenson-d-heavy-water"
+          ]
+        },
+        {
+          "key": "doomsong-saga",
+          "name": "Doomsong Saga",
+          "books": [
+            "christopher-ruocchio-the-smoke-of-sacrifice"
+          ]
+        },
+        {
+          "key": "julia-z",
+          "name": "Julia Z",
+          "books": [
+            "ken-liu-what-birds-have-vanished"
+          ]
+        },
+        {
+          "key": "luna",
+          "name": "Luna",
+          "books": [
+            "ian-mcdonald-once-upon-a-time-on-the-moon"
+          ]
+        },
+        {
+          "key": "merlin",
+          "name": "Merlin",
+          "books": [
+            "alastair-reynolds-merlins-way"
+          ]
+        },
+        {
+          "key": "quantum-evolution",
+          "name": "Quantum Evolution",
+          "books": [
+            "derek-kunsken-the-quantum-dawn"
+          ]
+        },
+        {
+          "key": "sun-eater",
+          "name": "Sun Eater",
+          "books": [
+            "christopher-ruocchio-songs-of-the-sun-eater",
+            "christopher-ruocchio-sins-of-the-sun-eater"
+          ]
+        },
+        {
+          "key": "sunflower-cycle",
+          "name": "Sunflower Cycle",
+          "books": [
+            "peter-watts-gremlin"
+          ]
+        },
+        {
+          "key": "terrible-worlds",
+          "name": "Terrible Worlds",
+          "books": [
+            "adrian-tchaikovsky-reynard-triumphant"
+          ]
+        },
+        {
+          "key": "the-captive-s-war",
+          "name": "The Captive's War",
+          "books": [
+            "james-s-a-corey-silence"
+          ]
+        },
+        {
+          "key": "tyrant-philosophers",
+          "name": "Tyrant Philosophers",
+          "books": [
+            "adrian-tchaikovsky-the-grave-of-perfection"
+          ]
+        },
+        {
+          "key": "world-engines",
+          "name": "World Engines",
+          "books": [
+            "stephen-baxter-galaxy-engines"
+          ]
+        }
+      ],
+      "status": {
+        "bomb-light": {
+          "state": "ongoing",
+          "latestNumber": 2
+        },
+        "doomsong-saga": {
+          "state": "next-announced",
+          "next": {
+            "book": "christopher-ruocchio-the-smoke-of-sacrifice",
+            "number": 1,
+            "date": "2027",
+            "final": false
+          },
+          "latestNumber": 1
+        },
+        "julia-z": {
+          "state": "next-announced",
+          "next": {
+            "book": "ken-liu-what-birds-have-vanished",
+            "number": 2,
+            "date": "2027-05-04",
+            "final": false
+          },
+          "latestNumber": 2
+        },
+        "luna": {
+          "state": "next-announced",
+          "next": {
+            "book": "ian-mcdonald-once-upon-a-time-on-the-moon",
+            "number": 5,
+            "date": "2027-06-17",
+            "final": false
+          },
+          "latestNumber": 5
+        },
+        "merlin": {
+          "state": "next-announced",
+          "next": {
+            "book": "alastair-reynolds-merlins-way",
+            "date": "2027-02-16",
+            "final": false
+          }
+        },
+        "quantum-evolution": {
+          "state": "ongoing",
+          "latestNumber": 4
+        },
+        "sun-eater": {
+          "state": "next-announced",
+          "next": {
+            "book": "christopher-ruocchio-sins-of-the-sun-eater",
+            "date": "2027-08-17",
+            "final": false
+          }
+        },
+        "sunflower-cycle": {
+          "state": "next-announced",
+          "next": {
+            "book": "peter-watts-gremlin",
+            "date": "2027-06-15",
+            "final": false
+          }
+        },
+        "terrible-worlds": {
+          "state": "next-announced",
+          "next": {
+            "book": "adrian-tchaikovsky-reynard-triumphant",
+            "number": 10,
+            "date": "2027-08-05",
+            "final": false
+          },
+          "latestNumber": 10
+        },
+        "the-captive-s-war": {
+          "state": "next-announced",
+          "next": {
+            "book": "james-s-a-corey-silence",
+            "number": 2.5,
+            "date": "2027-05-18",
+            "final": false
+          },
+          "latestNumber": 2.5
+        },
+        "tyrant-philosophers": {
+          "state": "next-announced",
+          "size": 5,
+          "next": {
+            "book": "adrian-tchaikovsky-the-grave-of-perfection",
+            "number": 5,
+            "date": "2027-02-09",
+            "final": true
+          },
+          "latestNumber": 5
+        },
+        "world-engines": {
+          "state": "next-announced",
+          "next": {
+            "book": "stephen-baxter-galaxy-engines",
+            "number": 3,
+            "date": "2027-06-24",
+            "final": false
+          },
+          "latestNumber": 3
+        }
+      }
+    },
+    {
+      "name": "golden",
+      "today": "2026-12-12",
+      "books": [
+        {
+          "release_date": "2026-01-01",
+          "id": "orbit-down",
+          "title": "Orbit Down",
+          "author": "Ada Vance",
+          "author_id": "ada-vance",
+          "tags": [
+            "hard-sf",
+            "space-opera"
+          ],
+          "series": "Orbit Cycle",
+          "series_number": 1,
+          "reading_status": "read",
+          "rating": 5,
+          "read_date": "2026-03-01",
+          "imprint": "Orbit"
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "orbit-rising",
+          "title": "Orbit Rising",
+          "author": "Ada Vance",
+          "tags": [
+            "hard-sf",
+            "post-human-ai"
+          ],
+          "series": "Orbit Cycle",
+          "series_number": 2,
+          "theme_probs": {
+            "generation-ships": 0.9
+          }
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "low-tide",
+          "title": "Low Tide",
+          "author": "Cyra Okafor",
+          "tags": [
+            "climate-sf",
+            "cozy-humanist-sf"
+          ],
+          "reading_status": "read",
+          "rating": 2,
+          "read_date": "2026-03-20",
+          "user_signal": "liked",
+          "theme_probs": {
+            "solarpunk": 0.8,
+            "biopunk": 0.3
+          }
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "deep-lattice",
+          "title": "Deep Lattice",
+          "author": "Ada Vance",
+          "tags": [
+            "hard-sf",
+            "first-contact"
+          ],
+          "user_signal": "liked",
+          "honors": [
+            {
+              "award": "hugo",
+              "result": "won",
+              "year": 2026
+            },
+            {
+              "award": "nebula",
+              "result": "nominated",
+              "stage": "finalist",
+              "year": 2026
+            }
+          ]
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "signal-fires",
+          "title": "Signal Fires",
+          "author": "Cyra Okafor",
+          "tags": [
+            "first-contact"
+          ],
+          "user_signal": "liked",
+          "honors": [
+            {
+              "award": "clarke",
+              "result": "nominated",
+              "stage": "longlist"
+            },
+            {
+              "award": "unknown-prize",
+              "result": "nominated"
+            }
+          ]
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "tea-and-moss",
+          "title": "Tea and Moss",
+          "author": "B. L. Quist",
+          "tags": [
+            "cozy-humanist-sf"
+          ],
+          "user_signal": "dismissed"
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "grey-machines",
+          "title": "Grey Machines",
+          "author": "Dov Maren",
+          "tags": [
+            "post-human-ai",
+            "hard-sf"
+          ],
+          "user_signal": "dismissed",
+          "awards": [
+            "Hugo Award winner (2019)",
+            "Locus Award"
+          ]
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "middle-ground",
+          "title": "Middle Ground",
+          "author": "Bo Lindqvist",
+          "tags": [
+            "space-opera",
+            "cozy-humanist-sf"
+          ],
+          "user_signal": "seen",
+          "imprint": "Tor Books",
+          "theme_probs": {
+            "gen-ark": 0.7,
+            "generation-ships": 0.2
+          }
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "unlogged-radar",
+          "title": "Unlogged Radar",
+          "author": "Nobody Known",
+          "tags": [
+            "climate-sf"
+          ],
+          "user_signal": "seen",
+          "tag_probs": {
+            "climate-sf": 0.9,
+            "first-contact": 0.4,
+            "not-a-tag": 1
+          },
+          "embedding": [
+            0.1,
+            -0.2,
+            0.3
+          ]
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "slow-drift",
+          "title": "Slow Drift",
+          "author": "Bo Lindqvist",
+          "tags": [
+            "cozy-humanist-sf",
+            "space-opera"
+          ],
+          "reading_status": "dnf",
+          "pages": 400,
+          "current_page": 100,
+          "dnf_date": "2026-04-18",
+          "user_signal": "liked"
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "half-gone",
+          "title": "Half Gone",
+          "author": "Cyra Okafor",
+          "tags": [
+            "climate-sf",
+            "solar-sails"
+          ],
+          "reading_status": "dnf",
+          "embedding": [
+            0.5,
+            0.25
+          ],
+          "theme_probs": {
+            "solarpunk": 0.6,
+            "xeno-linguistics": 1.4
+          }
+        },
+        {
+          "release_date": "2026-01-01",
+          "id": "new-sky",
+          "title": "New Sky",
+          "author": "Ezra Pell",
+          "tags": [
+            "first-contact",
+            "space-opera"
+          ],
+          "tier": "discovered",
+          "imprint": "DAW",
+          "tag_probs": {
+            "space-opera": 0.2
+          },
+          "theme_probs": {
+            "generation-ships": 0.4,
+            "solarpunk": -0.2
+          }
+        }
+      ],
+      "detect": {
+        "orbit-down": {
+          "name": "Orbit Cycle",
+          "number": 1,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "orbit-rising": {
+          "name": "Orbit Cycle",
+          "number": 2,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "low-tide": null,
+        "deep-lattice": null,
+        "signal-fires": null,
+        "tea-and-moss": null,
+        "grey-machines": null,
+        "middle-ground": null,
+        "unlogged-radar": null,
+        "slow-drift": null,
+        "half-gone": null,
+        "new-sky": null
+      },
+      "index": [
+        {
+          "key": "orbit-cycle",
+          "name": "Orbit Cycle",
+          "books": [
+            "orbit-down",
+            "orbit-rising"
+          ]
+        }
+      ],
+      "status": {
+        "orbit-cycle": {
+          "state": "ongoing",
+          "latestNumber": 2
+        }
+      }
+    },
+    {
+      "name": "blurbs",
+      "today": "2026-12-13",
+      "books": [
+        {
+          "id": "b1",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 1",
+          "release_date": "2020-01-01",
+          "synopsis": "Book 5 in the Tyrant Philosophers series."
+        },
+        {
+          "id": "b2",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 2",
+          "release_date": "2020-01-01",
+          "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet, updated from Feb 1."
+        },
+        {
+          "id": "b3",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 3",
+          "release_date": "2020-01-01",
+          "synopsis": "Book 5 in Ian McDonald's hard-science corporate-feudal Luna universe, blending politics."
+        },
+        {
+          "id": "b4",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 4",
+          "release_date": "2020-01-01",
+          "synopsis": "Book 10 in Adrian Tchaikovsky's Terrible Worlds speculative novella line, published by Solaris."
+        },
+        {
+          "id": "b5",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 5",
+          "release_date": "2020-01-01",
+          "synopsis": "Volume 4 of the Quantum Evolution series, tackling time travel."
+        },
+        {
+          "id": "b6",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 6",
+          "release_date": "2020-01-01",
+          "synopsis": "Book 2 of the Bomb Light series following Polostan."
+        },
+        {
+          "id": "b7",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 7",
+          "release_date": "2020-01-01",
+          "synopsis": "Opening volume of the Doomsong Saga, a Mediterranean-inspired epic."
+        },
+        {
+          "id": "b8",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 8",
+          "release_date": "2020-01-01",
+          "synopsis": "The third book in the Expanse series sees Holden pushed to the edge."
+        },
+        {
+          "id": "b9",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 9",
+          "release_date": "2020-01-01",
+          "synopsis": "In the twelfth novel of the Culture series, a Mind goes rogue."
+        },
+        {
+          "id": "b10",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 10",
+          "release_date": "2020-01-01",
+          "synopsis": "Book Two of the Sun Eater picks up after the battle of Aptucca."
+        },
+        {
+          "id": "b11",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 11",
+          "release_date": "2020-01-01",
+          "synopsis": "Book III of the Imperial Radch trilogy."
+        },
+        {
+          "id": "b12",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 12",
+          "release_date": "2020-01-01",
+          "synopsis": "Book 2.5 in the Murderbot Diaries series."
+        },
+        {
+          "id": "b13",
+          "author": "Adrian Tchaikovsky",
+          "title": "Children of Memory (Children of Time #3)",
+          "release_date": "2020-01-01",
+          "synopsis": "A gripping thriller."
+        },
+        {
+          "id": "b14",
+          "author": "Adrian Tchaikovsky",
+          "title": "Leviathan Wakes (The Expanse, Book 1)",
+          "release_date": "2020-01-01",
+          "synopsis": "A gripping thriller."
+        },
+        {
+          "id": "b15",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 15",
+          "release_date": "2020-01-01",
+          "synopsis": "A Culture Novel. The Minds are at war again."
+        },
+        {
+          "id": "b16",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 16",
+          "release_date": "2020-01-01",
+          "synopsis": "Kicks off a new Wayfarers trilogy set among the stars."
+        },
+        {
+          "id": "b17",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 17",
+          "release_date": "2020-01-01",
+          "synopsis": "The final book in the Sunflower Cycle sees the Eriophora arrive."
+        },
+        {
+          "id": "b18",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 18",
+          "release_date": "2020-01-01",
+          "synopsis": "The first contact with an alien species goes badly wrong."
+        },
+        {
+          "id": "b19",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 19",
+          "release_date": "2020-01-01",
+          "synopsis": "Hugo-winning author Robert Charles Wilson's first novel in a decade: a leap forward."
+        },
+        {
+          "id": "b20",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 20",
+          "release_date": "2020-01-01",
+          "synopsis": "His third novel in English, after two in Spanish."
+        },
+        {
+          "id": "b21",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 21",
+          "release_date": "2020-01-01",
+          "synopsis": "A Hugo Award-winning Novel of first contact."
+        },
+        {
+          "id": "b22",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 22",
+          "release_date": "2020-01-01",
+          "synopsis": "A New York Times bestselling Novel."
+        },
+        {
+          "id": "b23",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 23",
+          "release_date": "2020-01-01",
+          "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026."
+        },
+        {
+          "id": "b24",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 24",
+          "release_date": "2020-01-01",
+          "synopsis": "Part One of Three: the voyage begins."
+        },
+        {
+          "id": "b25",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 25",
+          "release_date": "2020-01-01",
+          "synopsis": "A #1 New York Times bestseller returns with a standalone thriller."
+        },
+        {
+          "id": "b26",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 26",
+          "release_date": "2020-01-01",
+          "synopsis": "Short fiction collection gathering eleven hard-SF works, anchored by the novelette Game Theory."
+        },
+        {
+          "id": "b27",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 27",
+          "release_date": "2020-01-01",
+          "synopsis": "Direct sequel to The Freeze-Frame Revolution, returning to the Eriophora."
+        },
+        {
+          "id": "b28",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 28",
+          "release_date": "2020-01-01",
+          "series": "Luna",
+          "series_number": 4,
+          "synopsis": "Book 5 in the Moon series."
+        },
+        {
+          "id": "b29",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 29",
+          "release_date": "2020-01-01",
+          "series": "The Expanse",
+          "synopsis": "Book 3 of the Expanse series."
+        },
+        {
+          "id": "b30",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 30",
+          "release_date": "2020-01-01",
+          "series": "Luna",
+          "synopsis": "Book 3 of the Expanse series."
+        },
+        {
+          "id": "b31",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 31",
+          "release_date": "2020-01-01",
+          "series_number": 7,
+          "synopsis": "Book 3 of the Expanse series."
+        },
+        {
+          "id": "b32",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 32",
+          "release_date": "2020-01-01",
+          "series": "Tyrant Philosophers",
+          "series_number": 5,
+          "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet."
+        },
+        {
+          "id": "b33",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 33",
+          "release_date": "2020-01-01",
+          "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts."
+        },
+        {
+          "id": "polostan",
+          "author": "Adrian Tchaikovsky",
+          "title": "Polostan",
+          "release_date": "2020-01-01",
+          "synopsis": "Book 1 of the Bomb Light series."
+        },
+        {
+          "id": "fission",
+          "author": "Adrian Tchaikovsky",
+          "title": "Fission",
+          "release_date": "2020-01-01",
+          "synopsis": "The sequel to Polostan, set in 1950s Los Alamos."
+        },
+        {
+          "id": "b36",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 36",
+          "release_date": "2020-01-01",
+          "synopsis": "Inaugural novel of the Hollow Moon cycle — an Ann Leckie classic."
+        },
+        {
+          "id": "b37",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 37",
+          "release_date": "2020-01-01",
+          "synopsis": "Begins the brand-new Starless Sea duology from a Clarke winner."
+        },
+        {
+          "id": "b38",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 38",
+          "release_date": "2020-01-01",
+          "synopsis": "Book #3 of the Iron Roads saga."
+        },
+        {
+          "id": "b39",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 39",
+          "release_date": "2020-01-01",
+          "synopsis": "Vol. 2 in the Glass Circuit sequence. Concluding volume."
+        },
+        {
+          "id": "b40",
+          "author": "Adrian Tchaikovsky",
+          "title": "Cold Orbit (Drift, Vol. 2)",
+          "release_date": "2020-01-01",
+          "synopsis": "The concluding volume."
+        },
+        {
+          "id": "b41",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 41",
+          "release_date": "2020-01-01",
+          "synopsis": "The 4th entry in the Hidden Worlds series."
+        },
+        {
+          "id": "b42",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 42",
+          "release_date": "2020-01-01",
+          "synopsis": "The last book in the Dust trilogy."
+        },
+        {
+          "id": "b43",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 43",
+          "release_date": "2020-01-01",
+          "synopsis": "The second book of the Wandering Stars."
+        },
+        {
+          "id": "b44",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 44",
+          "release_date": "2020-01-01",
+          "synopsis": "Second book of Ember Tide is out."
+        }
+      ],
+      "detect": {
+        "b1": {
+          "name": "Tyrant Philosophers",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 5
+        },
+        "b2": {
+          "name": "Tyrant Philosophers",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "size": 5,
+          "number": 5,
+          "final": true
+        },
+        "b3": {
+          "name": "Luna",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 5
+        },
+        "b4": {
+          "name": "Terrible Worlds",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 10
+        },
+        "b5": {
+          "name": "Quantum Evolution",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 4
+        },
+        "b6": {
+          "name": "Bomb Light",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 2
+        },
+        "b7": {
+          "name": "Doomsong Saga",
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "opening",
+          "number": 1
+        },
+        "b8": {
+          "name": "Expanse",
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "ordinal",
+          "number": 3
+        },
+        "b9": {
+          "name": "Culture",
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "ordinal",
+          "number": 12
+        },
+        "b10": {
+          "name": "Sun Eater",
+          "confidence": 0.8,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 2
+        },
+        "b11": {
+          "name": "Imperial Radch",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "size": 3,
+          "number": 3
+        },
+        "b12": {
+          "name": "Murderbot Diaries",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 2.5
+        },
+        "b13": {
+          "name": "Children of Time",
+          "number": 3,
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "bracketed"
+        },
+        "b14": {
+          "name": "The Expanse",
+          "number": 1,
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "bracketed"
+        },
+        "b15": {
+          "name": "Culture",
+          "confidence": 0.6,
+          "source": "pattern",
+          "cue": "a-novel"
+        },
+        "b16": {
+          "name": "Wayfarers",
+          "confidence": 0.8,
+          "source": "pattern",
+          "cue": "launches",
+          "size": 3,
+          "number": 1
+        },
+        "b17": {
+          "name": "Sunflower Cycle",
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "ordinal",
+          "final": true
+        },
+        "b18": null,
+        "b19": null,
+        "b20": {
+          "name": "English",
+          "confidence": 0.4,
+          "source": "pattern",
+          "cue": "ordinal",
+          "number": 3
+        },
+        "b21": null,
+        "b22": null,
+        "b23": null,
+        "b24": null,
+        "b25": null,
+        "b26": null,
+        "b27": {
+          "name": "The Freeze-Frame Revolution",
+          "number": 2,
+          "confidence": 0.35,
+          "source": "pattern",
+          "cue": "sequel",
+          "sequelTo": "The Freeze-Frame Revolution"
+        },
+        "b28": {
+          "name": "Luna",
+          "number": 4,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "b29": {
+          "name": "The Expanse",
+          "number": 3,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "b30": {
+          "name": "Luna",
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "b31": {
+          "name": "Expanse",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 7
+        },
+        "b32": {
+          "name": "Tyrant Philosophers",
+          "number": 5,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit",
+          "size": 5,
+          "final": true
+        },
+        "b33": {
+          "name": "The Captive's War",
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "ordinal"
+        },
+        "polostan": {
+          "name": "Bomb Light",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 1
+        },
+        "fission": {
+          "name": "Bomb Light",
+          "number": 2,
+          "confidence": 0.8,
+          "source": "pattern",
+          "cue": "sequel",
+          "sequelTo": "Polostan"
+        },
+        "b36": {
+          "name": "Hollow Moon",
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "opening",
+          "number": 1
+        },
+        "b37": {
+          "name": "Starless Sea",
+          "confidence": 0.8,
+          "source": "pattern",
+          "cue": "launches",
+          "size": 2,
+          "number": 1
+        },
+        "b38": {
+          "name": "Iron Roads",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 3
+        },
+        "b39": {
+          "name": "Glass Circuit",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 2,
+          "final": true
+        },
+        "b40": {
+          "name": "Drift",
+          "number": 2,
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "bracketed",
+          "final": true
+        },
+        "b41": {
+          "name": "Hidden Worlds",
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "ordinal",
+          "number": 4
+        },
+        "b42": {
+          "name": "Dust",
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "ordinal",
+          "size": 3,
+          "final": true
+        },
+        "b43": {
+          "name": "Wandering Stars",
+          "confidence": 0.6,
+          "source": "pattern",
+          "cue": "ordinal",
+          "number": 2
+        },
+        "b44": {
+          "name": "Ember Tide",
+          "confidence": 0.4,
+          "source": "pattern",
+          "cue": "ordinal",
+          "number": 2
+        }
+      },
+      "index": [
+        {
+          "key": "bomb-light",
+          "name": "Bomb Light",
+          "books": [
+            "polostan",
+            "b6",
+            "fission"
+          ]
+        },
+        {
+          "key": "children-of-time",
+          "name": "Children of Time",
+          "books": [
+            "b13"
+          ]
+        },
+        {
+          "key": "culture",
+          "name": "Culture",
+          "books": [
+            "b9",
+            "b15"
+          ]
+        },
+        {
+          "key": "doomsong-saga",
+          "name": "Doomsong Saga",
+          "books": [
+            "b7"
+          ]
+        },
+        {
+          "key": "drift",
+          "name": "Drift",
+          "books": [
+            "b40"
+          ]
+        },
+        {
+          "key": "dust",
+          "name": "Dust",
+          "books": [
+            "b42"
+          ]
+        },
+        {
+          "key": "expanse",
+          "name": "Expanse",
+          "books": [
+            "b8",
+            "b31"
+          ]
+        },
+        {
+          "key": "glass-circuit",
+          "name": "Glass Circuit",
+          "books": [
+            "b39"
+          ]
+        },
+        {
+          "key": "hidden-worlds",
+          "name": "Hidden Worlds",
+          "books": [
+            "b41"
+          ]
+        },
+        {
+          "key": "hollow-moon",
+          "name": "Hollow Moon",
+          "books": [
+            "b36"
+          ]
+        },
+        {
+          "key": "imperial-radch",
+          "name": "Imperial Radch",
+          "books": [
+            "b11"
+          ]
+        },
+        {
+          "key": "iron-roads",
+          "name": "Iron Roads",
+          "books": [
+            "b38"
+          ]
+        },
+        {
+          "key": "luna",
+          "name": "Luna",
+          "books": [
+            "b28",
+            "b3",
+            "b30"
+          ]
+        },
+        {
+          "key": "murderbot-diaries",
+          "name": "Murderbot Diaries",
+          "books": [
+            "b12"
+          ]
+        },
+        {
+          "key": "quantum-evolution",
+          "name": "Quantum Evolution",
+          "books": [
+            "b5"
+          ]
+        },
+        {
+          "key": "starless-sea",
+          "name": "Starless Sea",
+          "books": [
+            "b37"
+          ]
+        },
+        {
+          "key": "sun-eater",
+          "name": "Sun Eater",
+          "books": [
+            "b10"
+          ]
+        },
+        {
+          "key": "sunflower-cycle",
+          "name": "Sunflower Cycle",
+          "books": [
+            "b17"
+          ]
+        },
+        {
+          "key": "terrible-worlds",
+          "name": "Terrible Worlds",
+          "books": [
+            "b4"
+          ]
+        },
+        {
+          "key": "the-captive-s-war",
+          "name": "The Captive's War",
+          "books": [
+            "b33"
+          ]
+        },
+        {
+          "key": "the-expanse",
+          "name": "The Expanse",
+          "books": [
+            "b14",
+            "b29"
+          ]
+        },
+        {
+          "key": "tyrant-philosophers",
+          "name": "Tyrant Philosophers",
+          "books": [
+            "b1",
+            "b2",
+            "b32"
+          ]
+        },
+        {
+          "key": "wandering-stars",
+          "name": "Wandering Stars",
+          "books": [
+            "b43"
+          ]
+        },
+        {
+          "key": "wayfarers",
+          "name": "Wayfarers",
+          "books": [
+            "b16"
+          ]
+        }
+      ],
+      "status": {
+        "bomb-light": {
+          "state": "ongoing",
+          "latestNumber": 2
+        },
+        "children-of-time": {
+          "state": "ongoing",
+          "latestNumber": 3
+        },
+        "culture": {
+          "state": "ongoing",
+          "latestNumber": 12
+        },
+        "doomsong-saga": {
+          "state": "ongoing",
+          "latestNumber": 1
+        },
+        "drift": {
+          "state": "complete",
+          "size": 2,
+          "latestNumber": 2
+        },
+        "dust": {
+          "state": "complete",
+          "size": 3
+        },
+        "expanse": {
+          "state": "ongoing",
+          "latestNumber": 7
+        },
+        "glass-circuit": {
+          "state": "complete",
+          "size": 2,
+          "latestNumber": 2
+        },
+        "hidden-worlds": {
+          "state": "ongoing",
+          "latestNumber": 4
+        },
+        "hollow-moon": {
+          "state": "ongoing",
+          "latestNumber": 1
+        },
+        "imperial-radch": {
+          "state": "complete",
+          "size": 3,
+          "latestNumber": 3
+        },
+        "iron-roads": {
+          "state": "ongoing",
+          "latestNumber": 3
+        },
+        "luna": {
+          "state": "ongoing",
+          "latestNumber": 5
+        },
+        "murderbot-diaries": {
+          "state": "ongoing",
+          "latestNumber": 2.5
+        },
+        "quantum-evolution": {
+          "state": "ongoing",
+          "latestNumber": 4
+        },
+        "starless-sea": {
+          "state": "ongoing",
+          "size": 2,
+          "latestNumber": 1
+        },
+        "sun-eater": {
+          "state": "ongoing",
+          "latestNumber": 2
+        },
+        "sunflower-cycle": {
+          "state": "complete"
+        },
+        "terrible-worlds": {
+          "state": "ongoing",
+          "latestNumber": 10
+        },
+        "the-captive-s-war": {
+          "state": "ongoing"
+        },
+        "the-expanse": {
+          "state": "ongoing",
+          "latestNumber": 3
+        },
+        "tyrant-philosophers": {
+          "state": "complete",
+          "size": 5,
+          "latestNumber": 5
+        },
+        "wandering-stars": {
+          "state": "ongoing",
+          "latestNumber": 2
+        },
+        "wayfarers": {
+          "state": "ongoing",
+          "size": 3,
+          "latestNumber": 1
+        }
+      }
+    },
+    {
+      "name": "lifecycle",
+      "today": "2026-12-13",
+      "books": [
+        {
+          "id": "t1",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 45",
+          "release_date": "2013-10-01",
+          "series": "Radch",
+          "series_number": 1,
+          "synopsis": "Book 1 of the Radch trilogy."
+        },
+        {
+          "id": "t2",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 46",
+          "release_date": "2014-10-07",
+          "series": "Radch",
+          "series_number": 2
+        },
+        {
+          "id": "t3",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 47",
+          "release_date": "2015-10-06",
+          "series": "Radch",
+          "series_number": 3,
+          "reading_status": "read"
+        },
+        {
+          "id": "q4",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 48",
+          "release_date": "2025-02-01",
+          "series": "Tyrant Philosophers",
+          "series_number": 4,
+          "reading_status": "read"
+        },
+        {
+          "id": "q5",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 49",
+          "release_date": "2027-02",
+          "series": "Tyrant Philosophers",
+          "series_number": 5,
+          "synopsis": "Book 5 and finale of the acclaimed Tyrant Philosophers quintet."
+        },
+        {
+          "id": "f2",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 50",
+          "release_date": "2026-06-01",
+          "series": "Sunflower",
+          "series_number": 2
+        },
+        {
+          "id": "f3",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 51",
+          "release_date": "2026-09-01",
+          "series": "Sunflower",
+          "series_number": 3,
+          "synopsis": "The final book in the Sunflower Cycle."
+        },
+        {
+          "id": "o1",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 52",
+          "release_date": "2025-01-01",
+          "series": "Open Road",
+          "series_number": 1
+        },
+        {
+          "id": "o2",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 53",
+          "release_date": "2026-01-01",
+          "synopsis": "Book 2 of the Open Road series."
+        },
+        {
+          "id": "d1",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 54",
+          "release_date": "2026-03-01",
+          "synopsis": "Book 1 in the Lantern series."
+        },
+        {
+          "id": "d3",
+          "author": "Adrian Tchaikovsky",
+          "title": "Lantern Three (Lantern #3)",
+          "release_date": "2027-05-01"
+        },
+        {
+          "id": "u1",
+          "author": "Adrian Tchaikovsky",
+          "title": "Title 56",
+          "release_date": "soon",
+          "series": "Undated",
+          "series_number": 1,
+          "synopsis": "Book 1 of the Undated duology."
+        }
+      ],
+      "detect": {
+        "t1": {
+          "name": "Radch",
+          "number": 1,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit",
+          "size": 3
+        },
+        "t2": {
+          "name": "Radch",
+          "number": 2,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "t3": {
+          "name": "Radch",
+          "number": 3,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "q4": {
+          "name": "Tyrant Philosophers",
+          "number": 4,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "q5": {
+          "name": "Tyrant Philosophers",
+          "number": 5,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit",
+          "size": 5,
+          "final": true
+        },
+        "f2": {
+          "name": "Sunflower",
+          "number": 2,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "f3": {
+          "name": "Sunflower",
+          "number": 3,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit",
+          "final": true
+        },
+        "o1": {
+          "name": "Open Road",
+          "number": 1,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit"
+        },
+        "o2": {
+          "name": "Open Road",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 2
+        },
+        "d1": {
+          "name": "Lantern",
+          "confidence": 0.95,
+          "source": "pattern",
+          "cue": "numbered",
+          "number": 1
+        },
+        "d3": {
+          "name": "Lantern",
+          "number": 3,
+          "confidence": 0.9,
+          "source": "pattern",
+          "cue": "bracketed"
+        },
+        "u1": {
+          "name": "Undated",
+          "number": 1,
+          "confidence": 1,
+          "source": "explicit",
+          "cue": "explicit",
+          "size": 2
+        }
+      },
+      "index": [
+        {
+          "key": "lantern",
+          "name": "Lantern",
+          "books": [
+            "d1",
+            "d3"
+          ]
+        },
+        {
+          "key": "open-road",
+          "name": "Open Road",
+          "books": [
+            "o1",
+            "o2"
+          ]
+        },
+        {
+          "key": "radch",
+          "name": "Radch",
+          "books": [
+            "t1",
+            "t2",
+            "t3"
+          ]
+        },
+        {
+          "key": "sunflower",
+          "name": "Sunflower",
+          "books": [
+            "f2",
+            "f3"
+          ]
+        },
+        {
+          "key": "tyrant-philosophers",
+          "name": "Tyrant Philosophers",
+          "books": [
+            "q4",
+            "q5"
+          ]
+        },
+        {
+          "key": "undated",
+          "name": "Undated",
+          "books": [
+            "u1"
+          ]
+        }
+      ],
+      "status": {
+        "lantern": {
+          "state": "next-announced",
+          "next": {
+            "book": "d3",
+            "number": 3,
+            "date": "2027-05-01",
+            "final": false
+          },
+          "latestNumber": 3
+        },
+        "open-road": {
+          "state": "ongoing",
+          "latestNumber": 2
+        },
+        "radch": {
+          "state": "complete",
+          "size": 3,
+          "latestNumber": 3
+        },
+        "sunflower": {
+          "state": "complete",
+          "size": 3,
+          "latestNumber": 3
+        },
+        "tyrant-philosophers": {
+          "state": "next-announced",
+          "size": 5,
+          "next": {
+            "book": "q5",
+            "number": 5,
+            "date": "2027-02",
+            "final": true
+          },
+          "latestNumber": 5
+        },
+        "undated": {
+          "state": "ongoing",
+          "size": 2,
+          "latestNumber": 1
+        }
+      }
+    }
+  ]
+}

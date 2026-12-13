@@ -5,7 +5,7 @@ import { getPrimarySubgenre } from "@/lib/subgenres"
 import { spritePath } from "@/lib/assets"
 import { SpriteAnimation } from "./sprite-animation"
 import { usePrefersReducedMotion } from "@/lib/use-reduced-motion"
-import { lookupCoverCandidates, looksLikeCover } from "@/lib/covers"
+import { COVER_CACHE_KEY, lookupCoverCandidates, looksLikeCover } from "@/lib/covers"
 import type { BookHonor } from "@/lib/types"
 import { HonorSeal } from "./honor-badge"
 
@@ -14,7 +14,6 @@ import { HonorSeal } from "./honor-badge"
 // (common for new releases) is picked up instead of being "TBA" forever.
 // v4: lookups are ISBN-first (lib/covers.ts) and stricter about author and
 // title matches, so v3 entries (text-search only) are dropped.
-const COVER_CACHE_KEY = "perihelion_cover_cache_v4"
 const MISS_TTL_MS = 2 * 24 * 60 * 60 * 1000
 const HIT_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
@@ -55,6 +54,8 @@ interface BookCoverProps {
   coverUrl?: string
   /** ISBN of the tracked edition (13 or 10 digits); tried first for an exact cover. */
   isbn13?: string
+  /** Every ISBN the book carries (bookIsbns); each valid one is tried. */
+  isbns?: string[]
   imprint?: string
   releaseDate?: string
   tags?: string[]
@@ -68,6 +69,7 @@ export function BookCover({
   author,
   coverUrl: explicitCoverUrl,
   isbn13,
+  isbns,
   imprint,
   releaseDate,
   tags,
@@ -111,14 +113,15 @@ export function BookCover({
       return
     }
     const controller = new AbortController()
-    lookupCoverCandidates({ title, author, releaseDate, isbn13 }, controller.signal).then((found) => {
+    lookupCoverCandidates({ title, author, releaseDate, isbn13, isbns }, controller.signal).then((found) => {
       if (!controller.signal.aborted) {
         writeCache(bookId, found)
         setLooked(found)
       }
     })
     return () => controller.abort()
-  }, [needLookup, bookId, title, author, releaseDate, isbn13])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- joined key: the array is new each render
+  }, [needLookup, bookId, title, author, releaseDate, isbn13, isbns?.join(",")])
 
   const resolvedUrl = candidates[index] ?? null
   const next = () => setIndex((i) => i + 1)

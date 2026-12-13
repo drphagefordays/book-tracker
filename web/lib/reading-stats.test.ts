@@ -7,6 +7,7 @@ import {
   estimateFinish,
   finishDurations,
   gammaQuantile,
+  median,
   pacePosterior,
   pageSpans,
   pagesPerWeek,
@@ -130,6 +131,82 @@ describe("pace posterior", () => {
     ]
     const span = pageSpans(books, TODAY).find((s) => s.bookId === "x")!
     expect(span.endDay - span.startDay + 1).toBe(10)
+  })
+})
+
+describe("H6: spans with a missing endpoint", () => {
+  it("spreads a DNF with no dnf_date forward from its start, not onto one day", () => {
+    // Reader's own pace: 200 pages in 10 days = 20 pages/day.
+    const base = steadyHistory(3, 200, 10, addDays(TODAY, -40))
+    const dnf = book("d", {
+      reading_status: "dnf",
+      pages: 500,
+      current_page: 100,
+      started_date: addDays(TODAY, -20),
+      dnf_date: null,
+    })
+    const span = pageSpans([...base, dnf], TODAY).find((s) => s.bookId === "d")!
+    expect(span.pages).toBe(100)
+    expect(span.endDay - span.startDay + 1).toBe(5) // 100 pages ÷ 20 p/d
+    // Days −20…−16 lie in the bucket −20…−14; nothing lands on later weeks.
+    const w = weeklyPages([...base, dnf], TODAY, 3)
+    expect(w.map((x) => x.pages)).toEqual([100, 0, 0])
+  })
+
+  it("caps a DNF with no dnf_date at today", () => {
+    const base = steadyHistory(3, 200, 10, addDays(TODAY, -40))
+    const dnf = book("d", {
+      reading_status: "dnf",
+      pages: 500,
+      current_page: 400,
+      started_date: addDays(TODAY, -3),
+    })
+    const span = pageSpans([...base, dnf], TODAY).find((s) => s.bookId === "d")!
+    expect(span.endDay - span.startDay + 1).toBe(4) // would be 20 d, only 4 have passed
+    expect(span.pages).toBe(400)
+  })
+
+  it("skips a DNF with neither date", () => {
+    const dnf = book("d", { reading_status: "dnf", pages: 300, current_page: 50 })
+    expect(pageSpans([dnf], TODAY)).toEqual([])
+  })
+
+  it("imputes a missing start from the book's length at the reader's median pace", () => {
+    const books = [
+      ...steadyHistory(3, 300, 10, addDays(TODAY, -60)), // 30 p/d
+      book("short", { reading_status: "read", pages: 150, read_date: TODAY }),
+      book("long", { reading_status: "read", pages: 900, read_date: TODAY }),
+    ]
+    const len = (id: string) => {
+      const s = pageSpans(books, TODAY).find((x) => x.bookId === id)!
+      return s.endDay - s.startDay + 1
+    }
+    expect(len("short")).toBe(5)
+    expect(len("long")).toBe(30)
+  })
+
+  it("uses the median pace, robust to one stalled book", () => {
+    const books = [
+      ...steadyHistory(4, 300, 10, addDays(TODAY, -100)), // 30 p/d
+      book("stalled", {
+        reading_status: "read",
+        pages: 300,
+        started_date: addDays(TODAY, -300),
+        read_date: addDays(TODAY, -101),
+      }),
+      book("x", { reading_status: "read", pages: 300, read_date: TODAY }),
+    ]
+    const s = pageSpans(books, TODAY).find((b) => b.bookId === "x")!
+    expect(s.endDay - s.startDay + 1).toBe(10)
+  })
+
+  it("falls back to the median duration when finished books have no page counts", () => {
+    const books = [
+      book("a", { reading_status: "read", started_date: addDays(TODAY, -50), read_date: addDays(TODAY, -43) }),
+      book("x", { reading_status: "read", pages: 900, read_date: TODAY }),
+    ]
+    const s = pageSpans(books, TODAY).find((b) => b.bookId === "x")!
+    expect(s.endDay - s.startDay + 1).toBe(8)
   })
 })
 
@@ -286,6 +363,27 @@ describe("yearRecap", () => {
     expect(r.ratingCI95!.hi).toBe(5)
   })
 
+  it("H5: clamps the interval to the 0.5–5★ scale, not 1–5", () => {
+    // 1.25 ± t(3)·0.144 = 1.25 ± 0.46 → lo 0.79, below the old 1★ clamp.
+    const low = yearRecap([1, 1.5, 1, 1.5].map((rating, i) => read(`b${i}`, { rating })), 2025)
+    expect(low.ratingCI95!.lo).toBeCloseTo(0.79, 2)
+    // 0.75 ± 0.46 reaches below 0.5★ and is clamped there.
+    const lower = yearRecap([0.5, 1, 0.5, 1].map((rating, i) => read(`b${i}`, { rating })), 2025)
+    expect(lower.ratingCI95!.lo).toBe(0.5)
+  })
+
+  it("uses the same date parser as the pace (impossible dates excluded)", () => {
+    const books = [
+      read("ok", { read_date: "2025-03-10" }),
+      read("bad", { read_date: "2025-02-31" }),
+      read("junk", { read_date: "2025-xx-01" }),
+    ]
+    const r = yearRecap(books, 2025)
+    expect(r.books.map((b) => b.id)).toEqual(["ok"])
+    expect(r.perMonth[2]).toBe(1)
+    expect(recapYears([read("bad", { read_date: "2024-02-31" })])).toEqual([])
+  })
+
   it("has no interval below two ratings", () => {
     const one = yearRecap([read("a", { rating: 4 })], 2025)
     expect(one.averageRating).toBe(4)
@@ -337,6 +435,26 @@ describe("back-compat of the other exports", () => {
     expect(ranked.find((b) => b.id === "a")?.queue_rank).toBe(0)
     expect(ranked.find((b) => b.id === "c")?.queue_rank).toBe(1)
     expect(recapYears([book("x", { reading_status: "read", read_date: "2024-02-02" }), ...books])).toEqual([2024])
+  })
+
+  it("rankQueue leaves no stale or duplicate ranks", () => {
+    const books = [
+      book("a", { reading_status: "want", queue_rank: 0 }),
+      book("b", { reading_status: "want", queue_rank: 1 }),
+      book("c", { reading_status: "want" }),
+      book("r", { reading_status: "reading", queue_rank: 2 }),
+    ]
+    const ranked = rankQueue(books, ["b", "a"])
+    const rankOf = (id: string) => ranked.find((x) => x.id === id)!.queue_rank
+    expect([rankOf("b"), rankOf("a"), rankOf("c")]).toEqual([0, 1, 2])
+    expect("queue_rank" in ranked.find((x) => x.id === "r")!).toBe(false)
+    expect(books[3].queue_rank).toBe(2) // input not mutated
+  })
+
+  it("median averages the two middle values", () => {
+    expect(median([4, 1, 3, 2])).toBe(2.5)
+    expect(median([5, 1, 3])).toBe(3)
+    expect(median([])).toBeNull()
   })
 
   it("is deterministic", () => {

@@ -19,17 +19,17 @@ Everything else below is context; changes there go under **Wiring needed**.
 - Model feature view: `seriesContinuation(book, books)` (mirrors `series:continuation`).
 
 **`web/lib/follows.ts`** (pure except `loadFollows`/`saveFollows`)
-- State: `FollowState`, `EMPTY_FOLLOWS`, `followsStorageKey` (`perihelion_follows_<profile>_v1`), `loadFollows` (shallow merge over EMPTY, no validation), `saveFollows` (swallows quota errors).
+- State: `FollowState`, `EMPTY_FOLLOWS`, `followsStorageKey` (`perihelion_follows_<profile>_v1`), `loadFollows` (validated through `normalizeFollows`: wrong-shaped fields → empty, wrongly typed entries dropped), `saveFollows` (swallows quota errors).
 - Re-exports `seriesKey, seriesOf, seriesIndex, detectSeries` and types `SeriesInfo, SeriesGroup` (components import from here; a test pins it).
 - Authors: `nameTokens`, `sameAuthor(a, b, roster?)`, `makeAuthorResolver(books, authors?)`, `authorIdOf` (author_id or slug).
-- Follows/alerts: `isFollowed`, `collectFollowAlerts(books, f, authors?)`, `snapshotFor`, `toggleAuthor`, `toggleSeries`, `markAlertsSeen`; internals `followedSince`, `daysBetween`, `dateAlertKind`.
+- Follows/alerts: `isFollowed(book, f, resolve?, books?)`, `collectFollowAlerts(books, f, authors?)`, `snapshotFor`, `toggleAuthor`, `toggleSeries`, `markAlertsSeen`; internals `followedSince`, `daysBetween`, `dateAlertKind`.
 - Reliability: `dateTrials(book, asOf?)`, `dataAsOf(books)`, `fitSlipPrior(stats)`, `dateReliability(book, books, {asOf?, authors?})`, constants `SLIP_PRIOR_STRENGTH_DEFAULT/MIN/MAX`, `SLIP_DAYS_PRIOR_N`.
 
 **Callers (not owned)**
-- `web/components/book-radar-workspace.tsx`: `loadFollows`/`saveFollows`, `makeAuthorResolver(booksData.books, authors)` for follow ids, `collectFollowAlerts(allScoredBooks, follows, authors)`, `toggleAuthor`/`toggleSeries(..., localIsoDate(), authors)`, `markAlertsSeen`, dossier uses `seriesOf(selectedBook)` (no `books`).
-- `web/components/following-panel.tsx`: `seriesIndex(books)` for suggestions, `seriesOf(b)` (no `books`), `isFollowed(b, f, makeAuthorResolver(books, authors))`.
+- `web/components/book-radar-workspace.tsx`: `loadFollows`/`saveFollows`, `makeAuthorResolver(booksData.books, authors)` for follow ids, `collectFollowAlerts(allScoredBooks, follows, authors)`, `toggleAuthor`/`toggleSeries(..., localIsoDate(), authors)`, `markAlertsSeen`, dossier uses `seriesOf(selectedBook, booksData.books)`.
+- `web/components/following-panel.tsx`: `seriesIndex(books)` for suggestions, `seriesOf(b, books)`, `isFollowed(b, f, makeAuthorResolver(books, authors), books)`.
 - **Not called anywhere in the app**: `nextUnread`, `gaps`, `seriesStatus`, `seriesContinuation`, `dateReliability` (and its helpers). They are tested library code only.
-- Python: `scripts/build_feeds.py track_release_dates` (writes `release_history` + `data/release_dates.json` ledger), `recent_release_changes` (last 30 days, for feeds); `scripts/perihelion/scan_brief.py series_watch` (brief "Series watch"); `scripts/perihelion/model.py series_key_of / finished_series` and `web/lib/model/features.ts seriesKeyOf / finishedSeries` (the model feature); `scripts/perihelion/enrich/claude.py apply_profile` (fills `series`/`series_number` from Claude at confidence ≥ 0.8, only when empty).
+- Python: `scripts/build_feeds.py track_release_dates` (writes `release_history` + `data/release_dates.json` ledger), `recent_release_changes` (last 30 days, for feeds); `scripts/perihelion/scan_brief.py series_watch` (brief "Series watch"; groups via `detect_series`/`series_index`/`series_status`, a Python port of this file's detection and `seriesStatus`, H4); `scripts/perihelion/model.py series_key_of / finished_series` and `web/lib/model/features.ts seriesKeyOf / finishedSeries` (the model feature); `scripts/perihelion/enrich/claude.py apply_profile` (fills `series`/`series_number` from Claude at confidence ≥ 0.8, only when empty).
 
 ## How it works
 ### Series detection (`detectSeries`)
@@ -63,8 +63,8 @@ Everything else below is context; changes there go under **Wiring needed**.
 - `sameAuthor`: equal ids; equal token lists over names+aliases; or initials-compatible (same token count ≥2, equal surname ≥2 letters, each given token equal or an initial of the other, ≥1 full given name). Initials match refused if the roster holds a third author either form fits (Fellegi & Sunter 1969: a wrong merge hides an author; a missed one only splits alerts). Dropped middle names and reordered names match only via `aliases`.
 - `makeAuthorResolver`: book's own `author_id` always wins (keeps stored follow ids valid); else the unique canonical roster id it matches (roster = `authors` + ids seen on other books; id-less names join only for ambiguity); else `slugify(author)`. Cached per name.
 ### Follows and alerts
-- Follow = author id → date, or seriesKey → `{name, followed}`. Toggling re-runs `snapshotFor`: every currently followed book becomes `known`, and its date is acknowledged in `dates` if none yet.
-- `collectFollowAlerts`: skips unfollowed, `is_cataloged`, `read`. Unknown book → one `announced:<id>` alert (to = current date, date = `last_reported`). Known book → one `date:<id>:<from>><to>` per `release_history` entry with `changed_on ≥` follow date (to = next entry's date or current), plus one for `dates[id] !== release_date` if that key isn't already produced. Kind: `slipped` (shift > 0), `moved-up` (shift ≤ 0), `dated` when either side isn't a full date. `via`/`since` = the earliest of the author and series follow. Sorted by `date` desc, then key.
+- Follow = author id → date, or seriesKey → `{name, followed}`. Series matching everywhere (`isFollowed`, `followedSince`, `snapshotFor`) uses `seriesOf(book, books)`, so a series known only from "sequel to <title in data>" is followable. Toggling re-runs `snapshotFor`: every currently followed book becomes `known`, and its date is acknowledged in `dates` if none yet.
+- `collectFollowAlerts`: skips unfollowed, `is_cataloged`, `read`. Unknown book → one `announced:<id>` alert (to = current date, date = `last_reported`). Known book → **at most one net** `date:<id>:<from>><to>`: from = acknowledged `dates[id]`, else (legacy state with no ack) the first `release_history` entry with `changed_on ≥` follow date; to = current `release_date`. No alert when from = to (moved and moved back) or both name the same day. `date` = last `changed_on` since the follow, else `last_reported`. Kind: `slipped` (shift > 0), `moved-up` (shift < 0), `dated` when either side isn't a full date. `via`/`since` = the earliest of the author and series follow. Sorted by `date` desc, then key.
 - `markAlertsSeen`: adds keys to `seen`, books to `known`, and moves `dates[id]` to the current date.
 - Scanner side (`track_release_dates`): ledger `dates[id]` = last run's date; on change appends `{date: old, changed_on: today}` to `release_history` (no duplicate of the last entry). History only records changes between **build_feeds runs**.
 ### Release-date reliability (`dateReliability`)
@@ -82,23 +82,23 @@ Everything else below is context; changes there go under **Wiring needed**.
 - A book's own `author_id` beats any name match.
 
 ## Tests
-- `cd /home/user/<worktree>/web && npx vitest run lib/series.test.ts lib/follows.test.ts` (86 tests, all pass as of 2026-12-12).
+- `cd /home/user/<worktree>/web && npx vitest run lib/series.test.ts lib/follows.test.ts` (96 tests, all pass as of 2026-12-13).
   series: cue positives/negatives tables ("the first contact" etc.), explicit precedence, finale/size, novella numbering, sequel resolution, numbers, `isReleased` partial dates, nextUnread/gaps/status, continuation parity with `finishedSeries`.
-  follows: `sameAuthor` table + roster ambiguity, resolver, stable keys, seen/re-follow, series follow, alias follows, re-exports, trials, `dataAsOf`, prior fit (default vs moments), reliability ordering, determinism.
-- Python touching this mechanic: `python3 -m pytest scripts/tests -q -k "series or release"` (`test_series_watch`, `test_series_gaps_need_engagement`, `test_period_bounds_and_is_released`, `test_finished_series_before`, enrich `test_apply_profile_fills_series_gaps_only_when_confident`). **No test covers `track_release_dates` or `recent_release_changes`.**
+  follows: `sameAuthor` table + roster ambiguity, resolver, stable keys, seen/re-follow, series follow, alias follows, re-exports, one net date alert (A→B→C, moved back, re-ack, no-ack fallback, same-day, partial), sequel-only series follow, `loadFollows` shape validation, trials, `dataAsOf`, prior fit (default vs moments), reliability ordering, determinism.
+- Python touching this mechanic: `python3 -m pytest scripts/tests -q -k "series or release"` (`test_series_watch`, `test_series_gaps_need_engagement`, `test_period_bounds_and_is_released`, `test_finished_series_before`, enrich `test_apply_profile_fills_series_gaps_only_when_confident`). `test_series_parity.py` (Python port vs `scripts/tests/fixtures/series_ts.json` from `gen_series_ts.ts`), `test_release_tracking.py` (`track_release_dates`, `recent_release_changes`, H4).
 - Checks: `cd web && npx next typegen && npx tsc --noEmit && npx eslint lib/series.ts lib/follows.ts lib/series.test.ts lib/follows.test.ts`.
 
 ## Pitfalls
 - **Strict vs loose keys.** Grouping, follows and the model use strict `seriesKey`; only `detectSeries` uses `looseSeriesKey`. "Expanse" (detected) and "The Expanse" (explicit, on another book) become two groups and two follow keys.
-- **`seriesOf` without `books` loses sequel resolution.** `isFollowed`, `followedSince`, the dossier and following-panel call `seriesOf(book)`; `seriesIndex` calls `seriesOf(b, books)`. A book whose series comes only from "sequel to <known title>" is listed in its series but is **not** followed via that series and gets no alerts (verified).
-- **Duplicate date alerts.** With history A→B→C and acknowledged date A, `collectFollowAlerts` emits A>B, B>C *and* A>C (the ack check only dedupes the exact key). Verified; until fixed, tests that count alerts must not assume one per change.
+- **Always pass `books` to `seriesOf`/`isFollowed`** when a catalogue is at hand; without it "sequel to <title>" can't resolve and that book silently isn't followed via its series.
+- **Date alerts are net, not per step.** An unseen A>B key from before H2 is not shown any more once the date moves on to C; the A>C alert replaces it. Keys keep the `date:<id>:<from>><to>` format.
 - **The scanner edits dates between runs.** `release_history` only sees what differs between two `build_feeds.py` runs; a change made and reverted in between is invisible. The browser `dates` ack is the backstop.
-- **"moved-up" includes shift 0** (e.g. different time suffix on the same day); `dated` when either side is partial.
+- Same-day changes (shift 0, e.g. a time suffix) produce no alert, and the ack is not moved; `dated` when either side is partial.
 - **Partial current dates count as held trials** once their period ends, though the header says "exact dates". Superseded partial dates that aren't refinements ("2027-05" → "2027-07-01") count as failures.
 - `isReleased` and Python `is_released` must stay identical; change both together (scanner-feeds owns the Python).
+- **Any change to `series.ts` detection or `seriesStatus` breaks the Python port** (scanner-feeds `scan_brief.py`): regenerate `scripts/tests/fixtures/series_ts.json` with `cd web && npx vite-node ../scripts/tests/fixtures/gen_series_ts.ts` and tell scanner-feeds; `test_series_parity.py` fails until both agree. New cue blurbs from `series.test.ts` belong in the generator too.
 - `detectSeries` takes the **first** match of each regex only; a synopsis that mentions another series earlier wins.
 - Adding a cue: give it a precision relative to the table, add positive and negative blurbs, keep `A_NOVEL_STOP` in sync with new blurb adjectives.
-- `loadFollows` doesn't validate shape; a corrupted entry (e.g. `seen` not an array) will throw later in `new Set`.
 - `dateReliability` refits per call: call it once per render for a list, not inside a per-book loop over large catalogues (fine at 28 books).
 - Header comment in `series.ts` says explicit fields come from "Wikidata P179 + P1545, Open Library"; today they come from the external scanner and Claude enrichment (C3 not built).
 
@@ -113,11 +113,9 @@ Everything else below is context; changes there go under **Wiring needed**.
 - **B5** (done, PR #19, scanner-feeds): `series_watch` lists missing numbers only for engaged series (read or rated a book).
 - **E1** (doing): this file brought to the E1 format.
 - New, unnumbered (propose ids when adding to the plan):
-  - Fix duplicate date alerts (dedupe ack alert when any history entry covers the ack → current path).
-  - Pass `books` to `seriesOf` in `isFollowed`/`followedSince`/`snapshotFor` (owned) and the dossier/panel calls (integrator wiring).
+- **H2** (done, pending merge): one net date alert per book (ack → current).
+- **H3** (done, pending merge): `books` threaded through `isFollowed`/`followedSince`/`snapshotFor`, dossier and following panel.
   - Group/follow by `looseSeriesKey` or alias explicit names, with a migration for stored follow keys.
-  - `series_watch` (Python) ignores `final`/`size`: a finished trilogy still says "look for #4"; mirror `seriesStatus` complete state (scanner-feeds).
-  - `series_watch` uses explicit series only while the app shows detected series: decide whether the brief should list detected ones.
+  - Done (H4, scanner-feeds, pending merge): `series_watch` mirrors `seriesStatus` (complete / finale / size) and groups detected series like `seriesIndex`, with a TS parity fixture.
   - Surface `nextUnread`/`gaps`/`seriesStatus`/`dateReliability` in the app or digest (UI: integrator; feeds: scanner-feeds).
-  - pytest for `track_release_dates` / `recent_release_changes` (scanner-feeds).
-  - Feed `series:continuation` from detection once Python mirrors `detectSeries` (preference-model + golden fixture).
+  - Feed `series:continuation` from detection now that Python mirrors `detectSeries` (`scan_brief.detect_series`; preference-model would move it into `model.py` + golden fixture).

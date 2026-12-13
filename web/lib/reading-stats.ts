@@ -10,8 +10,11 @@
  * current_page spread from its start to today. Spreading matters: a 600-page
  * book read over five weeks should raise each of those weeks a little, not
  * one week a lot. When a finished or DNF book has no start date its start is
- * imputed: the reader's median start→finish duration if known, else the days
- * the prior pace would need for those pages (instead of a one-day spike).
+ * imputed (instead of a one-day spike) as end − D + 1, where D is the days the
+ * reader would take for *those pages* (see imputedDays: pages ÷ the reader's
+ * median per-book pace, else the median duration, else the prior pace). A DNF
+ * with a start but no dnf_date is spread forward the same way, from the start
+ * over D days (capped at today), not dumped on its start day.
  *
  * Pace model (Gamma–Poisson). Pages per day are overdispersed: reading comes
  * in sittings, so a day is 0 or 40 pages, rarely 28. We therefore count
@@ -37,6 +40,7 @@
 import type { BookRecord } from "./types"
 import { OWN_DECAY } from "./model/features"
 import { TYPICAL_MIN_PER_PAGE } from "./reading-time"
+import { STARS_MAX, STARS_MIN } from "./scoring"
 
 const DAY_MS = 86_400_000
 
@@ -237,7 +241,8 @@ export interface PagesSpan {
   pages: number
 }
 
-function median(xs: number[]): number | null {
+/** Median (mean of the two middle values for an even count); null when empty. */
+export function median(xs: number[]): number | null {
   if (xs.length === 0) return null
   const s = [...xs].sort((a, b) => a - b)
   const m = Math.floor(s.length / 2)
@@ -248,13 +253,7 @@ function median(xs: number[]): number | null {
 export function pageSpans(books: BookRecord[], todayIso: string): PagesSpan[] {
   const todayIdx = dayOf(todayIso)
   if (todayIdx === null) return []
-  const medianDays = median(finishDurations(books))
-  // Days a span with no recorded start is assumed to have taken.
-  const imputedDays = (pages: number) =>
-    Math.max(
-      1,
-      Math.round(medianDays ?? pages / (PRIOR_MINUTES_PER_DAY / TYPICAL_MIN_PER_PAGE))
-    )
+  const imputedDays = durationImputer(books)
   const spans: PagesSpan[] = []
   const closed = (bookId: string, startIso: string | undefined, end: number, pages: number) => {
     const start = dayOf(startIso)
@@ -269,9 +268,21 @@ export function pageSpans(books: BookRecord[], todayIso: string): PagesSpan[] {
     } else if (b.reading_status === "dnf") {
       // Pages read before abandoning count toward pace like any others.
       const done = Math.min(b.current_page ?? 0, b.pages ?? Infinity)
-      const end = dayOf(b.dnf_date ?? undefined) ?? dayOf(b.started_date)
-      if (end === null || done <= 0) continue
-      closed(b.id, b.started_date, end, done)
+      if (done <= 0) continue
+      const end = dayOf(b.dnf_date ?? undefined)
+      if (end !== null) {
+        closed(b.id, b.started_date, end, done)
+        continue
+      }
+      // No dnf_date: we know when it began and how far the reader got, not
+      // when they stopped. The mirror of the missing-start rule: the pages
+      // took as long as this reader takes for that many pages, from the
+      // start forward. Capped at today (they can't have read in the future);
+      // a start after today stays a future span and is ignored by the pace.
+      const start = dayOf(b.started_date)
+      if (start === null) continue
+      const stop = Math.max(start, Math.min(todayIdx, start + imputedDays(done) - 1))
+      spans.push({ bookId: b.id, startDay: start, endDay: stop, pages: done })
     } else if (b.reading_status === "reading") {
       const start = dayOf(b.started_date)
       const done = Math.min(b.current_page ?? 0, b.pages ?? Infinity)
@@ -444,6 +455,46 @@ export function pagesPerWeek(books: BookRecord[], todayIso: string, windowWeeks 
   })
   if (!st.hasHistory) return 0
   return Math.round(toPosterior(st).mean * 10) / 10
+}
+
+/**
+ * Days a span of `pages` with a missing endpoint is assumed to have taken
+ * (≥ 1). Length-aware, in this order:
+ * 1. pages ÷ the median per-book pace (pages per calendar day from start to
+ *    finish) of finished books with both dates and a page count. Per-book
+ *    calendar pace, not the Gamma pace posterior: the posterior counts every
+ *    day and is shared among concurrent books, while a book's duration also
+ *    includes its gaps and its share, which is what we need to place it.
+ *    Median, not the ratio Σpages/Σdays, because one book left on the
+ *    nightstand for months would drag a pooled ratio (the median's breakdown
+ *    point is 50%, the mean's 0; Huber & Ronchetti 2009, Robust Statistics
+ *    §1.4). Pace rather than "median duration × pages / median pages" because
+ *    it is the same thing for a constant-pace reader and needs no second
+ *    median over a different subset of books.
+ * 2. The median duration when finished books have dates but no page counts
+ *    (no pace to scale by): length-blind, but the reader's own number.
+ * 3. The prior pace (PRIOR_MINUTES_PER_DAY at TYPICAL_MIN_PER_PAGE ≈ 28 p/d).
+ * Thin data: with one to four dated books, (1) rests on those few numbers;
+ * it only decides which days a book's pages fall on, so the pace total is
+ * unaffected and only the weekly shape and recency weights move.
+ */
+function durationImputer(books: BookRecord[]): (pages: number) => number {
+  const paces: number[] = []
+  for (const b of books) {
+    if (b.reading_status !== "read" || !b.pages || b.pages <= 0) continue
+    const s = dayOf(b.started_date)
+    const e = dayOf(b.read_date)
+    if (s === null || e === null) continue
+    paces.push(b.pages / Math.max(1, e - s + 1))
+  }
+  const pace = median(paces)
+  const medianDays = median(finishDurations(books))
+  const priorPerDay = PRIOR_MINUTES_PER_DAY / TYPICAL_MIN_PER_PAGE
+  return (pages) =>
+    Math.max(
+      1,
+      Math.round(pace !== null ? pages / pace : medianDays ?? pages / priorPerDay)
+    )
 }
 
 /** Days from start to finish for finished books that recorded both. */
@@ -627,10 +678,25 @@ export function toReadQueue<T extends BookRecord>(
     })
 }
 
-/** Rewrites queue_rank 0…n−1 so that `orderedIds` is the queue order. */
+/**
+ * Rewrites queue_rank 0…n−1 so that `orderedIds` is the queue order.
+ * Want-to-read books not listed keep their relative queue order and are
+ * ranked after the listed ones (n, n+1, …), so no two want books share a rank.
+ * Books no longer on the queue (reading, read, dnf, untracked) lose any
+ * queue_rank: a stale rank would otherwise put a book moved back to "want"
+ * at its old position instead of where the score puts it.
+ */
 export function rankQueue(books: BookRecord[], orderedIds: string[]): BookRecord[] {
-  const rank = new Map(orderedIds.map((id, i) => [id, i]))
-  return books.map((b) => (rank.has(b.id) ? { ...b, queue_rank: rank.get(b.id) } : b))
+  const rank = new Map<string, number>()
+  for (const id of orderedIds) if (!rank.has(id)) rank.set(id, rank.size)
+  for (const b of toReadQueue(books)) if (!rank.has(b.id)) rank.set(b.id, rank.size)
+  return books.map((b) => {
+    if (b.reading_status === "want") return { ...b, queue_rank: rank.get(b.id) }
+    if (b.queue_rank === undefined) return b
+    const rest = { ...b }
+    delete rest.queue_rank
+    return rest
+  })
 }
 
 export interface YearRecap {
@@ -643,7 +709,7 @@ export interface YearRecap {
   averageRating: number | null
   /** Standard error of the average rating, s/√n (null below 2 ratings). */
   ratingSE: number | null
-  /** 95% t-interval for the average rating, clamped to 1–5★ (null below 2). */
+  /** 95% t-interval for the average rating, clamped to the 0.5–5★ scale (null below 2). */
   ratingCI95: { lo: number; hi: number } | null
   /**
    * Subgenre → books, most read first. Each book splits one unit over its own
@@ -685,7 +751,8 @@ const round = (x: number, dp: number) => Math.round(x * 10 ** dp) / 10 ** dp
  * the Bootstrap, §13) and with n = 2 or 3 it can only resample a few distinct
  * values. The t-interval widens properly for small n (t₀.₉₇₅ = 12.7 at n = 2)
  * and is robust for bounded scores. Star ratings are bounded and discrete, so
- * the interval is clamped to 1–5. Identical ratings give a zero-width interval:
+ * the interval is clamped to the rating scale [STARS_MIN, STARS_MAX] = 0.5–5
+ * (the half-star UI, normalizeRating in signals.ts). Identical ratings give a zero-width interval:
  * the data show no spread, which with n ≥ 2 is an honest (if optimistic) read.
  */
 function ratingStats(ratings: number[]): {
@@ -703,25 +770,42 @@ function ratingStats(ratings: number[]): {
   return {
     mean,
     se,
-    ci: { lo: round(Math.max(1, mean - half), 2), hi: round(Math.min(5, mean + half), 2) },
+    ci: {
+      lo: round(Math.max(STARS_MIN, mean - half), 2),
+      hi: round(Math.min(STARS_MAX, mean + half), 2),
+    },
   }
+}
+
+/**
+ * UTC calendar year and month (1–12) of an ISO date, via dayOf so the recap
+ * and the pace accept and reject the same dates (2026-02-31 is neither).
+ */
+function yearMonthOf(iso?: string): { year: number; month: number; day: number } | null {
+  const day = dayOf(iso)
+  if (day === null) return null
+  const d = new Date(day * DAY_MS)
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day }
 }
 
 /** Everything finished in a calendar year. */
 export function yearRecap(books: BookRecord[], year: number): YearRecap {
   const done = books
-    .filter((b) => b.reading_status === "read" && b.read_date?.startsWith(String(year)))
-    .sort((a, b) => (a.read_date ?? "").localeCompare(b.read_date ?? ""))
+    .map((b) => ({ b, at: b.reading_status === "read" ? yearMonthOf(b.read_date) : null }))
+    .filter((x) => x.at !== null && x.at.year === year)
+    .sort((x, y) => x.at!.day - y.at!.day)
+  const months = done.map((x) => x.at!.month)
+  return recapOf(done.map((x) => x.b), months, year)
+}
+
+function recapOf(done: BookRecord[], months: number[], year: number): YearRecap {
   const rated = done.filter((b) => (b.rating ?? 0) > 0)
   const genreMix = new Map<string, number>()
   for (const b of done) {
     for (const [tag, w] of tagMix(b.tags)) genreMix.set(tag, (genreMix.get(tag) ?? 0) + w)
   }
   const perMonth = Array.from({ length: 12 }, () => 0)
-  for (const b of done) {
-    const m = Number(b.read_date?.slice(5, 7))
-    if (m >= 1 && m <= 12) perMonth[m - 1]++
-  }
+  for (const m of months) perMonth[m - 1]++
   const paged = done.filter((b) => (b.pages ?? 0) > 0)
   const won = (b: BookRecord) => (b.honors ?? []).some((h) => h.result === "won")
   const stats = ratingStats(rated.map((b) => b.rating ?? 0))
@@ -751,10 +835,9 @@ export function yearRecap(books: BookRecord[], year: number): YearRecap {
 export function recapYears(books: BookRecord[]): number[] {
   const ys = new Set<number>()
   for (const b of books) {
-    if (b.reading_status === "read" && b.read_date) {
-      const y = Number(b.read_date.slice(0, 4))
-      if (y > 1900) ys.add(y)
-    }
+    if (b.reading_status !== "read") continue
+    const at = yearMonthOf(b.read_date)
+    if (at && at.year > 1900) ys.add(at.year)
   }
   return [...ys].sort((a, b) => b - a)
 }

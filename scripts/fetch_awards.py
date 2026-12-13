@@ -15,6 +15,16 @@ can also record an honor by hand:
       --award hugo --result nominated --stage finalist --year 2028 \
       --category "Best Novel" --source https://www.thehugoawards.org/...
 
+--add gets the same checks and defaults as a CSV row (award by key or label,
+nominations default to the award's default_stage, a win takes no stage, year
+1900-2100, --announced YYYY-MM-DD, --source http(s)); an honor already
+recorded is reported and nothing is written.
+
+On HTTP 429 the Wikidata lookup waits (Retry-After, else 15/30/60 s) and
+retries the same author up to 3 times, then moves on to the next author; after
+3 authors in a row give up, or 10 min of waiting, the remaining lookups are
+skipped and listed.
+
 Several honors at once (e.g. a whole shortlist) from a CSV with the header
 book_id,award,result,stage,year,category,source,announced — every row is
 checked against data/award_catalog.json and nothing is written if any row is
@@ -56,6 +66,7 @@ from award_catalog import (  # noqa: E402
     honor_title,
     match_award,
     merge_honor,
+    same_honor,
 )
 
 # Shared title normalisation (NFKD, strip accents, & -> and, drop articles),
@@ -116,6 +127,57 @@ def run_query(author: str) -> list[dict[str, Any]]:
     return payload.get("results", {}).get("bindings", [])
 
 
+# --- rate limiting ------------------------------------------------------------
+# The Wikidata Query Service gives each client 60 s of query time per 60 s
+# window and answers HTTP 429, usually with a Retry-After header, once that is
+# spent (WDQS User Manual, "Query limits", mediawiki.org). The fix is to wait,
+# not to stop: retry the same author with capped exponential backoff
+# (Metcalfe & Boggs 1976, Ethernet, CACM 19(7); the AWS "Exponential Backoff
+# and Jitter" note, Brooker 2015). No jitter: jitter decorrelates many
+# clients, and this is one client running alone.
+RATE_LIMIT_RETRIES = 3        # attempts after the first 429 for one author
+BACKOFF_BASE_S = 15.0         # 15, 30, 60 s: the last spans a full 60-s WDQS window
+RETRY_AFTER_CAP_S = 120.0     # never wait longer than two windows on one 429
+BACKOFF_BUDGET_S = 600.0      # total 429 waiting per run (10 min), then stop querying
+BREAKER_AUTHORS = 3           # consecutive authors that exhaust retries -> stop (circuit breaker, Nygard 2007, "Release It!")
+
+
+class RateLimited(Exception):
+    """Wikidata kept answering 429 for one author after the allowed retries."""
+
+
+def retry_delay(attempt: int, retry_after: str | None) -> float:
+    """Seconds to wait before retry `attempt` (0-based): Retry-After seconds if given, else 15 * 2^attempt; capped."""
+    if retry_after and retry_after.strip().isdigit():
+        return min(float(retry_after.strip()), RETRY_AFTER_CAP_S)
+    return min(BACKOFF_BASE_S * 2**attempt, RETRY_AFTER_CAP_S)
+
+
+def query_with_backoff(author: str, budget: list[float]) -> list[dict[str, Any]]:
+    """run_query with bounded retries on HTTP 429.
+
+    budget is a one-element list of seconds of 429 waiting left this run
+    (shared across authors, decremented here). Raises RateLimited when the
+    retries or the budget run out; any other HTTP/network error propagates.
+    """
+    for attempt in range(RATE_LIMIT_RETRIES + 1):
+        try:
+            return run_query(author)
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429:
+                raise
+            if attempt == RATE_LIMIT_RETRIES:
+                break
+            headers = getattr(exc, "headers", None)
+            delay = retry_delay(attempt, headers.get("Retry-After") if headers else None)
+            if delay > budget[0]:
+                break
+            budget[0] -= delay
+            print(f"  ! Wikidata rate-limited (HTTP 429) at {author}; retrying in {delay:.0f} s.", file=sys.stderr)
+            time.sleep(delay)
+    raise RateLimited(author)
+
+
 def honors_from_bindings(book: dict[str, Any], rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     found: list[dict[str, Any]] = []
     for row in rows:
@@ -138,9 +200,13 @@ def honors_from_bindings(book: dict[str, Any], rows: list[dict[str, Any]]) -> li
             "source": row.get("ref", {}).get("value") or None,
         }
         found.append(honor)
-    # A win and a nomination for the same slot: keep the win.
-    wins = {(h["award"], h["category"], h["year"]) for h in found if h["result"] == "won"}
-    return [h for h in found if h["result"] == "won" or (h["award"], h["category"], h["year"]) not in wins]
+    # A win and a nomination of the same honor: keep the win. same_honor also
+    # pairs a year-less statement with a dated one (P585 is often missing).
+    wins = [h for h in found if h["result"] == "won"]
+    keep = [h for h in found if h["result"] == "won" or not any(same_honor(h, w) for w in wins)]
+    # Dated rows first, so a year-less duplicate merges into the dated record
+    # instead of being added before it (merge_honor fills a missing year either way).
+    return sorted(keep, key=lambda h: h["year"] is None)
 
 
 CSV_FIELDS = ("book_id", "award", "result", "stage", "year", "category", "source", "announced")
@@ -158,6 +224,31 @@ def _award_key(value: str) -> str | None:
             return key
     matched = match_award(v)
     return matched[0] if matched else None
+
+
+def honor_field_errors(
+    result: str, stage: str | None, year: str | None, announced: str | None, source: str | None
+) -> list[str]:
+    """Checks shared by --from-csv and --add: result, stage, year, announced, source."""
+    bad: list[str] = []
+    if result not in RESULTS:
+        bad.append(f"result must be one of {', '.join(RESULTS)}, got {result!r}")
+    if stage and stage not in STAGES:
+        bad.append(f"stage must be one of {', '.join(STAGES)} or empty, got {stage!r}")
+    if stage and result == "won":
+        bad.append("a win has no stage (leave stage empty)")
+    if year and not (re.fullmatch(r"\d{4}", year) and 1900 <= int(year) <= 2100):
+        bad.append(f"year must be a 4-digit year, got {year!r}")
+    if announced:
+        try:
+            if not ISO_DATE.match(announced):
+                raise ValueError
+            dt.date.fromisoformat(announced)
+        except ValueError:
+            bad.append(f"announced must be YYYY-MM-DD, got {announced!r}")
+    if source and not re.match(r"^https?://", source):
+        bad.append(f"source must be an http(s) URL, got {source!r}")
+    return bad
 
 
 def parse_honor_csv(text: str, book_ids: set[str]) -> tuple[list[tuple[str, dict[str, Any]]], list[str]]:
@@ -189,34 +280,17 @@ def parse_honor_csv(text: str, book_ids: set[str]) -> tuple[list[tuple[str, dict
         if not award:
             bad.append(f"award {row.get('award', '')!r} is not in data/award_catalog.json")
         result = row.get("result", "").lower()
-        if result not in RESULTS:
-            bad.append(f"result must be one of {', '.join(RESULTS)}, got {row.get('result', '')!r}")
         stage = row.get("stage", "").lower() or None
-        if stage and stage not in STAGES:
-            bad.append(f"stage must be one of {', '.join(STAGES)} or empty, got {stage!r}")
-        if stage and result == "won":
-            bad.append("a win has no stage (leave stage empty)")
-        year: int | None = None
-        if row.get("year"):
-            if re.fullmatch(r"\d{4}", row["year"]) and 1900 <= int(row["year"]) <= 2100:
-                year = int(row["year"])
-            else:
-                bad.append(f"year must be a 4-digit year, got {row['year']!r}")
+        year_text = row.get("year") or None
         announced = row.get("announced") or None
-        if announced:
-            try:
-                if not ISO_DATE.match(announced):
-                    raise ValueError
-                dt.date.fromisoformat(announced)
-            except ValueError:
-                bad.append(f"announced must be YYYY-MM-DD, got {announced!r}")
         source = row.get("source") or None
-        if source and not re.match(r"^https?://", source):
-            bad.append(f"source must be an http(s) URL, got {source!r}")
+        field_errors = honor_field_errors(result, stage, year_text, announced, source)
+        bad.extend(field_errors)
         if bad:
             errors.extend(f"{where}: {msg}" for msg in bad)
             continue
         assert award is not None
+        year = int(year_text) if year_text else None
         if result == "nominated" and not stage:
             stage = DEFAULT_STAGE.get(award)
         out.append(
@@ -245,9 +319,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--books", default=str(BOOKS_PATH), help="books.json to read and write (default data/books.json)")
     parser.add_argument("--today", help="ISO date stamped as `detected` (default: today)")
     parser.add_argument("--add", metavar="BOOK_ID", help="Record one honor by hand")
-    parser.add_argument("--award", choices=sorted(BY_KEY))
-    parser.add_argument("--result", choices=["won", "nominated"])
-    parser.add_argument("--stage", choices=list(STAGES))
+    parser.add_argument("--award", help="Catalog key, label or short name (as in --from-csv)")
+    parser.add_argument("--result", choices=list(RESULTS))
+    parser.add_argument("--stage", choices=list(STAGES), help="Nominations only; default: the award's default_stage")
     parser.add_argument("--year", type=int)
     parser.add_argument("--category")
     parser.add_argument("--announced", help="ISO date the award body announced it")
@@ -281,20 +355,41 @@ def main(argv: list[str] | None = None) -> int:
         book = next((b for b in books if b["id"] == args.add), None)
         if not book:
             parser.error(f"No book with id {args.add!r}")
+        # Same checks and defaults as a --from-csv row.
+        award = _award_key(args.award)
+        errors = [] if award else [f"award {args.award!r} is not in data/award_catalog.json"]
+        errors += honor_field_errors(
+            args.result, args.stage, None if args.year is None else str(args.year), args.announced, args.source
+        )
+        if errors:
+            for err in errors:
+                print(f"  ! --add: {err}", file=sys.stderr)
+            print("Nothing written.", file=sys.stderr)
+            return 2
+        assert award is not None
+        stage = (args.stage or DEFAULT_STAGE.get(award)) if args.result == "nominated" else None
         honor = {
-            "award": args.award,
-            "category": args.category,
+            "award": award,
+            "category": args.category or None,
             "year": args.year,
             "result": args.result,
-            "stage": args.stage if args.result == "nominated" else None,
+            "stage": stage,
             "announced": args.announced,
             "source": args.source,
         }
         outcome = merge_honor(book.setdefault("honors", []), honor, today)
-        changes.append(f"{outcome}: {book['title']} — {honor_title(honor)} ({args.result})")
+        line = f"{book['title']} — {honor_title(honor)} ({args.result})"
+        if outcome == "same":
+            print(f"  already recorded: {line}")
+        else:
+            changes.append(f"{outcome}: {line}")
     else:
         fixture = json.loads(Path(args.fixture).read_text(encoding="utf-8")) if args.fixture else None
         by_author: dict[str, list[dict[str, Any]]] = {}
+        budget = [BACKOFF_BUDGET_S]
+        rate_limited: list[str] = []  # authors given up on after 429s
+        exhausted_in_a_row = 0
+        breaker_open = False
         for book in books:
             if args.book and book["id"] != args.book:
                 continue
@@ -305,18 +400,22 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 author = book.get("author", "")
                 if author not in by_author:
-                    try:
-                        by_author[author] = run_query(author)
-                    except urllib.error.HTTPError as exc:
-                        if exc.code == 429:
-                            print(
-                                f"  ! Wikidata rate-limited (HTTP 429) at {author}; stopping further queries.",
-                                file=sys.stderr,
-                            )
-                            break
-                        print(f"  ! Wikidata lookup failed for {author}: {exc}", file=sys.stderr)
+                    if breaker_open:
+                        # Endpoint is refusing everyone: skip the lookup, keep the book's honors as they are.
+                        rate_limited.append(author)
                         by_author[author] = []
-                    except Exception as exc:  # network, timeout
+                        continue
+                    try:
+                        by_author[author] = query_with_backoff(author, budget)
+                        exhausted_in_a_row = 0
+                    except RateLimited:
+                        rate_limited.append(author)
+                        by_author[author] = []
+                        exhausted_in_a_row += 1
+                        if exhausted_in_a_row >= BREAKER_AUTHORS or budget[0] < BACKOFF_BASE_S:
+                            breaker_open = True
+                            print("  ! Wikidata keeps rate-limiting; skipping the remaining lookups.", file=sys.stderr)
+                    except Exception as exc:  # other HTTP errors, network, timeout
                         print(f"  ! Wikidata lookup failed for {author}: {exc}", file=sys.stderr)
                         by_author[author] = []
                     time.sleep(1.0)  # be polite to the public endpoint
@@ -327,6 +426,9 @@ def main(argv: list[str] | None = None) -> int:
                     changes.append(f"{outcome}: {book['title']} — {honor_title(honor)} ({honor['result']})")
             if not book.get("honors"):
                 book.pop("honors", None)
+        if rate_limited:
+            names = ", ".join(dict.fromkeys(rate_limited))
+            print(f"  ! Not looked up (rate-limited): {names}. Re-run later for these.", file=sys.stderr)
 
     for line in changes:
         print("  " + line)

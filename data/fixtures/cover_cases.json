@@ -1,5 +1,5 @@
 {
-  "_doc": "Shared cover-matching cases. Run by web/lib/covers.test.ts and scripts/tests/test_fetch_covers.py; both must give the same answers.",
+  "_doc": "Shared cover-matching cases. Run by web/lib/covers.test.ts and scripts/tests/test_fetch_covers.py; both must give the same answers. normalize_cases: normalize(input) == want. variant_cases: titleVariants/title_variants(title) == variants. year_cases: parseYear/parse_year(input) == year (null = unparseable).",
   "match_cases": [
     {
       "why": "exact title, author, year",
@@ -591,6 +591,70 @@
         "year": 2027
       },
       "expect": "reject"
+    },
+    {
+      "why": "hit year '20a7' is unparseable and passes on both sides (TS parseInt used to read 20 and reject)",
+      "book": {
+        "title": "Gremlin",
+        "author": "Peter Watts",
+        "release_date": "2027-06-15"
+      },
+      "hit": {
+        "title": "Gremlin",
+        "authors": [
+          "Peter Watts"
+        ],
+        "year": "20a7"
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "combining mark outside U+0300-U+036F (U+1AB0) is dropped, not a word break",
+      "book": {
+        "title": "Foundation",
+        "author": "Isaac Asimov",
+        "release_date": "2026-01-01"
+      },
+      "hit": {
+        "title": "Fou᪰ndation",
+        "authors": [
+          "Isaac Asimov"
+        ],
+        "year": 2026
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "enclosing mark with combining class 0 (U+20DD, Me) is dropped too",
+      "book": {
+        "title": "Foundation",
+        "author": "Isaac Asimov",
+        "release_date": "2026-01-01"
+      },
+      "hit": {
+        "title": "Fou⃝ndation",
+        "authors": [
+          "Isaac Asimov"
+        ],
+        "year": 2026
+      },
+      "expect": "accept"
+    },
+    {
+      "why": "leading colon: empty head, tail-only hit still matches",
+      "book": {
+        "title": ": Heavy Water Rising",
+        "author": "Neal Stephenson",
+        "release_date": "2026-10-13"
+      },
+      "hit": {
+        "title": "Heavy Water Rising",
+        "authors": [
+          "Neal Stephenson"
+        ],
+        "year": 2026
+      },
+      "expect": "accept"
     }
   ],
   "isbn_cases": [
@@ -629,6 +693,88 @@
     {
       "input": "97816169647",
       "isbn13": null
+    }
+  ],
+  "normalize_cases": [
+    {
+      "input": "Café & Crème",
+      "want": "cafe and creme"
+    },
+    {
+      "input": "Fou᪰ndation",
+      "want": "foundation"
+    },
+    {
+      "input": "Fou⃝ndation",
+      "want": "foundation"
+    },
+    {
+      "input": "Naःga",
+      "want": "naga"
+    }
+  ],
+  "variant_cases": [
+    {
+      "title": "D: Heavy Water (Bomb Light #1)",
+      "variants": [
+        "D: Heavy Water",
+        "Heavy Water"
+      ]
+    },
+    {
+      "title": ": Heavy Water",
+      "variants": [
+        ": Heavy Water"
+      ]
+    },
+    {
+      "title": ": X",
+      "variants": [
+        ": X"
+      ]
+    },
+    {
+      "title": "Leviathan Wakes: Leviathan Wakes",
+      "variants": [
+        "Leviathan Wakes: Leviathan Wakes",
+        "Leviathan Wakes"
+      ]
+    },
+    {
+      "title": "Ubik",
+      "variants": [
+        "Ubik"
+      ]
+    }
+  ],
+  "year_cases": [
+    {
+      "input": "2027-06-15",
+      "year": 2027
+    },
+    {
+      "input": 2027,
+      "year": 2027
+    },
+    {
+      "input": "20a7",
+      "year": null
+    },
+    {
+      "input": " 2027",
+      "year": null
+    },
+    {
+      "input": "27",
+      "year": null
+    },
+    {
+      "input": null,
+      "year": null
+    },
+    {
+      "input": "",
+      "year": null
     }
   ]
 }
