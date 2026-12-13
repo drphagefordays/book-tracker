@@ -139,6 +139,35 @@ fixed, and there are many closely related but distinct themes. Design:
 | --- | --- | --- | --- |
 | G1 | Show predicted stars ± sd ("4.2★ ± 0.6") wherever the 0–100 match score shows (dossier, cards, horizon, digest/RSS/email text). Keep `match_score` = 100·P(≥4★) as the internal threshold for email and sorting ties; add a formatting helper `formatPrediction(prediction)` in scoring.ts and the Python mirror for feeds. | feedback-signals (helper) + scanner-feeds + integrator (UI) | done (pending merge): `formatPrediction` / `describePrediction` / `thresholdStars` in scoring.ts, Python `feeds.format_prediction`, shared fixture `data/fixtures/format_prediction.json` (vitest + pytest); app shows stars ± sd on cards, chips, horizon, bridge, palette, calibration deck and the dossier gauge (arc in stars, ± sd band, email tick at `thresholdStars`); RSS/iCal/seen_books.md show "Predicted: 4.2★ ± 0.6"; digest `top_upcoming[].prediction_text` for the email |
 
+## J. Discovery and nudges toward new genres and authors (David approved 2026-12-13)
+
+Plan doc: https://claude.ai/artifact/CiSzac4BnULAb9deNNUr34. Approved in full
+("plan and execute stepwise comprehensive implementation of all recommended
+steps"). Do J1 → J13 in order; each phase is one PR in perihelion plus a
+mirror PR in drphagefordays/emberglass (same lib files; fantasy tag set),
+merged when CI is green. Gate for every phase: prequential replay
+(`evaluate.ts`) must not lose to the current ranking (bootstrap CI of the
+difference includes or exceeds 0) and one beyond-accuracy metric (J12) improves.
+Choices made for David's open points: explore budget stays 2 of 10 (EXPLORE_SHARE);
+onboarding authors start as watchlist.
+
+| Id | Item | Owner | Status |
+| --- | --- | --- | --- |
+| J0 | Empty <75% lane: adaptive `horizonCutoff` (lib/themes.ts), both apps | themes | done (perihelion #30, emberglass #1) |
+| J1 | Phase 1: stretch lane + Horizon nudges built from `buildList` (rankForYou + MMR λ=2/3 + 2 Thompson explore + 1 frontier slot) instead of `pickHorizonNudges`' hand weights (30/24/0.45/6); keep one book per author. `pickHorizonNudges` becomes a thin adapter over `frontierSlots` + `exploreSlots` returning `HorizonNudge` | discovery + integrator | todo |
+| J2 | Phase 1: replace fixed `FRONTIER_THEME_KEYS` with model frontier (`frontierElements`: themes/authors with < 3 rated books); `buildDynamicThemes` horizonKind "frontier" from that | discovery + themes | todo |
+| J3 | Phase 1: onboarding adds authors as `watchlist` (author-onboarding.tsx resolveEntry); promotion to core stays in expansion.ts (rate ≥ 4.5 or 2 reads) | feedback-signals + integrator | todo |
+| J4 | Phase 1: `suggestExpansionAuthors` scored by model P(≥4★) of the author's best catalogue book / prior, not hand weights (0.9/0.55/0.5/0.45) | discovery | todo |
+| J5 | Phase 1: impression log for nudges (`feedback_history` entry or local log: book_id, slot kind, week, pick probability estimated from S Thompson draws) for later off-policy evaluation (Li et al. 2011) | feedback-signals + data-layer | todo |
+| J6 | Phase 2: information-directed sampling for explore slots: argmin Δ(x)²/g(x), g = ½ln(1 + xᵀΣx/σ_r²) (Russo & Van Roy 2018); reuse active.ts gaussianInfoBits; Python mirror if scan uses it | discovery | todo |
+| J7 | Phase 2: per-author feature `author:<id>` (prior mean 0, sd 0.3★, partial pooling under tier), TS + model.py + golden fixture regen | preference-model | todo |
+| J8 | Phase 3: calibrated stretch rerank: target p* = (1−β)p_hist + β·(p_hist A normalised), β = 0.2, A = genre adjacency (co-tagging + award co-nomination); greedy Σ E[stars] − λ·KL(p*‖q̃) (Steck 2018) | discovery | todo |
+| J9 | Phase 4: bridge authors (books carrying a liked tag and a frontier tag), scored by model | discovery + weekly-enrichment | todo |
+| J10 | Phase 4: embedding neighbours of 4★+ books outside the reader's top-3 genres as candidates | weekly-enrichment | todo |
+| J11 | Phase 4: live scouting (live-catalog `searchBooksLiveByQuery`): dedupe vs catalogue, score with model before showing, drop books whose only tags are the query's fallback tags | discovery + integrator | todo |
+| J12 | Metrics in evaluate.ts: genre coverage@10, intra-list diversity, calibration KL, serendipity share (4★+ from explore/frontier), frontier hit rate with Beta(1,1) | preference-model + discovery | todo |
+| J13 | Stop rule: retire a frontier theme after ≥ 3 rated books when P(theme weight > 0) < 0.2 | discovery + themes | todo |
+
 ## Integration wiring queue (I)
 | id | item | status |
 | --- | --- | --- |
