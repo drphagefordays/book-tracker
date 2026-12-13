@@ -8,6 +8,57 @@ import { BASE_TAGS, NEUTRAL_TAG_WEIGHT, TAG_SCALE, type Model, type ResolvedThem
 /** Match-score threshold separating comfort-zone picks from <75% horizon stretch books. */
 export const FRONTIER_MATCH_CUTOFF = 75
 
+/**
+ * The stretch ("Horizon") lane is the lower tail of the reader's own predicted
+ * distribution, not only the books under a fixed 75% P(≥4★).
+ *
+ * match_score = round(100·P(rating ≥ 3.75★)) is calibrated to an absolute star
+ * line, so its whole distribution moves with the reader's mean rating r̄ and
+ * with the tier priors (posterior.ts: tier:core +0.5★, tier:watchlist +0.25★).
+ * A book by a core author that the model knows nothing else about already
+ * predicts 3.8 + 0.5 = 4.3★ ± 0.9, i.e. Φ(0.55/0.91) ≈ 73%. A profile built by
+ * onboarding (every chosen author is core) plus generous ratings therefore puts
+ * almost every unread book at or above 75%, and a fixed cut-off leaves the lane
+ * empty. A threshold on a probability whose distribution is not stationary is
+ * the wrong tool for a "relatively least expected" lane; a quantile is the
+ * standard scale-free choice.
+ *
+ * Rule: the lane holds every unread book under 75%, and at least the lowest
+ * HORIZON_MIN_SHARE of the unread pool (never fewer than HORIZON_MIN_BOOKS).
+ * The cut-off only ever rises above 75, to the score just above the k-th lowest
+ * book (ties included), and never above HORIZON_MAX_CUTOFF so the 75–89 band
+ * keeps meaning "high signal".
+ */
+export const HORIZON_MIN_SHARE = 0.2
+export const HORIZON_MIN_BOOKS = 3
+export const HORIZON_MAX_CUTOFF = 85
+
+type HorizonPoolBook = Pick<ScoredBook, "match_score" | "user_signal" | "reading_status">
+
+/** Books the lane is drawn from: unread, not dismissed, not already elected. */
+export function inHorizonPool(b: HorizonPoolBook): boolean {
+  return (
+    b.user_signal !== "dismissed" &&
+    b.user_signal !== "liked" &&
+    b.reading_status !== "read" &&
+    b.reading_status !== "dnf"
+  )
+}
+
+/** The match_score below which a book sits in the stretch lane, for this list of books. */
+export function horizonCutoff(books: readonly HorizonPoolBook[]): number {
+  const scores = books
+    .filter(inHorizonPool)
+    .map((b) => b.match_score)
+    .filter((x) => Number.isFinite(x))
+    .sort((a, b) => a - b)
+  if (scores.length === 0) return FRONTIER_MATCH_CUTOFF
+  const k = Math.min(scores.length, Math.max(HORIZON_MIN_BOOKS, Math.ceil(HORIZON_MIN_SHARE * scores.length)))
+  const under = scores.filter((x) => x < FRONTIER_MATCH_CUTOFF).length
+  if (under >= k) return FRONTIER_MATCH_CUTOFF
+  return Math.min(HORIZON_MAX_CUTOFF, Math.max(FRONTIER_MATCH_CUTOFF, scores[k - 1] + 1))
+}
+
 /** Curated adjacent speculative genres designed to gently expand the <75% Deep Radar lane. */
 export const FRONTIER_THEME_KEYS = new Set<string>([
   "biopunk-ecology",
@@ -102,6 +153,7 @@ export function buildDynamicThemes(
   const matchSums = new Map<string, number>()
   const allKeys = new Set<string>(Object.keys(taste.tag_weights ?? {}))
   const activeAuthors = authors.filter((a) => a.tier !== "muted")
+  const cutoff = horizonCutoff(books)
 
   const isTrackedAuthor = (book: ScoredBook): boolean => {
     if (authors.length === 0) return book.tier !== "discovered"
@@ -115,7 +167,7 @@ export function buildDynamicThemes(
   for (const book of books) {
     if (book.user_signal === "dismissed") continue
     const seenForBook = new Set<string>([...(book.matched_tags ?? []), ...(book.tags ?? [])])
-    const isFrontier = book.match_score < FRONTIER_MATCH_CUTOFF
+    const isFrontier = book.match_score < cutoff
     const isNewAuthor = book.tier === "discovered" || !isTrackedAuthor(book)
     for (const raw of seenForBook) {
       const k = raw.trim().toLowerCase()
@@ -219,7 +271,8 @@ export function pickHorizonNudges(
   books: readonly ScoredBook[],
   authors: readonly Author[],
   taste: TasteData,
-  limit = 6
+  limit = 6,
+  cutoff: number = horizonCutoff(books)
 ): HorizonNudge[] {
   const activeAuthors = authors.filter((a) => a.tier !== "muted")
   const isTracked = (b: ScoredBook) =>
@@ -231,7 +284,7 @@ export function pickHorizonNudges(
 
   const candidates = books.filter(
     (b) =>
-      b.match_score < FRONTIER_MATCH_CUTOFF &&
+      b.match_score < cutoff &&
       b.user_signal !== "dismissed" &&
       b.reading_status !== "read" &&
       b.reading_status !== "dnf"
