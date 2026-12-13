@@ -1,4 +1,7 @@
 import type { FeedbackEntry, TasteData } from "./types"
+import { awardInfo } from "./honors"
+import { themeDistribution } from "./themes"
+import { LEGACY_PAIRS } from "./model/archetypes"
 import {
   type ModelInputs,
   type Observation,
@@ -9,6 +12,7 @@ import {
   drift,
   priorFor,
   RATING_PRIOR_MEAN,
+  sliderWeights,
   tagWeightView,
 } from "./model/posterior"
 
@@ -32,10 +36,10 @@ import {
  * Those deltas are NOT evidence and are ignored: the evidence is the book
  * state they came from, which deriveObservations replays at its logged date
  * (an old entry whose book state is gone, e.g. an un-boosted book, carries
- * no evidence at all). The old nudges themselves are already baked into
- * today's slider weights, so they show up as part of the prior across the
- * whole timeline, i.e. a constant offset from the first frame, not as
- * movement at their dates.
+ * no evidence at all). The old nudges are baked into today's tag_weights,
+ * but sliderWeights (called by priorFor) subtracts every non-tune delta
+ * whatever its date, so they are in no frame's prior either: nothing is
+ * counted twice and the nudges appear nowhere on the timeline.
  *
  * Frame spacing adapts to how much history there is: one frame per day for
  * up to ~6 weeks, per ISO week up to a year, per month beyond that; at most
@@ -49,6 +53,13 @@ export interface DriftFrame {
   weights: Record<string, number>
   /** Posterior sd per tag on the slider scale (as tagWeightView). */
   sd: Record<string, number>
+  /**
+   * Every themeDistribution axis (parents and their active child themes,
+   * tag- or theme-feature, keyed by axis key) at this frame: weight and sd on
+   * the slider scale, computed by themeDistribution itself so the radar's
+   * axes and the replay agree. For a tag axis it equals weights/sd above.
+   */
+  axes: Record<string, { weight: number; sd: number }>
   /** Observations plus slider tunes dated within this period. */
   events: number
 }
@@ -113,7 +124,10 @@ function priorTaste(taste: TasteData, tunes: { day: number; deltas: Record<strin
     if (t.day <= day) continue
     for (const [k, v] of Object.entries(t.deltas)) {
       const w = tag_weights[k]
-      if (w) tag_weights[k] = { ...w, weight: Math.round((Number(w.weight) - v) * 1000) / 1000 }
+      // 6 dp, exactly as model/asof.ts sliderTasteAt (and sliderWeights):
+      // the same rule must give the same prior in the timeline and the
+      // evaluator. recordTune keeps 3 dp, so this only removes float noise.
+      if (w) tag_weights[k] = { ...w, weight: Math.round((Number(w.weight) - v) * 1e6) / 1e6 }
     }
   }
   return { ...taste, tag_weights }
@@ -125,11 +139,12 @@ function priorTaste(taste: TasteData, tunes: { day: number; deltas: Record<strin
  * Frame at date D = tagWeightView of the posterior from the prior in force
  * at D (sliders minus later tunes), updated by every observation dated ≤ D
  * and drifted to D. Equal to buildModel({..., taste: prior_D, until: D,
- * today: D}) except for one deliberate choice: every frame uses today's mean
- * rating r̄ (ratings ≤ today), so all frames share one star scale and a new
- * rating's re-centring of r̄ (which lands mostly on the bias weight) does not
- * show up as tag movement. With no ratings, or no rating between D and
- * today, the two are identical. The frame at today equals the current model.
+ * today: D}) exactly, ratings included: each replay starts from the prior
+ * r̄ and keeps the running rating mean, as replayModel does (re-centring
+ * lands on the bias weight, which no frame shows), so there is no
+ * look-ahead. Legacy winner-only A/B entries resolve against
+ * inputs.legacyPairs ?? LEGACY_PAIRS, buildModel's default, so the frame at
+ * today equals buildModel({...inputs, today}) for the same inputs.
  *
  * Cost: one ADF replay per prior epoch, snapshotting at frame boundaries
  * (drift is additive in days, so drifting to a frame date mid-replay changes
@@ -141,7 +156,9 @@ function priorTaste(taste: TasteData, tunes: { day: number; deltas: Record<strin
  * prior, which is exact. Epochs ≤ min(tune days, maxFrames) + 1.
  *
  * Accepts a bare TasteData for older callers; that replays only what needs
- * no catalogue (A/B archetype picks and tunes). Pass ModelInputs.
+ * no catalogue (A/B archetype picks and tunes) and uses the app's award-boost
+ * lookup (awardInfo(k).boost; AwardBoostOf maps an award key to the
+ * taste.award_boosts key, a string). Pass ModelInputs.
  */
 export function driftFrames(
   input: ModelInputs | TasteData,
@@ -150,7 +167,7 @@ export function driftFrames(
 ): DriftFrame[] {
   const inputs: ModelInputs =
     "tag_weights" in input
-      ? { books: [], authors: [], taste: input, awardBoostOf: (k: string) => k }
+      ? { books: [], authors: [], taste: input, awardBoostOf: (k: string) => awardInfo(k).boost }
       : input
   const taste = inputs.taste
   const today = toDay(todayIso)
@@ -158,10 +175,12 @@ export function driftFrames(
   // Feature space and vectors do not depend on the slider weights, so build
   // them once (until before any event: no replay happens here).
   const base = buildModel({ ...inputs, until: "0000-00-00", today: undefined })
+  // Same legacy pairs as buildModel (base.legacyPairs is its resolved
+  // inputs.legacyPairs ?? LEGACY_PAIRS), so "Now" equals the current model.
   const observations: Observation[] = deriveObservations(
     inputs.books,
     taste,
-    inputs.legacyPairs ?? []
+    base.legacyPairs ?? LEGACY_PAIRS
   ).filter((o) => o.date <= todayIso)
   // A tune dated after today (clock skew) counts as today, so the last frame
   // is always today's prior.
@@ -198,6 +217,7 @@ export function driftFrames(
       asOf: NO_DATE,
       events: 0,
     }
+    const sliders = sliderWeights(prior)
     let k = 0
     for (let f = i; f <= j; f++) {
       const endIso = fromDay(ends[f])
@@ -217,7 +237,16 @@ export function driftFrames(
         weights[tag] = v.weight
         sd[tag] = v.sd
       }
-      frames[f] = { date: endIso, label: "", weights, sd, events: 0 }
+      // Theme axes as the radar draws them (all parents, all active children).
+      const axes: DriftFrame["axes"] = {}
+      const dist = themeDistribution(
+        { post, vectors: base.vectors, observations: observations.slice(0, k), sliders },
+        base.themes ?? [],
+        Infinity,
+        { taste: prior, childrenPerParent: Infinity }
+      )
+      for (const a of dist) for (const x of [a, ...a.children]) axes[x.key] = { weight: x.weight, sd: x.sd }
+      frames[f] = { date: endIso, label: "", weights, sd, axes, events: 0 }
     }
     i = j + 1
   }
