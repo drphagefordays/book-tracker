@@ -62,9 +62,10 @@ from typing import Any
 SCHEMA = 1
 SOURCE = "openlibrary"
 SEARCH_URL = "https://openlibrary.org/search.json"
+DEFAULT_LANGUAGE = "eng"
 FIELDS = (
     "key,title,author_name,first_publish_year,publish_date,isbn,edition_key,"
-    "subject,cover_i,number_of_pages_median,edition_count,ratings_count,readinglog_count"
+    "subject,cover_i,number_of_pages_median,edition_count,ratings_count,readinglog_count,language"
 )
 """Fields per work. The last six are read only by the backlist sweep
 (backlist.py, plan B7), which shares this exact URL so one response per
@@ -309,11 +310,119 @@ def sweep_authors(authors: list[dict[str, Any]], candidate_authors: list[dict[st
     return out[:MAX_AUTHORS]
 
 
+# ---------------------------------------------------------------- language
+
+
+_LANGUAGE_ALIASES: dict[str, set[str]] = {
+    "eng": {"eng", "en"},
+    "nor": {"nor", "nob", "nno"},
+    "ice": {"ice", "isl"},
+    "fre": {"fre", "fra"},
+    "ger": {"ger", "deu"},
+}
+
+_NON_LATIN_SCRIPT_RE = re.compile(
+    r"[\u0400-\u052F\u0600-\u06FF\u0590-\u05FF\u0900-\u097F\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]"
+)
+_FOREIGN_EDITION_MARKER_RE = re.compile(
+    r"\b(edici[oó]n|edicion|[eé]dition\s+(?:anniversaire|collector|illustr[eé]e|int[eé]grale|fran[cç]aise|"
+    r"de\s+luxe|poche|broch[eé]e|sp[eé]ciale)|ausgabe|sonderausgabe|taschenbuch|romanzo|edizione|edi[cç][aã]o|"
+    r"utg[åa]va|upplaga|pocketutg[åa]va|utgave|udgave|painos|[úu]tg[áa]fa|tome\s+\d+|band\s+\d+|teil\s+\d+|"
+    r"del\s+\d+|bask[ıi]|cilt\s+\d+|en\s+espa[nñ]ol|en\s+fran[cç]ais|auf\s+deutsch|p[åa]\s+svenska|"
+    r"(?:spanish|french|german|italian|portuguese|swedish|norwegian|danish|finnish|icelandic|turkish|polish|"
+    r"dutch|russian|japanese|korean|chinese)\s+edition)\b",
+    re.IGNORECASE,
+)
+_HARD_NON_ENGLISH_CHAR_RE = re.compile(r"[ßğşıİ¿¡ñçãõłśźćżńąęčšžřěůďťňýőűșțđðþÐÞ]")
+_UMLAUT_OR_NORDIC_CHAR_RE = re.compile(r"[äöüåøáíúóÄÖÜÅØÁÍÚÓ]")
+_FOREIGN_PHRASE_RE = re.compile(
+    r"(?:^(?:der|das|ein|eine|einen|einem|los|las|une|des|gli|della|delle|ett)\s+"
+    r"|\b(?:in|an|aus|auf|mit|von|f[üu]r|[üu]ber|durch|unter|gegen|nach|vor|bei|zum|zur)\s+(?:der|die|das|dem|den|ein|eine|einem|einer)\b"
+    r"|\bdie\s+(?:verwandlung|welt|zeit|nacht|stadt|erde|zukunft|maschine|menschen|chronik|geschichte|drachen|schatten)\b"
+    r"|\b(?:de\s+la|de\s+los|de\s+las|en\s+el|en\s+la|por\s+el|por\s+la|con\s+el|con\s+la|para\s+el|para\s+la|dans\s+le|dans\s+la|sur\s+le|sur\s+la|pour\s+le|pour\s+la|avec\s+le|avec\s+la|et\s+le|et\s+la)\b)",
+    re.IGNORECASE,
+)
+_FOREIGN_TITLE_STOPWORDS: tuple[set[str], ...] = (
+    {"el", "la", "los", "las", "del", "una", "por", "para", "con", "sobre", "entre", "sin", "historia", "secreta", "bosque", "oscuro", "trilla", "dia", "día", "viento", "verdad"},
+    {"les", "des", "une", "dans", "pour", "avec", "sur", "sous", "chez", "entre", "sans", "tome", "histoire", "secrète", "forêt", "sombre"},
+    {"der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "und", "oder", "nicht", "mit", "von", "aus", "für", "durch", "über", "flammengeküsst", "verwandlung", "friedenskrieg", "realzeit", "gestrandet"},
+    {"ve", "bir", "ile", "için", "rüzgar", "hakikat", "gölge", "kılıç"},
+    {"os", "as", "dos", "das", "uma", "com", "para", "pelo", "pela", "história", "secreta"},
+    {"gli", "degli", "delle", "della", "dello", "nella", "nelle", "con", "senza", "storia", "segreta"},
+    {"i", "w", "na", "do", "od", "po", "za", "pod", "nad", "przez", "bez", "dla", "jak", "nie", "się", "zwane", "zwany", "zwana", "pokojem", "pustkowie", "miasto", "świat", "wojna", "gwiazd"},
+    {"a", "v", "na", "do", "od", "po", "za", "pro", "při", "před", "bez", "nad", "pod", "mezi", "poslední", "posledná", "šanca", "šance", "výdech", "svět", "hvězd", "pohár", "skazy"},
+    {"és", "más", "egy", "az", "nem", "vagy", "novellák", "méregpohár", "kilégzés", "sötét", "erdő", "szárny", "tűz", "vihar", "király", "árnyék", "világ"},
+    {"och", "att", "det", "som", "med", "från", "inte", "eller", "för", "ett", "på", "av", "till", "den", "de"},
+    {"og", "det", "som", "med", "fra", "ikke", "eller", "for", "til", "på", "av", "en", "et"},
+    {"ja", "on", "ei", "että", "kun", "tai", "mutta", "niin", "oli", "hän", "tämä"},
+    {"og", "að", "er", "ekki", "sem", "við", "fyrir", "frá", "það", "til", "með"},
+)
+
+
+def _has_foreign_title_signal(fragment: str) -> bool:
+    if not fragment.strip():
+        return False
+    if _NON_LATIN_SCRIPT_RE.search(fragment):
+        return True
+    if _FOREIGN_EDITION_MARKER_RE.search(fragment):
+        return True
+    if _HARD_NON_ENGLISH_CHAR_RE.search(fragment):
+        return True
+    if _FOREIGN_PHRASE_RE.search(fragment.strip()):
+        return True
+    words = re.findall(r"[^\W\d_]+", fragment.lower(), flags=re.UNICODE)
+    if not words:
+        return False
+    has_umlaut = bool(_UMLAUT_OR_NORDIC_CHAR_RE.search(fragment))
+    for group in _FOREIGN_TITLE_STOPWORDS:
+        hits = sum(1 for w in words if w in group)
+        if hits >= 2 or (has_umlaut and hits >= 1):
+            return True
+    if has_umlaut and any(len(w) >= 9 and _UMLAUT_OR_NORDIC_CHAR_RE.search(w) for w in words):
+        return True
+    return False
+
+
+def is_likely_non_english_title(title: str) -> bool:
+    """Detect untagged translated or bilingual-slash titles when English is requested."""
+    if _has_foreign_title_signal(title):
+        return True
+    if "/" in title:
+        halves = [p.strip() for p in title.split("/") if p.strip()]
+        if len(halves) >= 2 and any(_has_foreign_title_signal(h) for h in halves):
+            return True
+    return False
+
+
+def matches_language(doc: dict[str, Any], language: str | None = DEFAULT_LANGUAGE) -> bool:
+    """True when an OL search doc matches the requested edition language (default 'eng')."""
+    if not language or language.strip().lower() == "all":
+        return True
+    lang = language.strip().lower()
+    allowed = _LANGUAGE_ALIASES.get(lang, {lang})
+    raw_langs = doc.get("language")
+    if isinstance(raw_langs, list) and raw_langs:
+        norm = [
+            re.sub(r"^/languages/", "", x.strip(), flags=re.IGNORECASE).lower()
+            for x in raw_langs
+            if isinstance(x, str) and x.strip()
+        ]
+        if norm and not any(code in allowed for code in norm):
+            return False
+    title = doc.get("title")
+    if lang == "eng" and isinstance(title, str) and is_likely_non_english_title(title):
+        return False
+    return True
+
+
 # ---------------------------------------------------------------- network
 
 
-def search_url(name: str, limit: int = SEARCH_LIMIT) -> str:
-    q = urllib.parse.urlencode({"author": name, "sort": "new", "fields": FIELDS, "limit": str(limit)})
+def search_url(name: str, limit: int = SEARCH_LIMIT, language: str | None = DEFAULT_LANGUAGE) -> str:
+    params = {"author": name, "sort": "new", "fields": FIELDS, "limit": str(limit)}
+    if language and language.strip().lower() != "all":
+        params["language"] = language.strip().lower()
+    q = urllib.parse.urlencode(params)
     return f"{SEARCH_URL}?{q}"
 
 
@@ -358,12 +467,18 @@ def _fetch_with_retry(fetch: Fetch, url: str, sleep: Callable[[float], None]) ->
 # ---------------------------------------------------------------- per-author results
 
 
-def works_in_window(doc_list: list[dict[str, Any]], author: dict[str, Any], lo: dt.date, hi: dt.date,
-                    ) -> tuple[list[dict[str, Any]], dict[str, int]]:
+def works_in_window(
+    doc_list: list[dict[str, Any]],
+    author: dict[str, Any],
+    lo: dt.date,
+    hi: dt.date,
+    *,
+    language: str | None = DEFAULT_LANGUAGE,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
     """OL search docs → kept works for one author, with drop counts."""
     want = {_name_key(n) for n in [author["name"], *author.get("aliases", [])] if n}
     kept: list[dict[str, Any]] = []
-    drops = {"other_author": 0, "no_date": 0, "out_of_window": 0, "no_work": 0}
+    drops = {"other_author": 0, "other_language": 0, "no_date": 0, "out_of_window": 0, "no_work": 0}
     for d in doc_list:
         if not isinstance(d, dict):
             continue
@@ -375,6 +490,9 @@ def works_in_window(doc_list: list[dict[str, Any]], author: dict[str, Any], lo: 
         title = d.get("title")
         if not work or not isinstance(title, str) or not title.strip():
             drops["no_work"] += 1
+            continue
+        if not matches_language(d, language):
+            drops["other_language"] += 1
             continue
         when = earliest_date(d.get("publish_date") or [], d.get("first_publish_year"))
         if when is None:
@@ -464,6 +582,7 @@ def sweep(
     fetch: Fetch | None = None,
     sleep: Callable[[float], None] = time.sleep,
     log: Callable[[str], None] = print,
+    language: str | None = DEFAULT_LANGUAGE,
 ) -> dict[str, Any]:
     """Query OL for each author (errors isolated per author) and build the
     forthcoming.json payload. `authors_checked` counts successful queries."""
@@ -478,11 +597,11 @@ def sweep(
         if i:
             sleep(REQUEST_DELAY)
         try:
-            data = _fetch_with_retry(fetch, search_url(a["name"]), sleep)
+            data = _fetch_with_retry(fetch, search_url(a["name"], language=language), sleep)
             docs = data.get("docs") if isinstance(data, dict) else None
             if not isinstance(docs, list):
                 raise FetchError("response has no docs list")
-            kept, drops = works_in_window(docs, a, lo, hi)
+            kept, drops = works_in_window(docs, a, lo, hi, language=language)
         except Exception as e:  # noqa: BLE001 - one author's failure never stops the sweep
             failed.append({"author_id": a["id"], "error": f"{type(e).__name__}: {e}"})
             log(f"  [ol err  ] {a['name']}: {type(e).__name__}: {e}")

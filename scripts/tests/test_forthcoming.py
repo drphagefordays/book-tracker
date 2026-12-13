@@ -187,7 +187,13 @@ def test_sweep_end_to_end_on_fixture():
     assert out["window"] == {"from": "2026-11-12", "to": "2028-06-12"}
     assert out["authors_checked"] == 5
     assert out["authors_failed"] == [{"author_id": "ann-leckie", "error": "FetchError: HTTP 404"}]
-    assert out["dropped"] == {"no_date": 1, "no_work": 0, "other_author": 1, "out_of_window": 1}
+    assert out["dropped"] == {
+        "no_date": 1,
+        "no_work": 0,
+        "other_author": 1,
+        "other_language": 0,
+        "out_of_window": 1,
+    }
     rows = [(b["release_date"], b["title"], b["author_id"], b.get("matched_existing_id"), b.get("isbn13"))
             for b in out["books"]]
     assert rows == [
@@ -220,8 +226,42 @@ def test_sweep_is_polite_and_well_formed_requests():
     assert fc.REQUEST_DELAY >= 1.0
     q = urllib.parse.parse_qs(urllib.parse.urlparse(fetch.urls[0]).query)
     assert fetch.urls[0].startswith("https://openlibrary.org/search.json?")
-    assert q["sort"] == ["new"] and q["limit"] == [str(fc.SEARCH_LIMIT)]
+    assert q["sort"] == ["new"] and q["limit"] == [str(fc.SEARCH_LIMIT)] and q["language"] == ["eng"]
     assert q["fields"] == [fc.FIELDS] and fc.FIELDS.startswith("key,title,author_name,first_publish_year,publish_date,isbn,edition_key")
+    assert "language" in fc.FIELDS.split(",")
+
+
+def test_language_filtering_and_url_overrides():
+    q_swe = urllib.parse.parse_qs(urllib.parse.urlparse(fc.search_url("Ann Leckie", language="swe")).query)
+    assert q_swe["language"] == ["swe"]
+    q_all = urllib.parse.parse_qs(urllib.parse.urlparse(fc.search_url("Ann Leckie", language="all")).query)
+    assert "language" not in q_all
+
+    lo, hi = fc.window(TODAY)
+    author = {"id": "brandon-sanderson", "name": "Brandon Sanderson", "aliases": []}
+    docs = [
+        {"key": "/works/OL900001W", "title": "Wind and Truth", "author_name": ["Brandon Sanderson"],
+         "publish_date": ["2027-03-01"], "language": ["eng"]},
+        {"key": "/works/OL900002W", "title": "Rüzgar ve Hakikat", "author_name": ["Brandon Sanderson"],
+         "publish_date": ["2027-03-01"], "language": ["tur"]},
+        {"key": "/works/OL900003W", "title": "El día de la Trilla", "author_name": ["Brandon Sanderson"],
+         "publish_date": ["2027-03-01"]},
+        {"key": "/works/OL900004W", "title": "Bosque Oscuro / the Dark Forest", "author_name": ["Brandon Sanderson"],
+         "publish_date": ["2027-03-01"], "language": ["eng", "spa"]},
+        {"key": "/works/OL900005W", "title": "Elantris (Edition anniversaire)", "author_name": ["Brandon Sanderson"],
+         "publish_date": ["2027-03-01"]},
+    ]
+    kept_eng, drops_eng = fc.works_in_window(docs, author, lo, hi, language="eng")
+    assert [b["title"] for b in kept_eng] == ["Wind and Truth"]
+    assert drops_eng["other_language"] == 4
+
+    kept_all, drops_all = fc.works_in_window(docs, author, lo, hi, language="all")
+    assert len(kept_all) == 5 and drops_all["other_language"] == 0
+
+    # Nordic alias matching (nor accepts nob/nno; ice accepts isl)
+    assert fc.matches_language({"title": "Vind og sannhet", "language": ["nob"]}, "nor")
+    assert fc.matches_language({"title": "Vindur", "language": ["isl"]}, "ice")
+    assert not fc.matches_language({"title": "Vind og sannhet", "language": ["nob"]}, "swe")
 
 
 def test_sweep_is_deterministic():

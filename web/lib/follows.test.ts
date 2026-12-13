@@ -9,6 +9,8 @@ import {
   dateReliability,
   dateTrials,
   fitSlipPrior,
+  followAuthor,
+  followAuthors,
   isFollowed,
   loadFollows,
   makeAuthorResolver,
@@ -21,6 +23,7 @@ import {
   snapshotFor,
   toggleAuthor,
   toggleSeries,
+  unfollowAuthor,
   type FollowState,
 } from "./follows"
 
@@ -508,5 +511,29 @@ describe("loadFollows validates shape", () => {
       expect(loadFollows("p")).toEqual(EMPTY_FOLLOWS)
     }
     expect(normalizeFollows(undefined)).toEqual(EMPTY_FOLLOWS)
+  })
+})
+
+describe("idempotent followAuthor, followAuthors, and unfollowAuthor", () => {
+  it("followAuthor is idempotent and snapshots known books without toggling off", () => {
+    const books = [
+      book({ id: "b1", author_id: "adrian-tchaikovsky" }),
+      book({ id: "b2", author_id: "ann-leckie", author: "Ann Leckie" }),
+    ]
+    const f1 = followAuthor(EMPTY_FOLLOWS, "adrian-tchaikovsky", books, "2026-12-01")
+    expect(f1.authors["adrian-tchaikovsky"]).toBe("2026-12-01")
+    expect(f1.known).toContain("b1")
+
+    const f2 = followAuthor(f1, "adrian-tchaikovsky", books, "2026-12-02")
+    expect(f2.authors["adrian-tchaikovsky"]).toBe("2026-12-01")
+
+    const f3 = followAuthors(f2, ["adrian-tchaikovsky", "ann-leckie"], books, "2026-12-03")
+    expect(Object.keys(f3.authors).sort()).toEqual(["adrian-tchaikovsky", "ann-leckie"])
+    expect(f3.known.sort()).toEqual(["b1", "b2"])
+
+    const f4 = unfollowAuthor(f3, "adrian-tchaikovsky")
+    expect(f4.authors["adrian-tchaikovsky"]).toBeUndefined()
+    expect(f4.authors["ann-leckie"]).toBe("2026-12-03")
+    expect(unfollowAuthor(f4, "adrian-tchaikovsky")).toBe(f4)
   })
 })

@@ -97,6 +97,7 @@ import {
   recordMatchup,
   recordMoveAuthor,
   recordRating,
+  recordRemoveAuthor,
   recordThemeDecision,
   recordTriage,
   type SignalResult,
@@ -106,10 +107,25 @@ import { rebaseAfterSync, sameContent } from "@/lib/merge"
 import { parseSnapshot } from "@/lib/schema"
 import { syncToGitHub } from "@/lib/sync"
 import {
+  DEFAULT_EDITION_LANGUAGE,
+  type EditionLanguage,
+  type LiveAuthorHit,
+  canonicalAuthorId,
+  dedupeLiveBooks,
   fetchBooksForAuthor,
   fetchBooksForRoster,
+  fetchExpansionAuthorsLive,
+  findCanonicalAuthor,
+  getEditionLanguageOption,
   mergeFetchedBooks,
+  normalizeEditionLanguage,
+  pruneUntouchedLiveBooks,
 } from "@/lib/live-catalog"
+import {
+  pickExpansionTargetTags,
+  seedTasteFromRoster,
+  suggestExpansionAuthors,
+} from "@/lib/expansion"
 import {
   type CatalogUpdateDiff,
   type LocalFileHandle,
@@ -127,7 +143,7 @@ import {
   writeEnvelopeToHandle,
 } from "@/lib/local-memory"
 import { NO_HINTS, compareByHints, type DiscoveryHints } from "@/lib/discovery-hints"
-import { AuthorOnboarding } from "./author-onboarding"
+import { AuthorOnboarding, STARTER_POOL } from "./author-onboarding"
 import { BookDossier } from "./book-dossier"
 import { CalibrationDeck, type TasteMatchup } from "./calibration-deck"
 import { CommandPalette } from "./command-palette"
@@ -139,6 +155,7 @@ import {
   ProfileDrawer,
   SyncDrawer,
   TasteDrawer,
+  type AddAuthorMeta,
   type LogBookInput,
   type SoftProfileMeta,
 } from "./drawers"
@@ -154,14 +171,19 @@ import { FollowingPanel } from "./following-panel"
 import {
   EMPTY_FOLLOWS,
   collectFollowAlerts,
+  followAuthor,
+  followAuthors,
   loadFollows,
   makeAuthorResolver,
   markAlertsSeen,
+  sameAuthor,
   saveFollows,
   seriesKey,
   seriesOf,
+  snapshotFor,
   toggleAuthor,
   toggleSeries,
+  unfollowAuthor,
   type FollowState,
 } from "@/lib/follows"
 import { ReadingLogDrawer, type ReadingProgressPatch } from "./reading-log"
@@ -182,6 +204,8 @@ const HONOR_SEEN_KEY = "perihelion_honor_seen_v1"
 const INITIATED_KEY = "perihelion_initiated_v1"
 const PROFILE_WIZARD_KEY = "perihelion_profile_wizard_v1"
 const SAVE_NUDGE_DISMISSED_KEY = "perihelion_save_nudge_dismissed_v1"
+const PREFERRED_LANGUAGE_KEY = "perihelion_preferred_language_v1"
+const DISMISSED_EXPANSION_KEY = "perihelion_dismissed_expansion_v1"
 
 const DEFAULT_PROFILE: SoftProfileMeta = {
   id: "default",
@@ -323,12 +347,17 @@ export function BookRadarWorkspace({
   const [diskSupported, setDiskSupported] = React.useState(false)
   const [handleChecked, setHandleChecked] = React.useState(false)
   const [saveNudgeDismissed, setSaveNudgeDismissed] = React.useState(true)
+  const [preferredLanguage, setPreferredLanguage] = React.useState<EditionLanguage>(DEFAULT_EDITION_LANGUAGE)
+  const [dismissedSuggestions, setDismissedSuggestions] = React.useState<Set<string>>(() => new Set())
+  const [liveExpansionHits, setLiveExpansionHits] = React.useState<(LiveAuthorHit & { matchedTag: string })[]>([])
+  const [scoutingExpansion, setScoutingExpansion] = React.useState(false)
 
   const fileHandleRef = React.useRef<LocalFileHandle | null>(null)
   const followsRef = React.useRef<FollowState>(EMPTY_FOLLOWS)
   const profilesRef = React.useRef<SoftProfileMeta[]>([DEFAULT_PROFILE])
   const activeProfileIdRef = React.useRef<string>("default")
   const profileNameRef = React.useRef<string>(DEFAULT_PROFILE.name)
+  const preferredLanguageRef = React.useRef<EditionLanguage>(DEFAULT_EDITION_LANGUAGE)
   React.useEffect(() => {
     if (follows) followsRef.current = follows
   }, [follows])
@@ -341,6 +370,9 @@ export function BookRadarWorkspace({
   React.useEffect(() => {
     profileNameRef.current = profileNameInput
   }, [profileNameInput])
+  React.useEffect(() => {
+    preferredLanguageRef.current = preferredLanguage
+  }, [preferredLanguage])
 
   const upstreamSnapshot = React.useMemo(
     () => ({ authorsData: initialAuthors, tasteData: initialTaste, booksData: initialBooks }),
@@ -372,11 +404,15 @@ export function BookRadarWorkspace({
         if (issues.length) console.warn("Perihelion: saved profile had problems", issues)
         if (snapshot) {
           const isDefault = profileId === "default"
+          const activeLang = normalizeEditionLanguage(localStorage.getItem(PREFERRED_LANGUAGE_KEY))
+          const { books: cleanedBooks, removedCount } = dedupeLiveBooks(snapshot.booksData.books, activeLang)
+          const nextBooksData =
+            removedCount > 0 ? { ...snapshot.booksData, books: cleanedBooks } : snapshot.booksData
           // Keep user's saved personal memory intact on load; surface an
           // opt-in update banner when upstream catalog data has changed.
           setAuthorsData(snapshot.authorsData)
           setTasteData(snapshot.tasteData)
-          setBooksData(snapshot.booksData)
+          setBooksData(nextBooksData)
           setDirty(isDefault && saved.synced !== true)
 
           const seenFp = localStorage.getItem(catalogFpKey(profileId))
@@ -449,6 +485,18 @@ export function BookRadarWorkspace({
       loadProfileData(validActive)
       setDiskSupported(supportsFileSystemAccess())
 
+      const savedLang = normalizeEditionLanguage(localStorage.getItem(PREFERRED_LANGUAGE_KEY))
+      preferredLanguageRef.current = savedLang
+      setPreferredLanguage(savedLang)
+      try {
+        const rawDismissed = JSON.parse(localStorage.getItem(DISMISSED_EXPANSION_KEY) || "[]")
+        if (Array.isArray(rawDismissed)) {
+          setDismissedSuggestions(new Set(rawDismissed.filter((x): x is string => typeof x === "string")))
+        }
+      } catch {
+        // Ignore storage errors
+      }
+
       const activeMeta = list.find((p) => p.id === validActive) ?? DEFAULT_PROFILE
       const initiatedMode = localStorage.getItem(INITIATED_KEY)
       const wizardSeen = localStorage.getItem(PROFILE_WIZARD_KEY) === "done"
@@ -499,7 +547,8 @@ export function BookRadarWorkspace({
       nextAuthors: AuthorsData,
       nextTaste: TasteData,
       nextBooks: BooksData,
-      nextProfileName?: string
+      nextProfileName?: string,
+      nextLanguage?: EditionLanguage
     ): MemoryFileEnvelope => {
       const cleanName = (nextProfileName ?? profileNameRef.current).trim()
       return {
@@ -507,6 +556,7 @@ export function BookRadarWorkspace({
         schema_version: 1,
         saved_at: new Date().toISOString(),
         profile_name: cleanName || undefined,
+        preferred_language: nextLanguage ?? preferredLanguageRef.current,
         catalog_fingerprint: upstreamCatalogFp,
         state: { authorsData: nextAuthors, tasteData: nextTaste, booksData: nextBooks },
         follows: followsRef.current,
@@ -720,15 +770,25 @@ export function BookRadarWorkspace({
           // Ignore storage errors
         }
       }
-      setAuthorsData(env.state.authorsData)
-      setTasteData(env.state.tasteData)
-      setBooksData(env.state.booksData)
-      persistLocal(env.state.authorsData, env.state.tasteData, env.state.booksData)
+      if (env.preferred_language) {
+        const nextLang = normalizeEditionLanguage(env.preferred_language)
+        preferredLanguageRef.current = nextLang
+        setPreferredLanguage(nextLang)
+        try {
+          localStorage.setItem(PREFERRED_LANGUAGE_KEY, nextLang)
+        } catch {
+          // Ignore storage errors
+        }
+      }
       if (env.follows) {
         followsRef.current = env.follows
         setFollows(env.follows)
         saveFollows(activeProfileIdRef.current, env.follows)
       }
+      setAuthorsData(env.state.authorsData)
+      setTasteData(env.state.tasteData)
+      setBooksData(env.state.booksData)
+      persistLocal(env.state.authorsData, env.state.tasteData, env.state.booksData)
       try {
         localStorage.setItem(INITIATED_KEY, "custom")
         localStorage.setItem(PROFILE_WIZARD_KEY, "done")
@@ -889,6 +949,33 @@ export function BookRadarWorkspace({
     [booksData.books, authorsData.authors, tasteData, todayIso, themesData]
   )
   const model = React.useMemo(() => buildModel(modelInputs), [modelInputs])
+
+  const expansionSuggestions = React.useMemo(() => {
+    const pool = [
+      ...initialAuthors.authors.map((a) => ({
+        id: a.id,
+        name: a.name,
+        tags: a.tags,
+        notable_works: a.notable_works,
+        similar_to: a.similar_to,
+      })),
+      ...STARTER_POOL.map((s) => ({
+        id: canonicalAuthorId(s.name),
+        name: s.name,
+        tags: s.tags,
+        notableWork: s.notableWork,
+      })),
+    ]
+    return suggestExpansionAuthors({
+      model,
+      authors: authorsData.authors,
+      books: booksData.books,
+      taste: tasteData,
+      candidatePool: pool,
+      dismissedIds: dismissedSuggestions,
+      limit: 5,
+    })
+  }, [model, authorsData.authors, booksData.books, tasteData, initialAuthors.authors, dismissedSuggestions])
 
   // Every book scored (dismissed and muted included: calibration and the
   // wildcard need them); match_score = round(100·P(≥4★)).
@@ -1429,40 +1516,227 @@ export function BookRadarWorkspace({
 
   const [fetchingReleases, setFetchingReleases] = React.useState(false)
 
-  const handleAddAuthor = (name: string, tier: AuthorTier, tags?: string[]) => {
+  const handleChangePreferredLanguage = (nextLang: EditionLanguage) => {
+    const normalized = normalizeEditionLanguage(nextLang)
+    const changed = normalized !== preferredLanguageRef.current
+    preferredLanguageRef.current = normalized
+    setPreferredLanguage(normalized)
+    try {
+      localStorage.setItem(PREFERRED_LANGUAGE_KEY, normalized)
+    } catch {
+      // Ignore storage errors
+    }
+    const label = getEditionLanguageOption(normalized).shortLabel
+    const cur = latestRef.current
+    const cleanedBooks = pruneUntouchedLiveBooks(cur.booksData.books)
+    const nextBooksData: BooksData = {
+      ...cur.booksData,
+      updated_at: new Date().toISOString(),
+      books: cleanedBooks,
+    }
+    setBooksData(nextBooksData)
+    persistLocal(cur.authorsData, cur.tasteData, nextBooksData)
+
+    if (!changed) return
+    const activeAuthors = cur.authorsData.authors.filter((a) => a.tier !== "muted")
+    if (onboardingOpen || activeAuthors.length === 0) {
+      toaster(`Edition language set to ${label}`)
+      return
+    }
+
+    const today = localIsoDate()
+    const knownTags = Object.keys(cur.tasteData.tag_weights ?? {})
+    setFetchingReleases(true)
+    setFetchingStatus(`Refreshing ${label} editions for ${activeAuthors.length} authors…`)
+    toaster(`Edition language switched to ${label} — refreshing live releases…`)
+
+    void fetchBooksForRoster(activeAuthors, knownTags, {
+      maxPerAuthor: 3,
+      todayIso: today,
+      language: normalized,
+      onProgress: (done, total, name) => {
+        setFetchingStatus(`Loading ${label} editions · ${name} (${done}/${total})`)
+      },
+      onBatch: (batch) => {
+        const latest = latestRef.current
+        const { books: merged, addedCount } = mergeFetchedBooks(latest.booksData.books, batch)
+        if (addedCount > 0) {
+          const updated = { ...latest.booksData, updated_at: new Date().toISOString(), books: merged }
+          const snap = snapshotFor(merged, followsRef.current, latest.authorsData.authors)
+          const syncedFollows = { ...followsRef.current, ...snap }
+          followsRef.current = syncedFollows
+          setFollows(syncedFollows)
+          saveFollows(activeProfileIdRef.current, syncedFollows)
+          setBooksData(updated)
+          persistLocal(latest.authorsData, latest.tasteData, updated)
+        }
+      },
+    })
+      .then(() => {
+        const latest = latestRef.current
+        toaster(`Updated radar for ${label} (${latest.booksData.books.length} books)`)
+      })
+      .finally(() => {
+        setFetchingReleases(false)
+        setFetchingStatus(null)
+      })
+  }
+
+  const handleAddAuthor = (
+    name: string,
+    tier: AuthorTier,
+    tags?: string[],
+    meta?: AddAuthorMeta
+  ) => {
     const clean = name.trim()
     if (!clean) return
     const today = localIsoDate()
-    const added = applySignal(recordAddAuthor(signalState(), { name: clean, tier, tags }, today))
-    if (!added) {
-      toaster(`${clean} is already in your roster — checking for books…`)
+    const curState = signalState()
+    const knownPool = [...curState.authorsData.authors, ...initialAuthors.authors]
+    const canonical = findCanonicalAuthor(clean, knownPool, meta?.aliases ?? [])
+    const authorId = canonical?.id ?? canonicalAuthorId(clean, meta?.key)
+    const authorName = canonical?.name ?? clean
+    const existingEntry = curState.authorsData.authors.find(
+      (a) => a.id === authorId || sameAuthor({ id: authorId, name: authorName }, a, curState.authorsData.authors)
+    )
+
+    let addedOrRestored = false
+    if (existingEntry) {
+      if (existingEntry.tier === "muted" || existingEntry.tier !== tier) {
+        addedOrRestored = applySignal(recordMoveAuthor(curState, { authorId: existingEntry.id, tier }, today))
+      }
     } else {
-      toaster(`Added ${clean} to ${tier}`, { description: "Fetching live releases from Open Library & Apple Books…" })
+      const mergedTags = [...new Set([...(canonical?.tags ?? []), ...(tags ?? [])])]
+      const notable = [...new Set([...(canonical?.notable_works ?? []), ...(meta?.notable_works ?? [])])]
+      const aliases = [
+        ...new Set([
+          ...(canonical?.aliases ?? []),
+          ...(meta?.aliases ?? []),
+          ...(canonical && canonical.name.toLowerCase() !== clean.toLowerCase() ? [clean] : []),
+        ]),
+      ]
+      addedOrRestored = applySignal(
+        recordAddAuthor(
+          curState,
+          {
+            id: authorId,
+            name: authorName,
+            tier,
+            tags: mergedTags,
+            notable_works: notable,
+            similar_to: canonical?.similar_to,
+            aliases,
+          },
+          today
+        )
+      )
     }
 
-    const knownTags = Object.keys(latestRef.current.tasteData.tag_weights ?? {})
+    const effectiveId = existingEntry?.id ?? authorId
+    const afterState = latestRef.current
+    const nextFollows = followAuthor(
+      followsRef.current,
+      effectiveId,
+      afterState.booksData.books,
+      today,
+      afterState.authorsData.authors
+    )
+    followsRef.current = nextFollows
+    setFollows(nextFollows)
+    saveFollows(activeProfileIdRef.current, nextFollows)
+    persistLocal(afterState.authorsData, afterState.tasteData, afterState.booksData)
+
+    setLiveExpansionHits((prev) =>
+      prev.filter((h) => !sameAuthor(h.name, { id: effectiveId, name: authorName }, afterState.authorsData.authors))
+    )
+
+    if (!addedOrRestored) {
+      toaster(`${authorName} is already in your roster — checking for books…`)
+    } else {
+      toaster(`Added ${authorName} to ${tier}`, {
+        description: "Fetching live releases from Open Library & Apple Books…",
+      })
+    }
+
+    const knownTags = Object.keys(afterState.tasteData.tag_weights ?? {})
+    const activeAuthor = afterState.authorsData.authors.find((a) => a.id === effectiveId)
     setFetchingReleases(true)
-    void fetchBooksForAuthor(clean, {
+    void fetchBooksForAuthor(authorName, {
       knownTagKeys: knownTags,
-      authorId: slugify(clean),
+      authorId: effectiveId,
+      aliases: activeAuthor?.aliases ?? meta?.aliases,
       tier,
-      fallbackTags: tags,
+      fallbackTags: activeAuthor?.tags ?? tags,
       maxBooks: 4,
       todayIso: today,
+      language: preferredLanguageRef.current,
     })
       .then((fetched) => {
         const cur = latestRef.current
         const { books: merged, addedCount } = mergeFetchedBooks(cur.booksData.books, fetched)
         if (addedCount > 0) {
           const nextBooksData = { ...cur.booksData, updated_at: new Date().toISOString(), books: merged }
+          const snap = snapshotFor(merged, followsRef.current, cur.authorsData.authors)
+          const syncedFollows = { ...followsRef.current, ...snap }
+          followsRef.current = syncedFollows
+          setFollows(syncedFollows)
+          saveFollows(activeProfileIdRef.current, syncedFollows)
           setBooksData(nextBooksData)
           persistLocal(cur.authorsData, cur.tasteData, nextBooksData)
-          toaster(`Fetched ${addedCount} ${addedCount === 1 ? "book" : "books"} for ${clean}`)
-        } else if (!added) {
-          toaster(`${clean} is already up to date`)
+          toaster(`Fetched ${addedCount} ${addedCount === 1 ? "book" : "books"} for ${authorName}`)
+        } else if (!addedOrRestored) {
+          toaster(`${authorName} is already up to date`)
         }
       })
       .finally(() => setFetchingReleases(false))
+  }
+
+  const handleRemoveAuthor = (authorId: string) => {
+    const target = authorsData.authors.find((a) => a.id === authorId)
+    if (!target) return
+    const nextFollows = unfollowAuthor(followsRef.current, authorId)
+    followsRef.current = nextFollows
+    setFollows(nextFollows)
+    saveFollows(activeProfileIdRef.current, nextFollows)
+    applySignal(recordRemoveAuthor(signalState(), { authorId }, localIsoDate()))
+    toaster(`Removed ${target.name} from roster`)
+  }
+
+  const handleDismissSuggestion = (authorId: string) => {
+    setDismissedSuggestions((prev) => {
+      const next = new Set(prev)
+      next.add(authorId)
+      try {
+        localStorage.setItem(DISMISSED_EXPANSION_KEY, JSON.stringify([...next]))
+      } catch {
+        // Ignore storage errors
+      }
+      return next
+    })
+  }
+
+  const handleScoutLiveExpansion = () => {
+    if (scoutingExpansion) return
+    const cur = latestRef.current
+    const targetTags = pickExpansionTargetTags({
+      model,
+      authors: cur.authorsData.authors,
+      taste: cur.tasteData,
+    })
+    if (targetTags.length === 0) return
+    setScoutingExpansion(true)
+    void fetchExpansionAuthorsLive({
+      targetTags,
+      excludeAuthors: cur.authorsData.authors,
+      knownTagKeys: Object.keys(cur.tasteData.tag_weights ?? {}),
+      language: preferredLanguageRef.current,
+      limit: 5,
+    })
+      .then((hits) => {
+        setLiveExpansionHits(hits)
+        if (hits.length === 0) toaster("No new Open Library voices found right now — try again shortly")
+      })
+      .finally(() => setScoutingExpansion(false))
   }
 
   const handleRefreshReleases = () => {
@@ -1476,6 +1750,7 @@ export function BookRadarWorkspace({
     void fetchBooksForRoster(active, knownTags, {
       maxPerAuthor: 3,
       todayIso: today,
+      language: preferredLanguageRef.current,
     })
       .then((fetched) => {
         const cur = latestRef.current
@@ -1495,6 +1770,12 @@ export function BookRadarWorkspace({
   const handleMoveAuthor = (authorId: string, tier: AuthorTier) => {
     const target = authorsData.authors.find((a) => a.id === authorId)
     if (!target) return
+    if (tier === "muted") {
+      const nextFollows = unfollowAuthor(followsRef.current, authorId)
+      followsRef.current = nextFollows
+      setFollows(nextFollows)
+      saveFollows(activeProfileIdRef.current, nextFollows)
+    }
     // The tier is a model feature; moving an author changes their books' x.
     applySignal(recordMoveAuthor(signalState(), { authorId, tier }, localIsoDate()))
     toaster(`Moved ${target.name} to ${tier}`)
@@ -1526,34 +1807,81 @@ export function BookRadarWorkspace({
     const cur = latestRef.current
     const nowIso = new Date().toISOString()
     const today = localIsoDate()
+    const pickedIds = new Set(picked.map((a) => a.id))
+    // Keep muted authors muted unless explicitly re-selected by the reader
+    const preservedMuted = cur.authorsData.authors.filter(
+      (a) => a.tier === "muted" && !pickedIds.has(a.id) && !picked.some((p) => sameAuthor(p, a, picked))
+    )
+    const nextAuthorsList = [...picked, ...preservedMuted]
     const nextAuthors: AuthorsData = {
       ...cur.authorsData,
       updated_at: nowIso,
-      authors: picked,
+      authors: nextAuthorsList,
     }
-    const pickedIds = new Set(picked.map((a) => a.id))
-    const nextBooks: BooksData = resetBooks
-      ? {
-          ...cur.booksData,
-          updated_at: nowIso,
-          books: initialBooks.books.filter((b) => {
-            const aid = b.author_id || slugify(b.author)
-            return Boolean(aid && pickedIds.has(aid))
-          }),
-        }
-      : cur.booksData
 
-    setAuthorsData(nextAuthors)
-    setBooksData(nextBooks)
-    persistLocal(nextAuthors, cur.tasteData, nextBooks)
-
-    let nextFollows = EMPTY_FOLLOWS
-    for (const a of picked) {
-      nextFollows = toggleAuthor(nextFollows, a.id, nextBooks.books, today, picked)
+    const matchesPicked = (b: BookRecord) => {
+      const aid = b.author_id || canonicalAuthorId(b.author)
+      if (pickedIds.has(aid)) return true
+      return picked.some((a) => sameAuthor(b.author, a, picked))
     }
+    const isPersonalBook = (b: BookRecord) =>
+      Boolean(
+        b.is_cataloged ||
+          (b.rating ?? 0) > 0 ||
+          b.reading_status ||
+          b.user_signal === "liked" ||
+          (b.user_note && b.user_note.trim().length > 0)
+      )
+
+    let baseBooks: BookRecord[]
+    if (resetBooks) {
+      const keptPersonal = cur.booksData.books.filter(isPersonalBook)
+      const matchedCurated = initialBooks.books.filter(matchesPicked)
+      const existingPickedLive = cur.booksData.books.filter(
+        (b) => !isPersonalBook(b) && matchesPicked(b)
+      )
+      const merged1 = mergeFetchedBooks(keptPersonal, matchedCurated).books
+      baseBooks = mergeFetchedBooks(merged1, existingPickedLive).books
+    } else {
+      const matchedCurated = initialBooks.books.filter(matchesPicked)
+      baseBooks = mergeFetchedBooks(cur.booksData.books, matchedCurated).books
+    }
+
+    const { books: dedupedBase } = dedupeLiveBooks(baseBooks, preferredLanguageRef.current)
+    const nextBooks: BooksData = {
+      ...cur.booksData,
+      updated_at: nowIso,
+      books: dedupedBase,
+    }
+
+    // Gently propagate chosen roster subgenres into the Bayesian prior
+    const nextTaste = seedTasteFromRoster(cur.tasteData, picked)
+
+    // Sync follows BEFORE persisting so the linked disk memory file captures everything atomically
+    const baseFollows: FollowState = {
+      ...followsRef.current,
+      authors: Object.fromEntries(
+        Object.entries(followsRef.current.authors).filter(([id]) => pickedIds.has(id))
+      ),
+    }
+    const nextFollows = followAuthors(
+      baseFollows,
+      picked.filter((a) => a.tier !== "muted").map((a) => a.id),
+      nextBooks.books,
+      today,
+      nextAuthorsList
+    )
     followsRef.current = nextFollows
     setFollows(nextFollows)
     saveFollows(activeProfileIdRef.current, nextFollows)
+
+    setAuthorsData(nextAuthors)
+    setTasteData(nextTaste)
+    setBooksData(nextBooks)
+    if (selectedBookId && !nextBooks.books.some((b) => b.id === selectedBookId)) {
+      setSelectedBookId(nextBooks.books[0]?.id ?? null)
+    }
+    persistLocal(nextAuthors, nextTaste, nextBooks)
 
     setCalIndex(0)
     setCalBaseline(null)
@@ -1567,30 +1895,43 @@ export function BookRadarWorkspace({
     }
     setIsFirstLaunch(false)
     setCanCloseOnboarding(true)
-    toaster(`Added ${picked.length} ${picked.length === 1 ? "author" : "authors"} — fetching live catalog…`)
+    toaster(`Saved ${picked.length} ${picked.length === 1 ? "author" : "authors"} — fetching live catalog…`)
 
-    const knownTags = Object.keys(cur.tasteData.tag_weights ?? {})
+    const knownTags = Object.keys(nextTaste.tag_weights ?? {})
+    let totalStreamed = 0
     setFetchingReleases(true)
     setFetchingStatus(`Fetching books for ${picked.length} authors…`)
     void fetchBooksForRoster(picked, knownTags, {
       maxPerAuthor: 3,
       todayIso: today,
+      language: preferredLanguageRef.current,
       onProgress: (done, total, name) => {
         setFetchingStatus(`Scouring Open Library & Apple Books · ${name} (${done}/${total})`)
       },
-    })
-      .then((fetched) => {
+      onBatch: (batch) => {
         const latest = latestRef.current
-        const { books: merged, addedCount } = mergeFetchedBooks(latest.booksData.books, fetched)
+        const { books: merged, addedCount } = mergeFetchedBooks(latest.booksData.books, batch)
         if (addedCount > 0) {
+          totalStreamed += addedCount
           const updatedBooksData = {
             ...latest.booksData,
             updated_at: new Date().toISOString(),
             books: merged,
           }
+          const snap = snapshotFor(merged, followsRef.current, latest.authorsData.authors)
+          const syncedFollows = { ...followsRef.current, ...snap }
+          followsRef.current = syncedFollows
+          setFollows(syncedFollows)
+          saveFollows(activeProfileIdRef.current, syncedFollows)
           setBooksData(updatedBooksData)
           persistLocal(latest.authorsData, latest.tasteData, updatedBooksData)
-          toaster(`Loaded ${addedCount} live ${addedCount === 1 ? "release" : "releases"} for your roster`)
+        }
+      },
+    })
+      .then(() => {
+        const latest = latestRef.current
+        if (totalStreamed > 0) {
+          toaster(`Loaded ${totalStreamed} live ${totalStreamed === 1 ? "release" : "releases"} for your roster`)
         } else {
           toaster(`Roster ready (${latest.booksData.books.length} books on radar)`)
         }
@@ -2178,8 +2519,10 @@ export function BookRadarWorkspace({
                 books={everyScoredBook}
                 model={model}
                 taste={tasteData}
+                authors={authorsData.authors}
                 todayIso={todayIso}
                 onOpen={handleOpenDossier}
+                onWatchAuthor={(authorName, tags) => handleAddAuthor(authorName, "watchlist", tags)}
               />
             </div>
           </div>
@@ -2709,12 +3052,16 @@ export function BookRadarWorkspace({
         knownTagKeys={Object.keys(tasteData.tag_weights ?? {})}
         taste={tasteData}
         curatedBookCount={initialBooks.books.length}
+        existingAuthors={authorsData.authors}
+        catalogAuthors={initialAuthors.authors}
         profileName={profileNameInput}
         profilePatchId={activeProfile.patchId}
+        preferredLanguage={preferredLanguage}
         linkedFileName={linkedFileName}
         supportsDiskMemory={diskSupported}
         onChangeProfileName={handleChangeProfileName}
         onChangeProfilePatch={(patchId) => handleUpdateProfilePatch(activeProfile.id, patchId)}
+        onChangePreferredLanguage={handleChangePreferredLanguage}
         onLinkNewMemoryFile={handleLinkNewMemoryFile}
         onOpenMemoryFile={handleOpenMemoryFile}
         onImportArchive={handleImportArchiveFile}
@@ -2752,12 +3099,14 @@ export function BookRadarWorkspace({
         onOpenChange={setProfileOpen}
         profiles={profiles}
         activeProfileId={activeProfileId}
+        preferredLanguage={preferredLanguage}
         linkedFileName={linkedFileName}
         linkedFileNeedsReconnect={linkedFileNeedsReconnect}
         supportsDiskMemory={diskSupported}
         onSwitchProfile={handleSwitchProfile}
         onCreateProfile={handleCreateProfile}
         onUpdateProfilePatch={handleUpdateProfilePatch}
+        onChangePreferredLanguage={handleChangePreferredLanguage}
         onDeleteProfile={handleDeleteProfile}
         onExportProfile={handleExportProfile}
         onImportProfile={handleImportProfile}
@@ -2781,10 +3130,23 @@ export function BookRadarWorkspace({
         open={authorsOpen}
         onOpenChange={setAuthorsOpen}
         authors={authorsData.authors}
+        books={booksData.books}
+        taste={tasteData}
+        follows={follows}
         knownTagKeys={Object.keys(tasteData.tag_weights ?? {})}
         fetchingReleases={fetchingReleases}
+        expansionSuggestions={expansionSuggestions}
+        liveExpansionHits={liveExpansionHits}
+        scoutingExpansion={scoutingExpansion}
         onAddAuthor={handleAddAuthor}
         onMoveAuthor={handleMoveAuthor}
+        onRemoveAuthor={handleRemoveAuthor}
+        onToggleFollowAuthor={(authorId) => {
+          const target = authorsData.authors.find((a) => a.id === authorId)
+          if (target) handleToggleFollowAuthor({ author: target.name, author_id: target.id })
+        }}
+        onDismissSuggestion={handleDismissSuggestion}
+        onScoutLiveExpansion={handleScoutLiveExpansion}
         onRefreshReleases={handleRefreshReleases}
         onOpenOnboarding={openAuthorOnboarding}
       />

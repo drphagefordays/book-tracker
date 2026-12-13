@@ -323,7 +323,14 @@ def _ol_extras(d: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def author_rows(docs: list[Any], author: dict[str, Any], lo: dt.date, hi: dt.date) -> list[dict[str, Any]]:
+def author_rows(
+    docs: list[Any],
+    author: dict[str, Any],
+    lo: dt.date,
+    hi: dt.date,
+    *,
+    language: str | None = fc.DEFAULT_LANGUAGE,
+) -> list[dict[str, Any]]:
     """One tracked author's OL search docs → works first published in the window."""
     want = {fc._name_key(n) for n in [author["name"], *author.get("aliases", [])] if n}
     out = []
@@ -335,6 +342,8 @@ def author_rows(docs: list[Any], author: dict[str, Any], lo: dt.date, hi: dt.dat
         work = fc.ol_work_id(d.get("key"))
         title = d.get("title")
         if not work or not isinstance(title, str) or not title.strip():
+            continue
+        if not fc.matches_language(d, language):
             continue
         when = fc.earliest_date(d.get("publish_date") or [], d.get("first_publish_year"))
         if when is None or not mostly_in_window(when, lo, hi):

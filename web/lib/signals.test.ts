@@ -17,6 +17,7 @@ import {
   recordMatchup,
   recordMoveAuthor,
   recordRating,
+  recordRemoveAuthor,
   recordTriage,
   ratingPull,
   recordThemeDecision,
@@ -361,6 +362,31 @@ describe("author signals", () => {
     expect(recordMoveAuthor(r.state, { authorId: author.id, tier: "core" }, TODAY).entry).toBeNull()
     const muted = recordMoveAuthor(s, { authorId: author.id, tier: "muted" }, TODAY)
     expect(muted.state.authorsData.authors.find((a) => a.id === author.id)!.affinity).toBe(1)
+  })
+
+  it("removing an author drops them from the roster and records an author-remove signal", () => {
+    const s = fresh()
+    const added = recordAddAuthor(
+      s,
+      {
+        id: "custom-voice",
+        name: "Custom Voice",
+        tier: "watchlist",
+        tags: ["hard-sf"],
+        notable_works: ["Debut Novel"],
+        aliases: ["C. Voice"],
+      },
+      TODAY
+    )
+    expect(added.state.authorsData.authors.find((a) => a.id === "custom-voice")).toMatchObject({
+      notable_works: ["Debut Novel"],
+      aliases: ["C. Voice"],
+    })
+    const removed = recordRemoveAuthor(added.state, { authorId: "custom-voice" }, TODAY)
+    expectCommon(added.state, removed)
+    expect(removed.entry).toMatchObject({ action: "author-remove", target: "Custom Voice", from: "watchlist" })
+    expect(removed.state.authorsData.authors.some((a) => a.id === "custom-voice")).toBe(false)
+    expect(recordRemoveAuthor(removed.state, { authorId: "custom-voice" }, TODAY).entry).toBeNull()
   })
 })
 

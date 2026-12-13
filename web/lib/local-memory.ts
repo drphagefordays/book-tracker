@@ -14,6 +14,7 @@
  */
 import type { AuthorsData, BookRecord, BooksData, TasteData } from "./types"
 import type { FollowState } from "./follows"
+import { type EditionLanguage, normalizeEditionLanguage } from "./live-catalog"
 import { type ProfileSnapshot, mergeProfileData, sameBook } from "./merge"
 import { fnv1a } from "./model"
 import { slugify } from "./scoring"
@@ -25,6 +26,7 @@ export interface MemoryFileEnvelope {
   schema_version: 1
   saved_at: string
   profile_name?: string
+  preferred_language?: EditionLanguage
   catalog_fingerprint?: string
   state: ProfileSnapshot
   follows?: FollowState
@@ -352,6 +354,10 @@ export function parseMemoryEnvelope(
       profile_name:
         typeof raw.profile_name === "string" && raw.profile_name.trim()
           ? raw.profile_name.trim()
+          : undefined,
+      preferred_language:
+        typeof raw.preferred_language === "string" && raw.preferred_language.trim()
+          ? normalizeEditionLanguage(raw.preferred_language)
           : undefined,
       catalog_fingerprint:
         typeof raw.catalog_fingerprint === "string" ? raw.catalog_fingerprint : undefined,

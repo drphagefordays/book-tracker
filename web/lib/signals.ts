@@ -423,12 +423,21 @@ export function affinityForTier(tier: AuthorTier): number {
  */
 export function recordAddAuthor(
   state: SignalState,
-  args: { name: string; tier: AuthorTier; tags?: string[] },
+  args: {
+    id?: string
+    name: string
+    tier: AuthorTier
+    tags?: string[]
+    notable_works?: string[]
+    similar_to?: string[]
+    aliases?: string[]
+  },
   todayIso: string
 ): SignalResult {
   const name = args.name.trim()
-  const id = slugify(name)
+  const id = (args.id?.trim() || slugify(name))
   if (!name || state.authorsData.authors.some((a) => a.id === id)) return noop(state)
+  const aliases = [...new Set((args.aliases ?? []).map((s) => s.trim()).filter(Boolean))]
   const authorsData: AuthorsData = {
     ...state.authorsData,
     authors: [
@@ -437,10 +446,11 @@ export function recordAddAuthor(
         id,
         name,
         tier: args.tier,
-        affinity: args.tier === "core" ? 5 : 4,
+        affinity: affinityForTier(args.tier),
         tags: [...new Set(args.tags ?? [])],
-        notable_works: [],
-        similar_to: [],
+        notable_works: [...new Set((args.notable_works ?? []).map((s) => s.trim()).filter(Boolean))],
+        similar_to: [...new Set((args.similar_to ?? []).map((s) => s.trim()).filter(Boolean))],
+        ...(aliases.length > 0 ? { aliases } : {}),
       },
     ],
   }
@@ -450,6 +460,31 @@ export function recordAddAuthor(
     target: name,
     to: args.tier,
     note: `Added ${name} to ${args.tier}`,
+  })
+}
+
+/**
+ * Remove an author from the tracked roster so the list stays flexible over time.
+ * Keeps existing reading history/ratings intact; their books fall back to
+ * discovered/catalog tier instead of disappearing if already rated or logged.
+ */
+export function recordRemoveAuthor(
+  state: SignalState,
+  args: { authorId: string },
+  todayIso: string
+): SignalResult {
+  const target = state.authorsData.authors.find((a) => a.id === args.authorId)
+  if (!target) return noop(state)
+  const authorsData: AuthorsData = {
+    ...state.authorsData,
+    authors: state.authorsData.authors.filter((a) => a.id !== target.id),
+  }
+  return done(state, { authorsData }, {
+    date: todayIso,
+    action: "author-remove",
+    target: target.name,
+    from: target.tier,
+    note: `Removed ${target.name} from roster`,
   })
 }
 

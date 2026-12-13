@@ -3,9 +3,10 @@
 import { bookIsbns } from "@/lib/covers"
 import * as React from "react"
 import { Button } from "@ui-sdk/react/button"
-import { ShuffleIcon, ArrowRightIcon } from "lucide-react"
-import type { ScoredBook, TasteData } from "@/lib/types"
+import { ShuffleIcon, ArrowRightIcon, PlusIcon } from "lucide-react"
+import type { Author, ScoredBook, TasteData } from "@/lib/types"
 import type { Model } from "@/lib/model"
+import { sameAuthor } from "@/lib/follows"
 import { isoWeek } from "@/lib/similarity"
 import { pickWildcard } from "@/lib/wildcard"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
@@ -18,8 +19,10 @@ interface WildcardCardProps {
   /** The preference model (buildModel), built over the same books. */
   model: Model
   taste: TasteData
+  authors?: Author[]
   todayIso: string | null
   onOpen: (book: ScoredBook) => void
+  onWatchAuthor?: (authorName: string, tags: string[]) => void
 }
 
 interface WeekState {
@@ -56,7 +59,7 @@ function saveWeek(state: WeekState) {
  * This week's wildcard: a well-regarded book from just outside your usual
  * orbit, so the radar doesn't only ever show you more of the same.
  */
-export function WildcardCard({ books, model, taste, todayIso, onOpen }: WildcardCardProps) {
+export function WildcardCard({ books, model, taste, authors = [], todayIso, onOpen, onWatchAuthor }: WildcardCardProps) {
   const week = todayIso ? isoWeek(todayIso) : null
   const [state, setState] = React.useState<WeekState | null>(null)
 
@@ -91,6 +94,9 @@ export function WildcardCard({ books, model, taste, todayIso, onOpen }: Wildcard
   if (!week || !pick) return null
   const { book } = pick
   const style = getPrimarySubgenre(book.tags).style
+  const authorTracked = authors.some(
+    (a) => a.tier !== "muted" && sameAuthor(book.author, a, authors)
+  )
 
   const skip = () => {
     const next: WeekState = { week, pickId: null, skips: [...(state?.skips ?? []), book.id] }
@@ -156,6 +162,17 @@ export function WildcardCard({ books, model, taste, todayIso, onOpen }: Wildcard
               <span>Open dossier</span>
               <ArrowRightIcon className="size-3.5" />
             </Button>
+            {onWatchAuthor && !authorTracked && (
+              <Button
+                data-variant="outline"
+                className="h-7 gap-1 px-2 text-xs"
+                onClick={() => onWatchAuthor(book.author, book.tags ?? [])}
+                title={`Add ${book.author} to your Watchlist for future release updates`}
+              >
+                <PlusIcon className="size-3" />
+                <span>Watch author</span>
+              </Button>
+            )}
             <Button data-variant="ghost" className="h-7 gap-1 px-2 text-xs" onClick={skip}>
               <ShuffleIcon className="size-3.5" />
               <span>Another</span>

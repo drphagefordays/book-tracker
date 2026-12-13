@@ -385,6 +385,44 @@ export function toggleAuthor(
   return { ...next, ...snapshotFor(books, next, roster) }
 }
 
+/** Idempotently follow an author (never unfollows if already followed). */
+export function followAuthor(
+  f: FollowState,
+  authorId: string,
+  books: BookRecord[],
+  today: string,
+  roster?: Author[],
+): FollowState {
+  if (!authorId) return f
+  const authors = f.authors[authorId] ? f.authors : { ...f.authors, [authorId]: today }
+  const next = { ...f, authors }
+  return { ...next, ...snapshotFor(books, next, roster) }
+}
+
+/** Idempotently follow multiple authors at once and snapshot their current books. */
+export function followAuthors(
+  f: FollowState,
+  authorIds: readonly string[],
+  books: BookRecord[],
+  today: string,
+  roster?: Author[],
+): FollowState {
+  const authors = { ...f.authors }
+  for (const id of authorIds) {
+    if (id && !authors[id]) authors[id] = today
+  }
+  const next = { ...f, authors }
+  return { ...next, ...snapshotFor(books, next, roster) }
+}
+
+/** Idempotently unfollow an author (used when muting or removing an author). */
+export function unfollowAuthor(f: FollowState, authorId: string): FollowState {
+  if (!f.authors[authorId]) return f
+  const authors = { ...f.authors }
+  delete authors[authorId]
+  return { ...f, authors }
+}
+
 export function toggleSeries(
   f: FollowState,
   name: string,
