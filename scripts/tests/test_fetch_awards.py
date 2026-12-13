@@ -158,3 +158,118 @@ def test_csv_import_is_all_or_nothing(tmp_path, capsys):
 def test_csv_header_must_have_required_columns():
     rows, errors = fa.parse_honor_csv("book,award\nx,hugo\n", {"x"})
     assert rows == [] and errors == ["header: missing column(s) book_id, result"]
+
+
+# --- H9 ------------------------------------------------------------------------
+
+
+def test_yearless_wikidata_nomination_does_not_duplicate(tmp_path):
+    books = books_file(tmp_path, [{**BOOKS[0], "honors": [
+        {"award": "hugo", "category": "Best Novel", "year": 2014, "result": "won", "detected": "2014-08-20"}]}])
+    fixture = tmp_path / "f.json"
+    fixture.write_text(json.dumps({"b-ancillary": [
+        binding("Ancillary Justice", "Hugo Award for Best Novel", "nominated"),  # no P585
+        binding("Ancillary Justice", "Nebula Award for Best Novel", "nominated"),
+        binding("Ancillary Justice", "Nebula Award for Best Novel", "nominated", "2014-05-17T00:00:00Z"),
+    ]}))
+    assert fa.main(["--fixture", str(fixture), "--books", str(books), "--today", TODAY]) == 0
+    honors = load(books)["b-ancillary"]["honors"]
+    assert [(h["award"], h.get("year"), h["result"]) for h in honors] == [
+        ("hugo", 2014, "won"), ("nebula", 2014, "nominated")]
+
+
+def test_honors_from_bindings_drops_yearless_nomination_of_a_win():
+    got = fa.honors_from_bindings(BOOKS[0], [
+        binding("Ancillary Justice", "Hugo Award for Best Novel", "nominated"),
+        binding("Ancillary Justice", "Hugo Award for Best Novel", "won", "2014-08-17"),
+    ])
+    assert [(h["result"], h["year"]) for h in got] == [("won", 2014)]
+
+
+def test_add_defaults_stage_and_validates(tmp_path, capsys):
+    books = books_file(tmp_path, BOOKS)
+    base = ["--books", str(books), "--today", TODAY, "--add", "b-ancillary"]
+    assert fa.main(base + ["--award", "Arthur C. Clarke Award", "--result", "nominated", "--year", "2027"]) == 0
+    assert load(books)["b-ancillary"]["honors"] == [
+        {"award": "clarke", "year": 2027, "result": "nominated", "stage": "shortlist", "detected": TODAY}]
+
+    before = books.read_text(encoding="utf-8")
+    assert fa.main(base + ["--award", "clarke", "--result", "nominated", "--year", "2027"]) == 0
+    out = capsys.readouterr().out
+    assert "already recorded" in out and "0 honor change(s)." in out
+    assert books.read_text(encoding="utf-8") == before  # "same" is not a change
+
+    assert fa.main(base + ["--award", "edgar", "--result", "won", "--stage", "finalist", "--year", "27",
+                           "--announced", "04/01/2027", "--source", "ftp://x"]) == 2
+    err = capsys.readouterr().err
+    for msg in ("award 'edgar' is not in", "a win has no stage", "year must be a 4-digit year",
+                "announced must be YYYY-MM-DD", "source must be an http(s) URL"):
+        assert msg in err
+    assert books.read_text(encoding="utf-8") == before
+
+
+class _Headers(dict):
+    def get(self, k, default=None):
+        return super().get(k, default)
+
+
+def _http_429(retry_after=None):
+    return fa.urllib.error.HTTPError(fa.SPARQL_URL, 429, "Too Many Requests",
+                                     _Headers({"Retry-After": retry_after} if retry_after else {}), None)
+
+
+def test_retry_delay_is_bounded():
+    assert [fa.retry_delay(i, None) for i in range(4)] == [15.0, 30.0, 60.0, 120.0]
+    assert fa.retry_delay(9, None) == fa.RETRY_AFTER_CAP_S
+    assert fa.retry_delay(0, "7") == 7.0
+    assert fa.retry_delay(0, "3600") == fa.RETRY_AFTER_CAP_S
+    assert fa.retry_delay(1, "Wed, 21 Oct 2027 07:28:00 GMT") == 30.0  # HTTP-date: fall back
+
+
+def test_429_backs_off_and_continues_with_other_books(tmp_path, monkeypatch, capsys):
+    books = books_file(tmp_path, [
+        {"id": "b1", "author": "Ann Leckie", "title": "Ancillary Justice"},
+        {"id": "b2", "author": "Becky Chambers", "title": "A Closed and Common Orbit"},
+        {"id": "b3", "author": "Martha Wells", "title": "All Systems Red"},
+    ])
+    calls: list[str] = []
+    sleeps: list[float] = []
+    rows = {
+        "Becky Chambers": [binding("A Closed and Common Orbit", "Hugo Award for Best Novel", "nominated", "2017")],
+        "Martha Wells": [binding("All Systems Red", "Nebula Award for Best Novella", "won", "2018")],
+    }
+
+    def fake_query(author):
+        calls.append(author)
+        if author == "Ann Leckie":
+            raise _http_429()  # always rate-limited
+        if author == "Becky Chambers" and calls.count(author) == 1:
+            raise _http_429("2")  # once, then fine
+        return rows[author]
+
+    monkeypatch.setattr(fa, "run_query", fake_query)
+    monkeypatch.setattr(fa.time, "sleep", sleeps.append)
+    assert fa.main(["--books", str(books), "--today", TODAY]) == 0
+    got = load(books)
+    assert "honors" not in got["b1"]
+    assert got["b2"]["honors"][0]["award"] == "hugo"
+    assert got["b3"]["honors"][0]["result"] == "won"
+    assert calls.count("Ann Leckie") == fa.RATE_LIMIT_RETRIES + 1
+    backoffs = [s for s in sleeps if s != 1.0]
+    assert backoffs == [15.0, 30.0, 60.0, 2.0]
+    assert "Not looked up (rate-limited): Ann Leckie" in capsys.readouterr().err
+
+
+def test_429_circuit_breaker_stops_after_consecutive_failures(tmp_path, monkeypatch, capsys):
+    books = books_file(tmp_path, [{"id": f"b{i}", "author": f"A{i}", "title": f"T{i}"} for i in range(6)])
+    calls: list[str] = []
+
+    def always_429(author):
+        calls.append(author)
+        raise _http_429("1")
+
+    monkeypatch.setattr(fa, "run_query", always_429)
+    monkeypatch.setattr(fa.time, "sleep", lambda s: None)
+    assert fa.main(["--books", str(books), "--today", TODAY]) == 0
+    assert sorted(set(calls)) == ["A0", "A1", "A2"]  # BREAKER_AUTHORS = 3, the rest skipped
+    assert "A5" in capsys.readouterr().err

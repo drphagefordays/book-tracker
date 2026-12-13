@@ -13,7 +13,10 @@
  *                           tagger), value = ½·hand + ½·p
  *   tier:core, tier:watchlist   1 if the author is in that tier
  *   honor:won, honor:nominated  strongest own honor, boost/12 (longlist ×0.5)
- *   pedigree                author's earlier awards, strongest boost/12
+ *   pedigree                strongest boost/12 over the book's own `awards` labels
+ *                           (free-text awards the author won for earlier work), a label
+ *                           counting when it contains a taste.award_boosts name as whole
+ *                           words (wordMatch); not read from authors.json
  *   imprint                 strongest imprint boost/4
  *   series:continuation     1 if you've finished another book in its series
  *   theme:<key>             active child theme (lib/model/themes.ts): the book's
