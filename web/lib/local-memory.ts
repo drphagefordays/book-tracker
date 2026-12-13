@@ -24,6 +24,7 @@ export interface MemoryFileEnvelope {
   app: MemoryAppId
   schema_version: 1
   saved_at: string
+  profile_name?: string
   catalog_fingerprint?: string
   state: ProfileSnapshot
   follows?: FollowState
@@ -276,10 +277,12 @@ export async function linkNewMemoryFile(
 ): Promise<LocalFileHandle | null> {
   if (!supportsFileSystemAccess()) return null
   const w = window as PickerWindow
+  const nameSlug = envelope.profile_name ? slugify(envelope.profile_name) : ""
+  const suggestedName = nameSlug ? `${appId}-${nameSlug}-profile.json` : `${appId}-profile.json`
   try {
     const handle = await w.showSaveFilePicker!({
-      suggestedName: `${appId}-memory.json`,
-      types: [{ description: "Local Archive Memory File (.json)", accept: { "application/json": [".json"] } }],
+      suggestedName,
+      types: [{ description: "Local Profile Memory File (.json)", accept: { "application/json": [".json"] } }],
     })
     await writeEnvelopeToHandle(handle, envelope, true)
     await saveStoredFileHandle(appId, handle)
@@ -346,6 +349,10 @@ export function parseMemoryEnvelope(
       app: raw.app === "emberglass" || raw.app === "perihelion" ? raw.app : fallbackApp,
       schema_version: 1,
       saved_at: typeof raw.saved_at === "string" ? raw.saved_at : new Date().toISOString(),
+      profile_name:
+        typeof raw.profile_name === "string" && raw.profile_name.trim()
+          ? raw.profile_name.trim()
+          : undefined,
       catalog_fingerprint:
         typeof raw.catalog_fingerprint === "string" ? raw.catalog_fingerprint : undefined,
       state: { authorsData, booksData, tasteData },

@@ -33,6 +33,7 @@ import {
   Loader2Icon,
   PlusIcon,
   RefreshCwIcon,
+  SparklesIcon,
   StarIcon,
   Trash2Icon,
   UploadIcon,
@@ -59,6 +60,7 @@ interface AuthorsDrawerProps {
   onAddAuthor: (name: string, tier: AuthorTier, tags?: string[]) => void
   onMoveAuthor: (authorId: string, tier: AuthorTier) => void
   onRefreshReleases?: () => void
+  onOpenOnboarding?: () => void
 }
 
 export function AuthorsDrawer({
@@ -70,6 +72,7 @@ export function AuthorsDrawer({
   onAddAuthor,
   onMoveAuthor,
   onRefreshReleases,
+  onOpenOnboarding,
 }: AuthorsDrawerProps) {
   const [tierFilter, setTierFilter] = React.useState<string>("all")
   const [newName, setNewName] = React.useState("")
@@ -215,18 +218,35 @@ export function AuthorsDrawer({
             <SegmentedControlItem value="muted">Muted</SegmentedControlItem>
           </SegmentedControl>
 
-          {onRefreshReleases && (
-            <Button
-              type="button"
-              data-variant="outline"
-              disabled={fetchingReleases}
-              onClick={onRefreshReleases}
-              className="h-8 shrink-0 gap-1.5 px-2.5 text-xs"
-            >
-              <RefreshCwIcon className={`size-3 ${fetchingReleases ? "animate-spin" : ""}`} />
-              <span>{fetchingReleases ? "Fetching…" : "Fetch Live"}</span>
-            </Button>
-          )}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {onOpenOnboarding && (
+              <Button
+                type="button"
+                data-variant="outline"
+                onClick={() => {
+                  onOpenChange(false)
+                  onOpenOnboarding()
+                }}
+                className="h-8 shrink-0 gap-1 px-2 text-xs"
+                title="Pick up to 20 favorite authors with the onboarding picker"
+              >
+                <SparklesIcon className="size-3" />
+                <span>Wizard</span>
+              </Button>
+            )}
+            {onRefreshReleases && (
+              <Button
+                type="button"
+                data-variant="outline"
+                disabled={fetchingReleases}
+                onClick={onRefreshReleases}
+                className="h-8 shrink-0 gap-1.5 px-2.5 text-xs"
+              >
+                <RefreshCwIcon className={`size-3 ${fetchingReleases ? "animate-spin" : ""}`} />
+                <span>{fetchingReleases ? "Fetching…" : "Fetch Live"}</span>
+              </Button>
+            )}
+          </div>
         </div>
 
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
@@ -875,6 +895,7 @@ interface ProfileDrawerProps {
   onReconnectMemoryFile?: () => void
   onUnlinkMemoryFile?: () => void
   onMergeUpstreamCatalog?: () => void
+  onOpenWelcomeWizard?: () => void
 }
 
 export function ProfileDrawer({
@@ -896,6 +917,7 @@ export function ProfileDrawer({
   onReconnectMemoryFile,
   onUnlinkMemoryFile,
   onMergeUpstreamCatalog,
+  onOpenWelcomeWizard,
 }: ProfileDrawerProps) {
   const [name, setName] = React.useState("")
   const [mode, setMode] = React.useState<"starter" | "blank">("starter")
@@ -1181,6 +1203,20 @@ export function ProfileDrawer({
                   </div>
                 )}
               </div>
+            )}
+
+            {onOpenWelcomeWizard && (
+              <Button
+                data-variant="outline"
+                className="h-8 w-full justify-center gap-1.5 text-xs"
+                onClick={() => {
+                  onOpenChange(false)
+                  onOpenWelcomeWizard()
+                }}
+              >
+                <SparklesIcon className="size-3.5" />
+                Run Welcome Setup Wizard (Profile, Quiz &amp; Authors)
+              </Button>
             )}
 
             {onMergeUpstreamCatalog && (

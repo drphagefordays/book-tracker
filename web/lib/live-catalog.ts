@@ -72,12 +72,19 @@ function cleanSynopsis(raw?: string): string | undefined {
 }
 
 const TAG_KEYWORDS: [string, RegExp][] = [
-  // Perihelion SF/Literary tags
-  ["hard-sf", /\b(hard\s*science\s*fiction|astrophysics|physics|engineering|orbital)\b/i],
-  ["space-opera", /\b(space\s*opera|interstellar|galactic|starships?|space\s*warfare|space\s*exploration)\b/i],
-  ["first-contact", /\b(first\s*contact|aliens?|extraterrestrial|xenobiology)\b/i],
+  // Perihelion 11 base subgenres + common SF motifs
+  ["hard-sf", /\b(hard\s*science\s*fiction|astrophysics|physics|engineering|orbital|astronaut|mars|lunar)\b/i],
+  ["space-opera", /\b(space\s*opera|interstellar|galactic|starships?|space\s*warfare|space\s*exploration|space\s*colonies)\b/i],
+  ["first-contact", /\b(first\s*contact|aliens?|extraterrestrial|xenobiology|life\s*on\s*other\s*planets)\b/i],
+  ["political-imperial-sf", /\b(galactic\s*empire|imperial|diplomacy|political\s*fiction|espionage|rebellion|colonialism)\b/i],
+  ["near-future-tech", /\b(near\s*future|cyberpunk|hackers?|surveillance|techno-thriller|robotics|economics|cryptography)\b/i],
+  ["post-human-ai", /\b(artificial\s*intelligence|post-?human|transhuman|cyborgs?|androids?|virtual\s*reality|mind\s*upload|sentient\s*ship)\b/i],
+  ["alien-biology-uplift", /\b(alien\s*biology|uplift|evolution|genetics|biotechnology|biopunk|xenobiology|octopus|non-?human)\b/i],
+  ["climate-sf", /\b(climate\s*fiction|cli-fi|ecological|ecology|terraforming|global\s*warming|environmental|post-apocalyptic)\b/i],
+  ["cosmology", /\b(cosmology|deep\s*time|far\s*future|megastructure|multiverse|time\s*travel|singularity|astrophysics)\b/i],
+  ["cozy-humanist-sf", /\b(cozy\s*science\s*fiction|solarpunk|found\s*family|humanist|hopepunk|slice\s*of\s*life|utopia)\b/i],
+  ["speculative-history", /\b(alternate\s*history|speculative\s*history|philosophical|parallel\s*universe|historical\s*science\s*fiction)\b/i],
   ["cyberpunk", /\b(cyberpunk|artificial\s*intelligence|hackers?|virtual\s*reality|transhuman)\b/i],
-  ["climate-sf", /\b(climate\s*fiction|cli-fi|ecological|ecology|post-apocalyptic)\b/i],
   ["military-sf", /\b(military\s*science\s*fiction|space\s*marines?|warfare)\b/i],
   ["literary-sf", /\b(literary\s*science\s*fiction|speculative\s*fiction|dystopia|utopia|science\s*fiction|sci-fi)\b/i],
   ["biopunk", /\b(biopunk|genetics|biotechnology|plague|pandemic)\b/i],

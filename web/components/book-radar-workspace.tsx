@@ -50,10 +50,12 @@ import {
   XIcon,
 } from "lucide-react"
 import type {
+  Author,
   AuthorsData,
   AuthorTier,
   BookRecord,
   BooksData,
+  PairSide,
   ReadingStatus,
   RunsData,
   ScoredBook,
@@ -125,10 +127,12 @@ import {
   writeEnvelopeToHandle,
 } from "@/lib/local-memory"
 import { NO_HINTS, compareByHints, type DiscoveryHints } from "@/lib/discovery-hints"
+import { AuthorOnboarding } from "./author-onboarding"
 import { BookDossier } from "./book-dossier"
 import { CalibrationDeck, type TasteMatchup } from "./calibration-deck"
 import { CommandPalette } from "./command-palette"
 import { RatePrompt } from "./rate-prompt"
+import { SaveProfilePopover } from "./save-profile-popover"
 import {
   AuthorsDrawer,
   LogBookDrawer,
@@ -175,6 +179,9 @@ const LOCAL_STATE_KEY = "perihelion_local_state_v1"
 const PROFILES_INDEX_KEY = "perihelion_profiles_index_v1"
 const ACTIVE_PROFILE_KEY = "perihelion_active_profile_v1"
 const HONOR_SEEN_KEY = "perihelion_honor_seen_v1"
+const INITIATED_KEY = "perihelion_initiated_v1"
+const PROFILE_WIZARD_KEY = "perihelion_profile_wizard_v1"
+const SAVE_NUDGE_DISMISSED_KEY = "perihelion_save_nudge_dismissed_v1"
 
 const DEFAULT_PROFILE: SoftProfileMeta = {
   id: "default",
@@ -300,6 +307,12 @@ export function BookRadarWorkspace({
 
   const [profiles, setProfiles] = React.useState<SoftProfileMeta[]>([DEFAULT_PROFILE])
   const [activeProfileId, setActiveProfileId] = React.useState<string>("default")
+  const [profileNameInput, setProfileNameInput] = React.useState<string>(DEFAULT_PROFILE.name)
+  const [onboardingOpen, setOnboardingOpen] = React.useState(false)
+  const [onboardingSessionKey, setOnboardingSessionKey] = React.useState(0)
+  const [isFirstLaunch, setIsFirstLaunch] = React.useState(false)
+  const [canCloseOnboarding, setCanCloseOnboarding] = React.useState(true)
+  const [fetchingStatus, setFetchingStatus] = React.useState<string | null>(null)
 
   const [ghRepo, setGhRepo] = React.useState("drphagefordays/perihelion")
   const [ghBranch, setGhBranch] = React.useState("main")
@@ -308,12 +321,26 @@ export function BookRadarWorkspace({
   const [linkedFileName, setLinkedFileName] = React.useState<string | null>(null)
   const [linkedFileNeedsReconnect, setLinkedFileNeedsReconnect] = React.useState(false)
   const [diskSupported, setDiskSupported] = React.useState(false)
+  const [handleChecked, setHandleChecked] = React.useState(false)
+  const [saveNudgeDismissed, setSaveNudgeDismissed] = React.useState(true)
 
   const fileHandleRef = React.useRef<LocalFileHandle | null>(null)
   const followsRef = React.useRef<FollowState>(EMPTY_FOLLOWS)
+  const profilesRef = React.useRef<SoftProfileMeta[]>([DEFAULT_PROFILE])
+  const activeProfileIdRef = React.useRef<string>("default")
+  const profileNameRef = React.useRef<string>(DEFAULT_PROFILE.name)
   React.useEffect(() => {
     if (follows) followsRef.current = follows
   }, [follows])
+  React.useEffect(() => {
+    profilesRef.current = profiles
+  }, [profiles])
+  React.useEffect(() => {
+    activeProfileIdRef.current = activeProfileId
+  }, [activeProfileId])
+  React.useEffect(() => {
+    profileNameRef.current = profileNameInput
+  }, [profileNameInput])
 
   const upstreamSnapshot = React.useMemo(
     () => ({ authorsData: initialAuthors, tasteData: initialTaste, booksData: initialBooks }),
@@ -357,7 +384,8 @@ export function BookRadarWorkspace({
             localStorage.setItem(catalogFpKey(profileId), upstreamCatalogFp)
             setPendingUpdate(null)
           } else if (seenFp !== upstreamCatalogFp) {
-            const diff = inspectCatalogUpdate(snapshot, upstreamSnapshot, isDefault)
+            const includeStarter = isDefault && localStorage.getItem(INITIATED_KEY) !== "custom"
+            const diff = inspectCatalogUpdate(snapshot, upstreamSnapshot, includeStarter)
             if (diff.newBooksForUser + diff.newStarterBooks + diff.updatedMetadata > 0) {
               setPendingUpdate(diff)
             } else {
@@ -409,37 +437,81 @@ export function BookRadarWorkspace({
         Array.isArray(savedProfiles) && savedProfiles.length > 0
           ? savedProfiles
           : [DEFAULT_PROFILE]
+      profilesRef.current = list
       setProfiles(list)
 
       const savedActive = localStorage.getItem(ACTIVE_PROFILE_KEY) || "default"
       const validActive = list.some((p) => p.id === savedActive)
         ? savedActive
         : "default"
+      activeProfileIdRef.current = validActive
       setActiveProfileId(validActive)
       loadProfileData(validActive)
       setDiskSupported(supportsFileSystemAccess())
-    } catch {
-      // Ignore malformed storage
-    }
 
-    void loadStoredFileHandle("perihelion").then(async (handle) => {
-      if (!handle) return
-      fileHandleRef.current = handle
-      setLinkedFileName(handle.name)
-      const granted = await ensureHandlePermission(handle, "readwrite", false)
-      setLinkedFileNeedsReconnect(!granted)
-    })
-  }, [loadProfileData])
+      const activeMeta = list.find((p) => p.id === validActive) ?? DEFAULT_PROFILE
+      const initiatedMode = localStorage.getItem(INITIATED_KEY)
+      const wizardSeen = localStorage.getItem(PROFILE_WIZARD_KEY) === "done"
+      const nudgeDismissed = localStorage.getItem(SAVE_NUDGE_DISMISSED_KEY) === "1"
+      setSaveNudgeDismissed(nudgeDismissed)
+
+      const hasExistingData = Boolean(
+        localStorage.getItem(profileStorageKey(validActive)) ||
+          (Array.isArray(savedProfiles) && savedProfiles.length > 0)
+      )
+      if (!initiatedMode && !hasExistingData) {
+        profileNameRef.current = ""
+        setProfileNameInput("")
+        setIsFirstLaunch(true)
+        setCanCloseOnboarding(false)
+        setOnboardingSessionKey((k) => k + 1)
+        setOnboardingOpen(true)
+        localStorage.setItem(catalogFpKey(validActive), upstreamCatalogFp)
+      } else {
+        if (!initiatedMode) localStorage.setItem(INITIATED_KEY, "existing")
+        profileNameRef.current = activeMeta.name
+        setProfileNameInput(activeMeta.name)
+      }
+
+      // Restore previously linked local disk file handle if available, and prompt
+      // returning pre-profile unsaved browsers once to set up their profile & backup.
+      void loadStoredFileHandle("perihelion").then(async (handle) => {
+        if (handle) {
+          fileHandleRef.current = handle
+          setLinkedFileName(handle.name)
+          const granted = await ensureHandlePermission(handle, "readwrite", false)
+          setLinkedFileNeedsReconnect(!granted)
+        } else if ((initiatedMode || hasExistingData) && !wizardSeen) {
+          setIsFirstLaunch(true)
+          setCanCloseOnboarding(true)
+          setOnboardingSessionKey((k) => k + 1)
+          setOnboardingOpen(true)
+        }
+        setHandleChecked(true)
+      })
+    } catch {
+      setHandleChecked(true)
+    }
+  }, [loadProfileData, upstreamCatalogFp])
 
   const buildMemoryEnvelope = React.useCallback(
-    (nextAuthors: AuthorsData, nextTaste: TasteData, nextBooks: BooksData): MemoryFileEnvelope => ({
-      app: "perihelion",
-      schema_version: 1,
-      saved_at: new Date().toISOString(),
-      catalog_fingerprint: upstreamCatalogFp,
-      state: { authorsData: nextAuthors, tasteData: nextTaste, booksData: nextBooks },
-      follows: followsRef.current,
-    }),
+    (
+      nextAuthors: AuthorsData,
+      nextTaste: TasteData,
+      nextBooks: BooksData,
+      nextProfileName?: string
+    ): MemoryFileEnvelope => {
+      const cleanName = (nextProfileName ?? profileNameRef.current).trim()
+      return {
+        app: "perihelion",
+        schema_version: 1,
+        saved_at: new Date().toISOString(),
+        profile_name: cleanName || undefined,
+        catalog_fingerprint: upstreamCatalogFp,
+        state: { authorsData: nextAuthors, tasteData: nextTaste, booksData: nextBooks },
+        follows: followsRef.current,
+      }
+    },
     [upstreamCatalogFp]
   )
 
@@ -450,7 +522,8 @@ export function BookRadarWorkspace({
       nextBooks: BooksData,
       targetProfileId?: string
     ) => {
-      const pid = targetProfileId ?? activeProfileId
+      latestRef.current = { authorsData: nextAuthors, tasteData: nextTaste, booksData: nextBooks }
+      const pid = targetProfileId ?? activeProfileIdRef.current
       try {
         localStorage.setItem(
           profileStorageKey(pid),
@@ -473,10 +546,11 @@ export function BookRadarWorkspace({
         })
       }
     },
-    [activeProfileId, buildMemoryEnvelope]
+    [buildMemoryEnvelope]
   )
 
   const handleSwitchProfile = (profileId: string) => {
+    activeProfileIdRef.current = profileId
     setActiveProfileId(profileId)
     localStorage.setItem(ACTIVE_PROFILE_KEY, profileId)
     loadProfileData(profileId)
@@ -485,8 +559,11 @@ export function BookRadarWorkspace({
     setCalFrozenIds(null)
     setCalFrozenMatchups(null)
     setProfileOpen(false)
-    const found = profiles.find((p) => p.id === profileId)
-    toaster(`Switched to ${found?.name ?? profileId}`)
+    const found = profilesRef.current.find((p) => p.id === profileId)
+    const nextName = found?.name ?? profileId
+    profileNameRef.current = nextName
+    setProfileNameInput(nextName)
+    toaster(`Switched to ${nextName}`)
   }
 
   const handleCreateProfile = (
@@ -505,9 +582,13 @@ export function BookRadarWorkspace({
       patchId,
     }
     const nextProfiles = [...profiles, meta]
+    profilesRef.current = nextProfiles
     setProfiles(nextProfiles)
     localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(nextProfiles))
     localStorage.setItem(ACTIVE_PROFILE_KEY, id)
+    activeProfileIdRef.current = id
+    profileNameRef.current = name
+    setProfileNameInput(name)
 
     const nextAuthors: AuthorsData =
       mode === "starter"
@@ -568,39 +649,109 @@ export function BookRadarWorkspace({
     }
   }
 
+  const handleChangeProfileName = React.useCallback(
+    (nextName: string) => {
+      profileNameRef.current = nextName
+      setProfileNameInput(nextName)
+      const clean = nextName.trim()
+      const pid = activeProfileIdRef.current
+      const nextProfiles = profilesRef.current.map((p) =>
+        p.id === pid ? { ...p, name: clean || (pid === "default" ? DEFAULT_PROFILE.name : p.name) } : p
+      )
+      profilesRef.current = nextProfiles
+      setProfiles(nextProfiles)
+      try {
+        localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(nextProfiles))
+      } catch {
+        // Ignore storage errors
+      }
+      const handle = fileHandleRef.current
+      if (handle) {
+        const cur = latestRef.current
+        void writeEnvelopeToHandle(
+          handle,
+          buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData, nextName),
+          false
+        ).then((ok) => {
+          if (!ok) setLinkedFileNeedsReconnect(true)
+        })
+      }
+    },
+    [buildMemoryEnvelope]
+  )
+
   const handleExportProfile = () => {
-    const active = profiles.find((p) => p.id === activeProfileId) ?? DEFAULT_PROFILE
-    const payload = {
-      profile: active,
-      exported_at: new Date().toISOString(),
-      authorsData,
-      tasteData,
-      booksData,
-    }
+    const cur = latestRef.current
+    const payload = buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData)
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     })
     const a = document.createElement("a")
+    const nameSlug = payload.profile_name ? slugify(payload.profile_name) : ""
     a.href = URL.createObjectURL(blob)
-    a.download = `perihelion-${slugify(active.name)}.json`
+    a.download = nameSlug
+      ? `perihelion-${nameSlug}-profile-${localIsoDate()}.json`
+      : `perihelion-profile-${localIsoDate()}.json`
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 0)
-    toaster(`Exported ${active.name}'s profile`)
+    try {
+      localStorage.setItem(SAVE_NUDGE_DISMISSED_KEY, "1")
+    } catch {
+      // Ignore storage errors
+    }
+    setSaveNudgeDismissed(true)
+    toaster("Downloaded local profile backup")
   }
+
+  const applyMemoryEnvelope = React.useCallback(
+    (env: MemoryFileEnvelope) => {
+      if (env.profile_name !== undefined) {
+        profileNameRef.current = env.profile_name
+        setProfileNameInput(env.profile_name)
+        const pid = activeProfileIdRef.current
+        const nextProfiles = profilesRef.current.map((p) =>
+          p.id === pid ? { ...p, name: env.profile_name || p.name } : p
+        )
+        profilesRef.current = nextProfiles
+        setProfiles(nextProfiles)
+        try {
+          localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(nextProfiles))
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      setAuthorsData(env.state.authorsData)
+      setTasteData(env.state.tasteData)
+      setBooksData(env.state.booksData)
+      persistLocal(env.state.authorsData, env.state.tasteData, env.state.booksData)
+      if (env.follows) {
+        followsRef.current = env.follows
+        setFollows(env.follows)
+        saveFollows(activeProfileIdRef.current, env.follows)
+      }
+      try {
+        localStorage.setItem(INITIATED_KEY, "custom")
+        localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+        localStorage.setItem(SAVE_NUDGE_DISMISSED_KEY, "1")
+        if (env.catalog_fingerprint) {
+          localStorage.setItem(catalogFpKey(activeProfileIdRef.current), env.catalog_fingerprint)
+        }
+      } catch {
+        // Ignore storage errors
+      }
+      setSaveNudgeDismissed(true)
+      setIsFirstLaunch(false)
+      setCanCloseOnboarding(true)
+      setOnboardingOpen(false)
+    },
+    [persistLocal]
+  )
 
   const handleImportProfile = (jsonText: string) => {
     try {
       const env = parseMemoryEnvelope(jsonText, "perihelion")
       if (env) {
-        setAuthorsData(env.state.authorsData)
-        setTasteData(env.state.tasteData)
-        setBooksData(env.state.booksData)
-        persistLocal(env.state.authorsData, env.state.tasteData, env.state.booksData)
-        if (env.follows) {
-          followsRef.current = env.follows
-          setFollows(env.follows)
-          saveFollows(activeProfileId, env.follows)
-        }
+        applyMemoryEnvelope(env)
         toaster("Loaded local memory file into active profile")
         return
       }
@@ -612,6 +763,17 @@ export function BookRadarWorkspace({
       setTasteData(snapshot.tasteData)
       setBooksData(snapshot.booksData)
       persistLocal(snapshot.authorsData, snapshot.tasteData, snapshot.booksData)
+      try {
+        localStorage.setItem(INITIATED_KEY, "custom")
+        localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+        localStorage.setItem(SAVE_NUDGE_DISMISSED_KEY, "1")
+      } catch {
+        // Ignore storage errors
+      }
+      setSaveNudgeDismissed(true)
+      setIsFirstLaunch(false)
+      setCanCloseOnboarding(true)
+      setOnboardingOpen(false)
       toaster("Imported profile data into active session", {
         description: issues.length ? `Skipped ${issues.length} invalid entr${issues.length === 1 ? "y" : "ies"}` : undefined,
       })
@@ -622,6 +784,10 @@ export function BookRadarWorkspace({
     }
   }
 
+  const handleImportArchiveFile = (file: File) => {
+    void file.text().then((text) => handleImportProfile(text))
+  }
+
   const handleLinkNewMemoryFile = () => {
     const cur = latestRef.current
     void linkNewMemoryFile("perihelion", buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData)).then(
@@ -630,6 +796,12 @@ export function BookRadarWorkspace({
         fileHandleRef.current = handle
         setLinkedFileName(handle.name)
         setLinkedFileNeedsReconnect(false)
+        setSaveNudgeDismissed(true)
+        try {
+          localStorage.setItem(SAVE_NUDGE_DISMISSED_KEY, "1")
+        } catch {
+          // Ignore storage errors
+        }
         toaster(`Linked auto-saving memory file: ${handle.name}`)
       }
     )
@@ -641,15 +813,7 @@ export function BookRadarWorkspace({
       fileHandleRef.current = res.handle
       setLinkedFileName(res.handle.name)
       setLinkedFileNeedsReconnect(false)
-      setAuthorsData(res.envelope.state.authorsData)
-      setTasteData(res.envelope.state.tasteData)
-      setBooksData(res.envelope.state.booksData)
-      persistLocal(res.envelope.state.authorsData, res.envelope.state.tasteData, res.envelope.state.booksData)
-      if (res.envelope.follows) {
-        followsRef.current = res.envelope.follows
-        setFollows(res.envelope.follows)
-        saveFollows(activeProfileId, res.envelope.follows)
-      }
+      applyMemoryEnvelope(res.envelope)
       toaster(`Loaded & linked ${res.handle.name}`)
     })
   }
@@ -678,13 +842,19 @@ export function BookRadarWorkspace({
 
   const handleMergeUpstreamCatalog = () => {
     const isDefault = activeProfileId === "default"
+    const initiatedMode = typeof window !== "undefined" ? localStorage.getItem(INITIATED_KEY) : null
+    const includeNewStarterBooks = isDefault && initiatedMode !== "custom"
     const merged = mergeCatalogUpdateSafely(latestRef.current, upstreamSnapshot, {
-      includeNewStarterBooks: isDefault,
+      includeNewStarterBooks,
     })
     setAuthorsData(merged.authorsData)
-    setTasteData(isDefault ? merged.tasteData : latestRef.current.tasteData)
+    setTasteData(includeNewStarterBooks ? merged.tasteData : latestRef.current.tasteData)
     setBooksData(merged.booksData)
-    persistLocal(merged.authorsData, isDefault ? merged.tasteData : latestRef.current.tasteData, merged.booksData)
+    persistLocal(
+      merged.authorsData,
+      includeNewStarterBooks ? merged.tasteData : latestRef.current.tasteData,
+      merged.booksData
+    )
     try {
       localStorage.setItem(catalogFpKey(activeProfileId), upstreamCatalogFp)
     } catch {
@@ -1043,6 +1213,11 @@ export function BookRadarWorkspace({
   /** Commit a signal's new state; false when it was a no-op. */
   const applySignal = (r: SignalResult): boolean => {
     if (!r.entry) return false
+    latestRef.current = {
+      authorsData: r.state.authorsData,
+      tasteData: r.state.tasteData,
+      booksData: r.state.booksData,
+    }
     setBooksData(r.state.booksData)
     setAuthorsData(r.state.authorsData)
     setTasteData(r.state.tasteData)
@@ -1323,6 +1498,132 @@ export function BookRadarWorkspace({
     // The tier is a model feature; moving an author changes their books' x.
     applySignal(recordMoveAuthor(signalState(), { authorId, tier }, localIsoDate()))
     toaster(`Moved ${target.name} to ${tier}`)
+  }
+
+  const openWelcomeWizard = () => {
+    setIsFirstLaunch(true)
+    setCanCloseOnboarding(true)
+    setOnboardingSessionKey((k) => k + 1)
+    setOnboardingOpen(true)
+  }
+
+  const openAuthorOnboarding = () => {
+    setIsFirstLaunch(false)
+    setCanCloseOnboarding(true)
+    setOnboardingSessionKey((k) => k + 1)
+    setOnboardingOpen(true)
+  }
+
+  const handleOnboardingMatchup = (pair: { a: PairSide; b: PairSide; winner: "a" | "b" }) => {
+    const cur = latestRef.current
+    const r = recordMatchup(cur, pair, localIsoDate())
+    if (!applySignal(r)) return
+    const winnerTitle = pair.winner === "a" ? pair.a.title : pair.b.title
+    toaster(`Taste updated — favored "${winnerTitle}"`)
+  }
+
+  const handleCompleteOnboarding = (picked: Author[], resetBooks: boolean) => {
+    const cur = latestRef.current
+    const nowIso = new Date().toISOString()
+    const today = localIsoDate()
+    const nextAuthors: AuthorsData = {
+      ...cur.authorsData,
+      updated_at: nowIso,
+      authors: picked,
+    }
+    const pickedIds = new Set(picked.map((a) => a.id))
+    const nextBooks: BooksData = resetBooks
+      ? {
+          ...cur.booksData,
+          updated_at: nowIso,
+          books: initialBooks.books.filter((b) => {
+            const aid = b.author_id || slugify(b.author)
+            return Boolean(aid && pickedIds.has(aid))
+          }),
+        }
+      : cur.booksData
+
+    setAuthorsData(nextAuthors)
+    setBooksData(nextBooks)
+    persistLocal(nextAuthors, cur.tasteData, nextBooks)
+
+    let nextFollows = EMPTY_FOLLOWS
+    for (const a of picked) {
+      nextFollows = toggleAuthor(nextFollows, a.id, nextBooks.books, today, picked)
+    }
+    followsRef.current = nextFollows
+    setFollows(nextFollows)
+    saveFollows(activeProfileIdRef.current, nextFollows)
+
+    setCalIndex(0)
+    setCalBaseline(null)
+    setCalFrozenIds(null)
+    setCalFrozenMatchups(null)
+    try {
+      localStorage.setItem(INITIATED_KEY, "custom")
+      localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+    } catch {
+      // Ignore storage errors
+    }
+    setIsFirstLaunch(false)
+    setCanCloseOnboarding(true)
+    toaster(`Added ${picked.length} ${picked.length === 1 ? "author" : "authors"} — fetching live catalog…`)
+
+    const knownTags = Object.keys(cur.tasteData.tag_weights ?? {})
+    setFetchingReleases(true)
+    setFetchingStatus(`Fetching books for ${picked.length} authors…`)
+    void fetchBooksForRoster(picked, knownTags, {
+      maxPerAuthor: 3,
+      todayIso: today,
+      onProgress: (done, total, name) => {
+        setFetchingStatus(`Scouring Open Library & Apple Books · ${name} (${done}/${total})`)
+      },
+    })
+      .then((fetched) => {
+        const latest = latestRef.current
+        const { books: merged, addedCount } = mergeFetchedBooks(latest.booksData.books, fetched)
+        if (addedCount > 0) {
+          const updatedBooksData = {
+            ...latest.booksData,
+            updated_at: new Date().toISOString(),
+            books: merged,
+          }
+          setBooksData(updatedBooksData)
+          persistLocal(latest.authorsData, latest.tasteData, updatedBooksData)
+          toaster(`Loaded ${addedCount} live ${addedCount === 1 ? "release" : "releases"} for your roster`)
+        } else {
+          toaster(`Roster ready (${latest.booksData.books.length} books on radar)`)
+        }
+      })
+      .finally(() => {
+        setFetchingReleases(false)
+        setFetchingStatus(null)
+      })
+  }
+
+  const handleLoadShowcase = () => {
+    const latestTaste = latestRef.current.tasteData
+    const keepQuizTaste =
+      latestTaste.feedback_history.some((e) => e.action === "matchup") ||
+      latestTaste.feedback_history.length > initialTaste.feedback_history.length
+    const nextTaste = keepQuizTaste ? latestTaste : initialTaste
+    setAuthorsData(initialAuthors)
+    setBooksData(initialBooks)
+    setTasteData(nextTaste)
+    persistLocal(initialAuthors, nextTaste, initialBooks)
+    setCalIndex(0)
+    setCalBaseline(null)
+    setCalFrozenIds(null)
+    setCalFrozenMatchups(null)
+    try {
+      localStorage.setItem(INITIATED_KEY, "showcase")
+      localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+    } catch {
+      // Ignore storage errors
+    }
+    setIsFirstLaunch(false)
+    setCanCloseOnboarding(true)
+    toaster(`Loaded curated ${initialBooks.books.length}-book Perihelion radar`)
   }
 
   const handleCommitGitHub = async () => {
@@ -1628,6 +1929,22 @@ export function BookRadarWorkspace({
             </span>
           </Button>
 
+          <SaveProfilePopover
+            profileName={profileNameInput}
+            onChangeProfileName={handleChangeProfileName}
+            linkedFileName={linkedFileName}
+            linkedFileNeedsReconnect={linkedFileNeedsReconnect}
+            supportsDiskMemory={diskSupported}
+            onLinkNewMemoryFile={handleLinkNewMemoryFile}
+            onOpenMemoryFile={handleOpenMemoryFile}
+            onReconnectMemoryFile={handleReconnectMemoryFile}
+            onUnlinkMemoryFile={handleUnlinkMemoryFile}
+            onExportArchive={handleExportProfile}
+            onImportArchive={handleImportArchiveFile}
+            onOpenWelcomeWizard={openWelcomeWizard}
+            onOpenProfileDrawer={() => setProfileOpen(true)}
+          />
+
           <Button
             data-variant="outline"
             className="h-8 gap-1.5 px-1.5 pr-2.5 text-xs"
@@ -1729,6 +2046,57 @@ export function BookRadarWorkspace({
           )}
         </div>
       </div>
+
+      {/* VISIBLE DISMISSIBLE SAVE-PROFILE NUDGE BAR (SHOWN WHEN NO LOCAL BACKUP FILE IS LINKED YET) */}
+      {handleChecked && !onboardingOpen && !linkedFileName && !saveNudgeDismissed && (
+        <div
+          role="region"
+          aria-label="Profile backup reminder"
+          className="pointer-events-none fixed inset-x-0 top-[108px] z-25 flex justify-center px-4"
+        >
+          <div className="pointer-events-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-400/45 bg-gradient-to-r from-[#1a130b]/95 via-[#0b1120]/95 to-[#091322]/95 px-4 py-2 shadow-2xl backdrop-blur-md">
+            <div className="flex min-w-0 items-center gap-2.5 text-xs text-amber-100/90">
+              <span className="size-2 shrink-0 animate-pulse rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
+              <span>
+                <strong className="font-semibold text-white">Save your profile locally:</strong>{" "}
+                Link an auto-saving file or download a backup so your authors, ratings, and Taste Quiz stay yours across
+                visits &amp; updates.
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={openWelcomeWizard}
+                className="cursor-pointer rounded-md border border-amber-400/75 bg-amber-500/20 px-3 py-1 font-mono text-[10px] font-semibold tracking-wider text-amber-100 uppercase transition-colors hover:border-amber-300 hover:bg-amber-500/30"
+              >
+                Create Profile &amp; Quiz
+              </button>
+              <button
+                type="button"
+                onClick={diskSupported ? handleLinkNewMemoryFile : handleExportProfile}
+                className="cursor-pointer rounded-md border border-cyan-400/45 bg-cyan-950/50 px-2.5 py-1 font-mono text-[10px] tracking-wider text-cyan-100 uppercase transition-colors hover:border-cyan-300 hover:text-white"
+              >
+                {diskSupported ? "Link Save File" : "Download Backup"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSaveNudgeDismissed(true)
+                  try {
+                    localStorage.setItem(SAVE_NUDGE_DISMISSED_KEY, "1")
+                  } catch {
+                    // Ignore storage errors
+                  }
+                }}
+                aria-label="Dismiss save reminder"
+                className="cursor-pointer rounded px-1.5 py-0.5 font-mono text-xs text-slate-400 hover:text-white"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* FLOATING SLIDE-OVER HOLOGRAPHIC DOSSIER HUD */}
       {dossierOpen && selectedBook && (
@@ -2244,6 +2612,8 @@ export function BookRadarWorkspace({
         onOpenSync={() => setSyncOpen(true)}
         onToggleCalibration={() => setCalOpen((o) => !o)}
         onCommitGitHub={handleCommitGitHub}
+        onOpenWelcomeWizard={openWelcomeWizard}
+        onOpenAuthorOnboarding={openAuthorOnboarding}
       />
 
       <AwardWatchDrawer
@@ -2330,6 +2700,52 @@ export function BookRadarWorkspace({
         </div>
       )}
 
+      {/* First-Boot 3-Step Guided Setup (Profile & Save -> Taste Quiz -> Authors) */}
+      <AuthorOnboarding
+        key={onboardingSessionKey}
+        open={onboardingOpen}
+        isFirstLaunch={isFirstLaunch}
+        canClose={canCloseOnboarding}
+        knownTagKeys={Object.keys(tasteData.tag_weights ?? {})}
+        taste={tasteData}
+        curatedBookCount={initialBooks.books.length}
+        profileName={profileNameInput}
+        profilePatchId={activeProfile.patchId}
+        linkedFileName={linkedFileName}
+        supportsDiskMemory={diskSupported}
+        onChangeProfileName={handleChangeProfileName}
+        onChangeProfilePatch={(patchId) => handleUpdateProfilePatch(activeProfile.id, patchId)}
+        onLinkNewMemoryFile={handleLinkNewMemoryFile}
+        onOpenMemoryFile={handleOpenMemoryFile}
+        onImportArchive={handleImportArchiveFile}
+        onExportArchive={handleExportProfile}
+        onRecordMatchup={handleOnboardingMatchup}
+        onOpenChange={(nextOpen) => {
+          setOnboardingOpen(nextOpen)
+          if (!nextOpen) {
+            try {
+              localStorage.setItem(PROFILE_WIZARD_KEY, "done")
+            } catch {
+              // Ignore storage errors
+            }
+          }
+        }}
+        onComplete={handleCompleteOnboarding}
+        onLoadShowcase={handleLoadShowcase}
+      />
+
+      {/* Live Catalog Fetch Progress HUD Whisper */}
+      {fetchingStatus && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed right-4 bottom-20 z-60 flex items-center gap-2.5 rounded-lg border border-cyan-400/45 bg-[#070d1b]/95 px-4 py-2 font-mono text-[11px] text-cyan-200 shadow-2xl backdrop-blur-md"
+        >
+          <span className="size-2 animate-pulse rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24]" />
+          <span>{fetchingStatus}</span>
+        </div>
+      )}
+
       {/* Draggable Drawers */}
       <ProfileDrawer
         open={profileOpen}
@@ -2350,6 +2766,7 @@ export function BookRadarWorkspace({
         onReconnectMemoryFile={handleReconnectMemoryFile}
         onUnlinkMemoryFile={handleUnlinkMemoryFile}
         onMergeUpstreamCatalog={handleMergeUpstreamCatalog}
+        onOpenWelcomeWizard={openWelcomeWizard}
       />
 
       <LogBookDrawer
@@ -2369,6 +2786,7 @@ export function BookRadarWorkspace({
         onAddAuthor={handleAddAuthor}
         onMoveAuthor={handleMoveAuthor}
         onRefreshReleases={handleRefreshReleases}
+        onOpenOnboarding={openAuthorOnboarding}
       />
 
       <TasteDrawer

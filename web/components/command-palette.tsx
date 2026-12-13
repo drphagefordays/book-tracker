@@ -40,6 +40,8 @@ interface CommandPaletteProps {
   onOpenSync: () => void
   onToggleCalibration: () => void
   onCommitGitHub: () => void
+  onOpenWelcomeWizard?: () => void
+  onOpenAuthorOnboarding?: () => void
 }
 
 export function CommandPalette({
@@ -52,6 +54,8 @@ export function CommandPalette({
   onOpenSync,
   onToggleCalibration,
   onCommitGitHub,
+  onOpenWelcomeWizard,
+  onOpenAuthorOnboarding,
 }: CommandPaletteProps) {
   const handleAction = (value: string) => {
     onOpenChange(false)
@@ -67,6 +71,10 @@ export function CommandPalette({
       onToggleCalibration()
     } else if (value === "action:commit") {
       onCommitGitHub()
+    } else if (value === "action:wizard") {
+      onOpenWelcomeWizard?.()
+    } else if (value === "action:onboarding") {
+      onOpenAuthorOnboarding?.()
     }
   }
 
@@ -100,6 +108,18 @@ export function CommandPalette({
                 <UsersIcon className="size-3.5 text-neutral-500" />
                 <span>Open Author Roster</span>
               </CommandItem>
+              {onOpenAuthorOnboarding && (
+                <CommandItem value="action:onboarding" className="gap-2">
+                  <SparklesIcon className="size-3.5 text-neutral-500" />
+                  <span>Author Onboarding (Pick Favorite Authors)</span>
+                </CommandItem>
+              )}
+              {onOpenWelcomeWizard && (
+                <CommandItem value="action:wizard" className="gap-2">
+                  <SparklesIcon className="size-3.5 text-neutral-500" />
+                  <span>Run Welcome Setup Wizard (Profile, Quiz &amp; Authors)</span>
+                </CommandItem>
+              )}
               <CommandItem value="action:taste" className="gap-2">
                 <SlidersHorizontalIcon className="size-3.5 text-neutral-500" />
                 <span>Open Taste Engine Sliders</span>
