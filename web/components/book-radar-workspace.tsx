@@ -1521,7 +1521,7 @@ export function BookRadarWorkspace({
                   : null
               }
               follow={(() => {
-                const s = seriesOf(selectedBook)
+                const s = seriesOf(selectedBook, booksData.books)
                 return {
                   author: Boolean(follows?.authors[authorOf(selectedBook)]),
                   series: s,

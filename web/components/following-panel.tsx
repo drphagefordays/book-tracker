@@ -56,7 +56,7 @@ export function FollowingPanel({
   // Alias- and initials-aware author matching (lib/follows.ts).
   const resolve = makeAuthorResolver(books, authors)
   const upcoming = books
-    .filter((b) => isFollowed(b, follows, resolve) && (b.days_until_release === null || b.days_until_release >= 0))
+    .filter((b) => isFollowed(b, follows, resolve, books) && (b.days_until_release === null || b.days_until_release >= 0))
     .sort((a, b) => (a.release_date || "9999").localeCompare(b.release_date || "9999"))
     .slice(0, 8)
   const suggestSeries = allSeries.filter((s) => !follows.series[seriesKey(s.name)]).slice(0, 6)
@@ -105,7 +105,7 @@ export function FollowingPanel({
               </h3>
               <ul className="space-y-1">
                 {upcoming.map((b) => {
-                  const s = seriesOf(b)
+                  const s = seriesOf(b, books)
                   return (
                     <li key={b.id} className="flex items-center gap-2 text-xs">
                       <CalendarClockIcon className="size-3.5 shrink-0 text-neutral-400" />
