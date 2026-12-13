@@ -4,7 +4,7 @@ import path from "node:path"
 import type { AuthorsData, BooksData, SavedPosterior, TasteData } from "./types"
 import { decodeBase64Utf8, encodeBase64Utf8, serializeDataFile, syncToGitHub, SyncError, type FetchLike } from "./sync"
 
-const raw = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(__dirname, "../../data", f), "utf-8"))
+const raw = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/fixtures/snapshot", f), "utf-8"))
 const NOW = "2026-12-12T10:00:00.000Z"
 
 /** In-memory GitHub contents API with sha checks and a hook between GET and PUT. */

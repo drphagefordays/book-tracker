@@ -29,11 +29,11 @@ import { NOISE, TRIAGE_CUTS } from "./model"
 import { scoreBooks } from "./scoring"
 import { collectFollowAlerts } from "./follows"
 
-const data = (f: string) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../data", f), "utf-8"))
+const data = (f: string) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/fixtures/snapshot", f), "utf-8"))
 const authors = (data("authors.json") as AuthorsData).authors
 const taste = { ...(data("taste.json") as TasteData), feedback_history: [] }
 const books = (data("books.json") as BooksData).books
-const cases = data("fixtures/backlist_cases.json")
+const cases = JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/fixtures/backlist_cases.json"), "utf-8"))
 const TODAY = "2026-12-13"
 const boostOf = (k: string) => awardInfo(k).boost
 

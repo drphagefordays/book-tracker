@@ -27,7 +27,7 @@ import type { ThemesData } from "./types"
 // Fixed dates: nothing here depends on the clock.
 const TODAY = "2026-12-12"
 const read = <T,>(f: string): T =>
-  JSON.parse(fs.readFileSync(path.join(__dirname, "../../data", f), "utf-8")) as T
+  JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/fixtures/snapshot", f), "utf-8")) as T
 
 function fresh(): SignalState {
   return {

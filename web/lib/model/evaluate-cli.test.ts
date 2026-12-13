@@ -102,7 +102,7 @@ describe("evaluate-model CLI", () => {
   })
 
   it("reads a data directory, and rejects a file that is not a profile", () => {
-    const { profile } = loadProfile(path.join(__dirname, "../../../data"))
+    const { profile } = loadProfile(path.join(__dirname, "../../../data/fixtures/snapshot"))
     expect(profile.booksData.books.length).toBeGreaterThan(0)
     const bad = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "perihelion-bad-")), "x.json")
     fs.writeFileSync(bad, "{}")

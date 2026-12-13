@@ -11,7 +11,7 @@ import { type DriftFrame, biggestMovers, driftFrames, recordTune } from "./taste
 
 // Fixed dates: nothing here depends on the real clock.
 const TODAY = "2026-12-12"
-const data = (f: string) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../data", f), "utf-8"))
+const data = (f: string) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/fixtures/snapshot", f), "utf-8"))
 const authors = (data("authors.json") as AuthorsData).authors
 const baseTaste = data("taste.json") as TasteData
 const books = (data("books.json") as BooksData).books

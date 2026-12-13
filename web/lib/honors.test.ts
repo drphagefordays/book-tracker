@@ -18,7 +18,7 @@ import {
 import { buildFeatureSpace, featureVector, wordMatch } from "./model/features"
 import type { BookHonor, BookRecord, TasteData } from "./types"
 
-const DATA = path.join(__dirname, "../../data")
+const DATA = path.join(__dirname, "../../data/fixtures/snapshot")
 const readJson = (f: string) => JSON.parse(fs.readFileSync(path.join(DATA, f), "utf-8"))
 
 /* Same map in scripts/tests/test_award_catalog.py: guards both languages
