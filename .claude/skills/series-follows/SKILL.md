@@ -29,7 +29,7 @@ Everything else below is context; changes there go under **Wiring needed**.
 - `web/components/book-radar-workspace.tsx`: `loadFollows`/`saveFollows`, `makeAuthorResolver(booksData.books, authors)` for follow ids, `collectFollowAlerts(allScoredBooks, follows, authors)`, `toggleAuthor`/`toggleSeries(..., localIsoDate(), authors)`, `markAlertsSeen`, dossier uses `seriesOf(selectedBook, booksData.books)`.
 - `web/components/following-panel.tsx`: `seriesIndex(books)` for suggestions, `seriesOf(b, books)`, `isFollowed(b, f, makeAuthorResolver(books, authors), books)`.
 - **Not called anywhere in the app**: `nextUnread`, `gaps`, `seriesStatus`, `seriesContinuation`, `dateReliability` (and its helpers). They are tested library code only.
-- Python: `scripts/build_feeds.py track_release_dates` (writes `release_history` + `data/release_dates.json` ledger), `recent_release_changes` (last 30 days, for feeds); `scripts/perihelion/scan_brief.py series_watch` (brief "Series watch"); `scripts/perihelion/model.py series_key_of / finished_series` and `web/lib/model/features.ts seriesKeyOf / finishedSeries` (the model feature); `scripts/perihelion/enrich/claude.py apply_profile` (fills `series`/`series_number` from Claude at confidence ≥ 0.8, only when empty).
+- Python: `scripts/build_feeds.py track_release_dates` (writes `release_history` + `data/release_dates.json` ledger), `recent_release_changes` (last 30 days, for feeds); `scripts/perihelion/scan_brief.py series_watch` (brief "Series watch"; groups via `detect_series`/`series_index`/`series_status`, a Python port of this file's detection and `seriesStatus`, H4); `scripts/perihelion/model.py series_key_of / finished_series` and `web/lib/model/features.ts seriesKeyOf / finishedSeries` (the model feature); `scripts/perihelion/enrich/claude.py apply_profile` (fills `series`/`series_number` from Claude at confidence ≥ 0.8, only when empty).
 
 ## How it works
 ### Series detection (`detectSeries`)
@@ -85,7 +85,7 @@ Everything else below is context; changes there go under **Wiring needed**.
 - `cd /home/user/<worktree>/web && npx vitest run lib/series.test.ts lib/follows.test.ts` (96 tests, all pass as of 2026-12-13).
   series: cue positives/negatives tables ("the first contact" etc.), explicit precedence, finale/size, novella numbering, sequel resolution, numbers, `isReleased` partial dates, nextUnread/gaps/status, continuation parity with `finishedSeries`.
   follows: `sameAuthor` table + roster ambiguity, resolver, stable keys, seen/re-follow, series follow, alias follows, re-exports, one net date alert (A→B→C, moved back, re-ack, no-ack fallback, same-day, partial), sequel-only series follow, `loadFollows` shape validation, trials, `dataAsOf`, prior fit (default vs moments), reliability ordering, determinism.
-- Python touching this mechanic: `python3 -m pytest scripts/tests -q -k "series or release"` (`test_series_watch`, `test_series_gaps_need_engagement`, `test_period_bounds_and_is_released`, `test_finished_series_before`, enrich `test_apply_profile_fills_series_gaps_only_when_confident`). **No test covers `track_release_dates` or `recent_release_changes`.**
+- Python touching this mechanic: `python3 -m pytest scripts/tests -q -k "series or release"` (`test_series_watch`, `test_series_gaps_need_engagement`, `test_period_bounds_and_is_released`, `test_finished_series_before`, enrich `test_apply_profile_fills_series_gaps_only_when_confident`). `test_series_parity.py` (Python port vs `scripts/tests/fixtures/series_ts.json` from `gen_series_ts.ts`), `test_release_tracking.py` (`track_release_dates`, `recent_release_changes`, H4).
 - Checks: `cd web && npx next typegen && npx tsc --noEmit && npx eslint lib/series.ts lib/follows.ts lib/series.test.ts lib/follows.test.ts`.
 
 ## Pitfalls
@@ -96,6 +96,7 @@ Everything else below is context; changes there go under **Wiring needed**.
 - Same-day changes (shift 0, e.g. a time suffix) produce no alert, and the ack is not moved; `dated` when either side is partial.
 - **Partial current dates count as held trials** once their period ends, though the header says "exact dates". Superseded partial dates that aren't refinements ("2027-05" → "2027-07-01") count as failures.
 - `isReleased` and Python `is_released` must stay identical; change both together (scanner-feeds owns the Python).
+- **Any change to `series.ts` detection or `seriesStatus` breaks the Python port** (scanner-feeds `scan_brief.py`): regenerate `scripts/tests/fixtures/series_ts.json` with `cd web && npx vite-node ../scripts/tests/fixtures/gen_series_ts.ts` and tell scanner-feeds; `test_series_parity.py` fails until both agree. New cue blurbs from `series.test.ts` belong in the generator too.
 - `detectSeries` takes the **first** match of each regex only; a synopsis that mentions another series earlier wins.
 - Adding a cue: give it a precision relative to the table, add positive and negative blurbs, keep `A_NOVEL_STOP` in sync with new blurb adjectives.
 - `dateReliability` refits per call: call it once per render for a list, not inside a per-book loop over large catalogues (fine at 28 books).
@@ -115,8 +116,6 @@ Everything else below is context; changes there go under **Wiring needed**.
 - **H2** (done, pending merge): one net date alert per book (ack → current).
 - **H3** (done, pending merge): `books` threaded through `isFollowed`/`followedSince`/`snapshotFor`, dossier and following panel.
   - Group/follow by `looseSeriesKey` or alias explicit names, with a migration for stored follow keys.
-  - `series_watch` (Python) ignores `final`/`size`: a finished trilogy still says "look for #4"; mirror `seriesStatus` complete state (scanner-feeds).
-  - `series_watch` uses explicit series only while the app shows detected series: decide whether the brief should list detected ones.
+  - Done (H4, scanner-feeds, pending merge): `series_watch` mirrors `seriesStatus` (complete / finale / size) and groups detected series like `seriesIndex`, with a TS parity fixture.
   - Surface `nextUnread`/`gaps`/`seriesStatus`/`dateReliability` in the app or digest (UI: integrator; feeds: scanner-feeds).
-  - pytest for `track_release_dates` / `recent_release_changes` (scanner-feeds).
-  - Feed `series:continuation` from detection once Python mirrors `detectSeries` (preference-model + golden fixture).
+  - Feed `series:continuation` from detection now that Python mirrors `detectSeries` (`scan_brief.detect_series`; preference-model would move it into `model.py` + golden fixture).
