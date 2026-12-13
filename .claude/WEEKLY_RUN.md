@@ -13,7 +13,7 @@ if a step can't run, skip it and say so in the PR.
 ## 1. Start
 - `git fetch origin && git checkout -B claude/weekly-$(date +%G-W%V) origin/main`
 - Read `.claude/BACKEND_PLAN.md` and `.claude/skills/perihelion-backend/SKILL.md`.
-- List open PRs (`gh api repos/drphagefordays/book-tracker/pulls?state=open`);
+- List open PRs (`gh api repos/drphagefordays/perihelion/pulls?state=open`);
   plan items an open PR covers are off limits.
 - `cd web && npm ci`; `pip install pytest numpy`.
 
@@ -62,7 +62,7 @@ findings in the plan's Log.
 3. Add a dated line to the plan's Log. Commit everything (`Weekly run <date>`),
    push, open one PR listing books added/changed with sources, fixes,
    findings and skipped steps.
-4. When CI is green: `gh api -X PUT repos/drphagefordays/book-tracker/pulls/<n>/merge -f merge_method=squash`.
+4. When CI is green: `gh api -X PUT repos/drphagefordays/perihelion/pulls/<n>/merge -f merge_method=squash`.
    If CI fails, fix and push; after two failed tries leave it open and say why.
 5. Final message: link the merged PR and list the books added.
 
