@@ -429,6 +429,8 @@ export function certainty(model: Pick<Model, "post">): number {
   const block = idx.map((i) => idx.map((j) => post.cov[i][j]))
   let logPrior = 0
   for (const i of idx) logPrior += Math.log(post.priorVariance[i])
+  // J14: the tag prior is correlated; measure shrinkage against its own log det.
+  if (post.priorTagLogDet !== undefined && Number.isFinite(post.priorTagLogDet)) logPrior = post.priorTagLogDet
   const ld = logDet(block)
   if (!Number.isFinite(ld)) return 1
   const c = 1 - Math.exp((ld - logPrior) / (2 * d))

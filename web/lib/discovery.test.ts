@@ -11,6 +11,7 @@ import {
   frontierElements,
   frontierSlots,
   isCandidate,
+  isConfidentDislike,
   listCalibration,
   rankForYou,
   stretchList,
@@ -435,5 +436,35 @@ describe("stretchList (plan J1/J2)", () => {
     const without = frontierElements(model, books, b, { authors, taste })
     expect(withGenres.some((e) => e.kind === "genre")).toBe(true)
     expect(without.some((e) => e.kind === "genre")).toBe(false)
+  })
+})
+
+describe("J15: the stretch lane keeps 'unexplored', drops 'confident dislike'", () => {
+  const T = Object.keys(taste.tag_weights)
+  const [liked, disliked, unknown] = [T[0], T[1], T[2]]
+  const mk = (id: string, tags: string[], extra: Partial<BookRecord> = {}): BookRecord => ({
+    id,
+    title: id,
+    author: `Author ${id}`,
+    release_date: "2027-01-01",
+    tags,
+    ...extra,
+  })
+  const read = (id: string, tag: string, rating: number) => mk(id, [tag], { reading_status: "read", rating })
+  const bs: BookRecord[] = [
+    ...[1, 2, 3, 4, 5, 6].map((i) => read(`l${i}`, liked, i % 2 ? 5 : 4.5)),
+    ...[1, 2, 3, 4].map((i) => read(`d${i}`, disliked, 1.5)),
+    mk("cand-disliked", [disliked]),
+    mk("cand-unknown", [unknown]),
+  ]
+  const m = buildModel({ books: bs, authors: [], taste, awardBoostOf: boostOf, today: TODAY })
+
+  it("flags the repeatedly-rated-down genre, not the unrated one", () => {
+    const p = (id: string) => predict(m.post, m.vectors.get(id)!)
+    expect(isConfidentDislike(p("cand-disliked"))).toBe(true)
+    expect(isConfidentDislike(p("cand-unknown"))).toBe(false)
+    const ids = stretchList(m, bs, { authors: [], taste, week: "2026-W50", k: 5, cutoff: 101 }).map((i) => i.book.id)
+    expect(ids).toContain("cand-unknown")
+    expect(ids).not.toContain("cand-disliked")
   })
 })

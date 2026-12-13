@@ -19,7 +19,7 @@
  * is the weekly scan's job (weekly-enrichment), not this file's.
  */
 import type { Author, BookRecord, TasteData } from "./types"
-import { type Model, type Prediction, contributions, groupOf, predict } from "./model/posterior"
+import { type Model, type Prediction, LIKE_THRESHOLD, NOISE, contributions, groupOf, predict } from "./model/posterior"
 import { type Vec, cholesky, dot, fnv1a, gaussian, matVec, mulberry32 } from "./model/math"
 import { awardInfo, sortHonors } from "./honors"
 import { findAuthor, profileSimilarity, similarityProfile, type SimilarityProfile } from "./similarity"
@@ -826,6 +826,28 @@ export function frontierSlots<B extends BookRecord>(
 
 // ---- The stretch lane: nudges toward new genres and authors (plan J1) ----------------
 
+/**
+ * Plan J15 (David: "everything below might be themes or genres that are
+ * similar but not yet rated"). A book is low for one of two reasons: the
+ * model is confident you'd dislike it, or it simply doesn't know. Only the
+ * second belongs in a stretch lane. Rule: confident dislike when even the
+ * optimistic estimate, the 84th percentile of expected stars
+ * r̄ + u + DISLIKE_Z·√Var(u) (model uncertainty only, no rating noise), is
+ * below the like line. With the J14 correlated prior, a genre adjacent to
+ * ones you rated keeps a wide Var(u) and stays in; a genre you rated down
+ * three times does not.
+ */
+export const DISLIKE_Z = 1
+
+export function isConfidentDislike(p: Pick<Prediction, "rating" | "utilityVar">): boolean {
+  return p.rating + DISLIKE_Z * Math.sqrt(Math.max(0, p.utilityVar)) < LIKE_THRESHOLD
+}
+
+/** The same test from a stored BookPrediction (sd includes rating noise: Var(u) = sd² − NOISE.rating²). */
+export function isConfidentDislikeStored(p: { rating: number; sd: number }): boolean {
+  return isConfidentDislike({ rating: p.rating, utilityVar: p.sd * p.sd - NOISE.rating * NOISE.rating })
+}
+
 export interface StretchOptions extends Omit<ListOptions, "eligible" | "frontierGenres"> {
   /**
    * The lane's match_score cut-off (lib/themes horizonCutoff): a book is in
@@ -861,8 +883,11 @@ export function stretchList<B extends BookRecord>(
 ): ListItem<B>[] {
   const k = Math.max(0, Math.floor(opts.k ?? 10))
   const cap = Math.max(1, Math.floor(opts.maxPerAuthor ?? 1))
-  const inLane = (b: BookRecord) =>
-    b.user_signal !== "liked" && Math.round(100 * predict(model.post, vectorOf(model, b)).pLike) < opts.cutoff
+  const inLane = (b: BookRecord) => {
+    if (b.user_signal === "liked") return false
+    const p = predict(model.post, vectorOf(model, b))
+    return Math.round(100 * p.pLike) < opts.cutoff && !isConfidentDislike(p)
+  }
   const k2 = 2 * k
   const list = buildList(model, books, {
     ...opts,

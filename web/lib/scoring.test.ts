@@ -123,11 +123,9 @@ describe("scoreBooks (model)", () => {
     const nonCore = rows.filter((r) => r.tier !== "core").map((r) => r.match_score)
     expect(Math.max(...nonCore)).toBeLessThan(85)
     const fire = rows.filter((r) => r.tier !== "core" && r.match_score >= DEFAULT_EMAIL_THRESHOLD).map((r) => r.id)
-    expect(fire.sort()).toEqual([
-      "derek-kunsken-the-quantum-dawn",
-      "peter-watts-fold-catastrophes",
-      "peter-watts-gremlin",
-    ])
+    // J14: correlated tag prior widens sd for multi-tag books, so Gremlin
+    // (4 positively correlated tags) moved from 73 to 72.
+    expect(fire.sort()).toEqual(["derek-kunsken-the-quantum-dawn", "peter-watts-fold-catastrophes"])
     for (const r of rows) expect(r.match_score).toBeGreaterThanOrEqual(53)
   })
 })

@@ -131,3 +131,6 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
 - The fingerprint does not cover book/author content (tags, tiers, honors), only evidence and prior.
 - DNF threshold (u < 0), the progress-noise direction, and the 0.6★ / 0.53★ split are literature-based
   judgment calls with no reader data yet.
+
+## Correlated tag prior (J14, Dec 13)
+- Prior covariance is no longer diagonal: `priorCovariance(space, variance, vectors)` (TS) / `prior_covariance` (py) adds the tag-tag block σ_gσ_h·κ·O_gh, O = cosine of tag columns over the catalogue's feature vectors augmented with √m pseudo-books (κ=0.5, m=2). PSD by construction. Any hand-built prior (taste-history frames) must use it too. `post.priorTagLogDet` is the reference for `calibration.certainty`. Consequence: the catalogue (not only events) shapes the prior, so logging a to-read book moves predictions by ~1e-5.

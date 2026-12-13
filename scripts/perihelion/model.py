@@ -579,6 +579,40 @@ def prior_for(space: dict, taste: dict) -> tuple[Vec, Vec]:
     return mean, variance
 
 
+# Plan J14: correlated tag prior (posterior.ts priorCovariance; see the comment there).
+TAG_KERNEL_WEIGHT = 0.5
+TAG_KERNEL_PSEUDO = 2
+
+
+def prior_covariance(space: dict, variance: Vec, vectors) -> list[list[float]]:
+    n = len(variance)
+    cov = [[variance[i] if i == j else 0.0 for j in range(n)] for i in range(n)]
+    tag_idx = [i for i, name in enumerate(space["names"]) if group_of(name) == "tag"]
+    if len(tag_idx) < 2 or TAG_KERNEL_WEIGHT <= 0:
+        return cov
+    k = len(tag_idx)
+    cross = [[0.0] * k for _ in range(k)]
+    for x in vectors:
+        for a in range(k):
+            xa = x[tag_idx[a]]
+            if xa == 0:
+                continue
+            for b in range(a, k):
+                xb = x[tag_idx[b]]
+                if xb != 0:
+                    cross[a][b] += xa * xb
+    for a in range(k):
+        for b in range(a + 1, k):
+            if cross[a][b] == 0:
+                continue
+            o = cross[a][b] / math.sqrt((cross[a][a] + TAG_KERNEL_PSEUDO) * (cross[b][b] + TAG_KERNEL_PSEUDO))
+            i, j = tag_idx[a], tag_idx[b]
+            c = TAG_KERNEL_WEIGHT * o * math.sqrt(variance[i] * variance[j])
+            cov[i][j] = c
+            cov[j][i] = c
+    return cov
+
+
 def _day(iso: str | None) -> str | None:
     return iso[:10] if iso and len(iso) >= 10 else None
 
@@ -928,7 +962,7 @@ def replay_model(
     all_obs = derive_observations(books, taste, legacy_pairs)
     observations = [o for o in all_obs if o["date"] <= until] if until else all_obs
     mean, variance = prior_for(space, taste)
-    post = Posterior(space, mean[:], [[x if i == j else 0.0 for j in range(len(variance))] for i, x in enumerate(variance)], variance)
+    post = Posterior(space, mean[:], prior_covariance(space, variance, vectors.values()), variance)
     for k, o in enumerate(observations):
         drift(post, o["date"])
         if visit:
