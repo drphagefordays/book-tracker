@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest"
 import type { Author, BookRecord, ScoredBook, TasteData, ThemesData } from "./types"
 import { awardInfo } from "./honors"
 import { buildModel } from "./model"
+import { scoreBooks } from "./scoring"
 import {
   buildDynamicThemes,
   CHILDREN_PER_PARENT,
   FRONTIER_MATCH_CUTOFF,
+  HORIZON_MAX_CUTOFF,
+  horizonCutoff,
   pickHorizonNudges,
   themeDistribution,
   themeSearchQuery,
@@ -136,5 +139,62 @@ describe("Theme Horizons & <75% nudges", () => {
     expect(new Set(nudges.slice(0, 2).map((n) => n.themeKey)).size).toBe(2)
     expect(nudges[0].isNewAuthor).toBe(true)
     expect(themeSearchQuery("biopunk-ecology", "Biopunk")).toContain("biopunk")
+  })
+})
+
+describe("horizonCutoff: the stretch lane never empties", () => {
+  const b = (match_score: number, extra: Partial<ScoredBook> = {}) =>
+    ({ match_score, ...extra }) as Pick<ScoredBook, "match_score" | "user_signal" | "reading_status">
+
+  it("stays at 75 when at least a fifth of the unread books are under 75%", () => {
+    const books = [54, 60, 70, 76, 80, 82, 84, 88, 90, 91].map((x) => b(x))
+    expect(horizonCutoff(books)).toBe(FRONTIER_MATCH_CUTOFF)
+  })
+
+  it("rises to take the lowest fifth (min 3, ties included) when nothing is under 75%", () => {
+    const books = [76, 77, 77, 79, 80, 81, 83, 85, 88, 92].map((x) => b(x))
+    // k = max(3, ceil(0.2·10)) = 3 → third-lowest is 77 → cut 78 takes 76, 77, 77
+    const cut = horizonCutoff(books)
+    expect(cut).toBe(78)
+    expect(books.filter((x) => x.match_score < cut)).toHaveLength(3)
+  })
+
+  it("ignores read, dnf, dismissed and elected books and caps the cut-off", () => {
+    const books = [
+      b(50, { reading_status: "read" }),
+      b(51, { reading_status: "dnf" }),
+      b(52, { user_signal: "dismissed" }),
+      b(53, { user_signal: "liked" }),
+      ...[88, 90, 92, 95].map((x) => b(x)),
+    ]
+    expect(horizonCutoff(books)).toBe(HORIZON_MAX_CUTOFF)
+    expect(horizonCutoff([])).toBe(FRONTIER_MATCH_CUTOFF)
+  })
+
+  it("keeps the lane and the nudges non-empty for an onboarded all-core profile", () => {
+    // Onboarding marks every chosen author core (+0.5★ prior), so an
+    // otherwise-unknown book predicts ≈ 4.3★ ± 0.9 → P(≥4★) ≈ 73%, and any
+    // liked tag pushes it over 75. This is the profile that showed 0 books.
+    const tags = Object.keys(taste.tag_weights)
+    const authors: Author[] = tags.map((t, i) => ({ id: `a${i}`, name: `Author ${i}`, tier: "core", affinity: 5, tags: [t] }))
+    const books: BookRecord[] = tags.flatMap((t, i) =>
+      [0, 1, 2].map((j) => ({
+        id: `b${i}-${j}`,
+        title: `Book ${i}-${j}`,
+        author: `Author ${i}`,
+        author_id: `a${i}`,
+        release_date: "2027-03-01",
+        tags: [t],
+        // The reader has read and loved one earlier book by each favourite author.
+        ...(j === 0 ? { reading_status: "read" as const, rating: 5, finished_date: "2026-11-01" } : {}),
+      }))
+    )
+    const scored = scoreBooks(books, authors, taste, "2026-12-13")
+    const unread = scored.filter((x) => x.reading_status !== "read")
+    expect(unread.filter((x) => x.match_score < FRONTIER_MATCH_CUTOFF)).toHaveLength(0) // the old, empty lane
+    const cut = horizonCutoff(scored)
+    expect(cut).toBeGreaterThan(FRONTIER_MATCH_CUTOFF)
+    expect(unread.filter((x) => x.match_score < cut).length).toBeGreaterThan(0)
+    expect(pickHorizonNudges(scored, authors, taste, 6).length).toBeGreaterThan(0)
   })
 })

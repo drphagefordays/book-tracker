@@ -178,7 +178,7 @@ import {
 } from "./drawers"
 import { firstSubgenreEmblem, patchSrcById, spritePath } from "@/lib/assets"
 import {
-  FRONTIER_MATCH_CUTOFF,
+  horizonCutoff,
   buildDynamicThemes,
   pickHorizonNudges,
   slugifyTheme,
@@ -2662,7 +2662,10 @@ export function BookRadarWorkspace({
     [dynamicThemes]
   )
   const frontierStageCount = React.useMemo(
-    () => stageBooks.filter((b) => b.match_score < FRONTIER_MATCH_CUTOFF).length,
+    () => {
+      const cut = horizonCutoff(stageBooks)
+      return stageBooks.filter((b) => b.match_score < cut && b.user_signal !== "liked").length
+    },
     [stageBooks]
   )
   const horizonNudges = React.useMemo(

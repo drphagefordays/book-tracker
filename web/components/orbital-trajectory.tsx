@@ -4,7 +4,7 @@ import * as React from "react"
 import { ArrowLeftIcon, CompassIcon, CrosshairIcon, Loader2Icon, SparklesIcon, StarIcon } from "lucide-react"
 import type { Author, ScoredBook } from "@/lib/types"
 import { formatPrediction } from "@/lib/scoring"
-import { FRONTIER_MATCH_CUTOFF, type DynamicTheme, primaryThemeForBook } from "@/lib/themes"
+import { horizonCutoff, type DynamicTheme, primaryThemeForBook } from "@/lib/themes"
 import { nearestNeighbours } from "@/lib/similarity"
 import { spritePath } from "@/lib/assets"
 import { cachedCoverUrls, COVER_CACHE_KEY, coverChain, looksLikeCover } from "@/lib/covers"
@@ -134,9 +134,9 @@ function buildMonthSpecs(referenceIso: string, books: ScoredBook[]): MonthColSpe
   return specs
 }
 
-function bandForBook(book: ScoredBook): 0 | 1 | 2 {
+function bandForBook(book: ScoredBook, cutoff: number): 0 | 1 | 2 {
   if (book.match_score >= 90 || book.user_signal === "liked") return 0
-  if (book.match_score >= 75) return 1
+  if (book.match_score >= cutoff) return 1
   return 2
 }
 
@@ -222,6 +222,10 @@ export function OrbitalTrajectory({
   const referenceIso = todayIso ?? fallbackIso
 
   // Band vertical geometry computed cleanly from stage height — balanced so <75% Deep Radar shines
+  // Stretch-lane cut-off (lib/themes.ts horizonCutoff): 75, raised only when
+  // fewer than a fifth of the unread books sit under 75%.
+  const horizonCut = React.useMemo(() => horizonCutoff(books), [books])
+
   const bands = React.useMemo(() => {
     const usableH = Math.max(440, stageSize.h - HEADER_H - 18)
     const h0 = Math.round(usableH * 0.34)
@@ -240,7 +244,7 @@ export function OrbitalTrajectory({
         id: 1 as const,
         top: HEADER_H + h0,
         height: h1,
-        label: "HIGH SIGNAL · P(4★+) 75–89%",
+        label: `HIGH SIGNAL · P(4★+) ${horizonCut}–89%`,
         accent: "#22d3ee",
         railStroke: "rgba(34, 211, 238, 0.22)",
       },
@@ -248,12 +252,12 @@ export function OrbitalTrajectory({
         id: 2 as const,
         top: HEADER_H + h0 + h1,
         height: h2,
-        label: "DEEP RADAR · < 75% HORIZON",
+        label: `DEEP RADAR · < ${horizonCut}% HORIZON`,
         accent: "#e879f9",
         railStroke: "rgba(217, 70, 239, 0.32)",
       },
     ]
-  }, [stageSize.h])
+  }, [stageSize.h, horizonCut])
 
   // Compute elastic columns and guaranteed non-overlapping card placements
   const layout = React.useMemo(() => {
@@ -299,7 +303,7 @@ export function OrbitalTrajectory({
       }
 
       const byBand: [ScoredBook[], ScoredBook[], ScoredBook[]] = [[], [], []]
-      for (const b of list) byBand[bandForBook(b)].push(b)
+      for (const b of list) byBand[bandForBook(b, horizonCut)].push(b)
 
       let maxSubCols = 1
       const bandMaxRows = bands.map((bn) =>
@@ -347,7 +351,7 @@ export function OrbitalTrajectory({
     // Extra right padding so the rightmost TBA cards stay clear when Dossier HUD opens
     const totalW = Math.max(stageSize.w + 160, cursorX + 460)
     return { cols, cards, totalW, nowX }
-  }, [referenceIso, books, bands, themes, stageSize.w])
+  }, [referenceIso, books, bands, themes, stageSize.w, horizonCut])
 
   // On first load (once todayIso & dimensions resolve), lock camera cleanly onto the NOW Meridian
   React.useEffect(() => {
@@ -504,8 +508,8 @@ export function OrbitalTrajectory({
   }
 
   const frontierCount = React.useMemo(
-    () => books.filter((b) => b.match_score < FRONTIER_MATCH_CUTOFF).length,
-    [books]
+    () => books.filter((b) => bandForBook(b, horizonCut) === 2).length,
+    [books, horizonCut]
   )
 
   const bracketLeftPct = Math.min(100, (scrollLeft / Math.max(1, layout.totalW)) * 100)
@@ -729,7 +733,7 @@ export function OrbitalTrajectory({
             const isConnected = connectedIds.has(c.book.id)
             const matchesTheme =
               !themeTrajectory.matchedIds || themeTrajectory.matchedIds.has(c.book.id)
-            const matchesFrontier = !frontierOnly || c.book.match_score < FRONTIER_MATCH_CUTOFF
+            const matchesFrontier = !frontierOnly || c.book.match_score < horizonCut
             const dimmed =
               !matchesTheme ||
               !matchesFrontier ||
@@ -888,7 +892,7 @@ export function OrbitalTrajectory({
           type="button"
           onClick={jumpToPast}
           className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded border border-fuchsia-400/45 bg-[#120918]/90 px-2.5 font-mono text-[10px] tracking-wider text-fuchsia-200 uppercase backdrop-blur-md hover:border-fuchsia-300 hover:bg-fuchsia-500/20"
-          title="Jump to <75% Horizon Stretch & Past 90d column"
+          title={`Jump to <${horizonCut}% Horizon Stretch & Past 90d column`}
         >
           <ArrowLeftIcon className="size-3" />
           <span>Horizon · {frontierCount}</span>
@@ -976,8 +980,8 @@ export function OrbitalTrajectory({
             <DecodedText
               text={
                 activeThemeObj
-                  ? `${activeThemeObj.horizonKind === "frontier" ? "FRONTIER LOCK" : "TRAJECTORY LOCK"} // ${activeThemeObj.label.toUpperCase()} · ${themeTrajectory.matchedIds?.size ?? 0} SIGNALS${activeThemeObj.frontierCount > 0 ? ` (${activeThemeObj.frontierCount} <75%)` : ""}`
-                  : `DEEP RADAR // <75% HORIZON · ${frontierCount} STRETCH SIGNALS`
+                  ? `${activeThemeObj.horizonKind === "frontier" ? "FRONTIER LOCK" : "TRAJECTORY LOCK"} // ${activeThemeObj.label.toUpperCase()} · ${themeTrajectory.matchedIds?.size ?? 0} SIGNALS${activeThemeObj.frontierCount > 0 ? ` (${activeThemeObj.frontierCount} <${horizonCut}%)` : ""}`
+                  : `DEEP RADAR // <${horizonCut}% HORIZON · ${frontierCount} STRETCH SIGNALS`
               }
               durationMs={360}
               triggerKey={activeThemeObj ? activeThemeObj.key : "frontier-only"}
