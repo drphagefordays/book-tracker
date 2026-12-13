@@ -48,7 +48,7 @@ import { type LiveAuthorHit, mapSubjectsToTags, searchAuthorsLive } from "@/lib/
 import { TasteRadar } from "./taste-radar"
 import { ThemeCandidates, type ThemeOption } from "./theme-candidates"
 
-const GITHUB_PAGES_BASE = "https://drphagefordays.github.io/perihelion/"
+const GITHUB_PAGES_BASE = "https://perihelion.davidparker.se/"
 
 interface AuthorsDrawerProps {
   open: boolean

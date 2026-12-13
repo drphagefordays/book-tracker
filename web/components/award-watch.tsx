@@ -19,7 +19,7 @@ import { CheckCheckIcon, RssIcon } from "lucide-react"
 import { awardInfo, honorStageLabel, isWin, type HonorAlert } from "@/lib/honors"
 import { HonorGlyph } from "./honor-badge"
 
-const FEED_URL = "https://drphagefordays.github.io/perihelion/feed.xml"
+const FEED_URL = "https://perihelion.davidparker.se/feed.xml"
 
 interface AwardWatchDrawerProps {
   open: boolean
