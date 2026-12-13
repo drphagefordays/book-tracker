@@ -835,8 +835,8 @@ def render_markdown(brief: dict) -> str:
 def write_brief(brief: dict, api_dir: Path, data_dir: Path) -> None:
     api_dir.mkdir(parents=True, exist_ok=True)
     data_dir.mkdir(parents=True, exist_ok=True)
-    (api_dir / "scan-brief.json").write_text(json.dumps(brief, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    (data_dir / "scan-brief.md").write_text(render_markdown(brief), encoding="utf-8")
+    (api_dir / "scan-brief.json").write_text(json.dumps(brief, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    (data_dir / "scan-brief.md").write_text(render_markdown(brief), encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str] | None = None) -> None:

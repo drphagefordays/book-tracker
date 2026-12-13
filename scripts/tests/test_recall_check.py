@@ -69,14 +69,14 @@ def test_run_writes_api_recall_json_deterministically(tmp_path):
     )
     assert RC.main(["--root", str(tmp_path), "--today", "2026-12-12"]) == 0
     path = tmp_path / "api" / "recall.json"
-    first = path.read_text()
+    first = path.read_text(encoding="utf-8")
     out = json.loads(first)
     assert out["generated"] == "2026-12-12" and out["reference"] == "data/reference/forthcoming.csv"
     assert (out["n"], out["hits"], out["recall"]) == (2, 1, 0.5)
     assert out["misses"] == [{"title": "Nope", "author": "Bo Watch", "release_date": "2027-02-01", "isbn13": None}]
     assert all(0 <= x <= 1 for x in out["wilson95"]) and not math.isnan(out["wilson95"][0])
     RC.main(["--root", str(tmp_path), "--today", "2026-12-12"])
-    assert path.read_text() == first
+    assert path.read_text(encoding="utf-8") == first
 
 
 def test_json_reference_is_accepted(tmp_path):

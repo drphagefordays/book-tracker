@@ -43,7 +43,7 @@ def load_json(path: Path) -> dict[str, Any]:
 
 def save_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def slugify(text: str) -> str:
@@ -329,7 +329,7 @@ def sync_markdown(
     else:
         md_lines.append("- *(none)*")
 
-    (ROOT / "authors.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
+    (ROOT / "authors.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8", newline="\n")
 
     seen_lines = [
         "# Seen Books & Run Log",
@@ -369,7 +369,7 @@ def sync_markdown(
             f"{'Yes' if r.get('email_sent') else 'No'} | {r.get('notes', '')} |"
         )
 
-    (ROOT / "seen_books.md").write_text("\n".join(seen_lines) + "\n", encoding="utf-8")
+    (ROOT / "seen_books.md").write_text("\n".join(seen_lines) + "\n", encoding="utf-8", newline="\n")
 
 
 def _plain(x: float) -> float | int:
@@ -530,8 +530,8 @@ def main(argv: list[str] | None = None) -> None:
     )
     scan_brief.write_brief(brief, API_DIR, DATA_DIR)
 
-    (ROOT / "releases.ics").write_text(generate_ics(scored_books), encoding="utf-8")
-    (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url, ledger["alerts"], recent_release_changes(scored_books, today)), encoding="utf-8")
+    (ROOT / "releases.ics").write_text(generate_ics(scored_books), encoding="utf-8", newline="\n")
+    (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url, ledger["alerts"], recent_release_changes(scored_books, today)), encoding="utf-8", newline="\n")
     sync_markdown(authors_data, scored_books, runs_data)
 
     print(

@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-13",
+  "source": "openlibrary",
+  "window": {
+    "from": "2026-11-13",
+    "to": "2028-06-13"
+  },
+  "authors_checked": 31,
+  "authors_failed": [],
+  "dropped": {
+    "no_date": 4,
+    "no_work": 1,
+    "other_author": 64,
+    "out_of_window": 480
+  },
+  "books": [
+    {
+      "title": "Best of Adrian Tchaikovsky",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "release_date": "2026",
+      "ol_work": "OL45782747W",
+      "source_url": "https://openlibrary.org/works/OL45782747W",
+      "isbn13": "9781035930241"
+    },
+    {
+      "title": "Roar of the Crowd",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "release_date": "2026",
+      "ol_work": "OL45991899W",
+      "source_url": "https://openlibrary.org/works/OL45991899W",
+      "isbn13": "9781913603502"
+    },
+    {
+      "title": "Terrible Worlds",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "release_date": "2026",
+      "ol_work": "OL45469729W",
+      "source_url": "https://openlibrary.org/works/OL45469729W",
+      "isbn13": "9781837867295"
+    },
+    {
+      "title": "As You Wake, Break the Shell",
+      "author": "Becky Chambers",
+      "author_id": "becky-chambers",
+      "release_date": "2026",
+      "ol_work": "OL45147988W",
+      "source_url": "https://openlibrary.org/works/OL45147988W",
+      "isbn13": "9781529340587",
+      "matched_existing_id": "becky-chambers-as-you-wake-break-the-shell"
+    },
+    {
+      "title": "Une prière pour les cimes timides",
+      "author": "Becky Chambers",
+      "author_id": "becky-chambers",
+      "release_date": "2026",
+      "ol_work": "OL45896040W",
+      "source_url": "https://openlibrary.org/works/OL45896040W",
+      "isbn13": "9791036001291"
+    },
+    {
+      "title": "Empire of Silence",
+      "author": "Christopher Ruocchio",
+      "author_id": "christopher-ruocchio",
+      "release_date": "2026",
+      "ol_work": "OL45788030W",
+      "source_url": "https://openlibrary.org/works/OL45788030W",
+      "isbn13": "9781972889022"
+    },
+    {
+      "title": "A Hole in the Sky",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "release_date": "2026",
+      "ol_work": "OL44810501W",
+      "source_url": "https://openlibrary.org/works/OL44810501W",
+      "isbn13": "9781836730095"
+    },
+    {
+      "title": "The Captain's Daughther",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "release_date": "2026",
+      "ol_work": "OL45777291W",
+      "source_url": "https://openlibrary.org/works/OL45777291W",
+      "isbn13": "9781836730118"
+    },
+    {
+      "title": "Songs of the Sun Eater",
+      "author": "Christopher Ruocchio",
+      "author_id": "christopher-ruocchio",
+      "release_date": "2026-11-24",
+      "ol_work": "OL47129345W",
+      "source_url": "https://openlibrary.org/works/OL47129345W",
+      "isbn13": "9780756421502",
+      "matched_existing_id": "christopher-ruocchio-songs-of-the-sun-eater"
+    },
+    {
+      "title": "Unauthorized Bread: A Radicalized Graphic Novel",
+      "author": "Cory Doctorow",
+      "author_id": "cory-doctorow",
+      "release_date": "2027",
+      "ol_work": "OL45886386W",
+      "source_url": "https://openlibrary.org/works/OL45886386W",
+      "isbn13": "9781250620682",
+      "matched_existing_id": "cory-doctorow-unauthorized-bread-gn"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "becky-chambers-as-you-wake-break-the-shell",
+      "ol_work": "OL45147988W",
+      "isbn13": "9781529340587"
+    },
+    {
+      "id": "christopher-ruocchio-songs-of-the-sun-eater",
+      "ol_work": "OL47129345W",
+      "isbn13": "9780756421502"
+    },
+    {
+      "id": "cory-doctorow-unauthorized-bread-gn",
+      "ol_work": "OL45886386W",
+      "isbn13": "9781250620682"
+    }
+  ]
+}

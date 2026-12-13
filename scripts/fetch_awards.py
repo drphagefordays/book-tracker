@@ -68,19 +68,24 @@ BOOKS_PATH = ROOT / "data" / "books.json"
 SPARQL_URL = "https://query.wikidata.org/sparql"
 USER_AGENT = "perihelion-book-radar/1.0 (personal reading tracker; python-urllib)"
 
+# Blazegraph's optimizer tends to start from the label or award triples and
+# scans most of Wikidata (60 s timeouts, then HTTP 429 with Retry-After ~1000 s
+# because the per-client query-time budget is spent). Fixing the join order to
+# "author by exact label -> their works -> awards" keeps each query well under 1 s.
 QUERY = """
 SELECT ?title ?awardLabel ?kind ?date ?ref WHERE {
+  hint:Query hint:optimizer "None" .
   ?author rdfs:label %(author)s@en .
-  ?work wdt:P50 ?author ;
-        rdfs:label ?title .
-  FILTER(LANG(?title) = "en")
+  ?work wdt:P50 ?author .
   { ?work p:P166 ?st . ?st ps:P166 ?award . BIND("won" AS ?kind) }
   UNION
   { ?work p:P1411 ?st . ?st ps:P1411 ?award . BIND("nominated" AS ?kind) }
-  OPTIONAL { ?st pq:P585 ?date }
-  OPTIONAL { ?st prov:wasDerivedFrom/pr:P854 ?ref }
+  ?work rdfs:label ?title .
+  FILTER(LANG(?title) = "en")
   ?award rdfs:label ?awardLabel .
   FILTER(LANG(?awardLabel) = "en")
+  OPTIONAL { ?st pq:P585 ?date }
+  OPTIONAL { ?st prov:wasDerivedFrom/pr:P854 ?ref }
 }
 """
 
@@ -310,7 +315,7 @@ def main(argv: list[str] | None = None) -> int:
                     except urllib.error.HTTPError as exc:
                         if exc.code == 429:
                             print(
-                                f"  ! Wikidata rate-limited (HTTP 429) at {author}; stopping further queries.",
+                                f"  ! Wikidata rate-limited (HTTP 429, Retry-After {exc.headers.get('Retry-After', '?')} s) at {author}; stopping further queries.",
                                 file=sys.stderr,
                             )
                             break
@@ -333,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{len(changes)} honor change(s).")
     if changes and not args.dry_run:
         data["updated_at"] = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
-        books_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        books_path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
         print(f"Wrote {books_path}. Run scripts/build_feeds.py to raise alerts.")
     return 0
 

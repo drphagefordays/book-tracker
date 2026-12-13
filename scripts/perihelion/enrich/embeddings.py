@@ -392,7 +392,7 @@ def load_basis(path: Path) -> dict[str, Any] | None:
 
 
 def save_basis(path: Path, basis: dict[str, Any]) -> None:
-    path.write_text(json.dumps(basis, separators=(",", ":")) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(basis, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
 
 
 def embed_books(

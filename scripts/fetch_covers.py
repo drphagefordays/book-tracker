@@ -359,7 +359,7 @@ def main() -> None:
             tally["missing"] += 1
             print(f"[missing ] {book['title']} ({book.get('release_date')})")
 
-    BOOKS_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    BOOKS_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     have = sum(1 for b in books if b.get("cover_url"))
     print(f"Done: {have}/{len(books)} books have covers. " + ", ".join(f"{k} {v}" for k, v in tally.items()))
     if "GITHUB_STEP_SUMMARY" in os.environ:

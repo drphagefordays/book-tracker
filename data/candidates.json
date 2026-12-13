@@ -1,0 +1,871 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-13",
+  "method": "personalized-pagerank",
+  "params": {
+    "restart": 0.3,
+    "weights": {
+      "wrote": 1.0,
+      "in_series": 1.0,
+      "won": 1.0,
+      "nominated": 0.5,
+      "pedigree": 0.5,
+      "similar_to": 0.5
+    }
+  },
+  "graph": {
+    "nodes": 77,
+    "edges": 119
+  },
+  "seeds": [
+    {
+      "node": "author:adrian-tchaikovsky",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:alastair-reynolds",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:andy-weir",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:ann-leckie",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:arkady-martine",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:becky-chambers",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:christopher-ruocchio",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:cory-doctorow",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:emily-tesh",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:ian-mcdonald",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:james-s-a-corey",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:john-scalzi",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:kim-stanley-robinson",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:neal-stephenson",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:peter-f-hamilton",
+      "weight": 0.0625
+    },
+    {
+      "node": "author:stephen-baxter",
+      "weight": 0.0625
+    }
+  ],
+  "books": [
+    {
+      "id": "neal-stephenson-d-heavy-water",
+      "score": 0.011825,
+      "rank": 1,
+      "provenance": [
+        {
+          "via": "author:neal-stephenson",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:bomb-light",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "john-scalzi-monsters-of-ohio",
+      "score": 0.010801,
+      "rank": 2,
+      "provenance": [
+        {
+          "via": "author:john-scalzi",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+      "score": 0.009905,
+      "rank": 3,
+      "provenance": [
+        {
+          "via": "author:ian-mcdonald",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:luna",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "cory-doctorow-unauthorized-bread-gn",
+      "score": 0.00906,
+      "rank": 4,
+      "provenance": [
+        {
+          "via": "author:cory-doctorow",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "stephen-baxter-galaxy-engines",
+      "score": 0.008423,
+      "rank": 5,
+      "provenance": [
+        {
+          "via": "author:stephen-baxter",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:world-engines",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "christopher-ruocchio-sins-of-the-sun-eater",
+      "score": 0.007625,
+      "rank": 6,
+      "provenance": [
+        {
+          "via": "author:christopher-ruocchio",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:sun-eater",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "christopher-ruocchio-songs-of-the-sun-eater",
+      "score": 0.007625,
+      "rank": 7,
+      "provenance": [
+        {
+          "via": "author:christopher-ruocchio",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:sun-eater",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "christopher-ruocchio-the-smoke-of-sacrifice",
+      "score": 0.007625,
+      "rank": 8,
+      "provenance": [
+        {
+          "via": "author:christopher-ruocchio",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:doomsong-saga",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "ann-leckie-by-a-whisker",
+      "score": 0.007565,
+      "rank": 9,
+      "provenance": [
+        {
+          "via": "author:ann-leckie",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "becky-chambers-as-you-wake-break-the-shell",
+      "score": 0.007528,
+      "rank": 10,
+      "provenance": [
+        {
+          "via": "author:becky-chambers",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "peter-f-hamilton-heavy-light",
+      "score": 0.007486,
+      "rank": 11,
+      "provenance": [
+        {
+          "via": "author:peter-f-hamilton",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "james-s-a-corey-silence",
+      "score": 0.007039,
+      "rank": 12,
+      "provenance": [
+        {
+          "via": "author:james-s-a-corey",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:the-captive-s-war",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "alastair-reynolds-merlins-way",
+      "score": 0.006832,
+      "rank": 13,
+      "provenance": [
+        {
+          "via": "author:alastair-reynolds",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:merlin",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "kim-stanley-robinson-the-best-journey-in-the-world",
+      "score": 0.006765,
+      "rank": 14,
+      "provenance": [
+        {
+          "via": "author:kim-stanley-robinson",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "adrian-tchaikovsky-reynard-triumphant",
+      "score": 0.005104,
+      "rank": 15,
+      "provenance": [
+        {
+          "via": "author:adrian-tchaikovsky",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:terrible-worlds",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "adrian-tchaikovsky-the-grave-of-perfection",
+      "score": 0.005104,
+      "rank": 16,
+      "provenance": [
+        {
+          "via": "author:adrian-tchaikovsky",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:tyrant-philosophers",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "yoon-ha-lee-code-and-codex",
+      "score": 0.004576,
+      "rank": 17,
+      "provenance": [
+        {
+          "via": "author:yoon-ha-lee",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "ej-swift-when-there-are-wolves-again",
+      "score": 0.004501,
+      "rank": 18,
+      "provenance": [
+        {
+          "via": "award:bsfa",
+          "edge": "winner",
+          "share": 0.512
+        },
+        {
+          "via": "award:clarke",
+          "edge": "winner",
+          "share": 0.27
+        },
+        {
+          "via": "author:e-j-swift",
+          "edge": "wrote",
+          "share": 0.218
+        }
+      ]
+    },
+    {
+      "id": "adrian-tchaikovsky-odysseus-rising",
+      "score": 0.003853,
+      "rank": 19,
+      "provenance": [
+        {
+          "via": "author:adrian-tchaikovsky",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "adrian-tchaikovsky-the-eighth-face",
+      "score": 0.003853,
+      "rank": 20,
+      "provenance": [
+        {
+          "via": "author:adrian-tchaikovsky",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "adrian-tchaikovsky-the-last-song-of-ash",
+      "score": 0.003853,
+      "rank": 21,
+      "provenance": [
+        {
+          "via": "author:adrian-tchaikovsky",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "derek-kunsken-the-quantum-dawn",
+      "score": 0.003827,
+      "rank": 22,
+      "provenance": [
+        {
+          "via": "author:derek-kunsken",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:quantum-evolution",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "gareth-l-powell-downdraft",
+      "score": 0.002825,
+      "rank": 23,
+      "provenance": [
+        {
+          "via": "author:gareth-l-powell",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "ray-nayler-the-disintegration-loops",
+      "score": 0.002272,
+      "rank": 24,
+      "provenance": [
+        {
+          "via": "author:ray-nayler",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "peter-watts-gremlin",
+      "score": 0.002187,
+      "rank": 25,
+      "provenance": [
+        {
+          "via": "author:peter-watts",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:sunflower-cycle",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "ken-liu-what-birds-have-vanished",
+      "score": 0.001964,
+      "rank": 26,
+      "provenance": [
+        {
+          "via": "author:ken-liu",
+          "edge": "wrote",
+          "share": 0.755
+        },
+        {
+          "via": "series:julia-z",
+          "edge": "has_book",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "peter-watts-fold-catastrophes",
+      "score": 0.001651,
+      "rank": 27,
+      "provenance": [
+        {
+          "via": "author:peter-watts",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "robert-charles-wilson-forty-million-summers",
+      "score": 0.001088,
+      "rank": 28,
+      "provenance": [
+        {
+          "via": "author:robert-charles-wilson",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    }
+  ],
+  "authors": [
+    {
+      "id": "yoon-ha-lee",
+      "name": "Yoon Ha Lee",
+      "score": 0.019611,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 1,
+      "provenance": [
+        {
+          "via": "author:emily-tesh",
+          "edge": "similar_to",
+          "share": 0.358
+        },
+        {
+          "via": "author:arkady-martine",
+          "edge": "similar_to",
+          "share": 0.271
+        },
+        {
+          "via": "book:yoon-ha-lee-code-and-codex",
+          "edge": "written_by",
+          "share": 0.163
+        }
+      ]
+    },
+    {
+      "id": "martha-wells",
+      "name": "Martha Wells",
+      "score": 0.015334,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 2,
+      "provenance": [
+        {
+          "via": "author:john-scalzi",
+          "edge": "similar_to",
+          "share": 0.352
+        },
+        {
+          "via": "author:ann-leckie",
+          "edge": "similar_to",
+          "share": 0.247
+        },
+        {
+          "via": "author:becky-chambers",
+          "edge": "similar_to",
+          "share": 0.245
+        }
+      ]
+    },
+    {
+      "id": "malka-older",
+      "name": "Malka Older",
+      "score": 0.0136,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 3,
+      "provenance": [
+        {
+          "via": "author:arkady-martine",
+          "edge": "similar_to",
+          "share": 0.39
+        },
+        {
+          "via": "author:cory-doctorow",
+          "edge": "similar_to",
+          "share": 0.333
+        },
+        {
+          "via": "author:becky-chambers",
+          "edge": "similar_to",
+          "share": 0.277
+        }
+      ]
+    },
+    {
+      "id": "gareth-l-powell",
+      "name": "Gareth L. Powell",
+      "score": 0.012109,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 4,
+      "provenance": [
+        {
+          "via": "author:peter-f-hamilton",
+          "edge": "similar_to",
+          "share": 0.309
+        },
+        {
+          "via": "author:james-s-a-corey",
+          "edge": "similar_to",
+          "share": 0.219
+        },
+        {
+          "via": "author:alastair-reynolds",
+          "edge": "similar_to",
+          "share": 0.213
+        }
+      ]
+    },
+    {
+      "id": "paolo-bacigalupi",
+      "name": "Paolo Bacigalupi",
+      "score": 0.011652,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 5,
+      "provenance": [
+        {
+          "via": "author:cory-doctorow",
+          "edge": "similar_to",
+          "share": 0.389
+        },
+        {
+          "via": "author:ian-mcdonald",
+          "edge": "similar_to",
+          "share": 0.321
+        },
+        {
+          "via": "author:kim-stanley-robinson",
+          "edge": "similar_to",
+          "share": 0.29
+        }
+      ]
+    },
+    {
+      "id": "cixin-liu",
+      "name": "Cixin Liu",
+      "score": 0.011576,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 6,
+      "provenance": [
+        {
+          "via": "author:andy-weir",
+          "edge": "similar_to",
+          "share": 0.503
+        },
+        {
+          "via": "author:stephen-baxter",
+          "edge": "similar_to",
+          "share": 0.275
+        },
+        {
+          "via": "author:alastair-reynolds",
+          "edge": "similar_to",
+          "share": 0.223
+        }
+      ]
+    },
+    {
+      "id": "derek-kunsken",
+      "name": "Derek Künsken",
+      "score": 0.010319,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 7,
+      "provenance": [
+        {
+          "via": "author:peter-f-hamilton",
+          "edge": "similar_to",
+          "share": 0.363
+        },
+        {
+          "via": "author:james-s-a-corey",
+          "edge": "similar_to",
+          "share": 0.258
+        },
+        {
+          "via": "author:alastair-reynolds",
+          "edge": "similar_to",
+          "share": 0.25
+        }
+      ]
+    },
+    {
+      "id": "emma-newman",
+      "name": "Emma Newman",
+      "score": 0.01023,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 8,
+      "provenance": [
+        {
+          "via": "author:ann-leckie",
+          "edge": "similar_to",
+          "share": 0.37
+        },
+        {
+          "via": "author:becky-chambers",
+          "edge": "similar_to",
+          "share": 0.368
+        },
+        {
+          "via": "author:martha-wells",
+          "edge": "similar_to",
+          "share": 0.262
+        }
+      ]
+    },
+    {
+      "id": "ray-nayler",
+      "name": "Ray Nayler",
+      "score": 0.009735,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 9,
+      "provenance": [
+        {
+          "via": "author:kim-stanley-robinson",
+          "edge": "similar_to",
+          "share": 0.347
+        },
+        {
+          "via": "author:adrian-tchaikovsky",
+          "edge": "similar_to",
+          "share": 0.198
+        },
+        {
+          "via": "author:ted-chiang",
+          "edge": "similar_to",
+          "share": 0.169
+        }
+      ]
+    },
+    {
+      "id": "peter-watts",
+      "name": "Peter Watts",
+      "score": 0.009436,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 10,
+      "provenance": [
+        {
+          "via": "author:alastair-reynolds",
+          "edge": "similar_to",
+          "share": 0.273
+        },
+        {
+          "via": "author:adrian-tchaikovsky",
+          "edge": "similar_to",
+          "share": 0.204
+        },
+        {
+          "via": "award:hugo",
+          "edge": "pedigree_of",
+          "share": 0.166
+        }
+      ]
+    },
+    {
+      "id": "greg-egan",
+      "name": "Greg Egan",
+      "score": 0.008227,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 11,
+      "provenance": [
+        {
+          "via": "author:stephen-baxter",
+          "edge": "similar_to",
+          "share": 0.386
+        },
+        {
+          "via": "author:alastair-reynolds",
+          "edge": "similar_to",
+          "share": 0.313
+        },
+        {
+          "via": "author:ted-chiang",
+          "edge": "similar_to",
+          "share": 0.2
+        }
+      ]
+    },
+    {
+      "id": "ted-chiang",
+      "name": "Ted Chiang",
+      "score": 0.007039,
+      "tracked": true,
+      "tier": "watchlist",
+      "rank": 12,
+      "provenance": [
+        {
+          "via": "author:neal-stephenson",
+          "edge": "similar_to",
+          "share": 0.634
+        },
+        {
+          "via": "author:greg-egan",
+          "edge": "similar_to",
+          "share": 0.205
+        },
+        {
+          "via": "author:ray-nayler",
+          "edge": "similar_to",
+          "share": 0.161
+        }
+      ]
+    },
+    {
+      "id": "ken-liu",
+      "name": "Ken Liu",
+      "score": 0.005296,
+      "tracked": false,
+      "tier": null,
+      "rank": 13,
+      "provenance": [
+        {
+          "via": "award:nebula",
+          "edge": "pedigree_of",
+          "share": 0.348
+        },
+        {
+          "via": "award:hugo",
+          "edge": "pedigree_of",
+          "share": 0.296
+        },
+        {
+          "via": "award:locus",
+          "edge": "pedigree_of",
+          "share": 0.225
+        }
+      ]
+    },
+    {
+      "id": "e-j-swift",
+      "name": "E.J. Swift",
+      "score": 0.002809,
+      "tracked": false,
+      "tier": null,
+      "rank": 14,
+      "provenance": [
+        {
+          "via": "award:bsfa",
+          "edge": "pedigree_of",
+          "share": 0.41
+        },
+        {
+          "via": "book:ej-swift-when-there-are-wolves-again",
+          "edge": "written_by",
+          "share": 0.374
+        },
+        {
+          "via": "award:clarke",
+          "edge": "pedigree_of",
+          "share": 0.216
+        }
+      ]
+    },
+    {
+      "id": "robert-charles-wilson",
+      "name": "Robert Charles Wilson",
+      "score": 0.002331,
+      "tracked": false,
+      "tier": null,
+      "rank": 15,
+      "provenance": [
+        {
+          "via": "award:hugo",
+          "edge": "pedigree_of",
+          "share": 0.673
+        },
+        {
+          "via": "book:robert-charles-wilson-forty-million-summers",
+          "edge": "written_by",
+          "share": 0.327
+        }
+      ]
+    }
+  ]
+}

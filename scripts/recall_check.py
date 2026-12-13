@@ -216,7 +216,7 @@ def run(root: Path, today: str, reference: Path | None = None) -> dict[str, Any]
     out = {"schema_version": 1, "generated": today, "reference": ref_label, **result}
     api = root / "api"
     api.mkdir(parents=True, exist_ok=True)
-    (api / "recall.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (api / "recall.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return out
 
 

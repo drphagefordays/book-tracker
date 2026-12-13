@@ -599,32 +599,32 @@ def test_cli_end_to_end_with_fake_client(data_dir):
     quiet = lambda *_: None
     s = enrich.run(["--today", "2026-12-12"], data_dir=data_dir, client=client,
                    embedder=emb.HashedTfidfEmbedder(), fetch=no_ol, sleep=lambda s: None, log=quiet)
-    n = len(json.loads((ROOT / "data" / "books.json").read_text())["books"])
+    n = len(json.loads((ROOT / "data" / "books.json").read_text(encoding="utf-8"))["books"])
     assert s["claude"]["ok"] == n and len(client.calls) == n + 1  # + taste query
-    books = json.loads((data_dir / "books.json").read_text())["books"]
+    books = json.loads((data_dir / "books.json").read_text(encoding="utf-8"))["books"]
     assert all(set(b["tag_probs"]) == set(KEYS) for b in books)
     assert all(b["llm_profile"]["description"] == " ".join(DESC.split()) for b in books)
     assert all(len(b["embedding"]) == 16 for b in books)
-    tq = json.loads((data_dir / "taste_query.json").read_text())
-    basis = json.loads((data_dir / "embedding_basis.json").read_text())
+    tq = json.loads((data_dir / "taste_query.json").read_text(encoding="utf-8"))
+    basis = json.loads((data_dir / "embedding_basis.json").read_text(encoding="utf-8"))
     assert tq["basis_id"] == basis["id"] and len(tq["embedding"]) == 16
-    assert json.loads((data_dir / "candidates.json").read_text())["method"] == "personalized-pagerank"
+    assert json.loads((data_dir / "candidates.json").read_text(encoding="utf-8"))["method"] == "personalized-pagerank"
     # second run: everything cached, nothing requested, books unchanged
-    before = (data_dir / "books.json").read_text()
+    before = (data_dir / "books.json").read_text(encoding="utf-8")
     c2 = FakeClient()
     s2 = enrich.run(["--today", "2026-12-19", "--only-new"], data_dir=data_dir, client=c2,
                     embedder=emb.HashedTfidfEmbedder(), fetch=no_ol, sleep=lambda s: None, log=quiet)
     assert c2.calls == [] and s2["embeddings"]["refit"] == 0
-    assert (data_dir / "books.json").read_text() == before
+    assert (data_dir / "books.json").read_text(encoding="utf-8") == before
 
 
 def test_cli_dry_run_writes_nothing_and_calls_nothing(data_dir):
     client = FakeClient()
-    before = {p.name: p.read_text() for p in data_dir.iterdir()}
+    before = {p.name: p.read_text(encoding="utf-8") for p in data_dir.iterdir()}
     s = enrich.run(["--today", "2026-12-12", "--dry-run"], data_dir=data_dir, client=client,
                    embedder=emb.HashedTfidfEmbedder(), log=lambda *_: None)
     assert client.calls == [] and s["claude"]["pending"] > 0
-    assert {p.name: p.read_text() for p in data_dir.iterdir()} == before
+    assert {p.name: p.read_text(encoding="utf-8") for p in data_dir.iterdir()} == before
 
 
 def test_cli_no_claude_still_embeds_and_ranks(data_dir):
@@ -641,3 +641,12 @@ def test_cli_batch_flag_uses_batches(data_dir):
     enrich.run(["--today", "2026-12-12", "--batch"], data_dir=data_dir, client=client,
                embedder=emb.HashedTfidfEmbedder(), fetch=no_ol, sleep=lambda s: None, log=lambda *_: None)
     assert client.messages.batches.created and len(client.calls) == 1  # only the taste query is direct
+
+
+def test_has_credentials_detects_lazy_sdk_client():
+    # anthropic 2.x builds Anthropic() with no credentials and only fails on the
+    # first request; make_client must skip Claude instead of crashing the run.
+    assert not cl.has_credentials(NS(api_key=None, auth_token=None, credentials=None))
+    assert cl.has_credentials(NS(api_key="k", auth_token=None, credentials=None))
+    assert cl.has_credentials(NS(api_key=None, auth_token=None, credentials=object()))
+    assert cl.has_credentials(NS())  # fakes / older SDKs without the attributes

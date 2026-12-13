@@ -194,14 +194,14 @@ def test_cli_writes_candidates_from_claude_themes(tmp_path):
     s = enrich.run(["--today", "2026-12-12"], data_dir=tmp_path, client=client, embedder=emb.HashedTfidfEmbedder(),
                    fetch=no_ol, sleep=lambda _s: None, log=lambda *_: None)
     assert s["themes"]["new"] >= 1
-    out = json.loads((tmp_path / "themes.json").read_text())
+    out = json.loads((tmp_path / "themes.json").read_text(encoding="utf-8"))
     assert S.validate("themes", out) == []
     assert {t["key"] for t in out["themes"]} >= {"generation-ship"}
     assert all(t["status"] == "candidate" for t in out["themes"])
-    books = json.loads((tmp_path / "books.json").read_text())["books"]
+    books = json.loads((tmp_path / "books.json").read_text(encoding="utf-8"))["books"]
     assert all(b["theme_probs"].get("generation-ship") == 0.9 for b in books)
     # The model ignores candidates: scores equal a model without themes.
-    taste = json.loads((tmp_path / "taste.json").read_text())
+    taste = json.loads((tmp_path / "taste.json").read_text(encoding="utf-8"))
     a = M.build_model(books, [], taste)
     b = M.build_model(books, [], taste, themes=out)
     assert a.post.space["names"] == b.post.space["names"]

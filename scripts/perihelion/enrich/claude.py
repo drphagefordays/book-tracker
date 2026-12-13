@@ -409,7 +409,7 @@ def load_cache(path) -> dict[str, Any]:
 
 def save_cache(path, cache: dict[str, Any]) -> None:
     entries = dict(sorted(cache["entries"].items()))
-    path.write_text(json.dumps({**cache, "entries": entries}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({**cache, "entries": entries}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def _store(cache, key, book_id, today, model, *, profile=None, refused=None,
@@ -714,6 +714,18 @@ def taste_query_text(seeds, cache, today, client=None, *, model: str = MODEL,
 # ---------------------------------------------------------------- client
 
 
+def has_credentials(client: Any) -> bool:
+    """False when the SDK built a client with no way to authenticate.
+
+    Newer SDKs (2.x) construct `Anthropic()` without credentials and only fail
+    with a TypeError on the first request, so the constructor can't be the check.
+    Clients without these attributes (older SDKs, fakes) are assumed usable."""
+    attrs = ("api_key", "auth_token", "credentials")
+    if not all(hasattr(client, a) for a in attrs):
+        return True
+    return any(getattr(client, a) for a in attrs)
+
+
 def make_client(log=print) -> tuple[Any, tuple[type[BaseException], ...]]:
     """(anthropic.Anthropic(), API error classes) or (None, ()) when unavailable."""
     try:
@@ -725,6 +737,9 @@ def make_client(log=print) -> tuple[Any, tuple[type[BaseException], ...]]:
         client = anthropic.Anthropic()
     except Exception as e:  # noqa: BLE001 - missing credentials surface differently across SDK versions
         log(f"  no Anthropic credentials ({e}); run `ant auth login` or set ANTHROPIC_API_KEY")
+        return None, ()
+    if not has_credentials(client):
+        log("  no Anthropic credentials; run `ant auth login` or set ANTHROPIC_API_KEY")
         return None, ()
     return client, (anthropic.APIStatusError, anthropic.APIConnectionError)
 

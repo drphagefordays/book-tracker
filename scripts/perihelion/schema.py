@@ -657,7 +657,7 @@ def fix_dupes(data_dir: Path | str) -> int:
     removed = len(books) - len(deduped)
     if removed:
         data["books"] = deduped
-        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return removed
 
 
