@@ -103,6 +103,11 @@ import {
 import { mergeProfileData, rebaseAfterSync, sameContent } from "@/lib/merge"
 import { parseSnapshot } from "@/lib/schema"
 import { syncToGitHub } from "@/lib/sync"
+import {
+  fetchBooksForAuthor,
+  fetchBooksForRoster,
+  mergeFetchedBooks,
+} from "@/lib/live-catalog"
 import { NO_HINTS, compareByHints, type DiscoveryHints } from "@/lib/discovery-hints"
 import { BookDossier } from "./book-dossier"
 import { CalibrationDeck, type TasteMatchup } from "./calibration-deck"
@@ -1072,13 +1077,69 @@ export function BookRadarWorkspace({
     toaster(`Cataloged "${input.title}" (${input.rating.toFixed(1)} ★)`)
   }
 
-  const handleAddAuthor = (name: string, tier: AuthorTier) => {
-    // B7: no invented tags; the author's books carry their own.
-    if (!applySignal(recordAddAuthor(signalState(), { name, tier }, localIsoDate()))) {
-      toaster(`${name} is already in your roster`)
-      return
+  const [fetchingReleases, setFetchingReleases] = React.useState(false)
+
+  const handleAddAuthor = (name: string, tier: AuthorTier, tags?: string[]) => {
+    const clean = name.trim()
+    if (!clean) return
+    const today = localIsoDate()
+    const added = applySignal(recordAddAuthor(signalState(), { name: clean, tier, tags }, today))
+    if (!added) {
+      toaster(`${clean} is already in your roster — checking for books…`)
+    } else {
+      toaster(`Added ${clean} to ${tier}`, { description: "Fetching live releases from Open Library & Apple Books…" })
     }
-    toaster(`Added ${name} to ${tier}`)
+
+    const knownTags = Object.keys(latestRef.current.tasteData.tag_weights ?? {})
+    setFetchingReleases(true)
+    void fetchBooksForAuthor(clean, {
+      knownTagKeys: knownTags,
+      authorId: slugify(clean),
+      tier,
+      fallbackTags: tags,
+      maxBooks: 4,
+      todayIso: today,
+    })
+      .then((fetched) => {
+        const cur = latestRef.current
+        const { books: merged, addedCount } = mergeFetchedBooks(cur.booksData.books, fetched)
+        if (addedCount > 0) {
+          const nextBooksData = { ...cur.booksData, updated_at: new Date().toISOString(), books: merged }
+          setBooksData(nextBooksData)
+          persistLocal(cur.authorsData, cur.tasteData, nextBooksData)
+          toaster(`Fetched ${addedCount} ${addedCount === 1 ? "book" : "books"} for ${clean}`)
+        } else if (!added) {
+          toaster(`${clean} is already up to date`)
+        }
+      })
+      .finally(() => setFetchingReleases(false))
+  }
+
+  const handleRefreshReleases = () => {
+    if (fetchingReleases) return
+    const active = latestRef.current.authorsData.authors.filter((a) => a.tier !== "muted")
+    if (active.length === 0) return
+    const today = localIsoDate()
+    const knownTags = Object.keys(latestRef.current.tasteData.tag_weights ?? {})
+    setFetchingReleases(true)
+    toaster(`Scouring Open Library & Apple Books for ${active.length} authors…`)
+    void fetchBooksForRoster(active, knownTags, {
+      maxPerAuthor: 3,
+      todayIso: today,
+    })
+      .then((fetched) => {
+        const cur = latestRef.current
+        const { books: merged, addedCount } = mergeFetchedBooks(cur.booksData.books, fetched)
+        if (addedCount > 0) {
+          const nextBooksData = { ...cur.booksData, updated_at: new Date().toISOString(), books: merged }
+          setBooksData(nextBooksData)
+          persistLocal(cur.authorsData, cur.tasteData, nextBooksData)
+          toaster(`Discovered ${addedCount} new ${addedCount === 1 ? "book" : "books"} across your roster`)
+        } else {
+          toaster("All tracked authors are already up to date")
+        }
+      })
+      .finally(() => setFetchingReleases(false))
   }
 
   const handleMoveAuthor = (authorId: string, tier: AuthorTier) => {
@@ -2093,8 +2154,11 @@ export function BookRadarWorkspace({
         open={authorsOpen}
         onOpenChange={setAuthorsOpen}
         authors={authorsData.authors}
+        knownTagKeys={Object.keys(tasteData.tag_weights ?? {})}
+        fetchingReleases={fetchingReleases}
         onAddAuthor={handleAddAuthor}
         onMoveAuthor={handleMoveAuthor}
+        onRefreshReleases={handleRefreshReleases}
       />
 
       <TasteDrawer

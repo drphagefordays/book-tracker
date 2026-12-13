@@ -26,7 +26,10 @@ import {
   CopyIcon,
   DownloadIcon,
   ExternalLinkIcon,
+  GlobeIcon,
+  Loader2Icon,
   PlusIcon,
+  RefreshCwIcon,
   StarIcon,
   Trash2Icon,
   UploadIcon,
@@ -38,6 +41,7 @@ import { getSubgenreStyle } from "@/lib/subgenres"
 import { REBEL_PATCHES, patchSrcById } from "@/lib/assets"
 import type { ResolvedTheme, ThemeDecisionArgs } from "@/lib/model"
 import type { ThemeAxis } from "@/lib/themes"
+import { type LiveAuthorHit, mapSubjectsToTags, searchAuthorsLive } from "@/lib/live-catalog"
 import { TasteRadar } from "./taste-radar"
 import { ThemeCandidates, type ThemeOption } from "./theme-candidates"
 
@@ -47,20 +51,54 @@ interface AuthorsDrawerProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   authors: Author[]
-  onAddAuthor: (name: string, tier: AuthorTier) => void
+  knownTagKeys?: string[]
+  fetchingReleases?: boolean
+  onAddAuthor: (name: string, tier: AuthorTier, tags?: string[]) => void
   onMoveAuthor: (authorId: string, tier: AuthorTier) => void
+  onRefreshReleases?: () => void
 }
 
 export function AuthorsDrawer({
   open,
   onOpenChange,
   authors,
+  knownTagKeys = [],
+  fetchingReleases = false,
   onAddAuthor,
   onMoveAuthor,
+  onRefreshReleases,
 }: AuthorsDrawerProps) {
   const [tierFilter, setTierFilter] = React.useState<string>("all")
   const [newName, setNewName] = React.useState("")
   const [newTier, setNewTier] = React.useState<AuthorTier>("watchlist")
+  const [liveHits, setLiveHits] = React.useState<LiveAuthorHit[]>([])
+  const [searching, setSearching] = React.useState(false)
+
+  const trimmedNewName = newName.trim()
+  React.useEffect(() => {
+    if (!open || trimmedNewName.length < 2) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(() => {
+      setSearching(true)
+      searchAuthorsLive(trimmedNewName, controller.signal)
+        .then((hits) => {
+          if (!controller.signal.aborted) {
+            setLiveHits(hits)
+            setSearching(false)
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setSearching(false)
+        })
+    }, 240)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [trimmedNewName, open])
+
+  const shownLiveHits = trimmedNewName.length >= 2 ? liveHits : []
+  const showSpinner = trimmedNewName.length >= 2 && searching
 
   const filtered = React.useMemo(() => {
     const order: Record<string, number> = { core: 0, watchlist: 1, muted: 2 }
@@ -78,6 +116,7 @@ export function AuthorsDrawer({
     if (!newName.trim()) return
     onAddAuthor(newName.trim(), newTier)
     setNewName("")
+    setLiveHits([])
   }
 
   return (
@@ -90,8 +129,8 @@ export function AuthorsDrawer({
               Author Roster
             </DrawerTitle>
             <DrawerDescription className="text-xs text-neutral-500">
-              Promote, watch, or mute authors. Tier changes nudge Taste Engine
-              weights automatically.
+              Search any author worldwide to add them and pull their books live,
+              or promote, watch, and mute authors.
             </DrawerDescription>
           </div>
           <DrawerClose data-variant="ghost" className="h-8 px-2 text-xs">
@@ -99,40 +138,93 @@ export function AuthorsDrawer({
           </DrawerClose>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex gap-2">
-          <input
-            type="text"
-            value={newName}
-            onChange={(e) => setNewName(e.target.value)}
-            placeholder="Add author (e.g. Iain M. Banks)"
-            className="h-9 flex-1 rounded-md border border-neutral-200 bg-transparent px-3 text-sm outline-none focus:border-neutral-500 dark:border-neutral-800"
-          />
-          <select
-            value={newTier}
-            onChange={(e) => setNewTier(e.target.value as AuthorTier)}
-            aria-label="Tier"
-            className="h-9 rounded-md border border-neutral-200 bg-transparent px-2 text-xs dark:border-neutral-800"
-          >
-            <option value="core">Core</option>
-            <option value="watchlist">Watchlist</option>
-          </select>
-          <Button type="submit" data-variant="solid" className="h-9 px-3 text-xs">
-            <PlusIcon className="size-3.5" />
-            Add
-          </Button>
-        </form>
+        <div className="space-y-2">
+          <form onSubmit={handleSubmit} className="flex gap-2">
+            <div className="relative flex-1">
+              <input
+                type="text"
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="Search any author (e.g. Iain M. Banks)"
+                className="h-9 w-full rounded-md border border-neutral-200 bg-transparent pr-8 pl-3 text-sm outline-none focus:border-neutral-500 dark:border-neutral-800"
+              />
+              {showSpinner && (
+                <Loader2Icon className="absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 animate-spin text-neutral-400" />
+              )}
+            </div>
+            <select
+              value={newTier}
+              onChange={(e) => setNewTier(e.target.value as AuthorTier)}
+              aria-label="Tier"
+              className="h-9 rounded-md border border-neutral-200 bg-transparent px-2 text-xs dark:border-neutral-800"
+            >
+              <option value="core">Core</option>
+              <option value="watchlist">Watchlist</option>
+            </select>
+            <Button type="submit" data-variant="solid" className="h-9 px-3 text-xs">
+              <PlusIcon className="size-3.5" />
+              Add
+            </Button>
+          </form>
 
-        <SegmentedControl
-          aria-label="Filter authors by tier"
-          value={tierFilter}
-          onValueChange={(v) => setTierFilter(v ?? "all")}
-        >
-          <SegmentedControlIndicator />
-          <SegmentedControlItem value="all">All</SegmentedControlItem>
-          <SegmentedControlItem value="core">Core</SegmentedControlItem>
-          <SegmentedControlItem value="watchlist">Watchlist</SegmentedControlItem>
-          <SegmentedControlItem value="muted">Muted</SegmentedControlItem>
-        </SegmentedControl>
+          {shownLiveHits.length > 0 && (
+            <div className="max-h-52 overflow-y-auto rounded-md border border-neutral-200 bg-neutral-50 p-1 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
+              <div className="flex items-center gap-1.5 px-2 py-1 font-mono text-[10px] uppercase text-neutral-500">
+                <GlobeIcon className="size-3" />
+                <span>Open Library Global Matches (adds &amp; fetches books)</span>
+              </div>
+              {shownLiveHits.map((hit) => (
+                <button
+                  key={hit.key}
+                  type="button"
+                  onClick={() => {
+                    const mapped = mapSubjectsToTags(hit.subjects, knownTagKeys)
+                    onAddAuthor(hit.name, newTier, mapped)
+                    setNewName("")
+                    setLiveHits([])
+                  }}
+                  className="flex w-full cursor-pointer items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-xs transition-colors hover:bg-neutral-200/70 dark:hover:bg-neutral-800"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate font-medium">{hit.name}</div>
+                    <div className="truncate text-[11px] text-neutral-500">
+                      {hit.topWork ? `Known for: ${hit.topWork}` : "Published author"}
+                      {hit.workCount > 0 ? ` · ${hit.workCount} works` : ""}
+                    </div>
+                  </div>
+                  <PlusIcon className="size-3.5 shrink-0 text-neutral-400" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-2">
+          <SegmentedControl
+            aria-label="Filter authors by tier"
+            value={tierFilter}
+            onValueChange={(v) => setTierFilter(v ?? "all")}
+          >
+            <SegmentedControlIndicator />
+            <SegmentedControlItem value="all">All</SegmentedControlItem>
+            <SegmentedControlItem value="core">Core</SegmentedControlItem>
+            <SegmentedControlItem value="watchlist">Watchlist</SegmentedControlItem>
+            <SegmentedControlItem value="muted">Muted</SegmentedControlItem>
+          </SegmentedControl>
+
+          {onRefreshReleases && (
+            <Button
+              type="button"
+              data-variant="outline"
+              disabled={fetchingReleases}
+              onClick={onRefreshReleases}
+              className="h-8 shrink-0 gap-1.5 px-2.5 text-xs"
+            >
+              <RefreshCwIcon className={`size-3 ${fetchingReleases ? "animate-spin" : ""}`} />
+              <span>{fetchingReleases ? "Fetching…" : "Fetch Live"}</span>
+            </Button>
+          )}
+        </div>
 
         <div className="min-h-0 flex-1 space-y-2 overflow-y-auto pr-1">
           {filtered.map((author) => (
