@@ -96,7 +96,32 @@ export interface PrequentialStep {
   /** Model's expected stars before clamping (r̄ + μᵀx). */
   modelStars: number
   baseline?: BaselinePrediction
+  /** Genres (`tag:` features ≥ 0.5) the book carried when it was rated. */
+  tags?: string[]
+  /** It carried a genre with < 3 earlier ratings (a frontier book at the time, J12). */
+  frontier?: boolean
 }
+
+/**
+ * Beyond-accuracy outcome of the replay (plan J12). A rating counts as a
+ * frontier rating when the book carried a genre that fewer than
+ * `FRONTIER_RATED` earlier ratings carried (the same rule as discovery's
+ * frontier slot). Hit rate is the Beta(1,1) posterior mean (k+1)/(n+2)
+ * with a Wilson 95% interval; serendipity is the share of 4★+ ratings
+ * that were frontier ratings. Without an impression log (J5) this measures
+ * what the reader rated, not what was shown, so it is descriptive, not
+ * causal.
+ */
+export interface FrontierOutcome {
+  n: number
+  hits: number
+  hitRate: number
+  hitInterval: { lo: number; hi: number }
+  likes: number
+  serendipity: number
+}
+
+export const FRONTIER_RATED = 3
 
 export interface EvalReport {
   n: number
@@ -109,6 +134,8 @@ export interface EvalReport {
   baseline?: Metrics
   /** Paired model − baseline (negative is better for losses, positive for nDCG). */
   diff?: Metrics
+  /** Frontier hit rate and serendipity share (J12). */
+  frontier: FrontierOutcome
 }
 
 export interface EvalOptions {
@@ -212,7 +239,14 @@ export function prequential(inp: ModelInputs, opts: EvalOptions = {}): EvalRepor
     const p = predict(post, x)
     found.push({
       index,
-      step: { bookId: o.bookId, date: o.date, rating: o.value, model: p, modelStars: post.ratingMean + p.utility },
+      step: {
+        bookId: o.bookId,
+        date: o.date,
+        rating: o.value,
+        model: p,
+        modelStars: post.ratingMean + p.utility,
+        tags: post.space.names.filter((nm) => nm.startsWith("tag:") && (x[post.space.index[nm]] ?? 0) >= 0.5),
+      },
     })
   }
 
@@ -242,6 +276,7 @@ export function prequential(inp: ModelInputs, opts: EvalOptions = {}): EvalRepor
   }
   found.sort((a, b) => a.index - b.index)
   const steps = found.map((f) => f.step)
+  const frontier = frontierOutcome(steps)
 
   // Baselines are called in date order with the past only.
   if (opts.baseline) {
@@ -319,6 +354,38 @@ export function prequential(inp: ModelInputs, opts: EvalOptions = {}): EvalRepor
     baselineReliability: hasP ? reliabilityTable(base!.map((b) => b.pLike!), liked) : undefined,
     baseline: base ? pack(baseStats, modelStats.length) : undefined,
     diff: base ? pack(paired, modelStats.length + baseStats.length) : undefined,
+    frontier,
+  }
+}
+
+/** Marks each step's `frontier` (in date order) and summarises (J12). */
+export function frontierOutcome(steps: PrequentialStep[]): FrontierOutcome {
+  const counts = new Map<string, number>()
+  let n = 0
+  let hits = 0
+  let likes = 0
+  let frontierLikes = 0
+  for (const s of steps) {
+    const tags = s.tags ?? []
+    s.frontier = tags.some((t) => (counts.get(t) ?? 0) < FRONTIER_RATED)
+    const liked = s.rating >= LIKE_THRESHOLD
+    if (liked) likes++
+    if (s.frontier) {
+      n++
+      if (liked) {
+        hits++
+        frontierLikes++
+      }
+    }
+    for (const t of tags) counts.set(t, (counts.get(t) ?? 0) + 1)
+  }
+  return {
+    n,
+    hits,
+    hitRate: (hits + 1) / (n + 2),
+    hitInterval: wilsonInterval(hits, n),
+    likes,
+    serendipity: likes ? frontierLikes / likes : 0,
   }
 }
 
@@ -531,6 +598,12 @@ export function formatReport(r: EvalReport, baselineName = "baseline"): string {
     }
     lines.push(
       [m.label.padEnd(18), fmt(r.model[m.key]).padEnd(28), fmt(r.baseline?.[m.key]).padEnd(28), fmt(d) + verdict].join(" ")
+    )
+  }
+  const f = r.frontier
+  if (f && f.n) {
+    lines.push(
+      `frontier ratings: ${f.n}, 4★+ ${f.hits} (hit rate ${(100 * f.hitRate).toFixed(0)}%, 95% ${(100 * f.hitInterval.lo).toFixed(0)}–${(100 * f.hitInterval.hi).toFixed(0)}%); serendipity ${(100 * f.serendipity).toFixed(0)}% of ${f.likes} likes`
     )
   }
   return lines.join("\n")

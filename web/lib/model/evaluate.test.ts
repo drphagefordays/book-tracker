@@ -6,6 +6,7 @@ import {
   bootstrap,
   constantBaseline,
   expectedCalibrationError,
+  frontierOutcome,
   formatReliability,
   ndcgAt,
   prequential,
@@ -185,5 +186,32 @@ describe("reliability table (A8e)", () => {
     const r = prequential(inputs(books), { resamples: 50, baseline: constantBaseline() })
     expect(r.reliability.reduce((s, b) => s + b.n, 0)).toBe(r.n)
     expect(r.baselineReliability?.reduce((s, b) => s + b.n, 0)).toBe(r.n)
+  })
+})
+
+describe("frontier outcome (J12)", () => {
+  const step = (tags: string[], rating: number) =>
+    ({ bookId: tags.join("+") + rating, date: "2026-01-01", rating, model: {} as never, modelStars: 0, tags }) as never
+  it("counts ratings whose genre had < 3 earlier ratings, Beta(1,1) hit rate, serendipity share", () => {
+    const steps = [
+      step(["tag:a"], 5),
+      step(["tag:a"], 4),
+      step(["tag:a"], 2),
+      step(["tag:a"], 5), // a now has 3 earlier ratings: familiar
+      step(["tag:a", "tag:b"], 4), // b is new: frontier
+    ]
+    const f = frontierOutcome(steps)
+    expect(f.n).toBe(4)
+    expect(f.hits).toBe(3)
+    expect(f.hitRate).toBeCloseTo(4 / 6, 10)
+    expect(f.likes).toBe(4)
+    expect(f.serendipity).toBeCloseTo(3 / 4, 10)
+    expect(f.hitInterval.lo).toBeLessThan(0.75)
+    expect(f.hitInterval.hi).toBeGreaterThan(0.75)
+  })
+  it("empty replay is the uniform prior", () => {
+    const f = frontierOutcome([])
+    expect(f.hitRate).toBe(0.5)
+    expect(f.serendipity).toBe(0)
   })
 })

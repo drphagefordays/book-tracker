@@ -20,7 +20,7 @@
  */
 import type { Author, BookRecord, TasteData } from "./types"
 import { type Model, type Prediction, LIKE_THRESHOLD, NOISE, contributions, groupOf, predict } from "./model/posterior"
-import { type Vec, cholesky, dot, fnv1a, gaussian, matVec, mulberry32, quad } from "./model/math"
+import { type Vec, cholesky, dot, fnv1a, gaussian, matVec, mulberry32, normCdf, quad } from "./model/math"
 import { fantasize } from "./model/active"
 import { awardInfo, sortHonors } from "./honors"
 import { findAuthor, profileSimilarity, similarityProfile, type SimilarityProfile } from "./similarity"
@@ -976,8 +976,22 @@ export function stretchList<B extends BookRecord>(
 ): ListItem<B>[] {
   const k = Math.max(0, Math.floor(opts.k ?? 10))
   const cap = Math.max(1, Math.floor(opts.maxPerAuthor ?? 1))
+  const retired = retiredGenres(model, books)
+  const leadGenre = (b: BookRecord) => {
+    const x = vectorOf(model, b)
+    let best: string | null = null
+    let v = 0
+    for (const n of model.post.space.names)
+      if (n.startsWith("tag:") && (x[model.post.space.index[n]] ?? 0) > v) {
+        v = x[model.post.space.index[n]]
+        best = n.slice(4)
+      }
+    return best
+  }
   const inLane = (b: BookRecord) => {
     if (b.user_signal === "liked") return false
+    const lead = leadGenre(b)
+    if (lead && retired.has(lead)) return false
     const p = predict(model.post, vectorOf(model, b))
     return Math.round(100 * p.pLike) < opts.cutoff && !isConfidentDislike(p)
   }
@@ -991,9 +1005,12 @@ export function stretchList<B extends BookRecord>(
     frontierGenres: true,
     explore: opts.explore ?? "ids",
   })
+  // J8: order the lane by the calibrated rerank toward a one-step-out genre mix.
+  const target = stretchTarget(model, books)
+  const ordered = target ? calibratedOrder(model, list, target) : list
   const perAuthor = new Map<string, number>()
   const out: ListItem<B>[] = []
-  for (const item of list) {
+  for (const item of ordered) {
     if (out.length >= k) break
     const a = authorKey(item.book, opts.authors)
     const n = perAuthor.get(a) ?? 0
@@ -1073,4 +1090,176 @@ export function listCalibration(
     kl += pg * Math.log(pg / qt)
   }
   return { kl, history: p, list: q }
+}
+
+// ---- Calibrated stretch (plan J8) -----------------------------------------------------
+
+/** Share of the target mix moved one step out from your history (same budget as EXPLORE_SHARE). */
+export const STRETCH_BETA = 0.2
+/**
+ * Stars per nat of KL(p* ‖ q̃) in the calibrated rerank: a list whose genre
+ * mix is one nat further from the target must be half a star better in
+ * expected rating, the smallest step a reader expresses.
+ */
+export const STRETCH_KL_STARS = 0.5
+
+/**
+ * Target genre mix one step out (plan J8):
+ *   p*(g) = (1 − β) p_hist(g) + β · Σ_h p_hist(h) A_hg / Σ_{h,g'} p_hist(h) A_hg'
+ * A_hg = co-occurrence cosine between genres h ≠ g over the catalogue (the
+ * same O as the J14 prior kernel, without pseudo-counts' diagonal). So the
+ * stretch share goes to genres that sit next to what you read, in
+ * proportion to how much you read their neighbours: adjacent, not random
+ * (serendipity is found near the profile: Kotkov, Wang & Veijalainen 2016).
+ * Null when there is no history.
+ */
+export function stretchTarget(model: DiscoveryModel, books: BookRecord[], beta = STRETCH_BETA): Record<string, number> | null {
+  const p = tagMix(model, historyBooks(books))
+  const keys = Object.keys(p)
+  if (keys.length === 0) return null
+  const names = model.post.space.names
+  const tagIdx = names.map((n, i) => (n.startsWith("tag:") ? i : -1)).filter((i) => i >= 0)
+  const tags = tagIdx.map((i) => names[i].slice(4))
+  const cross = tagIdx.map(() => new Array<number>(tagIdx.length).fill(0))
+  for (const x of model.vectors.values()) {
+    tagIdx.forEach((ia, a) => {
+      const xa = x[ia] ?? 0
+      if (xa === 0) return
+      tagIdx.forEach((ib, b) => {
+        const xb = x[ib] ?? 0
+        if (xb !== 0) cross[a][b] += xa * xb
+      })
+    })
+  }
+  const spill: Record<string, number> = {}
+  let total = 0
+  tags.forEach((h, a) => {
+    const ph = p[h] ?? 0
+    if (ph <= 0) return
+    tags.forEach((g, b) => {
+      if (a === b || cross[a][b] === 0) return
+      const o = cross[a][b] / Math.sqrt(cross[a][a] * cross[b][b])
+      spill[g] = (spill[g] ?? 0) + ph * o
+      total += ph * o
+    })
+  })
+  const out: Record<string, number> = {}
+  for (const g of new Set([...keys, ...Object.keys(spill)])) {
+    const v = (1 - beta) * (p[g] ?? 0) + (total > 0 ? (beta * (spill[g] ?? 0)) / total : beta * (p[g] ?? 0))
+    if (v > 0) out[g] = v
+  }
+  return out
+}
+
+function klTo(target: Record<string, number>, q: Record<string, number>): number {
+  let kl = 0
+  for (const [g, pg] of Object.entries(target)) {
+    if (pg <= 0) continue
+    const qt = (1 - CALIBRATION_ALPHA) * (q[g] ?? 0) + CALIBRATION_ALPHA * pg
+    kl += pg * Math.log(pg / qt)
+  }
+  return kl
+}
+
+/**
+ * Greedy calibrated rerank (Steck 2018, RecSys, eq. 4 with relevance in
+ * stars): repeatedly add the item maximising
+ *   Σ_{i∈S} E[stars_i] − STRETCH_KL_STARS · KL(p* ‖ q̃(S)).
+ * Keeps the first item (the lane's best) in place; returns items reordered.
+ */
+export function calibratedOrder<B extends BookRecord, T extends RankedBook<B>>(
+  model: DiscoveryModel,
+  items: T[],
+  target: Record<string, number>
+): T[] {
+  if (items.length <= 2) return items
+  const rel = items.map((r) => model.post.ratingMean + r.prediction.utility)
+  const mixes = items.map((r) => tagMix(model, [r.book]))
+  const chosen: number[] = [0]
+  const sum: Record<string, number> = { ...mixes[0] }
+  let relSum = rel[0]
+  while (chosen.length < items.length) {
+    let best = -1
+    let bestScore = -Infinity
+    for (let i = 0; i < items.length; i++) {
+      if (chosen.includes(i)) continue
+      const n = chosen.length + 1
+      const q: Record<string, number> = {}
+      for (const g of new Set([...Object.keys(sum), ...Object.keys(mixes[i])])) q[g] = ((sum[g] ?? 0) + (mixes[i][g] ?? 0)) / n
+      const score = relSum + rel[i] - STRETCH_KL_STARS * klTo(target, q)
+      if (score > bestScore + 1e-12) {
+        bestScore = score
+        best = i
+      }
+    }
+    chosen.push(best)
+    relSum += rel[best]
+    for (const [g, v] of Object.entries(mixes[best])) sum[g] = (sum[g] ?? 0) + v
+  }
+  return chosen.map((i) => items[i])
+}
+
+// ---- Stop rule (plan J13) and list metrics (plan J12) ------------------------------------
+
+/** Below this posterior P(genre weight > 0), after FRONTIER_MAX_RATED rated books, a genre is retired from stretch nudges. */
+export const RETIRE_P = 0.2
+
+/**
+ * Genres to stop nudging (J13): at least FRONTIER_MAX_RATED rated books carry
+ * the tag, and the posterior says P(w_g > 0) = Φ(μ_g/σ_g) < RETIRE_P. Three
+ * ratings is when the frontier element ends (frontierElements); this is the
+ * matching exit for a genre you tried and didn't take to. It is a posterior
+ * statement, so a later 5★ book in the genre can bring it back.
+ */
+export function retiredGenres(model: DiscoveryModel, books: BookRecord[]): Set<string> {
+  const out = new Set<string>()
+  const rated = books.filter((b) => (b.rating ?? 0) > 0)
+  const { names, index } = model.post.space
+  for (const name of names) {
+    if (!name.startsWith("tag:")) continue
+    const i = index[name]
+    const n = rated.filter((b) => (vectorOf(model, b)[i] ?? 0) >= FRONTIER_PRESENT).length
+    if (n < FRONTIER_MAX_RATED) continue
+    const sd = Math.sqrt(Math.max(1e-12, model.post.cov[i][i]))
+    if (normCdf(model.post.mean[i] / sd) < RETIRE_P) out.add(name.slice(4))
+  }
+  return out
+}
+
+export interface ListMetrics {
+  /** Distinct base genres carried (feature ≥ FRONTIER_PRESENT) across the list. */
+  coverage: number
+  /** 1 − mean pairwise similarity (Vargas & Castells 2011's intra-list diversity), 0 for < 2 items. */
+  diversity: number
+  /** KL(target ‖ list mix) when a target is given (Steck 2018), else null. */
+  kl: number | null
+}
+
+/** Beyond-accuracy metrics of a list (plan J12), for replay reports and tests. */
+export function listMetrics(
+  model: DiscoveryModel,
+  list: (BookRecord | { book: BookRecord })[],
+  authors: Author[],
+  target?: Record<string, number> | null
+): ListMetrics {
+  const bs = list.map((x) => ("book" in x ? x.book : x))
+  const { names, index } = model.post.space
+  const genres = new Set<string>()
+  for (const b of bs) {
+    const x = vectorOf(model, b)
+    for (const n of names) if (n.startsWith("tag:") && (x[index[n]] ?? 0) >= FRONTIER_PRESENT) genres.add(n)
+  }
+  const profiles = bs.map((b) => similarityProfile(b, authors))
+  let sum = 0
+  let pairs = 0
+  for (let i = 0; i < profiles.length; i++)
+    for (let j = i + 1; j < profiles.length; j++) {
+      sum += profileSimilarity(profiles[i], profiles[j])
+      pairs++
+    }
+  return {
+    coverage: genres.size,
+    diversity: pairs ? 1 - sum / pairs : 0,
+    kl: target ? klTo(target, tagMix(model, bs)) : null,
+  }
 }
