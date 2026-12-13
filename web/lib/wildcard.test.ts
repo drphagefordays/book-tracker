@@ -5,7 +5,7 @@ import type { AuthorsData, BookRecord, BooksData, TasteData } from "./types"
 import { awardInfo } from "./honors"
 import { scoreBooks } from "./scoring"
 import { type Model, type Posterior, buildModel, predict } from "./model"
-import { pickWildcard, wildcardLearningValue } from "./wildcard"
+import { catalogHonor, hasCatalogPedigree, pickWildcard, wildcardRegard } from "./wildcard"
 
 const data = (f: string) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../data", f), "utf-8"))
 const authors = (data("authors.json") as AuthorsData).authors
@@ -69,7 +69,10 @@ describe("pickWildcard (real catalogue)", () => {
 
   it("picks below your median, never from the top quartile, and each skip moves on", () => {
     const seen: string[] = []
-    const eligibleBelow = books.filter((b) => predict(m.post, m.vectors.get(b.id)!).utility < pickWildcard(m, books, WEEK)!.median)
+    // The pool is the eligible, well-regarded books below the median (H10 gate).
+    const eligibleBelow = books.filter(
+      (b) => predict(m.post, m.vectors.get(b.id)!).utility < pickWildcard(m, books, WEEK)!.median && wildcardRegard(b) !== null
+    )
     for (let i = 0; i < eligibleBelow.length; i++) {
       const p = pickWildcard(m, books, WEEK, seen)!
       expect(seen).not.toContain(p.book.id)
@@ -134,7 +137,21 @@ describe("pickWildcard (real catalogue)", () => {
     // With no events yet every tag is at its prior: the radar is unsure.
     expect(p.unsureAbout).not.toBeNull()
     expect(p.reasons.at(-1)).toBe(`The radar is unsure about ${taste.tag_weights[p.unsureAbout!].label}`)
-    expect(p.learningBits).toBeGreaterThan(0)
+    expect(p).not.toHaveProperty("learningBits")
+  })
+
+  it("picks a well-regarded book on main, and every skip stays in the regarded pool", () => {
+    const first = pickWildcard(m, books, WEEK)!
+    const below = books.filter((b) => predict(m.post, m.vectors.get(b.id)!).utility < first.median)
+    const regarded = below.filter((b) => wildcardRegard(b) !== null)
+    expect(regarded.length).toBeGreaterThan(0)
+    const seen: string[] = []
+    for (let i = 0; i < regarded.length + 2; i++) {
+      const p = pickWildcard(m, books, WEEK, seen)!
+      expect(p.wellRegarded).toBe(true)
+      expect(wildcardRegard(p.book)).not.toBeNull()
+      seen.push(p.book.id)
+    }
   })
 })
 
@@ -193,14 +210,90 @@ describe("pickWildcard (rule)", () => {
   })
 })
 
-describe("wildcardLearningValue", () => {
-  it("is higher where the model is less sure", () => {
-    const books = [book("x", ["a"]), book("y", ["b"]), book("z", ["c"])]
-    const m = synthetic({ "tag:a": 0, "tag:b": 0 }, { "tag:a": 0.25, "tag:b": 0.01 }, books)
-    const ux = wildcardLearningValue(m, books[0])
-    const uy = wildcardLearningValue(m, books[1])
-    expect(ux).toBeGreaterThan(uy)
-    expect(uy).toBeGreaterThan(0)
-    expect(wildcardLearningValue(m, books[2])).toBe(0) // no variance, nothing to learn
+describe("well-regarded gate (H10)", () => {
+  const hi = [book("hi1", ["c"]), book("hi2", ["c"]), book("hi3", ["c"])]
+  const vars = { "tag:a": 0.25, "tag:b": 0.01 }
+  const means = { "tag:a": -0.2, "tag:b": -0.2, "tag:c": 0.5 }
+
+  it("prefers a regarded below-median book over a higher-quality unregarded one", () => {
+    const books = [book("lo-uncertain", ["a"]), book("lo-pedigree", ["b"], { awards: ["Hugo"] }), ...hi]
+    const model = synthetic(means, vars, books)
+    for (const w of ["2026-W01", "2026-W20", WEEK]) {
+      const p = pickWildcard(model, books, w)!
+      expect(p.book.id).toBe("lo-pedigree")
+      expect(p.wellRegarded).toBe(true)
+      expect(p.regard).toBe("pedigree")
+      expect(p.reasons).toContain("Award-winning author")
+    }
+    // Skipping the only regarded book cycles back to it instead of showing an unregarded one.
+    expect(pickWildcard(model, books, WEEK, ["lo-pedigree"])!.book.id).toBe("lo-pedigree")
+  })
+
+  it("falls back to the whole below-median pool when nothing qualifies", () => {
+    const books = [
+      book("lo-uncertain", ["a"], { awards: ["Some Local Prize"] }),
+      book("lo-certain", ["b"], { honors: [{ award: "hugo", result: "nominated", stage: "longlist" }] }),
+      ...hi,
+    ]
+    const model = synthetic(means, vars, books)
+    const p = pickWildcard(model, books, WEEK)!
+    expect(p.book.id).toBe("lo-uncertain") // quality decides, as before the gate
+    expect(p.wellRegarded).toBe(false)
+    expect(p.regard).toBeNull()
+    expect(p.reasons).not.toContain("Award-winning author")
+    expect(pickWildcard(model, books, WEEK, ["lo-uncertain"])!.book.id).toBe("lo-certain")
+  })
+
+  it("onlyId still holds a kept pick that is not regarded, labelled honestly", () => {
+    const books = [book("lo-uncertain", ["a"]), book("lo-pedigree", ["b"], { awards: ["Nebula"] }), ...hi]
+    const model = synthetic(means, vars, books)
+    const kept = pickWildcard(model, books, WEEK, [], "lo-uncertain")!
+    expect(kept.book.id).toBe("lo-uncertain")
+    expect(kept.wellRegarded).toBe(false)
+  })
+})
+
+describe("award reasons use the catalogue (H10)", () => {
+  const reasonsOf = (extra: Partial<BookRecord>) => {
+    const books = [book("x", ["a"], extra), book("y", ["c"]), book("z", ["c"])]
+    const model = synthetic({ "tag:a": -0.2, "tag:c": 0.5 }, { "tag:a": 0.25 }, books)
+    return pickWildcard(model, books, WEEK, [], "x")!.reasons
+  }
+
+  it("'Award-winning author' only for a catalogued award", () => {
+    expect(reasonsOf({ awards: ["Hugo"] })).toContain("Award-winning author")
+    expect(reasonsOf({ awards: ["Arthur C. Clarke"] })).toContain("Award-winning author")
+    expect(reasonsOf({ awards: ["Campbell Memorial"] })).toContain("Award-winning author")
+    expect(reasonsOf({ awards: ["Tiptree"] })).not.toContain("Award-winning author")
+    expect(reasonsOf({ awards: ["Hugoesque"] })).not.toContain("Award-winning author") // word match, not substring
+    expect(hasCatalogPedigree(book("q", [], { awards: [] }))).toBe(false)
+  })
+
+  it("'Award winner' only for a catalogued win", () => {
+    expect(reasonsOf({ honors: [{ award: "clarke", result: "won" }] })).toContain("Award winner")
+    const unknown = reasonsOf({ honors: [{ award: "made-up-prize", result: "won" }] })
+    expect(unknown).not.toContain("Award winner")
+    expect(unknown).not.toContain("Award nominee")
+  })
+
+  it("'Award nominee' only for catalogued nominations at shortlist or later", () => {
+    const nom = (stage?: "finalist" | "shortlist" | "longlist", award = "hugo") =>
+      reasonsOf({ honors: [{ award, result: "nominated", ...(stage ? { stage } : {}) }] })
+    expect(nom("finalist")).toContain("Award nominee")
+    expect(nom("shortlist")).toContain("Award nominee")
+    expect(nom("longlist")).not.toContain("Award nominee")
+    expect(nom(undefined)).toContain("Award nominee") // Hugo's default_stage is finalist
+    expect(nom("shortlist", "made-up-prize")).not.toContain("Award nominee")
+    // A win beats a nomination; longlist + win still says winner.
+    expect(
+      catalogHonor(book("w", [], { honors: [{ award: "bsfa", result: "nominated", stage: "longlist" }, { award: "bsfa", result: "won" }] }))
+    ).toBe("won")
+    expect(catalogHonor(book("l", [], { honors: [{ award: "bsfa", result: "nominated", stage: "longlist" }] }))).toBeNull()
+  })
+
+  it("wildcardRegard ranks own honors above pedigree", () => {
+    expect(wildcardRegard(book("a", [], { awards: ["Hugo"], honors: [{ award: "nebula", result: "nominated", stage: "finalist" }] }))).toBe("shortlist")
+    expect(wildcardRegard(book("b", [], { awards: ["Hugo"] }))).toBe("pedigree")
+    expect(wildcardRegard(book("c", []))).toBeNull()
   })
 })

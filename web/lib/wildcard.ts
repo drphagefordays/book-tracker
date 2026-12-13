@@ -12,7 +12,10 @@
  *                utility clears the catalogue's 75th-percentile utility, i.e.
  *                that it would sit among your favourites after all.
  *
- *   wildcard = argmax over eligible b with m_b < median of P(u_b > q75)
+ *   well-regarded  a catalogued win, shortlist/finalist place or author
+ *                pedigree (wildcardRegard, H10); a gate, not a score.
+ *
+ *   wildcard = argmax over eligible, regarded b with m_b < median of P(u_b > q75)
  *            = argmax Φ((m_b − q75) / √v_b),     v_b = x_bᵀ Σ x_b
  *
  * This is the probability-of-improvement acquisition (Kushner 1964, J. Basic
@@ -37,22 +40,9 @@
  * broken by a per-ISO-week seeded hash (TIE_EPS below), which also rotates
  * the pick between weeks when nothing has been learned.
  */
-import type { BookRecord } from "./types"
-import {
-  type Model,
-  type Vec,
-  NOISE,
-  BOOST_ABOVE,
-  DISMISS_BELOW,
-  baldBits,
-  dot,
-  fnv1a,
-  matVec,
-  mulberry32,
-  normCdf,
-  predict,
-  quad,
-} from "./model"
+import type { BookHonor, BookRecord } from "./types"
+import { AWARD_CATALOG_ENTRIES, type AwardCatalogEntry } from "./honors"
+import { type Model, type Vec, fnv1a, matVec, mulberry32, normCdf, predict, wordMatch } from "./model"
 
 /**
  * Books within this many probability points of the best P count as tied and
@@ -83,6 +73,88 @@ export const OUTSIDE_MIN_PULL = 0.025
 /** Below this many books a median and a 75th percentile mean nothing. */
 export const MIN_BOOKS = 3
 
+/*
+ * "Well-regarded" (H10). The pick must be relevant twice over: the model
+ * gives a chance it is a favourite for YOU (quality, below), and outside
+ * evidence says other readers and juries rate it. That outside evidence is
+ * kept to what the award catalogue (data/award_catalog.json, the same
+ * catalogue the honor features read through awardBoostOf) knows:
+ *
+ *   won        the book itself won a catalogued award;
+ *   shortlist  the book reached a catalogued shortlist or finalist list
+ *              (stage, or the award's default_stage when the source gave
+ *              none). Longlists don't count: they run to 10–20+ titles per
+ *              award and are often a submissions sift, while a juried or
+ *              voted shortlist of ~5–8 is the conventional mark of
+ *              recognition (the model already halves longlists for the same
+ *              reason, lib/model/features.ts);
+ *   pedigree   the author has won a catalogued award (book.awards matched
+ *              with wordMatch against the catalogue's boost name, short name
+ *              or label, exactly as the pedigree feature matches
+ *              taste.award_boosts). Unknown strings don't count: the model
+ *              gives them pedigree 0 too.
+ *
+ * Why not "predicted quality above a bar" instead: the candidates are
+ * below-median by construction, so the model's own prediction already says
+ * "probably not for you"; reusing it as the regard test would be circular.
+ * Awards are evidence independent of this reader's events. They measure
+ * critical regard, not guaranteed enjoyment (prize winners' reader ratings
+ * even drop after the award as the audience widens: Kovács & Sharkey 2014,
+ * "The paradox of publicity", Administrative Science Quarterly 59(1)), so
+ * regard gates the pool and does not enter the ranking; the model's quality
+ * still picks within it.
+ *
+ * Graceful fallback: when no below-median eligible book is regarded, the
+ * whole below-median pool is used and the pick says `wellRegarded: false`,
+ * so the card never claims what the data doesn't show.
+ *
+ * Data on main (2026-12, 28 books, no ratings): 18 of 28 books are
+ * regarded (all by catalogued author pedigree; one, When There Are Wolves,
+ * also by its own Clarke and BSFA wins). The other 10 have no award string
+ * at all (Ruocchio ×3, Hamilton, Stephenson, Scalzi, Kunsken, Doctorow,
+ * Reynolds, and one Tchaikovsky title whose awards list is empty), so the
+ * gate drops about a third of the pool without starving it: in 2026-W50,
+ * 13 eligible books sit below the median and 9 of them are regarded. The
+ * week's pick (Peter Watts, Fold Catastrophes, Hugo pedigree) is the same
+ * with or without the gate; the gate matters for the skip walk ("Another"
+ * no longer reaches the 4 unregarded books) and as the catalogue grows.
+ */
+export type Regard = "won" | "shortlist" | "pedigree"
+
+const CATALOG_BY_KEY = new Map<string, AwardCatalogEntry>(AWARD_CATALOG_ENTRIES.map((a) => [a.key, a]))
+
+/** Stage a nomination reached, falling back to the award's catalogued default. */
+function honorStage(h: BookHonor, entry: AwardCatalogEntry): string | undefined {
+  return h.stage ?? entry.default_stage
+}
+
+/** Catalogued own honors: "won" beats "shortlist" (stage ≥ shortlist); longlists and unknown awards give null. */
+export function catalogHonor(book: BookRecord): "won" | "shortlist" | null {
+  let best: "won" | "shortlist" | null = null
+  for (const h of book.honors ?? []) {
+    const entry = CATALOG_BY_KEY.get(h.award)
+    if (!entry) continue
+    if (h.result === "won") return "won"
+    const stage = honorStage(h, entry)
+    if (stage === "shortlist" || stage === "finalist") best = "shortlist"
+  }
+  return best
+}
+
+/** True when one of the author's awards (book.awards) names a catalogued award. */
+export function hasCatalogPedigree(book: BookRecord): boolean {
+  return (book.awards ?? []).some((label) =>
+    AWARD_CATALOG_ENTRIES.some(
+      (a) => wordMatch(label, a.boost) || wordMatch(label, a.short) || wordMatch(label, a.label)
+    )
+  )
+}
+
+/** The strongest catalogued evidence that the book is well regarded, or null. */
+export function wildcardRegard(book: BookRecord): Regard | null {
+  return catalogHonor(book) ?? (hasCatalogPedigree(book) ? "pedigree" : null)
+}
+
 export interface WildcardPick<B extends BookRecord = BookRecord> {
   book: B
   /**
@@ -107,8 +179,14 @@ export interface WildcardPick<B extends BookRecord = BookRecord> {
   bar: number
   /** The tag contributing most to the model's uncertainty about this book, if still unsure. */
   unsureAbout: string | null
-  /** Expected bits learned about your taste from your yes/no answer (wildcardLearningValue). */
-  learningBits: number
+  /**
+   * Strongest catalogued evidence of regard (wildcardRegard); null when the
+   * pick came from the fallback pool (nothing below the median was regarded)
+   * or is a kept pick from before an honor was withdrawn.
+   */
+  regard: Regard | null
+  /** True when the pick passed the well-regarded gate. */
+  wellRegarded: boolean
 }
 
 function quantile(sorted: number[], p: number): number {
@@ -147,26 +225,14 @@ export function isWildcardEligible(b: BookRecord): boolean {
 const humanise = (tag: string) => tag.replace(/-/g, " ")
 
 /**
- * Expected information (bits) about your taste w from your answer to the
- * wildcard, modelled as one yes/no response (keep it / dismiss it). Its
- * likelihood is the boost/dismiss probit of posterior.ts (noise NOISE.signal),
- * whose two cut points (u > 0.2 for a boost, u < −0.1 for a dismiss) are
- * merged at their midpoint so BALD's closed form applies (Houlsby et al.
- * 2011, via lib/model/active.ts). High only when the model is unsure of
- * the answer AND the answer would move w.
- */
-export function wildcardLearningValue(model: Model, book: BookRecord): number {
-  const x = vectorOf(model, book)
-  const cut = (BOOST_ABOVE + DISMISS_BELOW) / 2
-  return baldBits(dot(model.post.mean, x) - cut, Math.max(0, quad(model.post.cov, x)), NOISE.signal)
-}
-
-/**
  * This week's wildcard, or null when there is nothing honest to show.
  *
  * - `books`: the whole catalogue (median and q75 are taken over its non-muted
  *   books, read ones included: they are part of your orbit too). Pass
  *   ScoredBooks so `tier` reflects the author's current tier (muted).
+ * - Candidates are eligible books below the median; of those, only
+ *   well-regarded ones (wildcardRegard) are used while any exist, else all
+ *   of them (fallback, `wellRegarded: false`).
  * - `skipped`: ids skipped this week, oldest first. Each skip moves to the
  *   next-best book; once every candidate has been skipped the pick cycles
  *   round-robin, least recently skipped first, so "Another" never dead-ends.
@@ -206,7 +272,10 @@ export function pickWildcard<B extends BookRecord>(
   if (onlyId) {
     chosen = books.find((b) => b.id === onlyId && isWildcardEligible(b) && !skipped.includes(b.id))
   } else {
-    const outsideOrbit = books.filter((b) => isWildcardEligible(b) && preds.get(b.id)!.m < median)
+    const below = books.filter((b) => isWildcardEligible(b) && preds.get(b.id)!.m < median)
+    // Well-regarded gate (H10) with fallback to the whole below-median pool.
+    const regarded = below.filter((b) => wildcardRegard(b) !== null)
+    const outsideOrbit = regarded.length ? regarded : below
     const fresh = outsideOrbit.filter((b) => !skipped.includes(b.id))
     if (fresh.length) {
       const scored = fresh.map((b) => ({ b, q: quality(b.id), k: weekKey(week, b.id) }))
@@ -258,11 +327,13 @@ function describe<B extends BookRecord>(
   }
   const alignment = nx > 0 && nw > 0 ? num / Math.sqrt(nx * nw) : 0
 
+  const regard = wildcardRegard(book)
   const reasons: string[] = []
-  const honors = book.honors ?? []
-  if (honors.some((h) => h.result === "won")) reasons.push("Award winner")
-  else if (honors.length) reasons.push("Award nominee")
-  if ((book.awards ?? []).length) reasons.push("Award-winning author")
+  // Catalogued honors only, nominations only from the shortlist up (H10).
+  const honor = catalogHonor(book)
+  if (honor === "won") reasons.push("Award winner")
+  else if (honor === "shortlist") reasons.push("Award nominee")
+  if (hasCatalogPedigree(book)) reasons.push("Award-winning author")
   if (book.imprint && x[index.imprint] > 0) reasons.push(`${book.imprint} imprint`)
   const unsureAbout = unsure && unsure.share > 0 ? unsure.t : null
   if (unsureAbout) reasons.push(`The radar is unsure about ${labelOf(unsureAbout)}`)
@@ -278,6 +349,7 @@ function describe<B extends BookRecord>(
     median,
     bar,
     unsureAbout,
-    learningBits: wildcardLearningValue(model, book),
+    regard,
+    wellRegarded: regard !== null,
   }
 }
