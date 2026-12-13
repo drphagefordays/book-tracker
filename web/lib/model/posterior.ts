@@ -159,6 +159,10 @@ export const PRIOR_SD: Record<string, number> = {
   imprint: 0.1,
   series: 0.3,
   emb: 0.15,
+  // J7: an author's deviation from their tier's average, in stars. 0.3: about
+  // a half-star step between two authors at ±1 sd, the smallest difference a
+  // reader expresses, before any of their books is rated.
+  author: 0.3,
 }
 /**
  * Prior mean for non-tag features (stars per unit feature; honor features
@@ -765,7 +769,7 @@ export function fingerprint(model: Pick<Model, "post" | "observations" | "slider
 /** buildModel with a hook before each event (prequential evaluation, drift timelines). */
 export function replayModel(inp: ModelInputs, visit?: ReplayVisitor, opts: ReplayOptions = {}): Model {
   const themes = resolveThemes(inp.themes, inp.taste, inp.books, inp.authors)
-  const space = buildFeatureSpace(inp.taste, inp.books, themes)
+  const space = buildFeatureSpace(inp.taste, inp.books, themes, inp.authors)
   const readSeries = finishedSeries(inp.books)
   const featuresOf = (b: BookRecord) =>
     featureVector(b, space, inp.authors, inp.taste, inp.awardBoostOf, readSeries)

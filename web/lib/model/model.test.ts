@@ -243,3 +243,35 @@ describe("J14: correlated tag prior (co-occurrence kernel)", () => {
     expect(dB - dC).toBeGreaterThan(0.01)
   })
 })
+
+describe("J7: per-author feature", () => {
+  const T = Object.keys(taste.tag_weights)
+  const mk = (id: string, author: string, extra: Partial<BookRecord> = {}): BookRecord => ({
+    id,
+    title: id,
+    author,
+    release_date: "2027-01-01",
+    tags: [T[0]],
+    ...extra,
+  })
+  const bs = [
+    mk("a1", "Ann Able", { reading_status: "read", rating: 5 }),
+    mk("a2", "Ann Able", { reading_status: "read", rating: 5 }),
+    mk("a3", "Ann Able"),
+    mk("b1", "Bo Bland", { reading_status: "read", rating: 2.5 }),
+    mk("b2", "Bo Bland", { reading_status: "read", rating: 2.5 }),
+    mk("b3", "Bo Bland"),
+    mk("solo", "Cy Solo"),
+  ]
+  const m = buildModel({ books: bs, authors: [], taste, awardBoostOf: boostOf, today: "2026-12-13" })
+
+  it("gives authors with ≥ 2 books a feature, not single-book authors", () => {
+    expect(m.post.space.index["author:ann-able"]).toBeDefined()
+    expect(m.post.space.index["author:cy-solo"]).toBeUndefined()
+  })
+
+  it("separates two authors in the same genre by their own ratings", () => {
+    const r = (id: string) => predict(m.post, m.vectors.get(id)!).rating
+    expect(r("a3") - r("b3")).toBeGreaterThan(0.5)
+  })
+})

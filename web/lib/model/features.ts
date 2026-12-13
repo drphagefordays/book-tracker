@@ -74,8 +74,44 @@ export function wordMatch(label: string, key: string): boolean {
  * `themes` = resolveThemes(...)) come right after the tags; without active
  * child themes the space is exactly the pre-theme one.
  */
-export function buildFeatureSpace(taste: TasteData, books: BookRecord[], themes: ResolvedTheme[] = []): FeatureSpace {
+/**
+ * The per-author key (plan J7): the roster author's id when the book resolves
+ * to one (aliases included), else the book's author_id, else a slug of the name.
+ */
+export function authorFeatureKey(book: BookRecord, authors: Author[]): string {
+  return findAuthor(book, authors)?.id ?? (book.author_id || slug(book.author ?? ""))
+}
+
+/**
+ * Authors that get an `author:<key>` feature: at least AUTHOR_FEATURE_MIN_BOOKS
+ * books in the catalogue. One book's author effect is indistinguishable from
+ * that book's own residual, so a feature would only add a dimension.
+ */
+export const AUTHOR_FEATURE_MIN_BOOKS = 2
+
+export function authorFeatureKeys(books: BookRecord[], authors: Author[]): string[] {
+  const n = new Map<string, number>()
+  const seen = new Set<string>()
+  for (const b of books) {
+    if (seen.has(b.id)) continue
+    seen.add(b.id)
+    const k = authorFeatureKey(b, authors)
+    if (k) n.set(k, (n.get(k) ?? 0) + 1)
+  }
+  return [...n.entries()]
+    .filter(([, c]) => c >= AUTHOR_FEATURE_MIN_BOOKS)
+    .map(([k]) => k)
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+}
+
+export function buildFeatureSpace(
+  taste: TasteData,
+  books: BookRecord[],
+  themes: ResolvedTheme[] = [],
+  authors: Author[] = []
+): FeatureSpace {
   const tags = Object.keys(taste.tag_weights ?? {}).sort()
+  const authorKeys = authorFeatureKeys(books, authors)
   const themeKeys = themeFeatureKeys(themes)
   const themeSources: Record<string, string[]> = {}
   for (const t of themes) if (themeKeys.includes(t.key)) themeSources[t.key] = [t.key, ...t.merged_from]
@@ -92,6 +128,7 @@ export function buildFeatureSpace(taste: TasteData, books: BookRecord[], themes:
     "pedigree",
     "imprint",
     "series:continuation",
+    ...authorKeys.map((a) => `author:${a}`),
     ...Array.from({ length: embeddingDims }, (_, i) => `emb:${i}`),
   ]
   const index: Record<string, number> = {}
@@ -174,6 +211,10 @@ export function featureVector(
 
   const tier = author?.tier ?? book.tier ?? "discovered"
   if (tier === "core") set("tier:core", 1)
+  // Plan J7: the author's own effect, partially pooled under the tier
+  // feature (prior mean 0, PRIOR_SD.author): tier says how your followed
+  // authors do on average, this says how this one deviates.
+  set(`author:${author?.id ?? (book.author_id || slug(book.author ?? ""))}`, 1)
   if (tier === "watchlist") set("tier:watchlist", 1)
 
   const boosts = taste.award_boosts ?? {}

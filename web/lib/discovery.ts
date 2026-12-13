@@ -20,7 +20,8 @@
  */
 import type { Author, BookRecord, TasteData } from "./types"
 import { type Model, type Prediction, LIKE_THRESHOLD, NOISE, contributions, groupOf, predict } from "./model/posterior"
-import { type Vec, cholesky, dot, fnv1a, gaussian, matVec, mulberry32 } from "./model/math"
+import { type Vec, cholesky, dot, fnv1a, gaussian, matVec, mulberry32, quad } from "./model/math"
+import { fantasize } from "./model/active"
 import { awardInfo, sortHonors } from "./honors"
 import { findAuthor, profileSimilarity, similarityProfile, type SimilarityProfile } from "./similarity"
 import { compareByHints, type DiscoveryHints } from "./discovery-hints"
@@ -117,6 +118,9 @@ function reasonText(
   if (feature.startsWith("tag:")) {
     const label = tagLabel(feature.slice(4), taste)
     return up ? `${label} you rate highly` : `${label}, which you rate lower`
+  }
+  if (feature.startsWith("author:")) {
+    return up ? "an author whose books you rate highly" : "an author whose books you've rated lower"
   }
   const honors = sortHonors(book.honors)
   switch (feature) {
@@ -338,6 +342,7 @@ function uncertaintyText(model: DiscoveryModel, x: Vec, taste?: TasteData): stri
   if (f === "emb") return `${head}: a synopsis unlike what you've rated`
   if (f.startsWith("honor") || f === "pedigree") return `${head}: unsure how much awards matter to you`
   if (f.startsWith("tier")) return `${head}: unsure how much this author tier matters to you`
+  if (f.startsWith("author:")) return `${head}: few of this author's books rated yet`
   return head
 }
 
@@ -414,6 +419,92 @@ export function exploreSlots<B extends BookRecord>(
   return out
 }
 
+// ---- Explore: information-directed sampling (plan J6) -------------------------------
+
+/** Posterior draws per week for IDS's expected-regret estimate. */
+export const IDS_SAMPLES = 64
+
+/**
+ * k exploration picks by deterministic information-directed sampling
+ * (Russo & Van Roy 2018, "Learning to Optimize via Information-Directed
+ * Sampling", Oper. Res.; with information about the parameters, as in
+ * Kirschner & Krause 2018, "Information Directed Sampling and Bandits with
+ * Heteroscedastic Noise", COLT):
+ *
+ *   x* = argmin_x Δ(x)² / g(x)
+ *   Δ(x) = E[max_x' w̃ᵀx'] − μᵀx        expected regret in stars (S draws w̃)
+ *   g(x) = ½ log(1 + xᵀΣx / σ_r²)      nats learned about w from its rating
+ *
+ * Thompson sampling shows a book with the probability that it is the best;
+ * IDS instead asks what a rating of it would teach per star of expected
+ * regret, so it prefers books whose rating resolves an uncertain direction
+ * (an unexplored but adjacent genre under the J14 prior) over books that are
+ * merely uncertain and probably poor. After each pick, Σ is updated as if
+ * the book had been rated (active.fantasize), so a batch spreads over
+ * different directions instead of repeating one.
+ *
+ * Deterministic: draws from mulberry32(fnv1a("ids:" + week)) over a pool
+ * sorted by id.
+ */
+export function idsSlots<B extends BookRecord>(
+  model: DiscoveryModel,
+  books: B[],
+  week: string,
+  k: number,
+  opts: ExploreOptions = {}
+): ExploreItem<B>[] {
+  const authors = opts.authors ?? []
+  const excluded = new Set(opts.exclude ?? [])
+  const pool = books
+    .filter((b) => !excluded.has(b.id) && isCandidate(b, authors) && (!opts.eligible || opts.eligible(b)))
+    .sort((a, b) => a.id.localeCompare(b.id))
+  if (k <= 0 || pool.length === 0) return []
+  const xs = pool.map((b) => vectorOf(model, b))
+  const { mean } = model.post
+  const L = cholesky(model.post.cov)
+  const rand = mulberry32(fnv1a(`ids:${week}`))
+  let best = 0
+  for (let s = 0; s < IDS_SAMPLES; s++) {
+    const z = Array.from({ length: mean.length }, () => gaussian(rand))
+    const w = mean.map((m, i) => {
+      let acc = m
+      for (let j = 0; j <= i; j++) acc += L[i][j] * z[j]
+      return acc
+    })
+    let top = -Infinity
+    for (const x of xs) top = Math.max(top, dot(w, x))
+    best += top / IDS_SAMPLES
+  }
+  const regret = xs.map((x) => Math.max(0, best - dot(mean, x)))
+  const s2 = NOISE.rating * NOISE.rating
+  let cov = model.post.cov
+  const taken = new Set<number>()
+  const out: ExploreItem<B>[] = []
+  for (let slot = 0; slot < Math.min(k, pool.length); slot++) {
+    let pick = -1
+    let bestRatio = Infinity
+    xs.forEach((x, i) => {
+      if (taken.has(i)) return
+      const g = 0.5 * Math.log(1 + Math.max(0, quad(cov, x)) / s2)
+      if (g <= 0) return
+      const ratio = (regret[i] * regret[i]) / g
+      if (ratio < bestRatio - 1e-12) {
+        bestRatio = ratio
+        pick = i
+      }
+    })
+    if (pick < 0) break
+    taken.add(pick)
+    out.push({
+      ...ranked(model, pool[pick], opts.taste, opts.themes),
+      sampledUtility: dot(mean, xs[pick]),
+      uncertainty: uncertaintyText(model, xs[pick], opts.taste),
+    })
+    cov = fantasize(cov, xs[pick], NOISE.rating)
+  }
+  return out
+}
+
 // ---- A list: MMR + explore slots ------------------------------------------------------
 
 export interface ListItem<B extends BookRecord = BookRecord> extends RankedBook<B> {
@@ -443,6 +534,8 @@ export interface ListOptions {
   eligible?: (book: BookRecord) => boolean
   /** Frontier slots also count base subgenres (tags) with little evidence (see FrontierOptions.genres). */
   frontierGenres?: boolean
+  /** How explore slots choose: "thompson" (default) or "ids" (information-directed sampling, J6). */
+  explore?: "thompson" | "ids"
   /**
    * Weekly-enrichment tie-breakers, passed to rankForYou. MMR keeps the
    * earlier-ranked book on an exact score tie, so hints order model ties in
@@ -576,7 +669,7 @@ export function buildList<B extends BookRecord>(
   const exploit = mmrExtend(cands, profiles, rel, lambda, k - exploreK - frontierK, [], new Set())
   const explore =
     exploreK > 0
-      ? exploreSlots(model, books, opts.week, exploreK, {
+      ? (opts.explore === "ids" ? idsSlots : exploreSlots)(model, books, opts.week, exploreK, {
           authors: opts.authors,
           taste: opts.taste,
           themes: opts.themes,
@@ -896,6 +989,7 @@ export function stretchList<B extends BookRecord>(
     frontierK: opts.frontierK ?? (k >= 3 ? 2 * FRONTIER_SLOTS : 0),
     eligible: inLane,
     frontierGenres: true,
+    explore: opts.explore ?? "ids",
   })
   const perAuthor = new Map<string, number>()
   const out: ListItem<B>[] = []

@@ -10,6 +10,7 @@ import {
   exploreSlots,
   frontierElements,
   frontierSlots,
+  idsSlots,
   isCandidate,
   isConfidentDislike,
   listCalibration,
@@ -466,5 +467,25 @@ describe("J15: the stretch lane keeps 'unexplored', drops 'confident dislike'", 
     const ids = stretchList(m, bs, { authors: [], taste, week: "2026-W50", k: 5, cutoff: 101 }).map((i) => i.book.id)
     expect(ids).toContain("cand-unknown")
     expect(ids).not.toContain("cand-disliked")
+  })
+})
+
+describe("J6: information-directed exploration", () => {
+  // Features: bias, a, b. Book "safe" is well known (low variance) and decent;
+  // "probe" is a bit worse in expectation but carries the uncertain direction b;
+  // "poor" is uncertain only along b too but much worse.
+  const names = ["bias", "tag:a", "tag:b"]
+  const m = syntheticModel(names, [0, 0.4, 0], [0.01, 0.01, 0.25], {
+    safe: [1, 1, 0],
+    probe: [1, 0.6, 1],
+    poor: [1, -2, 1],
+  })
+  const bs = ["safe", "probe", "poor"].map((id) => book(id))
+
+  it("prefers the book whose rating teaches most per star of expected regret, deterministically", () => {
+    const one = idsSlots(m, bs, "2026-W50", 1)
+    expect(one[0].book.id).toBe("probe")
+    expect(idsSlots(m, bs, "2026-W50", 2)).toEqual(idsSlots(m, bs, "2026-W50", 2))
+    expect(idsSlots(m, bs, "2026-W50", 3).map((x) => x.book.id)).not.toContain(undefined)
   })
 })

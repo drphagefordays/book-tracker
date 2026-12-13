@@ -134,3 +134,4 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
 
 ## Correlated tag prior (J14, Dec 13)
 - Prior covariance is no longer diagonal: `priorCovariance(space, variance, vectors)` (TS) / `prior_covariance` (py) adds the tag-tag block σ_gσ_h·κ·O_gh, O = cosine of tag columns over the catalogue's feature vectors augmented with √m pseudo-books (κ=0.5, m=2). PSD by construction. Any hand-built prior (taste-history frames) must use it too. `post.priorTagLogDet` is the reference for `calibration.certainty`. Consequence: the catalogue (not only events) shapes the prior, so logging a to-read book moves predictions by ~1e-5.
+- J7: `author:<key>` feature (key = roster id via findAuthor, else author_id, else slug(name)) for authors with ≥ AUTHOR_FEATURE_MIN_BOOKS=2 catalogue books; PRIOR_SD.author = 0.3, mean 0; `buildFeatureSpace(taste, books, themes, authors)`. Mirrored in model.py.
