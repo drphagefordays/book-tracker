@@ -9,27 +9,33 @@ Ranked by one posterior draw seeded by the ISO week (Thompson sampling): likely 
 P(like) = P(≥3.75★); ± = sd of the predicted utility (★); bits = expected information from one triage answer on such a book.
 
 Subgenres:
-- **Grand Space Opera** (`space-opera`) — P(like) 0.58, ±0.39★, 0.076 bits, 22 tracked books
-- **Hard Science Fiction** (`hard-sf`) — P(like) 0.59, ±0.39★, 0.076 bits, 22 tracked books
-- **First Contact** (`first-contact`) — P(like) 0.54, ±0.39★, 0.076 bits, 14 tracked books
-- **Climate & Ecological SF** (`climate-sf`) — P(like) 0.50, ±0.39★, 0.076 bits, 8 tracked books
-- **Near-Future Tech & Society** (`near-future-tech`) — P(like) 0.52, ±0.39★, 0.076 bits, 9 tracked books
-- **Alien Biology & Uplift** (`alien-biology-uplift`) — P(like) 0.51, ±0.39★, 0.076 bits, 12 tracked books
-- **Speculative History & Ideas** (`speculative-history`) — P(like) 0.47, ±0.39★, 0.075 bits, 7 tracked books
-- **Post-Human & AI Minds** (`post-human-ai`) — P(like) 0.52, ±0.39★, 0.076 bits, 10 tracked books
-- **Humanist & Cozy SF** (`cozy-humanist-sf`) — P(like) 0.49, ±0.39★, 0.076 bits, 3 tracked books
-- **Deep-Time Cosmology** (`cosmology`) — P(like) 0.50, ±0.39★, 0.076 bits, 7 tracked books
 - **Political & Imperial SF** (`political-imperial-sf`) — P(like) 0.53, ±0.39★, 0.076 bits, 11 tracked books
+- **Biopunk & Bio-Architecture** (`biopunk-ecology`) — P(like) 0.53, ±0.39★, 0.076 bits, 3 tracked books
+- **Cyberpunk & Orbital Noir** (`cyberpunk-noir`) — P(like) 0.53, ±0.39★, 0.076 bits, 2 tracked books
+- **Time-Slip & Temporal Paradox** (`temporal-paradox`) — P(like) 0.53, ±0.39★, 0.076 bits, 2 tracked books
+- **New Weird & Slipstream** (`weird-slipstream`) — P(like) 0.53, ±0.39★, 0.076 bits, 4 tracked books
+- **Humanist & Cozy SF** (`cozy-humanist-sf`) — P(like) 0.49, ±0.39★, 0.076 bits, 3 tracked books
+- **First Contact** (`first-contact`) — P(like) 0.54, ±0.39★, 0.076 bits, 15 tracked books
+- **Post-Human & AI Minds** (`post-human-ai`) — P(like) 0.52, ±0.39★, 0.076 bits, 11 tracked books
+- **Alien Biology & Uplift** (`alien-biology-uplift`) — P(like) 0.51, ±0.39★, 0.076 bits, 13 tracked books
+- **Grand Space Opera** (`space-opera`) — P(like) 0.58, ±0.39★, 0.076 bits, 22 tracked books
+- **Solarpunk & Regenerative SF** (`solarpunk-futures`) — P(like) 0.53, ±0.39★, 0.076 bits, 1 tracked books
+- **Near-Future Tech & Society** (`near-future-tech`) — P(like) 0.52, ±0.39★, 0.076 bits, 11 tracked books
+- **Hard Science Fiction** (`hard-sf`) — P(like) 0.59, ±0.39★, 0.076 bits, 22 tracked books
+- **Deep-Time Cosmology** (`cosmology`) — P(like) 0.50, ±0.39★, 0.076 bits, 7 tracked books
+- **Science Fantasy & Mythic SF** (`science-fantasy`) — P(like) 0.52, ±0.39★, 0.076 bits, 2 tracked books
+- **Speculative History & Ideas** (`speculative-history`) — P(like) 0.47, ±0.39★, 0.075 bits, 9 tracked books
+- **Climate & Ecological SF** (`climate-sf`) — P(like) 0.50, ±0.39★, 0.076 bits, 9 tracked books
 
 Authors:
-- **Adrian Tchaikovsky** (core) — P(like) 0.79, ±0.70★, 0.179 bits, 7 tracked books
-- **James S. A. Corey** (core) — P(like) 0.81, ±0.70★, 0.172 bits, 1 tracked books
-- **Stephen Baxter** (core) — P(like) 0.79, ±0.70★, 0.178 bits, 1 tracked books
-- **Neal Stephenson** (core) — P(like) 0.71, ±0.70★, 0.192 bits, 1 tracked books
-- **Andy Weir** (core) — P(like) 0.78, ±0.66★, 0.167 bits, 0 tracked books
-- **Peter F. Hamilton** (core) — P(like) 0.80, ±0.66★, 0.164 bits, 1 tracked books
-- **Derek Künsken** (watchlist) — P(like) 0.73, ±0.66★, 0.175 bits, 1 tracked books
-- **Ted Chiang** (watchlist) — P(like) 0.66, ±0.66★, 0.182 bits, 0 tracked books
+- **Arkady Martine** (core) — P(like) 0.76, ±0.72★, 0.193 bits, 0 tracked books
+- **Emily Tesh** (core) — P(like) 0.73, ±0.71★, 0.195 bits, 0 tracked books
+- **Ann Leckie** (core) — P(like) 0.75, ±0.72★, 0.195 bits, 1 tracked books
+- **James S. A. Corey** (core) — P(like) 0.80, ±0.80★, 0.212 bits, 1 tracked books
+- **Becky Chambers** (core) — P(like) 0.72, ±0.70★, 0.193 bits, 1 tracked books
+- **Adrian Tchaikovsky** (core) — P(like) 0.76, ±0.86★, 0.246 bits, 7 tracked books
+- **Malka Older** (watchlist) — P(like) 0.59, ±0.69★, 0.198 bits, 0 tracked books
+- **Ian McDonald** (core) — P(like) 0.72, ±0.76★, 0.218 bits, 1 tracked books
 
 _Few events yet: the draw is mostly the slider prior, so the order follows the sliders with weekly reshuffles._
 
@@ -37,21 +43,28 @@ _Few events yet: the draw is mostly the slider prior, so the order follows the s
 
 Themes and authors the model knows little about, ranked by this week's draw: look for their books.
 
-- **Adrian Tchaikovsky** (author, 0 rated) — new author for you; P(like) 0.79, ±0.70★
-- **James S. A. Corey** (author, 0 rated) — new author for you; P(like) 0.81, ±0.70★
-- **Stephen Baxter** (author, 0 rated) — new author for you; P(like) 0.79, ±0.70★
-- **Neal Stephenson** (author, 0 rated) — new author for you; P(like) 0.71, ±0.70★
-- **Andy Weir** (author, 0 rated) — new author for you; P(like) 0.78, ±0.66★
-- **Peter F. Hamilton** (author, 0 rated) — new author for you; P(like) 0.80, ±0.66★
-- **Derek Künsken** (author, 0 rated) — new author for you; P(like) 0.73, ±0.66★
-- **Ted Chiang** (author, 0 rated) — new author for you; P(like) 0.66, ±0.66★
+- **Arkady Martine** (author, 0 rated) — new author for you; P(like) 0.76, ±0.72★
+- **Emily Tesh** (author, 0 rated) — new author for you; P(like) 0.73, ±0.71★
+- **Ann Leckie** (author, 0 rated) — new author for you; P(like) 0.75, ±0.72★
+- **James S. A. Corey** (author, 0 rated) — new author for you; P(like) 0.80, ±0.80★
+- **Becky Chambers** (author, 0 rated) — new author for you; P(like) 0.72, ±0.70★
+- **Adrian Tchaikovsky** (author, 0 rated) — new author for you; P(like) 0.76, ±0.86★
+- **Malka Older** (author, 0 rated) — new author for you; P(like) 0.59, ±0.69★
+- **Ian McDonald** (author, 0 rated) — new author for you; P(like) 0.72, ±0.76★
 
 ## Candidate themes awaiting a decision
 
 Proposed by the weekly enrichment (clusters of Claude's free-text themes); never active until accepted.
 Reply `theme accept <key> [under <subgenre>]`, `theme reject <key>`, `theme rename <key> to <label>` or `theme merge <key> into <key>`.
 
-- *(none)*
+- **Mutagenic & Sentient Ecology** (`fungal-ecosystems`, under alien-biology-uplift) — 4 books
+- **Chronal Espionage & Ministries** (`chronal-espionage`, under speculative-history) — 3 books
+- **Dying-Earth & Mythic Science** (`dying-earth-mythic`, under cosmology) — 3 books
+- **Generation Arks & Deep Voyages** (`generation-arks`, under space-opera) — 3 books
+- **Memory Forensics & Identity** (`memory-forensics`, under post-human-ai) — 3 books
+- **Orbital Heist & Noir** (`orbital-heist-noir`, under near-future-tech) — 3 books
+- **Solarpunk Commons** (`solarpunk-commons`, under climate-sf) — 3 books
+- **Xenolinguistic Riddles** (`xenolinguistic-riddles`, under first-contact) — 3 books
 
 ## New authors to check
 
@@ -67,15 +80,15 @@ Untracked authors the candidate graph reaches (data/candidates.json); look for t
 
 - **Bomb Light** (Neal Stephenson) — look for an announcement of #3
 - **Quantum Evolution** (Derek Künsken) — look for an announcement of #5
+- **Wormwood Trilogy** (Tade Thompson) — look for an announcement of #2
+- **The Locked Tomb** (Tamsyn Muir) — look for an announcement of #2
+- **Jean le Flambeur** (Hannu Rajaniemi) — look for an announcement of #2
+- **Semiosis** (Sue Burke) — look for an announcement of #4
 - **The Captive's War** (James S. A. Corey) — next: Silence (2027-05-18) — confirm the date
-- **World Engines** (Stephen Baxter) — next: Galaxy Engines (2027-06-24) — confirm the date
 - **Luna** (Ian McDonald) — next: Once Upon a Time on the Moon (2027-06-17) — confirm the date
+- **World Engines** (Stephen Baxter) — next: Galaxy Engines (2027-06-24) — confirm the date
 - **Merlin** (Alastair Reynolds) — next: Merlin's Way (2027-02-16) — confirm the date
-- **Terrible Worlds** (Adrian Tchaikovsky) — next: Reynard Triumphant (2027-08-05) — confirm the date
-- **Doomsong Saga** (Christopher Ruocchio) — next: The Smoke of Sacrifice (2027) — confirm the date
-- **Sun Eater** (Christopher Ruocchio) — next: Sins of the Sun Eater (2027-08-17) — confirm the date
-- **Tyrant Philosophers** (Adrian Tchaikovsky) — next: The Grave of Perfection (2027-02-09, the finale) — confirm the date
-- …and 2 more (api/scan-brief.json)
+- …and 6 more (api/scan-brief.json)
 
 ## Award season (next 6 weeks)
 
@@ -93,20 +106,20 @@ Untracked authors the candidate graph reaches (data/candidates.json); look for t
 
 ## Data gaps
 
-Counts: pages 18, isbn 15, synopsis 0, tags 0, cover 12, author_aliases 28, author_wikidata 28
+Counts: pages 28, isbn 25, synopsis 0, tags 0, cover 12, author_aliases 28, author_wikidata 28
 
 Books (highest match first):
-- Odysseus Rising — Adrian Tchaikovsky: pages, isbn, cover
 - Once Upon a Time on the Moon — Ian McDonald: cover
+- Odysseus Rising — Adrian Tchaikovsky: pages, isbn, cover
 - By a Whisker — Ann Leckie: pages, cover
 - Heavy Light — Peter F. Hamilton: pages, isbn, cover
-- Reynard Triumphant — Adrian Tchaikovsky: pages
 - As You Wake, Break the Shell — Becky Chambers: pages, isbn
+- Reynard Triumphant — Adrian Tchaikovsky: pages
 - The Last Song of Ash — Adrian Tchaikovsky: pages, isbn
 - The Best Journey in the World: An Antarctic Story — Kim Stanley Robinson: pages, isbn
 - Songs of the Sun Eater — Christopher Ruocchio: pages, isbn
 - The Smoke of Sacrifice — Christopher Ruocchio: pages, isbn, cover
-- …and 14 more (api/scan-brief.json)
+- …and 24 more (api/scan-brief.json)
 
 Authors:
 - Adrian Tchaikovsky (core): aliases, wikidata

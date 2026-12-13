@@ -3,9 +3,9 @@
   "today": "2026-12-13",
   "latest_run": {
     "date": "2026-12-13",
-    "updates_found": 8,
+    "updates_found": 0,
     "email_sent": false,
-    "notes": "Weekly cloud run (web search), after the external scanner's run the same day. Added 4: Exodus: The Helium Sea (Hamilton, 2027-04-15, panmacmillan.com), Green City Wars (Tchaikovsky, 2027-06-03, panmacmillan.com), The Best of Adrian Tchaikovsky (2026-12-03, Head of Zeus listing), Palaces of the Crow (Nayler, 2027-03-18, hachette.co.uk). Updated 6: Downdraft date 2027-10-01 -> 2027-10 (publisher announcement gives only October 2027); Merlin's Way synopsis/source, Sins of the Sun Eater, Silence, The Disintegration Loops, Galaxy Engines confirmed with publisher sources. Not added: paperback reissues (Children of Strife, Radiant Star), Hearthspace (June 2026, outside window), Old Man's War #8 and Prescribed Burn (no title/date from a reliable source). Correction (follow-up PR): removed Palaces of the Crow and Exodus: The Helium Sea; their 2027 dates are UK paperback editions of books first published in hardback on 2026-05-21 (hachette.co.uk 9781399637596) and 2026-06-18 (Waterstones 9781529073782), outside the 90-day window, consistent with not tracking the Children of Strife and Radiant Star paperbacks."
+    "notes": "Weekly cloud run #3 of the day (web search only; enrich.py, fetch_awards.py, fetch_covers.py and Gmail need David's machine). Quiet: no new announcements, date shifts, launch-week releases or award honors for roster authors. Re-confirmed stale records with sources: Beasts of the Wild Black 2027-01-05 (barnesandnoble.com), Orpheus 2027-02-16 (hachettebookgroup.com), Sunlit Uplands 2027-08-24 (bookshop.org); updated their source URLs only. Checked with no new 2026-09+ English release found: Martine (Prescribed Burn still TBA), Tesh, Weir, Wells (Platform Decay was 2026-05-05, outside window), Egan, Chiang, Older, Newman, Scalzi, Chambers, KSR, Cixin Liu; Hamilton Heavy Light and Ruocchio The Smoke of Sacrifice still have no date; Alecto the Ninth TBA. Not added: Bacigalupi's Dracchus Rising (Knopf 2027-06-22) is Navola fantasy, outside this SF app. Award season: BSFA longlist/PKD/Kitschies shortlists not out yet (due Jan)."
   },
   "email_honor_alerts": true,
   "honor_alerts": [
@@ -104,7 +104,7 @@
     "reason": "no-saved-model",
     "events": 0,
     "as_of": "2026-12-13",
-    "fingerprint": "2a726a62"
+    "fingerprint": "f56d2ffa"
   },
   "top_upcoming": [
     {
@@ -133,7 +133,7 @@
       "url": "https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/9780316575331/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg",
-      "match_score": 84,
+      "match_score": 83,
       "tier": "core",
       "days_until_release": 156,
       "triggers_email": true,
@@ -144,18 +144,18 @@
         "hard-sf"
       ],
       "breakdown": {
-        "tierBase": 70,
+        "tierBase": 69,
         "affinityBonus": 0,
         "tagScore": 9,
-        "awardScore": 4,
-        "imprintScore": 1,
+        "awardScore": 3,
+        "imprintScore": 2,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.791,
-        "sd": 1.057,
-        "pLike": 0.838,
+        "sd": 1.107,
+        "pLike": 0.826,
         "utility": 0.991,
         "contributions": {
           "bias": 0.0,
@@ -164,7 +164,8 @@
           "honor": 0.0,
           "pedigree": 0.15,
           "imprint": 0.05,
-          "series": 0.0
+          "series": 0.0,
+          "author": 0.0
         }
       },
       "honor_alert": false,
@@ -193,7 +194,7 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg",
-      "match_score": 83,
+      "match_score": 81,
       "tier": "core",
       "days_until_release": 93,
       "triggers_email": true,
@@ -204,18 +205,18 @@
         "first-contact"
       ],
       "breakdown": {
-        "tierBase": 70,
+        "tierBase": 68,
         "affinityBonus": 0,
         "tagScore": 8,
-        "awardScore": 4,
-        "imprintScore": 1,
+        "awardScore": 3,
+        "imprintScore": 2,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.746,
-        "sd": 1.054,
-        "pLike": 0.828,
+        "sd": 1.153,
+        "pLike": 0.806,
         "utility": 0.946,
         "contributions": {
           "bias": 0.0,
@@ -224,134 +225,12 @@
           "honor": 0.0,
           "pedigree": 0.125,
           "imprint": 0.05,
-          "series": 0.0
+          "series": 0.0,
+          "author": 0.0
         }
       },
       "honor_alert": false,
-      "prediction_text": "4.7★ ± 1.1"
-    },
-    {
-      "id": "stephen-baxter-galaxy-engines",
-      "author": "Stephen Baxter",
-      "author_id": "stephen-baxter",
-      "title": "Galaxy Engines",
-      "series": "World Engines",
-      "series_number": 3,
-      "release_date": "2027-06-24",
-      "status": "New Announcement",
-      "pages": 480,
-      "isbn": "9781399614719",
-      "tags": [
-        "hard-sf",
-        "space-opera",
-        "cosmology",
-        "post-human-ai"
-      ],
-      "awards": [
-        "BSFA",
-        "Campbell Memorial"
-      ],
-      "imprint": "Gollancz",
-      "source_name": "Gollancz / Orion Catalog",
-      "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
-      "url": "https://www.stephen-baxter.com/",
-      "last_reported": "2026-12-13",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg",
-      "match_score": 83,
-      "tier": "core",
-      "days_until_release": 193,
-      "triggers_email": true,
-      "matched_tags": [
-        "hard-sf",
-        "space-opera",
-        "cosmology",
-        "post-human-ai",
-        "first-contact"
-      ],
-      "breakdown": {
-        "tierBase": 70,
-        "affinityBonus": 0,
-        "tagScore": 9,
-        "awardScore": 3,
-        "imprintScore": 1,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.754,
-        "sd": 1.059,
-        "pLike": 0.828,
-        "utility": 0.954,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.304,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.1,
-          "imprint": 0.05,
-          "series": 0.0
-        }
-      },
-      "honor_alert": false,
-      "prediction_text": "4.8★ ± 1.1"
-    },
-    {
-      "id": "adrian-tchaikovsky-odysseus-rising",
-      "author": "Adrian Tchaikovsky",
-      "author_id": "adrian-tchaikovsky",
-      "title": "Odysseus Rising",
-      "release_date": "2027-02-25",
-      "status": "New Announcement",
-      "tags": [
-        "space-opera",
-        "cosmology",
-        "hard-sf"
-      ],
-      "awards": [
-        "Arthur C. Clarke"
-      ],
-      "imprint": "Audible Originals",
-      "source_name": "Audible UK",
-      "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
-      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
-      "last_reported": "2026-12-08",
-      "match_score": 82,
-      "tier": "core",
-      "days_until_release": 74,
-      "triggers_email": true,
-      "matched_tags": [
-        "space-opera",
-        "cosmology",
-        "hard-sf",
-        "alien-biology-uplift",
-        "first-contact"
-      ],
-      "breakdown": {
-        "tierBase": 70,
-        "affinityBonus": 0,
-        "tagScore": 9,
-        "awardScore": 3,
-        "imprintScore": 0,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.702,
-        "sd": 1.033,
-        "pLike": 0.822,
-        "utility": 0.902,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.277,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.125,
-          "imprint": 0.0,
-          "series": 0.0
-        }
-      },
-      "honor_alert": false,
-      "prediction_text": "4.7★ ± 1.0"
+      "prediction_text": "4.7★ ± 1.2"
     },
     {
       "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
@@ -384,7 +263,7 @@
           "changed_on": "2026-12-08"
         }
       ],
-      "match_score": 82,
+      "match_score": 81,
       "tier": "core",
       "days_until_release": 186,
       "triggers_email": true,
@@ -396,18 +275,18 @@
         "climate-sf"
       ],
       "breakdown": {
-        "tierBase": 70,
+        "tierBase": 69,
         "affinityBonus": 0,
         "tagScore": 8,
-        "awardScore": 3,
-        "imprintScore": 1,
+        "awardScore": 2,
+        "imprintScore": 2,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.705,
-        "sd": 1.049,
-        "pLike": 0.819,
+        "sd": 1.106,
+        "pLike": 0.806,
         "utility": 0.905,
         "contributions": {
           "bias": 0.0,
@@ -416,11 +295,137 @@
           "honor": 0.0,
           "pedigree": 0.1,
           "imprint": 0.05,
-          "series": 0.0
+          "series": 0.0,
+          "author": 0.0
         }
       },
       "honor_alert": false,
-      "prediction_text": "4.7★ ± 1.0"
+      "prediction_text": "4.7★ ± 1.1"
+    },
+    {
+      "id": "stephen-baxter-galaxy-engines",
+      "author": "Stephen Baxter",
+      "author_id": "stephen-baxter",
+      "title": "Galaxy Engines",
+      "series": "World Engines",
+      "series_number": 3,
+      "release_date": "2027-06-24",
+      "status": "New Announcement",
+      "pages": 480,
+      "isbn": "9781399614719",
+      "tags": [
+        "hard-sf",
+        "space-opera",
+        "cosmology",
+        "post-human-ai"
+      ],
+      "awards": [
+        "BSFA",
+        "Campbell Memorial"
+      ],
+      "imprint": "Gollancz",
+      "source_name": "Gollancz / Orion Catalog",
+      "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
+      "url": "https://www.stephen-baxter.com/",
+      "last_reported": "2026-12-13",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg",
+      "match_score": 81,
+      "tier": "core",
+      "days_until_release": 193,
+      "triggers_email": true,
+      "matched_tags": [
+        "hard-sf",
+        "space-opera",
+        "cosmology",
+        "post-human-ai",
+        "first-contact"
+      ],
+      "breakdown": {
+        "tierBase": 69,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 3,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.754,
+        "sd": 1.134,
+        "pLike": 0.812,
+        "utility": 0.954,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.304,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.1,
+          "imprint": 0.05,
+          "series": 0.0,
+          "author": 0.0
+        }
+      },
+      "honor_alert": false,
+      "prediction_text": "4.8★ ± 1.1"
+    },
+    {
+      "id": "adrian-tchaikovsky-odysseus-rising",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Odysseus Rising",
+      "release_date": "2027-02-25",
+      "status": "New Announcement",
+      "tags": [
+        "space-opera",
+        "cosmology",
+        "hard-sf"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Audible Originals",
+      "source_name": "Audible UK",
+      "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
+      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "last_reported": "2026-12-08",
+      "match_score": 80,
+      "tier": "core",
+      "days_until_release": 74,
+      "triggers_email": true,
+      "matched_tags": [
+        "space-opera",
+        "cosmology",
+        "hard-sf",
+        "alien-biology-uplift",
+        "first-contact"
+      ],
+      "breakdown": {
+        "tierBase": 69,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 3,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.702,
+        "sd": 1.132,
+        "pLike": 0.8,
+        "utility": 0.902,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.277,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.125,
+          "imprint": 0.0,
+          "series": 0.0,
+          "author": 0.0
+        }
+      },
+      "honor_alert": false,
+      "prediction_text": "4.7★ ± 1.1"
     },
     {
       "id": "ann-leckie-by-a-whisker",
@@ -444,7 +449,7 @@
       "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
       "url": "https://www.fantasticfiction.com/l/ann-leckie/",
       "last_reported": "2026-12-07",
-      "match_score": 81,
+      "match_score": 80,
       "tier": "core",
       "days_until_release": 275,
       "triggers_email": true,
@@ -454,7 +459,7 @@
         "political-imperial-sf"
       ],
       "breakdown": {
-        "tierBase": 70,
+        "tierBase": 69,
         "affinityBonus": 0,
         "tagScore": 6,
         "awardScore": 4,
@@ -464,8 +469,8 @@
       },
       "prediction": {
         "rating": 4.686,
-        "sd": 1.054,
-        "pLike": 0.813,
+        "sd": 1.092,
+        "pLike": 0.804,
         "utility": 0.886,
         "contributions": {
           "bias": 0.0,
@@ -474,7 +479,8 @@
           "honor": 0.0,
           "pedigree": 0.15,
           "imprint": 0.05,
-          "series": 0.0
+          "series": 0.0,
+          "author": 0.0
         }
       },
       "honor_alert": false,
@@ -502,7 +508,7 @@
       "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
-      "match_score": 80,
+      "match_score": 79,
       "tier": "core",
       "days_until_release": 65,
       "triggers_email": true,
@@ -513,7 +519,7 @@
         "post-human-ai"
       ],
       "breakdown": {
-        "tierBase": 70,
+        "tierBase": 69,
         "affinityBonus": 0,
         "tagScore": 9,
         "awardScore": 0,
@@ -523,8 +529,8 @@
       },
       "prediction": {
         "rating": 4.638,
-        "sd": 1.047,
-        "pLike": 0.802,
+        "sd": 1.106,
+        "pLike": 0.789,
         "utility": 0.838,
         "contributions": {
           "bias": 0.0,
@@ -533,11 +539,12 @@
           "honor": 0.0,
           "pedigree": 0.0,
           "imprint": 0.05,
-          "series": 0.0
+          "series": 0.0,
+          "author": 0.0
         }
       },
       "honor_alert": false,
-      "prediction_text": "4.6★ ± 1.0"
+      "prediction_text": "4.6★ ± 1.1"
     },
     {
       "id": "peter-f-hamilton-heavy-light",
@@ -558,7 +565,7 @@
       "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
       "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
       "last_reported": "2026-12-07",
-      "match_score": 80,
+      "match_score": 79,
       "tier": "core",
       "days_until_release": null,
       "triggers_email": true,
@@ -569,7 +576,7 @@
         "near-future-tech"
       ],
       "breakdown": {
-        "tierBase": 70,
+        "tierBase": 69,
         "affinityBonus": 0,
         "tagScore": 10,
         "awardScore": 0,
@@ -579,8 +586,8 @@
       },
       "prediction": {
         "rating": 4.637,
-        "sd": 1.046,
-        "pLike": 0.802,
+        "sd": 1.106,
+        "pLike": 0.789,
         "utility": 0.837,
         "contributions": {
           "bias": 0.0,
@@ -589,11 +596,70 @@
           "honor": 0.0,
           "pedigree": 0.0,
           "imprint": 0.0,
-          "series": 0.0
+          "series": 0.0,
+          "author": 0.0
         }
       },
       "honor_alert": false,
-      "prediction_text": "4.6★ ± 1.0"
+      "prediction_text": "4.6★ ± 1.1"
+    },
+    {
+      "id": "becky-chambers-as-you-wake-break-the-shell",
+      "author": "Becky Chambers",
+      "author_id": "becky-chambers",
+      "title": "As You Wake, Break the Shell",
+      "release_date": "2026-10-13",
+      "status": "Recent (90d)",
+      "tags": [
+        "cozy-humanist-sf",
+        "space-opera",
+        "first-contact"
+      ],
+      "awards": [
+        "Hugo"
+      ],
+      "imprint": "Tor",
+      "source_name": "90-Day Sweep",
+      "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026.",
+      "url": "https://www.otherscribbles.com/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg",
+      "match_score": 78,
+      "tier": "core",
+      "days_until_release": -61,
+      "triggers_email": true,
+      "matched_tags": [
+        "cozy-humanist-sf",
+        "space-opera",
+        "first-contact"
+      ],
+      "breakdown": {
+        "tierBase": 69,
+        "affinityBonus": 0,
+        "tagScore": 3,
+        "awardScore": 5,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.584,
+        "sd": 1.08,
+        "pLike": 0.78,
+        "utility": 0.784,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.084,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.05,
+          "series": 0.0,
+          "author": 0.0
+        }
+      },
+      "honor_alert": false,
+      "prediction_text": "4.6★ ± 1.1"
     },
     {
       "id": "adrian-tchaikovsky-reynard-triumphant",
@@ -619,7 +685,7 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg",
-      "match_score": 79,
+      "match_score": 77,
       "tier": "core",
       "days_until_release": 235,
       "triggers_email": true,
@@ -631,18 +697,18 @@
         "first-contact"
       ],
       "breakdown": {
-        "tierBase": 70,
+        "tierBase": 69,
         "affinityBonus": 0,
-        "tagScore": 4,
-        "awardScore": 3,
-        "imprintScore": 2,
+        "tagScore": 3,
+        "awardScore": 4,
+        "imprintScore": 1,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.568,
-        "sd": 1.035,
-        "pLike": 0.785,
+        "sd": 1.118,
+        "pLike": 0.768,
         "utility": 0.768,
         "contributions": {
           "bias": 0.0,
@@ -651,64 +717,8 @@
           "honor": 0.0,
           "pedigree": 0.125,
           "imprint": 0.038,
-          "series": 0.0
-        }
-      },
-      "honor_alert": false,
-      "prediction_text": "4.6★ ± 1.0"
-    },
-    {
-      "id": "becky-chambers-as-you-wake-break-the-shell",
-      "author": "Becky Chambers",
-      "author_id": "becky-chambers",
-      "title": "As You Wake, Break the Shell",
-      "release_date": "2026-10-13",
-      "status": "Recent (90d)",
-      "tags": [
-        "cozy-humanist-sf",
-        "space-opera",
-        "first-contact"
-      ],
-      "awards": [
-        "Hugo"
-      ],
-      "imprint": "Tor",
-      "source_name": "90-Day Sweep",
-      "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026.",
-      "url": "https://www.otherscribbles.com/",
-      "last_reported": "2026-12-08",
-      "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg",
-      "match_score": 79,
-      "tier": "core",
-      "days_until_release": -61,
-      "triggers_email": true,
-      "matched_tags": [
-        "cozy-humanist-sf",
-        "space-opera",
-        "first-contact"
-      ],
-      "breakdown": {
-        "tierBase": 70,
-        "affinityBonus": 0,
-        "tagScore": 3,
-        "awardScore": 4,
-        "imprintScore": 2,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.584,
-        "sd": 1.054,
-        "pLike": 0.786,
-        "utility": 0.784,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.084,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.15,
-          "imprint": 0.05,
-          "series": 0.0
+          "series": 0.0,
+          "author": 0.0
         }
       },
       "honor_alert": false,
