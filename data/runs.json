@@ -30,6 +30,12 @@
       "updates_found": 8,
       "email_sent": false,
       "notes": "Weekly cloud run (web search), after the external scanner's run the same day. Added 4: Exodus: The Helium Sea (Hamilton, 2027-04-15, panmacmillan.com), Green City Wars (Tchaikovsky, 2027-06-03, panmacmillan.com), The Best of Adrian Tchaikovsky (2026-12-03, Head of Zeus listing), Palaces of the Crow (Nayler, 2027-03-18, hachette.co.uk). Updated 6: Downdraft date 2027-10-01 -> 2027-10 (publisher announcement gives only October 2027); Merlin's Way synopsis/source, Sins of the Sun Eater, Silence, The Disintegration Loops, Galaxy Engines confirmed with publisher sources. Not added: paperback reissues (Children of Strife, Radiant Star), Hearthspace (June 2026, outside window), Old Man's War #8 and Prescribed Burn (no title/date from a reliable source). Correction (follow-up PR): removed Palaces of the Crow and Exodus: The Helium Sea; their 2027 dates are UK paperback editions of books first published in hardback on 2026-05-21 (hachette.co.uk 9781399637596) and 2026-06-18 (Waterstones 9781529073782), outside the 90-day window, consistent with not tracking the Children of Strife and Radiant Star paperbacks."
+    },
+    {
+      "date": "2026-12-13",
+      "updates_found": 0,
+      "email_sent": false,
+      "notes": "Weekly cloud run #3 of the day (web search only; enrich.py, fetch_awards.py, fetch_covers.py and Gmail need David's machine). Quiet: no new announcements, date shifts, launch-week releases or award honors for roster authors. Re-confirmed stale records with sources: Beasts of the Wild Black 2027-01-05 (barnesandnoble.com), Orpheus 2027-02-16 (hachettebookgroup.com), Sunlit Uplands 2027-08-24 (bookshop.org); updated their source URLs only. Checked with no new 2026-09+ English release found: Martine (Prescribed Burn still TBA), Tesh, Weir, Wells (Platform Decay was 2026-05-05, outside window), Egan, Chiang, Older, Newman, Scalzi, Chambers, KSR, Cixin Liu; Hamilton Heavy Light and Ruocchio The Smoke of Sacrifice still have no date; Alecto the Ninth TBA. Not added: Bacigalupi's Dracchus Rising (Knopf 2027-06-22) is Navola fantasy, outside this SF app. Award season: BSFA longlist/PKD/Kitschies shortlists not out yet (due Jan)."
     }
   ]
 }
