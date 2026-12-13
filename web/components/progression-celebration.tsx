@@ -21,7 +21,6 @@ import {
   XIcon,
 } from "lucide-react"
 import {
-  ORBITAL_RANKS,
   type OrbitalRank,
   type PerihelionAnimationKind,
   type ProgressionCelebrationEvent,
@@ -415,16 +414,10 @@ export function TelemetryRankDrawer({
                 </div>
                 <div className="font-display mt-0.5 text-lg font-semibold text-white">{summary.rank.title}</div>
                 <p className="mt-0.5 text-xs text-slate-300">{summary.rank.motto}</p>
-                {summary.nextRank ? (
-                  <p className="mt-2 font-mono text-[10.5px] text-slate-400">
-                    <span className="font-semibold text-cyan-200">{summary.pointsToNextRank.toLocaleString()} TP</span>{" "}
-                    to <span className="text-white">{summary.nextRank.title}</span> ({summary.progressPct}%)
-                  </p>
-                ) : (
-                  <p className="mt-2 font-mono text-[10.5px] text-amber-300">
-                    Maximum orbital rank attained
-                  </p>
-                )}
+                <p className="mt-2 font-mono text-[10.5px] text-slate-400">
+                  <span className="font-semibold text-cyan-200">{summary.pointsToNextRank.toLocaleString()} TP</span>{" "}
+                  to <span className="text-white">{summary.nextRank.title}</span> ({summary.progressPct}%)
+                </p>
               </div>
             </div>
           </div>
@@ -475,7 +468,7 @@ export function TelemetryRankDrawer({
             </div>
           </section>
 
-          {/* 6 Mission Commendations (paired with Rebel Mission Patches) */}
+          {/* Progressive & Endless Mission Commendations */}
           <section className="space-y-2">
             <h3 className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-slate-400 uppercase">
               <SparklesIcon className="size-3.5 text-amber-400" />
@@ -504,8 +497,13 @@ export function TelemetryRankDrawer({
                   />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                      <span>{c.label}</span>
-                      {c.unlocked && <CheckCircle2Icon className="size-3.5 text-emerald-400" />}
+                      <span className="truncate">{c.label}</span>
+                      {c.unlocked && <CheckCircle2Icon className="size-3.5 shrink-0 text-emerald-400" />}
+                      {c.tier === "endless" && (
+                        <span className="shrink-0 rounded bg-amber-500/20 px-1 py-0.5 font-mono text-[8.5px] text-amber-200 uppercase">
+                          Endless
+                        </span>
+                      )}
                     </div>
                     <p className="text-[11px] text-slate-400">{c.criteria}</p>
                   </div>
@@ -517,14 +515,17 @@ export function TelemetryRankDrawer({
             </div>
           </section>
 
-          {/* 8-Tier Orbital Command Ladder */}
+          {/* 12 Named Orbital Ranks + Boundless Ascension Ladder */}
           <section className="space-y-2">
-            <h3 className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-slate-400 uppercase">
-              <TrophyIcon className="size-3.5 text-amber-400" />
-              <span>Orbital Command Ladder</span>
-            </h3>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="flex items-center gap-1.5 font-mono text-[10px] tracking-[0.16em] text-slate-400 uppercase">
+                <TrophyIcon className="size-3.5 text-amber-400" />
+                <span>Orbital Command Ladder</span>
+              </h3>
+              <span className="font-mono text-[9.5px] text-cyan-300/80">Expands infinitely</span>
+            </div>
             <div className="space-y-1.5">
-              {ORBITAL_RANKS.map((r) => {
+              {summary.ladder.map((r) => {
                 const earned = summary.points >= r.minPoints
                 const current = summary.rank.index === r.index
                 return (
@@ -541,14 +542,19 @@ export function TelemetryRankDrawer({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 text-xs font-semibold text-white">
                         <span
-                          className="inline-block size-2 rounded-full"
+                          className="inline-block size-2 shrink-0 rounded-full"
                           style={{ backgroundColor: earned ? r.accentHex : "#475569" }}
                         />
-                        <span>
+                        <span className="truncate">
                           {r.index + 1}. {r.title}
                         </span>
+                        {r.ascensionLevel > 0 && (
+                          <span className="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 font-mono text-[8.5px] text-amber-200 uppercase">
+                            Ascension
+                          </span>
+                        )}
                         {current && (
-                          <span className="rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[9px] text-cyan-200 uppercase">
+                          <span className="shrink-0 rounded bg-cyan-500/20 px-1.5 py-0.5 font-mono text-[9px] text-cyan-200 uppercase">
                             Current
                           </span>
                         )}
@@ -574,6 +580,10 @@ export function TelemetryRankDrawer({
                 )
               })}
             </div>
+            <p className="font-mono text-[10px] text-slate-500">
+              Beyond Rank 12, Grand Heliarch II, III, IV… continue expanding indefinitely with fresh Supernova
+              Ascensions and endless 25-book &amp; 15-review milestones.
+            </p>
           </section>
         </div>
       </DrawerContent>

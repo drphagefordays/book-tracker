@@ -593,8 +593,9 @@ function FieldReviewBox({
   const trimmed = draft.trim()
   const savedTrimmed = initialNote.trim()
   const dirty = trimmed !== savedTrimmed
-  const earnsBase = trimmed.length >= 12
-  const earnsDepth = trimmed.length >= 120
+  const earnsBase = trimmed.length >= 20
+  const earnsDepth = trimmed.length >= 140
+  const earnsEssay = trimmed.length >= 350
 
   return (
     <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-3 dark:border-neutral-800 dark:bg-neutral-900/50">
@@ -606,11 +607,13 @@ function FieldReviewBox({
           Field Review &amp; Notes
         </label>
         <span className="font-mono text-[10px] text-cyan-600 dark:text-cyan-300">
-          {earnsDepth
-            ? "+50 TP (Depth review)"
-            : earnsBase
-              ? "+35 TP · +15 TP at 120+ chars"
-              : "12+ chars earns +35 TP"}
+          {earnsEssay
+            ? "+75 TP (Essay review)"
+            : earnsDepth
+              ? "+50 TP · +25 TP essay at 350+ chars"
+              : earnsBase
+                ? "+30 TP · +20 TP depth at 140+ chars"
+                : "20+ chars earns +30 TP"}
         </span>
       </div>
       <textarea

@@ -1942,11 +1942,13 @@ export function BookRadarWorkspace({
     persistLocal(authorsData, tasteData, nextBooks)
     toaster(clean ? `Saved field review for "${target.title}"` : `Cleared note for "${target.title}"`, {
       description:
-        clean.length >= 120
-          ? "Deep review logged (+50 TP total)"
-          : clean.length >= 12
-            ? "Field review logged (+35 TP)"
-            : undefined,
+        clean.length >= 350
+          ? "Essay review logged (+75 TP total)"
+          : clean.length >= 140
+            ? "Deep review logged (+50 TP total)"
+            : clean.length >= 20
+              ? "Field review logged (+30 TP)"
+              : undefined,
     })
   }
 
@@ -2692,7 +2694,7 @@ export function BookRadarWorkspace({
               title={`${progression.rank.title} · ${progression.points.toLocaleString()} Telemetry Points${progression.nextRank ? ` (${progression.pointsToNextRank.toLocaleString()} TP to ${progression.nextRank.title})` : ""}`}
               aria-label={`Rank ${progression.rank.index + 1}: ${progression.rank.title}, ${progression.points} Telemetry Points`}
               className={`relative flex h-8 cursor-pointer items-center gap-1.5 overflow-hidden rounded-md border px-2 text-xs transition-all hover:brightness-125 ${
-                progression.rank.index >= 6 ? "peri-rank-sovereign" : ""
+                progression.rank.index >= 9 ? "peri-rank-sovereign" : ""
               }`}
               style={{
                 borderColor: `${progression.rank.accentHex}55`,

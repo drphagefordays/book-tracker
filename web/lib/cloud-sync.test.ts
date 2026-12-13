@@ -71,10 +71,11 @@ function makeEnvelope(overrides: Partial<MemoryFileEnvelope> = {}): MemoryFileEn
     },
     seen_honors: ["book-1:hugo:2016:winner"],
     progression: {
+      scale_version: 2,
       points: 420,
       rank_index: 2,
-      rank_id: "trajectory-plotter",
-      rank_title: "Trajectory Plotter",
+      rank_id: "signal-scout",
+      rank_title: "Signal Scout",
       highest_rank_celebrated: 2,
       highest_points_celebrated: 400,
       celebrated_milestones: ["comm-first-signal"],
@@ -114,7 +115,7 @@ describe("cloud-sync E2E encryption & conflict resolution", () => {
     expect(decrypted.profile_name).toBe("David")
     expect(decrypted.state.booksData.books[0].rating).toBe(5)
     expect(decrypted.progression?.points).toBe(420)
-    expect(decrypted.progression?.rank_id).toBe("trajectory-plotter")
+    expect(decrypted.progression?.rank_id).toBe("signal-scout")
     expect(decrypted.progression?.celebrated_milestones).toContain("comm-first-signal")
     // Dense embeddings are stripped before cloud upload to keep vaults compact
     expect(decrypted.state.booksData.books[0].embedding).toBeUndefined()
@@ -127,12 +128,13 @@ describe("cloud-sync E2E encryption & conflict resolution", () => {
     const remoteEnv = makeEnvelope({
       seen_honors: ["book-remote:nebula:2025:finalist"],
       progression: {
-        points: 710,
+        scale_version: 2,
+        points: 810,
         rank_index: 3,
-        rank_id: "deep-space-cartographer",
-        rank_title: "Deep-Space Cartographer",
+        rank_id: "trajectory-plotter",
+        rank_title: "Trajectory Plotter",
         highest_rank_celebrated: 3,
-        highest_points_celebrated: 700,
+        highest_points_celebrated: 800,
         celebrated_milestones: ["comm-first-signal", "comm-fleet-20"],
         updated_at: "2026-12-13T15:05:00.000Z",
       },
@@ -151,10 +153,11 @@ describe("cloud-sync E2E encryption & conflict resolution", () => {
     const localEnv = makeEnvelope({
       seen_honors: ["book-local:hugo:2025:winner"],
       progression: {
+        scale_version: 2,
         points: 520,
         rank_index: 2,
-        rank_id: "trajectory-plotter",
-        rank_title: "Trajectory Plotter",
+        rank_id: "signal-scout",
+        rank_title: "Signal Scout",
         highest_rank_celebrated: 2,
         highest_points_celebrated: 500,
         celebrated_milestones: ["comm-first-signal", "comm-first-log"],
@@ -233,7 +236,7 @@ describe("cloud-sync E2E encryption & conflict resolution", () => {
       expect(pushRes.mergedEnvelope!.seen_honors).toEqual(
         expect.arrayContaining(["book-local:hugo:2025:winner", "book-remote:nebula:2025:finalist"])
       )
-      expect(pushRes.mergedEnvelope!.progression?.points).toBe(710)
+      expect(pushRes.mergedEnvelope!.progression?.points).toBe(810)
       expect(pushRes.mergedEnvelope!.progression?.rank_index).toBe(3)
       expect(pushRes.mergedEnvelope!.progression?.highest_rank_celebrated).toBe(3)
       expect(pushRes.mergedEnvelope!.progression?.celebrated_milestones).toEqual(

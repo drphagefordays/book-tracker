@@ -71,8 +71,8 @@ import {
 } from "@/lib/live-catalog"
 import { type CloudSyncState, buildMagicSyncLink, isValidSyncKey } from "@/lib/cloud-sync"
 import {
-  ORBITAL_RANKS,
   type ProgressionSummary,
+  getOrbitalRankByIndex,
   loadProgressionRecord,
 } from "@/lib/progression"
 import { TasteRadar } from "./taste-radar"
@@ -1355,7 +1355,7 @@ export function ProfileDrawer({
                 const profileRank = isActive && progression
                   ? progression.rank
                   : savedProg
-                    ? ORBITAL_RANKS[Math.min(savedProg.rank_index, ORBITAL_RANKS.length - 1)] ?? ORBITAL_RANKS[0]
+                    ? getOrbitalRankByIndex(savedProg.rank_index)
                     : null
                 const profilePoints = isActive && progression ? progression.points : savedProg?.points ?? null
                 return (
@@ -1452,9 +1452,7 @@ export function ProfileDrawer({
                     Rank {progression.rank.index + 1} · {progression.rank.title}
                   </div>
                   <div className="text-[11px] text-neutral-500">
-                    {progression.nextRank
-                      ? `${progression.pointsToNextRank.toLocaleString()} TP to ${progression.nextRank.title}`
-                      : "Maximum orbital rank attained"}
+                    {progression.pointsToNextRank.toLocaleString()} TP to {progression.nextRank.title}
                   </div>
                 </div>
                 {onOpenRankDrawer && (
