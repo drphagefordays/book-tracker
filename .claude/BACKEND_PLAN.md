@@ -153,6 +153,8 @@ onboarding authors start as watchlist. David: libraries stay SEPARATE (mirror by
 hand into emberglass, no shared package); keep everything in the cloud where
 possible (Cloudflare Worker sync; replay can run in CI with the Sync Key as a secret).
 
+Status 2026-12-13: J0–J4, J6–J15 merged in perihelion (#30–#35) and mirrored to emberglass (#1–#3). Open: J5 (needs a synced impression store; feedback_history undo makes it unsuitable) and the personal like line ℓ = r̄ − 0.05 (waiting on David's choice).
+
 | Id | Item | Owner | Status |
 | --- | --- | --- | --- |
 | J0 | Empty <75% lane: adaptive `horizonCutoff` (lib/themes.ts), both apps | themes | done (perihelion #30, emberglass #1) |
