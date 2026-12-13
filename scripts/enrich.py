@@ -2,8 +2,9 @@
 """
 Weekly enrichment: Claude profiles, embeddings, taste query, candidates.
 
-Run on David's machine during the weekly update (the cloud sandbox cannot
-reach api.anthropic.com or Hugging Face):
+Runs weekly in GitHub Actions (.github/workflows/enrich.yml, with the
+ANTHROPIC_API_KEY repository secret); the Claude cloud sandbox cannot reach
+api.anthropic.com or Hugging Face. To run it by hand:
 
     ant auth login        # or set ANTHROPIC_API_KEY
     pip install anthropic sentence-transformers   # both optional

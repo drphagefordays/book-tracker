@@ -66,9 +66,13 @@ findings in the plan's Log.
    If CI fails, fix and push; after two failed tries leave it open and say why.
 5. Final message: link the merged PR and list the books added.
 
-## Not in the weekly run
-These need sites the cloud can't reach. Run them on David's computer when
-wanted; each ends with its own commit and push:
-`python scripts/enrich.py --only-new` (needs ANTHROPIC_API_KEY),
-`python scripts/fetch_awards.py`, `python scripts/fetch_covers.py --refresh`.
+## Enrichment runs separately, in GitHub Actions
+`.github/workflows/enrich.yml` runs every Wednesday at 03:40 UTC (after both
+Tuesday scans) on a GitHub runner, which can reach Open Library, Wikidata,
+Hugging Face and the Claude API: `scripts/enrich.py --only-new`,
+`scripts/fetch_covers.py`, `scripts/fetch_awards.py`, `scripts/build_feeds.py`,
+a schema check, then one commit to main ("Weekly enrichment <date>"). It
+uses the repository secret `ANTHROPIC_API_KEY`. Nobody runs these locally any
+more, and this run doesn't run them either. To run it now (or with
+`--refresh` covers / a refit basis), start it from the Actions tab.
 The digest email isn't sent by this run.

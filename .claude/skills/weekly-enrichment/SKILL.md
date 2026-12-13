@@ -25,7 +25,8 @@ Writes:
 - `data/candidates.json`: seeds, params, ranked `books` and `authors` with `score`, `rank`, `provenance`; author rows also carry `name` (authors.json, else a catalogued book's byline, else null) and `tracked`/`tier`.
 - `data/forthcoming.json` (B3): `{schema_version: 1, generated, source: "openlibrary", window {from, to}, authors_checked, authors_failed [{author_id, error}], dropped {other_author, no_date, out_of_window, no_work}, books [{title, author, author_id, release_date, isbn13?, ol_work, source_url, matched_existing_id?}], gaps [{id, ol_work?, isbn13?}]}`. `release_date` is partial ISO (`YYYY`, `YYYY-MM` or `YYYY-MM-DD`). Never writes books.json.
 
-## Run (David's machine, weekly)
+## Run (GitHub Actions, weekly)
+`.github/workflows/enrich.yml` runs Wednesdays 03:40 UTC on a GitHub runner (open internet; secret `ANTHROPIC_API_KEY`): `enrich.py --only-new` (sentence-transformers all-MiniLM-L6-v2 on CPU torch), `fetch_covers.py`, `fetch_awards.py`, `build_feeds.py`, schema check, one commit to main. Each step is `continue-on-error`; only the schema check stops the commit. Start it by hand from the Actions tab (inputs: refresh covers, refit basis). The commands below are for a manual run.
 ```
 ant auth login   # or set ANTHROPIC_API_KEY
 pip install anthropic sentence-transformers   # both optional; numpy comes with sentence-transformers
