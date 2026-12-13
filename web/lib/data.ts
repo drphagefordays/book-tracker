@@ -5,7 +5,7 @@ import { parseFile, type FileKind, type FileTypes } from "./schema"
 import { parseDiscoveryHints, type DiscoveryHints } from "./discovery-hints"
 
 const RAW_GITHUB_BASE =
-  "https://raw.githubusercontent.com/drphagefordays/book-tracker/main/data"
+  "https://raw.githubusercontent.com/drphagefordays/perihelion/main/data"
 
 export interface RadarData {
   authorsData: AuthorsData

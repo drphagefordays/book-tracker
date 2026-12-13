@@ -48,7 +48,7 @@ import { type LiveAuthorHit, mapSubjectsToTags, searchAuthorsLive } from "@/lib/
 import { TasteRadar } from "./taste-radar"
 import { ThemeCandidates, type ThemeOption } from "./theme-candidates"
 
-const GITHUB_PAGES_BASE = "https://drphagefordays.github.io/book-tracker/"
+const GITHUB_PAGES_BASE = "https://drphagefordays.github.io/perihelion/"
 
 interface AuthorsDrawerProps {
   open: boolean
@@ -483,7 +483,7 @@ export function SyncDrawer({
             </DrawerTitle>
             <DrawerDescription className="text-xs text-neutral-500">
               Commit calibration changes to{" "}
-              <code>drphagefordays/book-tracker</code> so Tuesday&apos;s
+              <code>drphagefordays/perihelion</code> so Tuesday&apos;s
               Antigravity run picks them up.
             </DrawerDescription>
           </div>

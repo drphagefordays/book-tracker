@@ -301,7 +301,7 @@ export function BookRadarWorkspace({
   const [profiles, setProfiles] = React.useState<SoftProfileMeta[]>([DEFAULT_PROFILE])
   const [activeProfileId, setActiveProfileId] = React.useState<string>("default")
 
-  const [ghRepo, setGhRepo] = React.useState("drphagefordays/book-tracker")
+  const [ghRepo, setGhRepo] = React.useState("drphagefordays/perihelion")
   const [ghBranch, setGhBranch] = React.useState("main")
   const [ghToken, setGhToken] = React.useState("")
   const [pendingUpdate, setPendingUpdate] = React.useState<CatalogUpdateDiff | null>(null)
@@ -392,7 +392,7 @@ export function BookRadarWorkspace({
   React.useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setGhRepo(localStorage.getItem("perihelion_gh_repo") || "drphagefordays/book-tracker")
+      setGhRepo(localStorage.getItem("perihelion_gh_repo") || "drphagefordays/perihelion")
       setGhBranch(localStorage.getItem("perihelion_gh_branch") || "main")
       setGhToken(localStorage.getItem("perihelion_gh_token") || "")
       try {
