@@ -21,9 +21,11 @@ Sections
   award_season   awards announcing within AWARD_SEASON_WEEKS (award_catalog.award_season)
                  and the tracked books nominated for them.
   stale          books whose record may be out of date (see STALE_* below).
-  series_watch   explicit series and their next instalment: announced (check
-                 the date) or not yet (look for an announcement); numbered
-                 gaps only for series the reader is engaged with (B5).
+  series_watch   every series the app shows (explicit fields or cue phrases,
+                 a port of web/lib/series.ts, H4) and what to do: look for the
+                 next entry (never past a finale or planned size), confirm an
+                 announced date, or nothing (complete); numbered gaps only for
+                 series the reader is engaged with (B5).
 
 LOOK FOR. The old ranking used the information of one *rating* alone; at the
 prior every subgenre tied (≈0.154 bits) and the tie-break dropped the
@@ -53,6 +55,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -575,7 +578,360 @@ def stale_books(scored: list[dict], today: date) -> list[dict]:
     return out
 
 
-# ---- series --------------------------------------------------------------------------
+# ---- series detection (mirror of web/lib/series.ts) -------------------------------
+#
+# H4: the app groups series by explicit fields *and* by cue phrases in the
+# title and synopsis (series.ts detectSeries / seriesIndex / seriesStatus); the
+# brief used explicit fields only and ignored planned size and finales, so a
+# finished trilogy still said "look for #4". This is a line-by-line port of the
+# TS rules. The cue precisions are the TS hand-set ordinal judgements (Hearst
+# 1992, COLING: high-precision lexical templates, each trusted by how rarely it
+# fires by accident); with 28 books and no labelled blurbs they cannot be
+# fitted, so they are copied, not re-derived. Parity with the TS code is
+# pinned by scripts/tests/fixtures/series_ts.json (gen_series_ts.ts).
+#
+# Regex dialect: JS regexes without the u flag have ASCII \b, \w and \d but a
+# Unicode \s (and `.` stops at \n, \r, U+2028, U+2029). Python patterns below
+# use re.ASCII (ASCII \b), spell \w / \d as ASCII classes, and use _S for
+# exactly JS's \s set, so both engines see the same characters.
+
+#: Same confidences as series.ts SERIES_CUES (see the TS table for why each).
+SERIES_CUES = {
+    "numberedNoun": 0.95,
+    "bracketed": 0.9,
+    "ordinalNoun": 0.9,
+    "openingNoun": 0.9,
+    "numbered": 0.8,
+    "opening": 0.75,
+    "launches": 0.8,
+    "sequelResolved": 0.8,
+    "aNovel": 0.6,
+    "ordinalArticle": 0.6,
+    "ordinalBare": 0.4,
+    "sequelUnresolved": 0.35,
+}
+#: A detection must reach this to count as a series (series.ts SERIES_MIN_CONFIDENCE).
+SERIES_MIN_CONFIDENCE = 0.5
+
+_NUMBER_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+_ORDINAL_WORDS = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"]
+_FINAL_WORDS = ["final", "last", "concluding", "closing"]
+_SIZE_NOUNS = {"duology": 2, "trilogy": 3, "tetralogy": 4, "quartet": 4, "quintet": 5, "sextet": 6, "septet": 7, "octet": 8}
+
+_S_CHARS = "\\t\\n\\v\\f\\r \\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff"
+_S = f"[{_S_CHARS}]"  # JS \s
+_JS_SPACE = "\t\n\v\f\r \u00a0\u1680" + "".join(map(chr, range(0x2000, 0x200B))) + "\u2028\u2029\u202f\u205f\u3000\ufeff"  # String.prototype.trim
+_WORD = "A-Za-z0-9_"  # JS \w (no u flag)
+_F = re.ASCII
+
+
+def _ci(w: str) -> str:
+    return f"[{w[0].upper()}{w[0]}]{w[1:]}"
+
+
+def _alt(ws: list[str]) -> str:
+    return "|".join(_ci(w) for w in ws)
+
+
+_ROMAN = "X{0,1}(?:IX|IV|V?I{1,3}|V)|X"
+_NUM = f"(?P<num>[0-9]+(?:\\.[0-9]+)?|{_alt(_NUMBER_WORDS)}|{_ROMAN})"
+_ORD = f"(?P<ord>{_alt(_ORDINAL_WORDS)}|{_alt(_FINAL_WORDS)}|[0-9]+(?:st|nd|rd|th))"
+_W = f"[A-Z0-9][{_WORD}'’\\-]*"
+_JOIN = "(?:of|the|and|in|a|an|to|at|on|for|de|von|van)"
+_NAME = f"(?P<name>{_W}(?:{_S}+(?:{_JOIN}{_S}+)?{_W})*)"
+_POSSESSIVE = f"(?:(?!The{_S})(?:{_W}{_S}+)*{_W}['’]s{_S}+)?"
+_DESC_BEFORE = f"(?:(?!an?{_S})[a-z][{_WORD}\\-]*{_S}+){{0,2}}"
+_DESC_AFTER = f"(?:[a-z][{_WORD}\\-]*{_S}+){{0,2}}"
+_NOUN = f"(?P<noun>series|saga|sequence|cycle|chronicles|universe|novella line|line|{'|'.join(_SIZE_NOUNS)})\\b"
+_ARTICLE = f"(?P<art>(?:the|his|her|their|its){_S}+)?"
+_TAIL = f"{_ARTICLE}{_POSSESSIVE}{_DESC_BEFORE}{_NAME}(?:{_S}+{_DESC_AFTER}{_NOUN})?"
+_ENTRY = f"(?:{_alt(['book', 'volume', 'part', 'installment', 'instalment', 'entry', 'novel', 'novella', 'episode', 'title', 'adventure'])}|[Vv]ol\\.)"
+
+_RE = {
+    "numbered": re.compile(f"\\b{_ENTRY}{_S}+#?{_NUM}(?:{_S}+and{_S}+[a-z]+)?,?{_S}+(?:in|of){_S}+{_TAIL}", _F),
+    "ordinal": re.compile(f"\\b{_ORD}{_S}+(?:full-length{_S}+)?(?P<entry>{_ENTRY}){_S}+(?:in|of){_S}+{_TAIL}", _F),
+    "opening": re.compile(f"\\b(?:{_alt(['opening', 'inaugural', 'debut'])}){_S}+{_ENTRY}{_S}+(?:in|of){_S}+{_TAIL}", _F),
+    "launches": re.compile(
+        f"\\b(?:{_alt(['launches', 'begins', 'starts', 'opens'])}|[Kk]icks off){_S}+(?:the|a|an){_S}+(?:new{_S}+|brand-new{_S}+)?"
+        f"{_POSSESSIVE}{_DESC_BEFORE}{_NAME}{_S}+{_DESC_AFTER}{_NOUN}",
+        _F,
+    ),
+    "bracketed": re.compile(
+        f"\\({_S}*{_NAME}{_S}*(?:,{_S}*|{_S}+)(?:#|{_ci('book')}{_S}+|{_ci('volume')}{_S}+|[Vv]ol\\.{_S}*){_NUM}{_S}*\\)", _F
+    ),
+    "aNovel": re.compile(f"(?:^|[{_S_CHARS}(—–:\\-])(?P<paren>\\()?[Aa]n?{_S}+(?P<name>(?:{_W}{_S}+){{1,3}})Novel(?:la)?\\b", _F),
+    "sequel": re.compile(f"\\b[Ss]equel to{_S}+(?P<rest>[^\\n\\r\\u2028\\u2029]{{1,120}})", _F),
+}
+_SEQUEL_TITLE = re.compile(f"^(?:the{_S}+)?{_NAME}", _F)
+
+#: Words that make "A ___ Novel" a blurb adjective, not a series (series.ts A_NOVEL_STOP; keep in sync).
+_A_NOVEL_STOP = set(
+    (
+        "new major standalone stand-alone debut first final hugo nebula locus clarke award award-winning "
+        "bestselling best-selling sunday york times usa today gripping brilliant stunning thrilling "
+        "groundbreaking breathtaking dazzling graphic short brand brand-new science fiction fantasy sf "
+        "historical literary mystery thriller gothic space epic hard climate dystopian horror romance "
+        "spy crime post-apocalyptic military original classic powerful timely"
+    ).split(" ")
+)
+_NAME_STOP = set(_NUMBER_WORDS) | {"i", "it", "this", "that", "these", "those"}
+_NAME_NOUN_SUFFIX = re.compile(f"{_S}(?:Saga|Series|Cycle|Sequence|Chronicles|Trilogy|Duology|Quartet|Quintet|Tetralogy)\\Z", _F)
+_NAME_SIZE_SUFFIX = re.compile(f"{_S}(Duology|Trilogy|Tetralogy|Quartet|Quintet|Sextet)\\Z", _F)
+_SIZE_IN_TEXT = [(k, re.compile(f"\\b{k}\\b", _F | re.IGNORECASE)) for k in _SIZE_NOUNS]
+_FINAL_CUE = re.compile(
+    "\\b(?:finale|final (?:book|volume|novel|installment|instalment|entry|chapter)|"
+    "concluding (?:volume|book|novel|installment)|last (?:book|volume|novel) in)\\b",
+    _F | re.IGNORECASE,
+)
+
+
+def _jsnum(x: float) -> float | int:
+    """JSON number as JS writes it: 3, not 3.0."""
+    return int(x) if float(x).is_integer() else x
+
+
+def _roman_value(s: str) -> int | None:
+    v = {"I": 1, "V": 5, "X": 10}
+    if not re.fullmatch("[IVX]+", s):
+        return None
+    total = 0
+    for i, c in enumerate(s):
+        nxt = v[s[i + 1]] if i + 1 < len(s) else 0
+        total += -v[c] if v[c] < nxt else v[c]
+    return total
+
+
+def parse_series_number(token: str) -> float | int | None:
+    """"3", "2.5", "three", "III" → number (series.ts parseSeriesNumber)."""
+    t = token.strip()
+    if re.fullmatch("[0-9]+(?:\\.[0-9]+)?", t):
+        return _jsnum(float(t))
+    if t.lower() in _NUMBER_WORDS:
+        return _NUMBER_WORDS.index(t.lower()) + 1
+    return _roman_value(t)
+
+
+def _parse_ordinal(token: str) -> int | None:
+    t = token.lower()
+    if t in _ORDINAL_WORDS:
+        return _ORDINAL_WORDS.index(t) + 1
+    m = re.fullmatch("([0-9]+)(?:st|nd|rd|th)", t)
+    return int(m.group(1)) if m else None
+
+
+def _clean_name(raw: str) -> str | None:
+    name = re.sub(f"{_S}+", " ", raw.strip(_JS_SPACE))
+    name = re.sub("[,:;]+\\Z", "", name)
+    name = re.sub(f"{_S}+Series\\Z", "", name)
+    if not name or name.lower() in _NAME_STOP or re.fullmatch("[0-9]+", name):
+        return None
+    return name
+
+
+def _size_of(noun: str | None, name: str, text: str) -> int | None:
+    n = (noun or "").lower()
+    if n in _SIZE_NOUNS:
+        return _SIZE_NOUNS[n]
+    m = _NAME_SIZE_SUFFIX.search(name)
+    if m:
+        return _SIZE_NOUNS[m.group(1).lower()]
+    # "the acclaimed Tyrant Philosophers quintet" may sit outside the matched span.
+    return next((_SIZE_NOUNS[k] for k, rx in _SIZE_IN_TEXT if rx.search(text)), None)
+
+
+def _from_tail(g: dict, cue: str, with_noun: float, without: float, text: str) -> dict | None:
+    name = _clean_name(g.get("name") or "")
+    if not name:
+        return None
+    has_noun = bool(g.get("noun")) or bool(_NAME_NOUN_SUFFIX.search(name))
+    return {"name": name, "confidence": with_noun if has_noun else without, "source": "pattern", "cue": cue, "size": _size_of(g.get("noun"), name, text)}
+
+
+def _detect_in_text(text: str, book: dict, books: list[dict] | None) -> list[dict]:
+    out: list[dict] = []
+    g = {k: (m.groupdict() if m else None) for k, m in ((k, rx.search(text)) for k, rx in _RE.items())}
+    if g["numbered"]:
+        c = _from_tail(g["numbered"], "numbered", SERIES_CUES["numberedNoun"], SERIES_CUES["numbered"], text)
+        if c:
+            out.append({**c, "number": parse_series_number(g["numbered"]["num"])})
+    o = g["ordinal"]
+    if o:
+        # "the second novella in X" counts novellas, not positions in the main sequence.
+        n = None if re.fullmatch("novella", o.get("entry") or "", re.IGNORECASE) else _parse_ordinal(o["ord"])
+        is_final = o["ord"].lower() in _FINAL_WORDS
+        art = (o.get("art") or "").strip().lower()
+        c = _from_tail(o, "ordinal", SERIES_CUES["ordinalNoun"], SERIES_CUES["ordinalArticle"] if art == "the" else SERIES_CUES["ordinalBare"], text)
+        if c:
+            out.append({**c, "number": n, "final": True if is_final else None})
+    if g["opening"]:
+        c = _from_tail(g["opening"], "opening", SERIES_CUES["openingNoun"], SERIES_CUES["opening"], text)
+        if c:
+            out.append({**c, "number": 1})
+    if g["launches"]:
+        c = _from_tail(g["launches"], "launches", SERIES_CUES["launches"], SERIES_CUES["launches"], text)
+        if c:
+            out.append({**c, "number": 1})
+    br = g["bracketed"]
+    if br:
+        name = _clean_name(br.get("name") or "")
+        if name:
+            out.append({"name": name, "number": parse_series_number(br["num"]), "confidence": SERIES_CUES["bracketed"], "source": "pattern", "cue": "bracketed", "size": _size_of(None, name, text)})
+    an = g["aNovel"]
+    if an:
+        words = (an.get("name") or "").split()
+        name = _clean_name(an.get("name") or "")
+        if name and not any(w.lower() in _A_NOVEL_STOP for w in words):
+            out.append({"name": name, "confidence": SERIES_CUES["aNovel"], "source": "pattern", "cue": "a-novel"})
+    sq = g["sequel"]
+    if sq:
+        rest = sq["rest"]
+        others = sorted((b for b in (books or []) if b.get("id") != book.get("id") and b.get("title")), key=lambda b: -len(b["title"]))
+        hit = next((b for b in others if b["title"] in rest), None)
+        prev = detect_series(hit, None) if hit else None
+        if hit and prev and prev["confidence"] >= SERIES_MIN_CONFIDENCE:
+            pn = prev.get("number")
+            out.append({
+                "name": prev["name"],
+                "number": pn + 1 if isinstance(pn, (int, float)) and float(pn).is_integer() else None,
+                "confidence": min(SERIES_CUES["sequelResolved"], prev["confidence"]),
+                "source": "pattern",
+                "cue": "sequel",
+                "sequelTo": hit["title"],
+            })
+        else:
+            t = _SEQUEL_TITLE.search(rest)
+            title = _clean_name(t.group("name")) if t and t.group("name") else None
+            if title:
+                out.append({"name": title, "number": 2, "confidence": SERIES_CUES["sequelUnresolved"], "source": "pattern", "cue": "sequel", "sequelTo": title})
+    return out
+
+
+def series_key(name: str) -> str:
+    """series.ts seriesKey = slugify (= model.slug)."""
+    return M.slug(name)
+
+
+def loose_series_key(name: str) -> str:
+    """seriesKey minus a leading "the-" and a trailing generic noun (series.ts looseSeriesKey)."""
+    k = re.sub("^the-", "", series_key(name))
+    return re.sub("-(series|saga|cycle|sequence|chronicles|universe|trilogy|duology|quartet|quintet)$", "", k)
+
+
+def _explicit_number(book: dict) -> float | int | None:
+    n = book.get("series_number")
+    return n if isinstance(n, (int, float)) and not isinstance(n, bool) else None
+
+
+def detect_series(book: dict, books: list[dict] | None = None) -> dict | None:
+    """Best series guess (series.ts detectSeries). Keys with no value are left out, as in the TS JSON."""
+    text = "\n".join([book.get("title") or "", book.get("synopsis") or ""])
+    cands = sorted(_detect_in_text(text, book, books), key=lambda c: -c["confidence"])  # stable, like Array.sort
+    is_final = bool(_FINAL_CUE.search(book.get("synopsis") or ""))
+    if book.get("series"):
+        out: dict[str, Any] = {"name": book["series"], "number": _explicit_number(book), "confidence": 1, "source": "explicit", "cue": "explicit"}
+        same = next((c for c in cands if loose_series_key(c["name"]) == loose_series_key(book["series"])), None)
+        if same:
+            if out["number"] is None and same.get("number") is not None:
+                out["number"] = same["number"]
+            if same.get("size"):
+                out["size"] = same["size"]
+        if is_final or (same and same.get("final")):
+            out["final"] = True
+    else:
+        if not cands:
+            return None
+        out = dict(cands[0])
+        if _explicit_number(book) is not None:
+            out["number"] = _explicit_number(book)
+        if is_final:
+            out["final"] = True
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def series_of(book: dict, books: list[dict] | None = None) -> dict | None:
+    """Explicit, or detected with confidence ≥ SERIES_MIN_CONFIDENCE (series.ts seriesOf)."""
+    s = detect_series(book, books)
+    return s if s and s["confidence"] >= SERIES_MIN_CONFIDENCE else None
+
+
+def series_index(books: list[dict]) -> list[dict]:
+    """series.ts seriesIndex: [{key, name, explicit, members: [(book, info)] in reading order}], by name.
+
+    TS sorts groups by localeCompare; this sorts by (casefold, name), which can
+    differ for names that differ only in punctuation. series_watch re-sorts, so
+    the group order never reaches the brief.
+    """
+    groups: dict[str, dict] = {}
+    for b in books:
+        s = series_of(b, books)
+        if not s:
+            continue
+        k = series_key(s["name"])
+        cur = groups.get(k)
+        if cur is None:
+            groups[k] = {"key": k, "name": s["name"], "explicit": s["source"] == "explicit", "members": [(b, s)]}
+        else:
+            cur["members"].append((b, s))
+            if not cur["explicit"] and s["source"] == "explicit":  # prefer the scanner's spelling
+                cur.update(name=s["name"], explicit=True)
+    for g in groups.values():
+        g["members"].sort(key=lambda bs: (bs[1].get("number", 999), str(bs[0].get("release_date") or "9999"), str(bs[0].get("id"))))
+    return sorted(groups.values(), key=lambda g: (g["name"].casefold(), g["name"]))
+
+
+def _released(value: Any, today: date) -> bool | None:
+    """series.ts isReleased (string rules; identical to is_released for valid dates)."""
+    if not isinstance(value, str) or not value:
+        return None
+    d = value.strip()
+    t = today.isoformat()
+    if re.match("[0-9]{4}-[0-9]{2}-[0-9]{2}", d):
+        return d[:10] <= t
+    if re.fullmatch("[0-9]{4}-[0-9]{2}", d):
+        return f"{d}-31" <= t
+    if re.fullmatch("[0-9]{4}", d):
+        return f"{d}-12-31" <= t
+    return None
+
+
+def _status(members: list[tuple[dict, dict]], today: date) -> dict:
+    size: float | None = None
+    final_number = final_book = latest = None
+    for b, s in members:
+        if s.get("size"):
+            size = max(size or 0, s["size"])
+        if s.get("number") is not None:
+            latest = max(latest or 0, s["number"])
+        if s.get("final"):
+            final_book, final_number = b, s.get("number")
+    if size is None and final_number is not None and float(final_number).is_integer():
+        size = final_number
+    upcoming = [(b, s) for b, s in members if _released(b.get("release_date"), today) is False]
+    upcoming.sort(key=lambda bs: str(bs[0].get("release_date") or ""))
+    nxt = None
+    if upcoming:
+        b, s = upcoming[0]
+        nxt = {"book": b["id"], "number": s.get("number"), "date": b.get("release_date"), "final": b is final_book or (size is not None and s.get("number") == size)}
+        nxt = {k: v for k, v in nxt.items() if v is not None}
+    if final_book is not None:
+        final_out = _released(final_book.get("release_date"), today) is True
+    elif size is None:
+        final_out = False
+    else:
+        final_out = size in {s.get("number") for b, s in members if _released(b.get("release_date"), today) is True}
+    state = "complete" if final_out else "next-announced" if nxt else "ongoing"
+    out = {"state": state, "size": size, "next": nxt, "latestNumber": latest}
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def series_status(series: str, books: list[dict], today: date) -> dict:
+    """series.ts seriesStatus (next.book is the id). complete: the finale (cue or planned size) is out."""
+    k = series_key(series)
+    g = next((g for g in series_index(books) if g["key"] == k), None)
+    return _status(g["members"] if g else [], today)
+
+
+# ---- series watch --------------------------------------------------------------------
 
 
 def _num(b: dict) -> float | None:
@@ -583,57 +939,71 @@ def _num(b: dict) -> float | None:
     return float(n) if isinstance(n, (int, float)) and not isinstance(n, bool) and math.isfinite(n) else None
 
 
-def series_watch(scored: list[dict], authors: list[dict], today: date) -> list[dict]:
-    """Explicit series (book.series, slug-keyed as in the model) and their next instalment.
+_STATE_ORDER = {"watch": 0, "next-announced": 1, "complete": 2}
 
-    missing_numbers (catalogue lacks #k below the latest) only for engaged
-    series (a book read or rated); order: watch first, engaged, core author,
-    best match, key.
+
+def series_watch(scored: list[dict], authors: list[dict], today: date) -> list[dict]:
+    """Every series the app shows (explicit or detected, series_index) and what the scanner should do.
+
+    state: watch (nothing announced: look for #latest+1, or for any next
+    entry when numbers are unknown; never past a known finale or planned size),
+    next-announced (confirm the date), complete (the finale or the size-th
+    entry is out: nothing to look for). missing_numbers (catalogue lacks #k
+    below the latest) only for engaged series (a book read or rated, B5).
+    Order: watch, next-announced, complete; then engaged, core author, best
+    match, key.
     """
-    groups: dict[str, list[dict]] = {}
-    for b in scored:
-        k = M.series_key_of(b)
-        if k:
-            groups.setdefault(k, []).append(b)
     out = []
-    for key, members in groups.items():
-        members.sort(key=lambda b: (_num(b) if _num(b) is not None else 999, str(b.get("release_date") or "9999"), b["id"]))
-        if all(b.get("tier") == "muted" for b in members):
+    for g in series_index(scored):
+        members = g["members"]
+        books = [b for b, _ in members]
+        if all(b.get("tier") == "muted" for b in books):
             continue
-        name = members[0].get("series", key)
-        numbers = [n for n in (_num(b) for b in members) if n is not None]
+        st = _status(members, today)
+        numbers = [s["number"] for _, s in members if s.get("number") is not None]
         latest = max(numbers) if numbers else None
-        upcoming = [b for b in members if is_released(b.get("release_date"), today) is False]
-        upcoming.sort(key=lambda b: (period_bounds(b.get("release_date"))[0], b["id"]))  # type: ignore[index]
-        finished = sum(b.get("reading_status") == "read" for b in members)
-        rated = sum(isinstance(b.get("rating"), (int, float)) and not isinstance(b.get("rating"), bool) and b["rating"] > 0 for b in members)
-        core = any(b.get("tier") == "core" for b in members)
+        finished = sum(b.get("reading_status") == "read" for b in books)
+        rated = sum(isinstance(b.get("rating"), (int, float)) and not isinstance(b.get("rating"), bool) and b["rating"] > 0 for b in books)
+        core = any(b.get("tier") == "core" for b in books)
         # B5: numbered gaps are backlist the reader only needs if they are
-        # reading the series (read or rated a book in it). Otherwise the
-        # scanner looks for the next instalment only.
+        # reading the series (read or rated a book in it).
         engaged = finished > 0 or rated > 0
         whole = {int(n) for n in numbers if float(n).is_integer()}
         missing = [n for n in range(1, int(latest)) if n not in whole] if latest is not None and engaged else []
+        size = st.get("size")
+        has_final = any(s.get("final") for _, s in members)
         entry: dict[str, Any] = {
-            "key": key,
-            "name": name,
-            "author": members[0].get("author", ""),
-            "books": [b["id"] for b in members],
-            "latest_number": latest,
+            "key": g["key"],
+            "name": g["name"],
+            "source": "explicit" if g["explicit"] else "detected",
+            # Weakest member detection: 1 when every book is explicit; a cue's hand-set precision otherwise.
+            "confidence": min(s["confidence"] for _, s in members),
+            "author": books[0].get("author", ""),
+            "books": [b["id"] for b in books],
+            "latest_number": _jsnum(latest) if latest is not None else None,
+            "size": _jsnum(size) if size is not None else None,
             "finished": finished,
             "rated": rated,
             "engaged": engaged,
             "core_author": core,
-            "best_match": max(b["match_score"] for b in members),
+            "best_match": max(b.get("match_score", 0) for b in books),
             "missing_numbers": missing,
         }
-        if upcoming:
-            nxt = upcoming[0]
-            entry.update({"state": "next-announced", "next": {"id": nxt["id"], "title": nxt.get("title", ""), "number": _num(nxt), "release_date": nxt.get("release_date")}})
+        if st["state"] == "complete":
+            entry["state"] = "complete"
+        elif st.get("next"):
+            n = st["next"]
+            nb = next(b for b in books if b["id"] == n["book"])
+            entry.update({"state": "next-announced", "next": {"id": nb["id"], "title": nb.get("title", ""), "number": n.get("number"), "release_date": nb.get("release_date"), "final": n["final"]}})
         else:
-            entry.update({"state": "watch", "look_for_number": (math.floor(latest) + 1) if latest is not None else None})
+            # Ongoing. Look for #latest+1 unless that would pass a known
+            # finale or planned size (then the finale's record needs a date,
+            # which `stale` already flags) or the numbers are unknown.
+            nxt_n = math.floor(latest) + 1 if latest is not None else None
+            finale_known = has_final or (size is not None and nxt_n is not None and nxt_n > size)
+            entry.update({"state": "watch", "look_for_number": None if finale_known else nxt_n, "finale_known": finale_known})
         out.append(entry)
-    out.sort(key=lambda s: (s["state"] != "watch", not s["engaged"], not s["core_author"], -s["best_match"], s["key"]))
+    out.sort(key=lambda s: (_STATE_ORDER[s["state"]], not s["engaged"], not s["core_author"], -s["best_match"], s["key"]))
     return out
 
 
@@ -792,12 +1162,22 @@ def render_markdown(brief: dict) -> str:
     L += ["", "## Series watch", ""]
     sw = brief["series_watch"]
     for s in sw[:MD_LIMIT]:
+        of = f" of {s['size']}" if s.get("size") else ""
         if s["state"] == "watch":
-            num = f" #{s['look_for_number']}" if s.get("look_for_number") else ""
-            what = f"look for an announcement of{num}"
+            if s.get("look_for_number"):
+                what = f"look for an announcement of #{s['look_for_number']}{of}"
+            elif s.get("finale_known"):
+                what = f"finale in the catalogue (#{s.get('latest_number') or '?'}{of}) but undated: find its date"
+            else:
+                what = "look for an announcement of the next entry"
+        elif s["state"] == "complete":
+            what = f"complete ({s.get('latest_number') or s.get('size') or '?'}{of}): nothing to look for"
         else:
             n = s["next"]
-            what = f"next: {n['title']} ({n['release_date']}) — confirm the date"
+            fin = ", the finale" if n.get("final") else ""
+            what = f"next: {n['title']} ({n['release_date']}{fin}) — confirm the date"
+        if s.get("source") == "detected":
+            what += f" [detected from blurbs, confidence {s['confidence']:.2f}]"
         miss = s["missing_numbers"]
         gap = ""
         if miss:

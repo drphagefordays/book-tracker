@@ -149,7 +149,7 @@ fixed, and there are many closely related but distinct themes. Design:
 | I6 | Saved posterior carries `basis_id` (= data/embedding_basis.json `id`): `savePosterior`/`save_posterior`, `SavedPosterior.basis_id?`, schema keeps it; `scan_model` already checks it when present. | todo |
 | I7 | Brief uses `candidates.json` author `name` (enrichment now writes it) instead of de-slugged ids. | todo |
 | I8 | Brief lists `forthcoming.json` `gaps` (tracked books Open Library can fill with `ol_work` / ISBN). | todo |
-| I9 | Feeds stamp `--today` instead of the clock (`generate_ics`/`generate_rss`, `generated_at`) so builds are byte-reproducible. | todo |
+| I9 | Feeds stamp `--today` instead of the clock (`generate_ics`/`generate_rss`, `generated_at`) so builds are byte-reproducible. | done (pending merge): `build_stamp`/`stamp_iso` (00:00 UTC of `--today`), `later_stamp` for data `updated_at`; whole-build byte test. Open: `scripts/fetch_awards.py` `updated_at` (awards-honors) still uses the clock |
 | I10 | F6 UI: `taste-radar.tsx` axes from `themeDistribution(model, model.themes ?? [], 8, {taste})` (weight ± sd, children on hover, frontier marker); a candidate-theme panel calling `recordThemeDecision(...)` with undo; optionally `theme_add` creates a child theme with a parent. Pass `themes: model.themes` to `rankForYou`/`exploreSlots`/`buildList` when C11 shows them. | done (pending merge): `TasteRadar axes` from `themeDistribution` (± sd band, children on hover/focus, hollow/dashed frontier axes) in the Taste drawer and the live drift radar (replay keeps the axes, swaps frame weights); `ThemeCandidates` panel in the Taste drawer (accept/reject/rename/merge → `recordThemeDecision`, toast Undo). Open: "add child theme" action; discovery calls get `themes` when C11 shows them |
 
 ## H. Bugs and gaps found by the skill refinement (2026-12-12, not yet fixed)
@@ -158,7 +158,7 @@ fixed, and there are many closely related but distinct themes. Design:
 | H1 | `buildList` with `exploreK ≥ k`: `explorePositions` never uses position 0 and repeats the last slot, giving an item with no book. Clamp exploreK to k−1 and test. | discovery | todo |
 | H2 | Follow alerts duplicate when a date moves A→B→C (A>B, B>C and A>C). Compare against the acknowledged date only. | series-follows | todo |
 | H3 | `isFollowed`/`followedSince`/`snapshotFor`, dossier and following panel call `seriesOf(book)` without `books`, so "sequel to <title>" series can't be followed. | series-follows + integrator | todo |
-| H4 | `scan_brief.series_watch` ignores finale/planned size ("look for #4" after a finished trilogy) and groups only explicit series; no pytest for `track_release_dates`/`recent_release_changes`. | scanner-feeds | todo |
+| H4 | `scan_brief.series_watch` ignores finale/planned size ("look for #4" after a finished trilogy) and groups only explicit series; no pytest for `track_release_dates`/`recent_release_changes`. | scanner-feeds | done (pending merge): Python port of series.ts detection/`seriesStatus` in `scan_brief.py` with TS parity fixture (`series_ts.json`); states watch/next-announced/complete, `finale_known`, detected groups; `slip_days` None for partial dates; `test_series_parity.py`, `test_release_tracking.py` |
 | H5 | `ratingCI95` clamps to [1, 5]; ratings go to 0.5★. | reading-stats | todo |
 | H6 | DNF without `dnf_date` puts all pages on `started_date`; filled-in start dates ignore page count. | reading-stats | todo |
 | H7 | `driftFrames` defaults `legacyPairs` to `[]` while `buildModel` uses `LEGACY_PAIRS`; stale header comments on legacy deltas and r̄. | taste-drift | todo |
@@ -168,6 +168,7 @@ fixed, and there are many closely related but distinct themes. Design:
 | H11 | Clustering thresholds for candidate themes (link 0.60 / distinct 0.75; hashed fallback 0.35 / 0.50) are unvalidated: tune after David's first accept/reject decisions. | weekly-enrichment | todo |
 
 ## Log
+- 2026-12-13: scanner-feeds: H4 (series watch mirrors series.ts detection + status, release-tracking tests) and I9 (stamps from `--today`) done (pending merge).
 - 2026-12-12: UI batch: G1 (stars ± sd everywhere a score shows, app + feeds, shared format fixture) and I10 (theme radar from `themeDistribution`, candidate-theme panel with Undo) done (pending merge).
 - 2026-12-12: open-themes PR: F1–F5 and the F6 data function built, app passes themes.json to the model, E1 finished for all mechanics; skill refinement found H1–H11.
 - 2026-12-12: PR #19 integrates the feedback, data-layer, scanner and enrichment batches (A1–A4, A6, A8a, B1–B6, C9, I1–I4), deploys the site, records D1 (stars) and D2 (no UCSD), and adds F (open themes) and G1.
