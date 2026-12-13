@@ -5,6 +5,7 @@ import { sameAuthor } from "./follows"
 import { hash01 } from "./similarity"
 import { BASE_TAGS, NEUTRAL_TAG_WEIGHT, TAG_SCALE, type Model, type ResolvedTheme } from "./model"
 import { FRONTIER_MAX_RATED as FRONTIER_MAX_RATED_TAGS, isConfidentDislikeStored, stretchList } from "./discovery"
+import type { DiscoveryHints } from "./discovery-hints"
 
 /** Match-score threshold separating comfort-zone picks from <75% horizon stretch books. */
 export const FRONTIER_MATCH_CUTOFF = 75
@@ -298,6 +299,8 @@ export interface HorizonNudgeContext {
   week: string
   /** model.themes: child themes for frontier picks and explanations. */
   themes?: ResolvedTheme[]
+  /** Weekly-enrichment tie-breakers (stretch neighbours, J10). */
+  hints?: DiscoveryHints
 }
 
 /**
@@ -334,6 +337,7 @@ export function pickHorizonNudges(
     themes: ctx.themes,
     k: limit,
     cutoff,
+    hints: ctx.hints,
   })
   const ratedTagCounts = new Map<string, number>()
   for (const b of books) {

@@ -130,6 +130,39 @@ describe("expansion engine & roster prior seeding", () => {
     expect(score("likes-up")).toBeGreaterThan(score("likes-down"))
   })
 
+  it("labels bridges from the model: a well-rated tag plus a tag with < 3 ratings (plan J9)", () => {
+    const baseTaste = readTaste()
+    const [liked, fresh, other] = Object.keys(baseTaste.tag_weights)
+    const rated = (id: string, rating: number) => ({
+      id,
+      title: id,
+      author: `Rated ${id}`,
+      release_date: "2026-01-01",
+      tags: [liked],
+      reading_status: "read" as const,
+      rating,
+    })
+    const books = [rated("a", 5), rated("b", 5), rated("c", 4.5), rated("d", 5)]
+    const model = buildModel({ books, authors: [], taste: baseTaste, awardBoostOf: () => "", today: "2026-12-13" })
+    const out = suggestExpansionAuthors({
+      model,
+      authors: [],
+      books,
+      taste: baseTaste,
+      candidatePool: [
+        { id: "span", name: "Span Author", tags: [liked, fresh] },
+        { id: "only-new", name: "New Author", tags: [other] },
+      ],
+      limit: 2,
+    })
+    const span = out.find((s) => s.id === "span")!
+    expect(span.kind).toBe("bridge")
+    expect(span.frontierTag).toBe(fresh)
+    const lone = out.find((s) => s.id === "only-new")!
+    expect(lone.kind).toBe("frontier")
+    expect(lone.frontierTag).toBe(other)
+  })
+
   it("expandAuthorFromBook auto-adds new authors when electing books, promotes watchlist->core on 4.5★ or 2nd read, and respects muted authors", () => {
     const taste = readTaste()
     const baseState = {

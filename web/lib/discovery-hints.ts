@@ -29,9 +29,29 @@ export interface DiscoveryHints {
   candidateRank: Record<string, number>
   /** HyDE taste-query embedding, or null when absent or from another basis. */
   tasteQuery: number[] | null
+  /**
+   * Book id → rank in candidates.json `stretch` (plan J10): embedding
+   * neighbours of 4★+ books filed outside the reader's top genres. The
+   * stretch lane breaks model ties by it (`forStretch`).
+   */
+  stretchRank?: Record<string, number>
 }
 
-export const NO_HINTS: DiscoveryHints = { candidateRank: {}, tasteQuery: null }
+export const NO_HINTS: DiscoveryHints = { candidateRank: {}, tasteQuery: null, stretchRank: {} }
+
+/**
+ * Hints for the stretch lane: stretch-neighbour rank first, then the PPR
+ * rank (offset past every stretch rank), so a model tie goes to the book
+ * whose content is closest to what the reader loved outside their genres.
+ */
+export function forStretch(hints: DiscoveryHints): DiscoveryHints {
+  const st = hints.stretchRank ?? {}
+  const offset = Object.keys(st).length + 1
+  const candidateRank: Record<string, number> = {}
+  for (const [id, r] of Object.entries(hints.candidateRank)) candidateRank[id] = offset + r
+  for (const [id, r] of Object.entries(st)) candidateRank[id] = r
+  return { ...hints, candidateRank }
+}
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v)
 const isFiniteNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v)
@@ -52,6 +72,14 @@ export function parseDiscoveryHints(
       candidateRank[row.id] = isFiniteNum(row.rank) ? row.rank : i + 1
     })
   }
+  const stretchRank: Record<string, number> = {}
+  const st = isObj(candidates) && isObj(candidates.stretch) ? candidates.stretch : null
+  if (st && Array.isArray(st.books)) {
+    st.books.forEach((row, i) => {
+      if (!isObj(row) || typeof row.id !== "string" || row.id in stretchRank) return
+      stretchRank[row.id] = isFiniteNum(row.rank) ? row.rank : i + 1
+    })
+  }
   let query: number[] | null = null
   if (
     basisId &&
@@ -63,7 +91,7 @@ export function parseDiscoveryHints(
   ) {
     query = tasteQuery.embedding as number[]
   }
-  return { candidateRank, tasteQuery: query }
+  return { candidateRank, tasteQuery: query, stretchRank }
 }
 
 /** Cosine between a book's embedding and the taste query, or null if either is missing or lengths differ. */

@@ -24,7 +24,7 @@ import { type Vec, cholesky, dot, fnv1a, gaussian, matVec, mulberry32, normCdf, 
 import { fantasize } from "./model/active"
 import { awardInfo, sortHonors } from "./honors"
 import { findAuthor, profileSimilarity, similarityProfile, type SimilarityProfile } from "./similarity"
-import { compareByHints, type DiscoveryHints } from "./discovery-hints"
+import { compareByHints, type DiscoveryHints, forStretch } from "./discovery-hints"
 import type { ResolvedTheme } from "./model/themes"
 
 /** Below this many rated books an author or theme is "frontier" (little evidence; plan F5). */
@@ -1004,6 +1004,7 @@ export function stretchList<B extends BookRecord>(
     eligible: inLane,
     frontierGenres: true,
     explore: opts.explore ?? "ids",
+    hints: opts.hints ? forStretch(opts.hints) : undefined,
   })
   // J8: order the lane by the calibrated rerank toward a one-step-out genre mix.
   const target = stretchTarget(model, books)
@@ -1262,4 +1263,41 @@ export function listMetrics(
     diversity: pairs ? 1 - sum / pairs : 0,
     kl: target ? klTo(target, tagMix(model, bs)) : null,
   }
+}
+
+// ---- J11: live scouting --------------------------------------------------------
+
+/** Upper quantile for ordering scouted books (z = 1, as author suggestions' Bayes-UCB, expansion.UCB_Z). */
+export const SCOUT_UCB_Z = 1
+
+/**
+ * Screens books from a live theme search before they join the catalogue
+ * (plan J11). The search engine returns whatever matches the query text, so:
+ *   1. a book whose tags are only the query's fallback tags carries no
+ *      evidence beyond the search hit: its subjects mapped to none of the
+ *      reader's genres, so the model would score it from the query alone.
+ *      It is dropped;
+ *   2. a confident dislike (84th percentile of stars below the like line,
+ *      J15) is dropped: showing it teaches nothing the model doesn't know;
+ *   3. the rest are ordered by Bayes-UCB, μ + z·σ of utility (Kaufmann,
+ *      Cappé & Garivier 2012): scouting is exploration, so plausible upside
+ *      counts, and the reader sees the most promising `limit`.
+ * Dedupe against the catalogue stays in live-catalog.mergeFetchedBooks.
+ */
+export function screenScouted(
+  model: DiscoveryModel,
+  found: BookRecord[],
+  opts: { fallbackTags?: string[]; limit?: number } = {}
+): BookRecord[] {
+  const fb = new Set(opts.fallbackTags ?? [])
+  const scored: { book: BookRecord; ucb: number }[] = []
+  for (const b of found) {
+    const tags = b.tags ?? []
+    if (fb.size > 0 && tags.every((t) => fb.has(t))) continue
+    const p = predict(model.post, model.featuresOf(b))
+    if (isConfidentDislike(p)) continue
+    scored.push({ book: b, ucb: p.utility + SCOUT_UCB_Z * Math.sqrt(Math.max(0, p.utilityVar)) })
+  }
+  scored.sort((a, b) => b.ucb - a.ucb || (a.book.id < b.book.id ? -1 : a.book.id > b.book.id ? 1 : 0))
+  return scored.slice(0, opts.limit ?? scored.length).map((s) => s.book)
 }

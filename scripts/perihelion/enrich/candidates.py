@@ -50,6 +50,20 @@ mild popularity prior here, which suits "well-regarded" discovery. Negative
 evidence (dismissed, DNF, low ratings) cannot be expressed as teleport mass,
 so those books are only filtered out, never used to push neighbours down;
 the preference model handles dislikes when it ranks these candidates.
+Stretch neighbours (plan J10, `stretch` in the payload). PPR walks the
+author/award graph, so it stays near what the reader already reads. The
+stretch list instead takes each 4★+ book (weight rating − 3) and its
+STRETCH_KNN nearest candidate books by synopsis-embedding cosine, keeping
+only candidates whose lead genre (tags[0]) is outside the reader's top
+STRETCH_TOP_GENRES genres (genres weighted by those same seed weights) and
+whose cosine is > STRETCH_MIN_COS. Score = Σ seed weight · cosine. It is
+the item-kNN recipe (Sarwar et al. 2001, WWW; Deshpande & Karypis 2004)
+pointed at what lies outside the profile: books whose content is close
+to what you loved but filed under a genre you rarely read, where
+serendipity is likeliest (Kotkov, Wang & Veijalainen 2016, KBS 111:180).
+The app uses its ranks only to break model ties in the stretch lane.
+Books without an embedding are skipped (no evidence).
+
 With 28 books and 28 authors the graph is small and mostly reflects the
 hand-written similar_to lists; it earns its keep once award ballots bring in
 books the reader does not track yet.
@@ -72,6 +86,10 @@ W_SIMILAR = 0.5
 TOP_BOOKS = 50
 TOP_AUTHORS = 20
 PROVENANCE_N = 3
+STRETCH_KNN = 5
+STRETCH_TOP_GENRES = 3
+STRETCH_MIN_COS = 0.0
+TOP_STRETCH = 30
 SCHEMA = 1
 
 
@@ -202,6 +220,49 @@ def _provenance(g: Graph, pi: dict[str, float], node: str, seeds: dict[str, floa
     return [{"via": u, "edge": k, "share": round(c / tot, 3)} for u, k, c in contrib[:PROVENANCE_N] if tot > 0]
 
 
+def _cos(a: list[float], b: list[float]) -> float:
+    if len(a) != len(b):
+        return 0.0
+    d = sum(x * y for x, y in zip(a, b))
+    na = sum(x * x for x in a) ** 0.5
+    nb = sum(y * y for y in b) ** 0.5
+    return d / (na * nb) if na > 0 and nb > 0 else 0.0
+
+
+def stretch_neighbours(books: list[dict[str, Any]], authors: list[dict[str, Any]]) -> dict[str, Any]:
+    """Plan J10: embedding neighbours of 4★+ books whose lead genre lies outside the top genres."""
+    by_name = {a["name"]: a["id"] for a in authors}
+    muted = {a["id"] for a in authors if a.get("tier") == "muted"}
+    seeds = [(b, (b.get("rating") or 0) - 3) for b in sorted(books, key=lambda b: b["id"])
+             if (b.get("rating") or 0) >= 4 and b.get("embedding")]
+    genre_w: dict[str, float] = {}
+    for b in books:
+        r = b.get("rating") or 0
+        if r >= 4:
+            for t in b.get("tags") or []:
+                genre_w[t] = genre_w.get(t, 0.0) + (r - 3)
+    top = [t for t, _ in sorted(genre_w.items(), key=lambda kv: (-kv[1], kv[0]))[:STRETCH_TOP_GENRES]]
+    pool = [b for b in sorted(books, key=lambda b: b["id"])
+            if b.get("embedding") and is_candidate_book(b, muted, by_name)
+            and (b.get("tags") or [None])[0] not in top]
+    score: dict[str, float] = {}
+    via: dict[str, list[tuple[float, str]]] = {}
+    for s, w in seeds:
+        near = sorted(((_cos(s["embedding"], c["embedding"]), c["id"]) for c in pool),
+                      key=lambda t: (-t[0], t[1]))[:STRETCH_KNN]
+        for c, cid in near:
+            if c > STRETCH_MIN_COS:
+                score[cid] = score.get(cid, 0.0) + w * c
+                via.setdefault(cid, []).append((w * c, s["id"]))
+    rows = sorted(score.items(), key=lambda kv: (-kv[1], kv[0]))[:TOP_STRETCH]
+    return {
+        "top_genres": top,
+        "books": [{"id": cid, "rank": i, "score": round(v, 6),
+                   "via": [bid for _, bid in sorted(via[cid], key=lambda t: (-t[0], t[1]))[:PROVENANCE_N]]}
+                  for i, (cid, v) in enumerate(rows, 1)],
+    }
+
+
 def generate(books: list[dict[str, Any]], authors: list[dict[str, Any]], awards: list[dict[str, Any]],
              taste: dict[str, Any], today: str) -> dict[str, Any]:
     """The candidates.json payload."""
@@ -256,4 +317,5 @@ def generate(books: list[dict[str, Any]], authors: list[dict[str, Any]], awards:
         "seeds": [{"node": k, "weight": round(v, 6)} for k, v in sorted(norm_seeds.items())],
         "books": finish(book_rows, "book", TOP_BOOKS),
         "authors": finish(author_rows, "author", TOP_AUTHORS),
+        "stretch": stretch_neighbours(books, authors),
     }

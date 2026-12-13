@@ -212,6 +212,7 @@ npx eslint lib/discovery.ts lib/discovery-hints.ts lib/similarity.ts lib/discove
 
 ## Open items (BACKEND_PLAN.md ids)
 - J8 `stretchTarget(model, books, β=0.2)` (rated-genre mix spilled to co-occurring genres) + `calibratedOrder` (greedy stars − 0.5★·KL(p*‖q̃), Steck 2018) reorder the stretch lane inside `stretchList`. J13 `retiredGenres(model, books)`: ≥ 3 rated and P(w > 0) < 0.2 → the stretch lane skips books led by that genre. J12 `listMetrics(model, list, authors, target)` (genre coverage, intra-list diversity, KL) and `model/evaluate.frontierOutcome` (frontier hit rate, Beta(1,1), serendipity share) printed by `npm run evaluate`.
+- J9 bridge labels in `expansion.suggestExpansionAuthors` come from the posterior when a model is given (`BRIDGE_LIKED_P`, `BRIDGE_FRONTIER_RATED`, `BRIDGE_FRONTIER_MIN_P`). J10 candidates.json `stretch` (embedding kNN outside the top genres) → `DiscoveryHints.stretchRank`; `stretchList` applies `forStretch(hints)`. J11 `screenScouted(model, found, {fallbackTags, limit})` screens live theme scouting.
 - **C11** (integrator, UI): `buildList` now reaches the app through the stretch lane (J1); a main "for you"
   list and `llm_profile` are still not shown.
 - **F5** built (see Frontier slot above); brief side lives in scan_brief.py `frontier`.
