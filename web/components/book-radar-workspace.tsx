@@ -100,7 +100,7 @@ import {
   type SignalResult,
   type SignalState,
 } from "@/lib/signals"
-import { mergeProfileData, rebaseAfterSync, sameContent } from "@/lib/merge"
+import { rebaseAfterSync, sameContent } from "@/lib/merge"
 import { parseSnapshot } from "@/lib/schema"
 import { syncToGitHub } from "@/lib/sync"
 import {
@@ -108,6 +108,22 @@ import {
   fetchBooksForRoster,
   mergeFetchedBooks,
 } from "@/lib/live-catalog"
+import {
+  type CatalogUpdateDiff,
+  type LocalFileHandle,
+  type MemoryFileEnvelope,
+  clearStoredFileHandle,
+  computeCatalogFingerprint,
+  ensureHandlePermission,
+  inspectCatalogUpdate,
+  linkNewMemoryFile,
+  loadStoredFileHandle,
+  mergeCatalogUpdateSafely,
+  openLinkedMemoryFile,
+  parseMemoryEnvelope,
+  supportsFileSystemAccess,
+  writeEnvelopeToHandle,
+} from "@/lib/local-memory"
 import { NO_HINTS, compareByHints, type DiscoveryHints } from "@/lib/discovery-hints"
 import { BookDossier } from "./book-dossier"
 import { CalibrationDeck, type TasteMatchup } from "./calibration-deck"
@@ -288,6 +304,27 @@ export function BookRadarWorkspace({
   const [ghRepo, setGhRepo] = React.useState("drphagefordays/book-tracker")
   const [ghBranch, setGhBranch] = React.useState("main")
   const [ghToken, setGhToken] = React.useState("")
+  const [pendingUpdate, setPendingUpdate] = React.useState<CatalogUpdateDiff | null>(null)
+  const [linkedFileName, setLinkedFileName] = React.useState<string | null>(null)
+  const [linkedFileNeedsReconnect, setLinkedFileNeedsReconnect] = React.useState(false)
+  const [diskSupported, setDiskSupported] = React.useState(false)
+
+  const fileHandleRef = React.useRef<LocalFileHandle | null>(null)
+  const followsRef = React.useRef<FollowState>(EMPTY_FOLLOWS)
+  React.useEffect(() => {
+    if (follows) followsRef.current = follows
+  }, [follows])
+
+  const upstreamSnapshot = React.useMemo(
+    () => ({ authorsData: initialAuthors, tasteData: initialTaste, booksData: initialBooks }),
+    [initialAuthors, initialTaste, initialBooks]
+  )
+  const upstreamCatalogFp = React.useMemo(
+    () => computeCatalogFingerprint(upstreamSnapshot),
+    [upstreamSnapshot]
+  )
+  const catalogFpKey = (profileId: string) => `perihelion_catalog_fp_${profileId}_v1`
+
   // Null on the server (static export), the reader's local date on the client.
   const todayIso = React.useSyncExternalStore(
     subscribeToNothing,
@@ -297,30 +334,39 @@ export function BookRadarWorkspace({
 
   const loadProfileData = React.useCallback(
     (profileId: string) => {
-      setFollows(loadFollows(profileId))
+      const loadedFollows = loadFollows(profileId)
+      followsRef.current = loadedFollows
+      setFollows(loadedFollows)
       try {
         const saved = JSON.parse(
           localStorage.getItem(profileStorageKey(profileId)) || "null"
         )
-        // Lenient parse: bad items are dropped, a broken snapshot is null
-        // (and the saved string is left alone, it may be the only copy).
         const { snapshot, issues } = saved ? parseSnapshot(saved) : { snapshot: null, issues: [] }
         if (issues.length) console.warn("Perihelion: saved profile had problems", issues)
         if (snapshot) {
-          // Field-level merge with the build's data (B2): scanner-owned
-          // fields come from the fresh catalogue, reader-owned ones from the
-          // saved copy. A soft profile gets catalogue updates for the books
-          // it has but no new books, and keeps its own taste and log.
           const isDefault = profileId === "default"
-          const merged = mergeProfileData(
-            snapshot,
-            { authorsData: initialAuthors, tasteData: initialTaste, booksData: initialBooks },
-            { addNew: isDefault }
-          )
-          setAuthorsData(merged.authorsData)
-          setTasteData(isDefault ? merged.tasteData : snapshot.tasteData)
-          setBooksData(merged.booksData)
+          // Keep user's saved personal memory intact on load; surface an
+          // opt-in update banner when upstream catalog data has changed.
+          setAuthorsData(snapshot.authorsData)
+          setTasteData(snapshot.tasteData)
+          setBooksData(snapshot.booksData)
           setDirty(isDefault && saved.synced !== true)
+
+          const seenFp = localStorage.getItem(catalogFpKey(profileId))
+          if (!seenFp) {
+            localStorage.setItem(catalogFpKey(profileId), upstreamCatalogFp)
+            setPendingUpdate(null)
+          } else if (seenFp !== upstreamCatalogFp) {
+            const diff = inspectCatalogUpdate(snapshot, upstreamSnapshot, isDefault)
+            if (diff.newBooksForUser + diff.newStarterBooks + diff.updatedMetadata > 0) {
+              setPendingUpdate(diff)
+            } else {
+              localStorage.setItem(catalogFpKey(profileId), upstreamCatalogFp)
+              setPendingUpdate(null)
+            }
+          } else {
+            setPendingUpdate(null)
+          }
           return
         }
       } catch {
@@ -330,8 +376,14 @@ export function BookRadarWorkspace({
       setTasteData(initialTaste)
       setBooksData(initialBooks)
       setDirty(false)
+      setPendingUpdate(null)
+      try {
+        localStorage.setItem(catalogFpKey(profileId), upstreamCatalogFp)
+      } catch {
+        // Ignore storage errors
+      }
     },
-    [initialAuthors, initialTaste, initialBooks]
+    [initialAuthors, initialTaste, initialBooks, upstreamCatalogFp, upstreamSnapshot]
   )
 
   // Restore browser localStorage profiles, calibration & GitHub settings after mount
@@ -365,10 +417,31 @@ export function BookRadarWorkspace({
         : "default"
       setActiveProfileId(validActive)
       loadProfileData(validActive)
+      setDiskSupported(supportsFileSystemAccess())
     } catch {
       // Ignore malformed storage
     }
+
+    void loadStoredFileHandle("perihelion").then(async (handle) => {
+      if (!handle) return
+      fileHandleRef.current = handle
+      setLinkedFileName(handle.name)
+      const granted = await ensureHandlePermission(handle, "readwrite", false)
+      setLinkedFileNeedsReconnect(!granted)
+    })
   }, [loadProfileData])
+
+  const buildMemoryEnvelope = React.useCallback(
+    (nextAuthors: AuthorsData, nextTaste: TasteData, nextBooks: BooksData): MemoryFileEnvelope => ({
+      app: "perihelion",
+      schema_version: 1,
+      saved_at: new Date().toISOString(),
+      catalog_fingerprint: upstreamCatalogFp,
+      state: { authorsData: nextAuthors, tasteData: nextTaste, booksData: nextBooks },
+      follows: followsRef.current,
+    }),
+    [upstreamCatalogFp]
+  )
 
   const persistLocal = React.useCallback(
     (
@@ -393,8 +466,14 @@ export function BookRadarWorkspace({
         // Ignore quota errors
       }
       if (pid === "default") setDirty(true)
+      const handle = fileHandleRef.current
+      if (handle) {
+        void writeEnvelopeToHandle(handle, buildMemoryEnvelope(nextAuthors, nextTaste, nextBooks), false).then((ok) => {
+          if (!ok) setLinkedFileNeedsReconnect(true)
+        })
+      }
     },
-    [activeProfileId]
+    [activeProfileId, buildMemoryEnvelope]
   )
 
   const handleSwitchProfile = (profileId: string) => {
@@ -511,6 +590,20 @@ export function BookRadarWorkspace({
 
   const handleImportProfile = (jsonText: string) => {
     try {
+      const env = parseMemoryEnvelope(jsonText, "perihelion")
+      if (env) {
+        setAuthorsData(env.state.authorsData)
+        setTasteData(env.state.tasteData)
+        setBooksData(env.state.booksData)
+        persistLocal(env.state.authorsData, env.state.tasteData, env.state.booksData)
+        if (env.follows) {
+          followsRef.current = env.follows
+          setFollows(env.follows)
+          saveFollows(activeProfileId, env.follows)
+        }
+        toaster("Loaded local memory file into active profile")
+        return
+      }
       const { snapshot, issues } = parseSnapshot(JSON.parse(jsonText))
       if (!snapshot) {
         throw new Error(issues[0] ?? "Invalid Perihelion profile JSON")
@@ -527,6 +620,88 @@ export function BookRadarWorkspace({
         description: err instanceof Error ? err.message : "Invalid file",
       })
     }
+  }
+
+  const handleLinkNewMemoryFile = () => {
+    const cur = latestRef.current
+    void linkNewMemoryFile("perihelion", buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData)).then(
+      (handle) => {
+        if (!handle) return
+        fileHandleRef.current = handle
+        setLinkedFileName(handle.name)
+        setLinkedFileNeedsReconnect(false)
+        toaster(`Linked auto-saving memory file: ${handle.name}`)
+      }
+    )
+  }
+
+  const handleOpenMemoryFile = () => {
+    void openLinkedMemoryFile("perihelion").then((res) => {
+      if (!res) return
+      fileHandleRef.current = res.handle
+      setLinkedFileName(res.handle.name)
+      setLinkedFileNeedsReconnect(false)
+      setAuthorsData(res.envelope.state.authorsData)
+      setTasteData(res.envelope.state.tasteData)
+      setBooksData(res.envelope.state.booksData)
+      persistLocal(res.envelope.state.authorsData, res.envelope.state.tasteData, res.envelope.state.booksData)
+      if (res.envelope.follows) {
+        followsRef.current = res.envelope.follows
+        setFollows(res.envelope.follows)
+        saveFollows(activeProfileId, res.envelope.follows)
+      }
+      toaster(`Loaded & linked ${res.handle.name}`)
+    })
+  }
+
+  const handleReconnectMemoryFile = () => {
+    const handle = fileHandleRef.current
+    if (!handle) return
+    const cur = latestRef.current
+    void writeEnvelopeToHandle(handle, buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData), true).then(
+      (ok) => {
+        if (ok) {
+          setLinkedFileNeedsReconnect(false)
+          toaster(`Auto-save resumed on ${handle.name}`)
+        }
+      }
+    )
+  }
+
+  const handleUnlinkMemoryFile = () => {
+    fileHandleRef.current = null
+    setLinkedFileName(null)
+    setLinkedFileNeedsReconnect(false)
+    void clearStoredFileHandle("perihelion")
+    toaster("Unlinked local disk file (browser storage remains active)")
+  }
+
+  const handleMergeUpstreamCatalog = () => {
+    const isDefault = activeProfileId === "default"
+    const merged = mergeCatalogUpdateSafely(latestRef.current, upstreamSnapshot, {
+      includeNewStarterBooks: isDefault,
+    })
+    setAuthorsData(merged.authorsData)
+    setTasteData(isDefault ? merged.tasteData : latestRef.current.tasteData)
+    setBooksData(merged.booksData)
+    persistLocal(merged.authorsData, isDefault ? merged.tasteData : latestRef.current.tasteData, merged.booksData)
+    try {
+      localStorage.setItem(catalogFpKey(activeProfileId), upstreamCatalogFp)
+    } catch {
+      // Ignore storage errors
+    }
+    setPendingUpdate(null)
+    toaster("Merged catalog updates while keeping all your ratings, authors & notes")
+  }
+
+  const handleDismissUpstreamUpdate = () => {
+    try {
+      localStorage.setItem(catalogFpKey(activeProfileId), upstreamCatalogFp)
+    } catch {
+      // Ignore storage errors
+    }
+    setPendingUpdate(null)
+    toaster("Kept your library untouched")
   }
 
   // The one preference model (lib/model): slider prior + every recorded
@@ -2128,18 +2303,53 @@ export function BookRadarWorkspace({
         }}
       />
 
+      {/* Opt-In Catalog Update Banner (preserves user memory unless accepted) */}
+      {pendingUpdate && (
+        <div
+          role="region"
+          aria-label="Catalog update available"
+          className="fixed right-4 bottom-20 z-50 flex max-w-sm flex-col gap-2 rounded-xl border border-amber-500/45 bg-neutral-950/95 p-3.5 text-neutral-100 shadow-2xl backdrop-blur-md"
+        >
+          <div className="font-mono text-[10px] uppercase tracking-wider text-amber-400">
+            Catalog Update Available
+          </div>
+          <p className="text-xs text-neutral-300">
+            {pendingUpdate.newBooksForUser + pendingUpdate.newStarterBooks > 0
+              ? `${pendingUpdate.newBooksForUser + pendingUpdate.newStarterBooks} new releases`
+              : "Updated release dates & honors"}{" "}
+            available. Merge updates while keeping all your ratings, authors &amp; notes?
+          </p>
+          <div className="flex gap-2">
+            <Button data-variant="solid" className="h-7 px-3 text-xs" onClick={handleMergeUpstreamCatalog}>
+              Merge &amp; Keep Memory
+            </Button>
+            <Button data-variant="ghost" className="h-7 px-2.5 text-xs text-neutral-400" onClick={handleDismissUpstreamUpdate}>
+              Keep As-Is
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Draggable Drawers */}
       <ProfileDrawer
         open={profileOpen}
         onOpenChange={setProfileOpen}
         profiles={profiles}
         activeProfileId={activeProfileId}
+        linkedFileName={linkedFileName}
+        linkedFileNeedsReconnect={linkedFileNeedsReconnect}
+        supportsDiskMemory={diskSupported}
         onSwitchProfile={handleSwitchProfile}
         onCreateProfile={handleCreateProfile}
         onUpdateProfilePatch={handleUpdateProfilePatch}
         onDeleteProfile={handleDeleteProfile}
         onExportProfile={handleExportProfile}
         onImportProfile={handleImportProfile}
+        onLinkNewMemoryFile={handleLinkNewMemoryFile}
+        onOpenMemoryFile={handleOpenMemoryFile}
+        onReconnectMemoryFile={handleReconnectMemoryFile}
+        onUnlinkMemoryFile={handleUnlinkMemoryFile}
+        onMergeUpstreamCatalog={handleMergeUpstreamCatalog}
       />
 
       <LogBookDrawer

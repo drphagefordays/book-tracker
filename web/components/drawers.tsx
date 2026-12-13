@@ -26,7 +26,10 @@ import {
   CopyIcon,
   DownloadIcon,
   ExternalLinkIcon,
+  FolderOpenIcon,
   GlobeIcon,
+  HardDriveIcon,
+  Link2OffIcon,
   Loader2Icon,
   PlusIcon,
   RefreshCwIcon,
@@ -858,12 +861,20 @@ interface ProfileDrawerProps {
   onOpenChange: (open: boolean) => void
   profiles: SoftProfileMeta[]
   activeProfileId: string
+  linkedFileName?: string | null
+  linkedFileNeedsReconnect?: boolean
+  supportsDiskMemory?: boolean
   onSwitchProfile: (profileId: string) => void
   onCreateProfile: (name: string, mode: "starter" | "blank", patchId: string) => void
   onUpdateProfilePatch?: (profileId: string, patchId: string) => void
   onDeleteProfile: (profileId: string) => void
   onExportProfile: () => void
   onImportProfile: (jsonText: string) => void
+  onLinkNewMemoryFile?: () => void
+  onOpenMemoryFile?: () => void
+  onReconnectMemoryFile?: () => void
+  onUnlinkMemoryFile?: () => void
+  onMergeUpstreamCatalog?: () => void
 }
 
 export function ProfileDrawer({
@@ -871,12 +882,20 @@ export function ProfileDrawer({
   onOpenChange,
   profiles,
   activeProfileId,
+  linkedFileName = null,
+  linkedFileNeedsReconnect = false,
+  supportsDiskMemory = false,
   onSwitchProfile,
   onCreateProfile,
   onUpdateProfilePatch,
   onDeleteProfile,
   onExportProfile,
   onImportProfile,
+  onLinkNewMemoryFile,
+  onOpenMemoryFile,
+  onReconnectMemoryFile,
+  onUnlinkMemoryFile,
+  onMergeUpstreamCatalog,
 }: ProfileDrawerProps) {
   const [name, setName] = React.useState("")
   const [mode, setMode] = React.useState<"starter" | "blank">("starter")
@@ -1081,10 +1100,100 @@ export function ProfileDrawer({
             </Button>
           </form>
 
-          <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">
-            <div className="mb-2 font-mono text-[10px] uppercase text-neutral-500">
-              Portability (Export / Import Profile JSON)
+          <div className="space-y-3 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+            <div className="flex items-center justify-between gap-2">
+              <div className="font-mono text-[10px] uppercase text-neutral-500">
+                Local Memory File &amp; Safe Updates
+              </div>
+              {linkedFileName && (
+                <span className="inline-flex items-center gap-1 rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[9.5px] text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">
+                  <HardDriveIcon className="size-3" />
+                  {linkedFileName}
+                </span>
+              )}
             </div>
+
+            {supportsDiskMemory && (
+              <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-900/40">
+                <p className="text-[11px] leading-relaxed text-neutral-500">
+                  Link a <code className="font-mono">.json</code> file on your computer (or iCloud/Dropbox) to
+                  auto-save your ratings, authors, and notes across browser clears and app updates.
+                </p>
+                {linkedFileName ? (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {linkedFileNeedsReconnect && onReconnectMemoryFile ? (
+                      <Button
+                        data-variant="solid"
+                        className="h-7 gap-1.5 px-2.5 text-xs"
+                        onClick={onReconnectMemoryFile}
+                      >
+                        <HardDriveIcon className="size-3" />
+                        Resume Auto-Save
+                      </Button>
+                    ) : (
+                      <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-400">
+                        ● Auto-saving live
+                      </span>
+                    )}
+                    {onOpenMemoryFile && (
+                      <Button
+                        data-variant="outline"
+                        className="h-7 gap-1 px-2 text-xs"
+                        onClick={onOpenMemoryFile}
+                      >
+                        <FolderOpenIcon className="size-3" />
+                        Switch
+                      </Button>
+                    )}
+                    {onUnlinkMemoryFile && (
+                      <Button
+                        data-variant="ghost"
+                        className="h-7 gap-1 px-2 text-xs text-rose-500"
+                        onClick={onUnlinkMemoryFile}
+                      >
+                        <Link2OffIcon className="size-3" />
+                        Unlink
+                      </Button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    {onLinkNewMemoryFile && (
+                      <Button
+                        data-variant="solid"
+                        className="h-7 flex-1 justify-center gap-1.5 text-xs"
+                        onClick={onLinkNewMemoryFile}
+                      >
+                        <HardDriveIcon className="size-3" />
+                        Link Memory File
+                      </Button>
+                    )}
+                    {onOpenMemoryFile && (
+                      <Button
+                        data-variant="outline"
+                        className="h-7 flex-1 justify-center gap-1.5 text-xs"
+                        onClick={onOpenMemoryFile}
+                      >
+                        <FolderOpenIcon className="size-3" />
+                        Open File
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {onMergeUpstreamCatalog && (
+              <Button
+                data-variant="outline"
+                className="h-8 w-full justify-center gap-1.5 text-xs"
+                onClick={onMergeUpstreamCatalog}
+              >
+                <RefreshCwIcon className="size-3.5" />
+                Merge Upstream Catalog Updates (Keeps Memory)
+              </Button>
+            )}
+
             <div className="flex gap-2">
               <Button
                 data-variant="outline"
