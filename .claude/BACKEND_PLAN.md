@@ -164,7 +164,7 @@ fixed, and there are many closely related but distinct themes. Design:
 | H7 | `driftFrames` defaults `legacyPairs` to `[]` while `buildModel` uses `LEGACY_PAIRS`; stale header comments on legacy deltas and r̄. | taste-drift | todo |
 | H8 | Orbit thumbnails show cached `urls[0]` with no `onError` (404 on ISBN miss); TS tries one ISBN, Python all; untested `valid_cover`/`looksLikeCover`. | covers + integrator | todo |
 | H9 | Honors: year-less Wikidata nominations can duplicate; stage upgrades don't re-alert; `--add` lacks validation; app Award Watch shows muted/dismissed books; a 429 aborts the whole loop. | awards-honors | todo |
-| H10 | Wildcard: "well-regarded" isn't enforced; "award-winning author" shows for uncatalogued awards; `learningBits` measures an answer the card never collects; no Python mirror (C8). | wildcard | todo |
+| H10 | Wildcard: "well-regarded" isn't enforced; "award-winning author" shows for uncatalogued awards; `learningBits` measures an answer the card never collects; no Python mirror (C8). | wildcard | done (pending merge): catalogue regard gate with fallback, catalogue-only award reasons (nominee ≥ shortlist), `learningBits` dropped ("Another" stays a non-signal); Python mirror still C8 |
 | H11 | Clustering thresholds for candidate themes (link 0.60 / distinct 0.75; hashed fallback 0.35 / 0.50) are unvalidated: tune after David's first accept/reject decisions. | weekly-enrichment | todo |
 
 ## Log
