@@ -85,7 +85,8 @@ describe("looksLikeCover", () => {
     [300, 650, false, "ratio 2.17 > 2.0"],
     [39, 70, false, "narrower than 40 px"],
     [0, 0, false, "not decoded"],
-  ] as const)("%i x %i -> %s (%s)", (w, h, want) => {
+  ] as const)("%i x %i -> %s (%s)", (w, h, want, label) => {
+    void label
     expect(looksLikeCover(img(w, h))).toBe(want)
   })
 })

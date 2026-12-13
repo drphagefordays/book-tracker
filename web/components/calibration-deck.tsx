@@ -1,5 +1,6 @@
 "use client"
 
+import { bookIsbns } from "@/lib/covers"
 import * as React from "react"
 import { Button } from "@ui-sdk/react/button"
 import {
@@ -309,7 +310,7 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
         >
           <BookCover
             bookId={book.id}
-            isbn13={book.isbn13 ?? book.isbn}
+            isbns={bookIsbns(book)}
             title={book.title}
             author={book.author}
             coverUrl={book.cover_url}

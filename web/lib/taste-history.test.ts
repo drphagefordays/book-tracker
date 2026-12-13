@@ -242,7 +242,7 @@ describe("driftFrames (H7)", () => {
   })
 
   it("carries every themeDistribution axis, child themes included", () => {
-    const parent = books[0].tags[0]
+    const parent = books[0]!.tags![0]!
     const themed = books.map((b, i) =>
       i === 0
         ? { ...b, theme_probs: { "test-child": 0.9 }, rating: 5, reading_status: "read" as const, read_date: "2026-11-20" }

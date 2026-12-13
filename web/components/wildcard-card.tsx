@@ -1,5 +1,6 @@
 "use client"
 
+import { bookIsbns } from "@/lib/covers"
 import * as React from "react"
 import { Button } from "@ui-sdk/react/button"
 import { ShuffleIcon, ArrowRightIcon } from "lucide-react"
@@ -108,7 +109,7 @@ export function WildcardCard({ books, model, taste, todayIso, onOpen }: Wildcard
         <div className="shrink-0">
           <BookCover
             bookId={book.id}
-            isbn13={book.isbn13 ?? book.isbn}
+            isbns={bookIsbns(book)}
             title={book.title}
             author={book.author}
             coverUrl={book.cover_url}
