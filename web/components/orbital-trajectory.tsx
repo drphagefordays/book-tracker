@@ -8,11 +8,11 @@ import type { DynamicTheme } from "@/lib/themes"
 import { primaryThemeForBook } from "@/lib/themes"
 import { nearestNeighbours } from "@/lib/similarity"
 import { spritePath } from "@/lib/assets"
+import { cachedCoverUrls, COVER_CACHE_KEY, coverChain, looksLikeCover } from "@/lib/covers"
 import { DecodedText } from "./decoded-text"
 import { SpriteAnimation } from "./sprite-animation"
 
 const MONTH_NAMES = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
-const COVER_CACHE_KEY = "perihelion_cover_cache_v4" // same cache as book-cover.tsx
 
 const CARD_W = 210
 const CARD_H = 82
@@ -127,13 +127,9 @@ function terseCountdown(days: number | null, date?: string): string {
   return `${-days}d ago`
 }
 
-function readCachedCover(bookId: string): string | null {
+function readCoverCache(): string | null {
   try {
-    const raw = localStorage.getItem(COVER_CACHE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    const urls = parsed?.[bookId]?.urls
-    return Array.isArray(urls) && urls.length > 0 ? urls[0] : null
+    return localStorage.getItem(COVER_CACHE_KEY)
   } catch {
     return null
   }
@@ -159,7 +155,14 @@ export function OrbitalTrajectory({
   const [dragging, setDragging] = React.useState(false)
   const [stageSize, setStageSize] = React.useState({ w: 1280, h: 640 })
   const [scrollLeft, setScrollLeft] = React.useState(0)
-  const [cachedCovers, setCachedCovers] = React.useState<Record<string, string>>({})
+  // Cached lookup candidates per book (same cache and order as BookCover) and
+  // how far each thumbnail has advanced through [cover_url, ...cached] after
+  // a 404 or a placeholder image; past the end shows the Cover TBA sprite.
+  const [cachedCovers, setCachedCovers] = React.useState<Record<string, string[]>>({})
+  const [coverStep, setCoverStep] = React.useState<Record<string, number>>({})
+  const advanceCover = React.useCallback((bookId: string, from: number) => {
+    setCoverStep((s) => ((s[bookId] ?? 0) === from ? { ...s, [bookId]: from + 1 } : s))
+  }, [])
   const [hovered, setHovered] = React.useState<{
     book: ScoredBook
     clientX: number
@@ -168,17 +171,17 @@ export function OrbitalTrajectory({
 
   // Hydrate cached cover thumbnails from localStorage once mounted (zero SSR mismatch)
   React.useEffect(() => {
-    const map: Record<string, string> = {}
+    const raw = readCoverCache()
+    const map: Record<string, string[]> = {}
     for (const b of books) {
-      if (!b.cover_url) {
-        const hit = readCachedCover(b.id)
-        if (hit) map[b.id] = hit
-      }
+      const urls = cachedCoverUrls(raw, b.id)
+      if (urls.length) map[b.id] = urls
     }
     // localStorage is only readable after hydration (static export), so
     // syncing from it in an effect is intended.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCachedCovers(map)
+    setCoverStep({})
   }, [books])
 
   // Observe viewport dimensions
@@ -700,7 +703,8 @@ export function OrbitalTrajectory({
             const isRead = c.book.reading_status === "read"
             const isReading = c.book.reading_status === "reading"
             const hasHonor = (c.book.honors?.length ?? 0) > 0
-            const coverSrc = c.book.cover_url || cachedCovers[c.book.id] || null
+            const coverIdx = coverStep[c.book.id] ?? 0
+            const coverSrc = coverChain(c.book.cover_url, cachedCovers[c.book.id] ?? [])[coverIdx] ?? null
             const ThemeIcon = c.theme.style.icon
 
             return (
@@ -746,9 +750,19 @@ export function OrbitalTrajectory({
                     {coverSrc ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
+                        key={coverSrc}
                         src={coverSrc}
                         alt=""
                         draggable={false}
+                        onError={() => advanceCover(c.book.id, coverIdx)}
+                        onLoad={(e) => {
+                          if (!looksLikeCover(e.currentTarget)) advanceCover(c.book.id, coverIdx)
+                        }}
+                        ref={(img) => {
+                          // Settled before hydration: onLoad/onError already fired unseen.
+                          if (img?.complete && (img.naturalWidth === 0 || !looksLikeCover(img)))
+                            advanceCover(c.book.id, coverIdx)
+                        }}
                         className="h-full w-full object-cover"
                       />
                     ) : (
