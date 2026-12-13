@@ -18,7 +18,7 @@ disable or loosen a test to get green.
 ## 1. Scan for new and changed books
 The cloud sandbox cannot reach openlibrary.org, Wikidata, the Anthropic API
 or itunes from the shell, so `scripts/enrich.py`, `fetch_awards.py` and
-`fetch_covers.py` cannot run here. Use the WebSearch tool (and WebFetch where
+`fetch_covers.py` run on David's computer in step 6. Use the WebSearch tool (and WebFetch where
 the host allows it) instead:
 1. `python3 scripts/build_feeds.py` once to refresh `data/scan-brief.md`, and
    read it: look-for list, new authors, series watch, stale entries, data gaps.
@@ -78,8 +78,30 @@ plan describes. Otherwise write findings in the Log, no change.
    If CI fails, fix and push; if still red after two tries, leave the PR
    open and say why.
 
-## Not possible from the cloud run (do on David's machine)
-- `python3 scripts/enrich.py --only-new` (embeddings, Claude enrichment,
-  Open Library forthcoming sweep, candidates.json).
-- `python3 scripts/fetch_awards.py` (Wikidata) and `fetch_covers.py --refresh`.
+## 6. Local steps on David's computer (Remote Control)
+The cloud sandbox can't reach Open Library, Wikidata, Apple/itunes or the
+Anthropic API, so these run on David's computer. After step 5 is merged:
+1. Call `start_remote_control` with folder `C:\Users\dapark\Downloads\Books`
+   and the instructions below. If it returns `asked`, end the turn: David
+   approves when he sees it, and the session then runs. If his computer is
+   off or Remote Control fails, say so in the run's summary and stop; the
+   cloud part of the week is already done.
+2. Instructions for the Remote Control session:
+   - Find the book-tracker clone under the folder (a directory whose
+     `git remote get-url origin` is drphagefordays/book-tracker); if none,
+     `git clone https://github.com/drphagefordays/book-tracker.git` there.
+   - `git fetch origin && git checkout -B claude/weekly-local-<YYYY-Www> origin/main`.
+   - `python scripts/enrich.py --only-new` (needs ANTHROPIC_API_KEY in the
+     environment; if missing, run with `--no-claude` and report it),
+     `python scripts/fetch_awards.py`, `python scripts/fetch_covers.py --refresh`.
+   - `python scripts/perihelion/schema.py --check data/`, then
+     `python scripts/build_feeds.py --today <today>`, then
+     `python -m pytest scripts/tests -q`.
+   - Commit (`Weekly run <date>: local enrichment, awards, covers`), push the
+     branch, open a PR, squash-merge it once CI is green. Report what changed
+     (new candidates, forthcoming books, honors, covers) and any step that failed.
+3. Fully unattended local runs need a scheduled task created from the Claude
+   desktop app on that computer; a cloud session can't create one.
+
+## Still manual
 - Sending the digest email and reading email reply commands.
