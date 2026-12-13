@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-13",
+  "updated_at": "2026-12-13T07:25:00+01:00",
   "books": [
     {
       "id": "alastair-reynolds-merlins-way",
@@ -10,6 +10,8 @@
       "series": "Merlin",
       "release_date": "2027-02-16",
       "status": "New Announcement",
+      "pages": 624,
+      "isbn": "9781399611817",
       "tags": [
         "hard-sf",
         "space-opera",
@@ -21,9 +23,7 @@
       "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
       "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
       "last_reported": "2026-12-13",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
-      "isbn": "9780316607124",
-      "pages": 496
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg"
     },
     {
       "id": "adrian-tchaikovsky-the-grave-of-perfection",
@@ -34,6 +34,8 @@
       "series_number": 5,
       "release_date": "2027-02-09",
       "status": "Date Updated",
+      "pages": 496,
+      "isbn": "9781035915040",
       "tags": [
         "political-imperial-sf",
         "speculative-history"
@@ -61,6 +63,8 @@
       "title": "The Eighth Face",
       "release_date": "2027-03-16",
       "status": "New Announcement",
+      "pages": 512,
+      "isbn": "9780316586764",
       "tags": [
         "alien-biology-uplift",
         "hard-sf",
@@ -74,9 +78,7 @@
       "synopsis": "On an isolated world, a monastic community of seven clone lineages lives by a wrecked Firstcomers starship—until a corpse washes ashore bearing an eighth, unknown face.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-13",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg",
-      "isbn": "9780316587471",
-      "pages": 384
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg"
     },
     {
       "id": "cory-doctorow-unauthorized-bread-gn",
@@ -112,6 +114,8 @@
       "series_number": 5,
       "release_date": "2027-06-17",
       "status": "Date Updated",
+      "pages": 368,
+      "isbn": "9781399611510",
       "tags": [
         "hard-sf",
         "near-future-tech",
@@ -159,6 +163,7 @@
       "title": "By a Whisker",
       "release_date": "2027-09-14",
       "status": "New Announcement",
+      "isbn": "9780356532516",
       "tags": [
         "space-opera",
         "post-human-ai",
@@ -681,6 +686,73 @@
       ],
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg",
       "pages": 304
+    },
+    {
+      "id": "rj-barker-beasts-of-the-wild-black",
+      "author": "R.J. Barker",
+      "title": "Beasts of the Wild Black",
+      "tier": "discovered",
+      "release_date": "2027-01-05",
+      "status": "New Announcement",
+      "pages": 384,
+      "isbn": "9798347031146",
+      "tags": [
+        "space-opera",
+        "alien-biology-uplift",
+        "hard-sf"
+      ],
+      "awards": [],
+      "imprint": "Podium Publishing",
+      "source_name": "Blackwell's / Podium Publishing",
+      "synopsis": "Collected edition of three deep-space opera novellas following strike crews, a galactic conspiracy, and augmented sapient animals stranded on hostile alien worlds.",
+      "url": "https://www.fantasticfiction.com/b/r-j-barker/"
+    },
+    {
+      "id": "mr-carey-orpheus",
+      "author": "M.R. Carey",
+      "title": "Orpheus",
+      "tier": "discovered",
+      "release_date": "2027-02-16",
+      "status": "New Announcement",
+      "pages": 432,
+      "isbn": "9780316595513",
+      "tags": [
+        "hard-sf",
+        "climate-sf",
+        "alien-biology-uplift"
+      ],
+      "awards": [],
+      "imprint": "Orbit",
+      "source_name": "Orbit / Hachette",
+      "synopsis": "On the tidally locked colony world of Tessix—split between blistering noon and frozen, monster-haunted dark—a young colonist ventures into the Nightside to uncover what happened to his missing mother.",
+      "url": "https://www.hachettebookgroup.com/",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/03/fa/ee/03faeedf-4648-3bb9-e45b-92911da01b0f/9780316595520.jpg/600x600bb.jpg"
+    },
+    {
+      "id": "jo-walton-sunlit-uplands",
+      "author": "Jo Walton",
+      "title": "Sunlit Uplands",
+      "tier": "discovered",
+      "release_date": "2027-08-24",
+      "status": "New Announcement",
+      "pages": 336,
+      "isbn": "9781250314253",
+      "tags": [
+        "speculative-history",
+        "political-imperial-sf",
+        "cozy-humanist-sf",
+        "hard-sf"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula",
+        "World Fantasy"
+      ],
+      "imprint": "Tor",
+      "source_name": "Tor Books / Jo Walton",
+      "synopsis": "A multiverse political road-trip novel from Hugo and Nebula winner Jo Walton: when a worldwalking mother disappears, her teenager—uniquely unable to cross realities—must navigate the fallout across timelines.",
+      "url": "https://www.jowaltonbooks.com/",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/14/11/53/1411534d-0aa2-4416-6a46-06341322f151/9781250314246.jpg/600x600bb.jpg"
     },
     {
       "id": "adrian-tchaikovsky-green-city-wars",

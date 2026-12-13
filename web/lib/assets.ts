@@ -1,4 +1,4 @@
-const BASE_PATH = process.env.NODE_ENV === "production" ? "/book-tracker" : ""
+const BASE_PATH = ""
 const SPRITE_VERSION = "v3"
 
 export function spritePath(rel: string): string {

@@ -513,7 +513,7 @@ def main(argv: list[str] | None = None) -> None:
     )
     parser.add_argument(
         "--site-url",
-        default="https://drphagefordays.github.io/book-tracker/",
+        default="https://perihelion.davidparker.se/",
         help="Canonical GitHub Pages URL for RSS metadata",
     )
     parser.add_argument("--today", default=None, help="ISO date to build for (default: today). Makes runs replayable.")

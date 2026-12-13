@@ -5,7 +5,7 @@
     "date": "2026-12-13",
     "updates_found": 9,
     "email_sent": false,
-    "notes": "Weekly run (cloud web scan): added Adrian Tchaikovsky's Green City Wars (Tor UK, 2027-06-03, panmacmillan.com). Confirmed and filled ISBN/pages from publisher pages for Merlin's Way (Orbit US 9780316607124, 496 pp), The Eighth Face (9780316587471, 384 pp), What Birds Have Vanished (Saga 9781668083222, 448 pp), Sins of the Sun Eater (DAW 9780756421618, 304 pp), When There Are Wolves Again (304 pp; note UK edition already out 2025-10-09); reconfirmed Silence (2027-05-18), Forty Million Summers (2027-05-04), Galaxy Engines (2027-06-24). Not added: untitled placeholders (Bomb Light #3, Old Man's War #8, Untitled Bacigalupi 3, no title/date), and books outside the window (Radiant Star 2026-05-12, Children of Strife 2026-03, Palaces of the Crow 2026-05-21, Exodus: The Helium Sea 2026-06-18)."
+    "notes": "Weekly run (cloud web scan, Claude): added Adrian Tchaikovsky's Green City Wars (Tor UK, 2027-06-03, panmacmillan.com). Confirmed/filled ISBN and pages from publisher pages for Merlin's Way (Orbit US 9780316607124, 496 pp), The Eighth Face (9780316587471, 384 pp), What Birds Have Vanished (Saga 9781668083222, 448 pp), Sins of the Sun Eater (DAW 9780756421618, 304 pp), When There Are Wolves Again (304 pp; UK edition already out 2025-10-09); reconfirmed Silence (2027-05-18), Forty Million Summers (2027-05-04), Galaxy Engines (2027-06-24). Not added: untitled placeholders (Bomb Light #3, Old Man's War #8, Untitled Bacigalupi 3) and books before the window (Radiant Star 2026-05-12, Children of Strife 2026-03, Palaces of the Crow 2026-05-21, Exodus: The Helium Sea 2026-06-18)."
   },
   "email_honor_alerts": true,
   "honor_alerts": [
@@ -166,6 +166,8 @@
       "title": "The Eighth Face",
       "release_date": "2027-03-16",
       "status": "New Announcement",
+      "pages": 512,
+      "isbn": "9780316586764",
       "tags": [
         "alien-biology-uplift",
         "hard-sf",
@@ -180,8 +182,6 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg",
-      "isbn": "9780316587471",
-      "pages": 384,
       "match_score": 83,
       "tier": "core",
       "days_until_release": 93,
@@ -351,6 +351,8 @@
       "series_number": 5,
       "release_date": "2027-06-17",
       "status": "Date Updated",
+      "pages": 368,
+      "isbn": "9781399611510",
       "tags": [
         "hard-sf",
         "near-future-tech",
@@ -416,6 +418,7 @@
       "title": "By a Whisker",
       "release_date": "2027-09-14",
       "status": "New Announcement",
+      "isbn": "9780356532516",
       "tags": [
         "space-opera",
         "post-human-ai",
@@ -474,6 +477,8 @@
       "series": "Merlin",
       "release_date": "2027-02-16",
       "status": "New Announcement",
+      "pages": 624,
+      "isbn": "9781399611817",
       "tags": [
         "hard-sf",
         "space-opera",
@@ -486,8 +491,6 @@
       "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
-      "isbn": "9780316607124",
-      "pages": 496,
       "match_score": 80,
       "tier": "core",
       "days_until_release": 65,
