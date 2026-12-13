@@ -262,8 +262,31 @@ def word_match(label: str, key: str) -> bool:
     return re.search(f"(^|[^a-z0-9]){esc}($|[^a-z0-9])", label.lower()) is not None
 
 
-def build_feature_space(taste: dict, books: list[dict], themes: list[dict] | None = None) -> dict:
+AUTHOR_FEATURE_MIN_BOOKS = 2
+
+
+def author_feature_key(book: dict, authors: list[dict]) -> str:
+    """Plan J7 (features.ts authorFeatureKey)."""
+    a = find_author(book, authors)
+    return a["id"] if a else (book.get("author_id") or slug(book.get("author", "") or ""))
+
+
+def author_feature_keys(books: list[dict], authors: list[dict]) -> list[str]:
+    n: dict[str, int] = {}
+    seen: set[str] = set()
+    for b in books:
+        if b["id"] in seen:
+            continue
+        seen.add(b["id"])
+        k = author_feature_key(b, authors)
+        if k:
+            n[k] = n.get(k, 0) + 1
+    return sorted(k for k, c in n.items() if c >= AUTHOR_FEATURE_MIN_BOOKS)
+
+
+def build_feature_space(taste: dict, books: list[dict], themes: list[dict] | None = None, authors: list[dict] | None = None) -> dict:
     tags = sorted((taste.get("tag_weights") or {}).keys())
+    author_keys = author_feature_keys(books, authors or [])
     theme_keys = theme_feature_keys(themes or [])
     theme_sources = {t["key"]: [t["key"], *t["merged_from"]] for t in (themes or []) if t["key"] in theme_keys}
     embedding_dims = 0
@@ -282,6 +305,7 @@ def build_feature_space(taste: dict, books: list[dict], themes: list[dict] | Non
             "imprint",
             "series:continuation",
         ]
+        + [f"author:{a}" for a in author_keys]
         + [f"emb:{i}" for i in range(embedding_dims)]
     )
     return {
@@ -405,6 +429,8 @@ def feature_vector(
         put("tier:core", 1)
     if tier == "watchlist":
         put("tier:watchlist", 1)
+    # Plan J7: author's own effect (features.ts featureVector).
+    put(f"author:{author['id'] if author else (book.get('author_id') or slug(book.get('author', '') or ''))}", 1)
 
     boosts = taste.get("award_boosts") or {}
     won = 0.0
@@ -466,7 +492,7 @@ TRIAGE_CUTS = {"pass_below": -0.25, "must_above": 0.35}
 BOOST_ABOVE = 0.2
 DISMISS_BELOW = -0.1
 DNF_DEFAULT_PROGRESS = 0.3
-PRIOR_SD = {"bias": 0.3, "tag": 0.25, "theme": 0.15, "tier": 0.3, "honor": 0.2, "pedigree": 0.15, "imprint": 0.1, "series": 0.3, "emb": 0.15}
+PRIOR_SD = {"bias": 0.3, "tag": 0.25, "theme": 0.15, "tier": 0.3, "honor": 0.2, "pedigree": 0.15, "imprint": 0.1, "series": 0.3, "emb": 0.15, "author": 0.3}
 PRIOR_MEAN = {
     "tier:core": 0.5,
     "tier:watchlist": 0.25,
@@ -937,7 +963,7 @@ def replay_model(
     themes: dict | None = None,
 ) -> Model:
     resolved = resolve_themes(themes, taste, books, authors)
-    space = build_feature_space(taste, books, resolved)
+    space = build_feature_space(taste, books, resolved, authors)
     read_series = finished_series(books)
 
     def features_of(b: dict) -> Vec:

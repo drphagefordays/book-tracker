@@ -208,6 +208,8 @@ npx eslint lib/discovery.ts lib/discovery-hints.ts lib/similarity.ts lib/discove
 - `lib/expansion.ts suggestExpansionAuthors` with a model ranks by Bayes-UCB μ + 1·σ of a typical book
   (candidate's tags, no tier) + 0.05★ for a similar_to anchor; hand weights only without a model.
 
+- J6 `idsSlots(model, books, week, k, opts)`: deterministic IDS (Russo & Van Roy 2018; Kirschner & Krause 2018), used for the stretch lane's explore slots (`buildList({explore: "ids"})`). J15 `isConfidentDislike` / `isConfidentDislikeStored`.
+
 ## Open items (BACKEND_PLAN.md ids)
 - **C11** (integrator, UI): `buildList` now reaches the app through the stretch lane (J1); a main "for you"
   list and `llm_profile` are still not shown.

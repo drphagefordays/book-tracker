@@ -367,7 +367,9 @@ describe("stopping", () => {
     const fresh = books.map((b) => ({ ...b, id: `fresh-${b.id}` }))
     const all = [...many, ...fresh]
     const m = model(all, { ...taste, feedback_history: log })
-    expect(certainty(m)).toBeGreaterThan(0.35)
+    // J7: author features now share the credit for each answer, so the tag
+    // block shrinks less than before (0.29 here, was > 0.35).
+    expect(certainty(m)).toBeGreaterThan(0.25)
     const round = pickTriageRound(m, all)
     expect(round[0].bits).toBeLessThan(first[0].bits)
   })

@@ -554,18 +554,19 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.547,
-      "sd": 0.994,
-      "pLike": 0.789,
-      "utility": 0.867,
+      "rating": 4.56,
+      "sd": 1.02,
+      "pLike": 0.786,
+      "utility": 0.88,
       "contributions": {
-       "bias": -0.038,
+       "bias": -0.025,
        "tag": 0.331,
-       "tier": 0.504,
+       "tier": 0.502,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.071,
        "series": 0,
+       "author": 0.002,
        "emb": 0
       }
      }
@@ -591,25 +592,26 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.442,
-      "sd": 1.032,
-      "pLike": 0.749,
-      "utility": 0.762,
+      "rating": 4.453,
+      "sd": 1.057,
+      "pLike": 0.747,
+      "utility": 0.773,
       "contributions": {
-       "bias": -0.038,
-       "tag": 0.108,
-       "tier": 0.504,
+       "bias": -0.025,
+       "tag": 0.106,
+       "tier": 0.502,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0.189,
+       "author": 0.002,
        "emb": 0
       }
      }
     },
     {
      "id": "low-tide",
-     "match_score": 25,
+     "match_score": 24,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -619,34 +621,35 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -22,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -21,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.094,
-      "sd": 0.963,
-      "pLike": 0.248,
-      "utility": -0.586,
+      "rating": 3.03,
+      "sd": 0.997,
+      "pLike": 0.235,
+      "utility": -0.65,
       "contributions": {
-       "bias": -0.038,
-       "tag": -0.581,
-       "tier": 0.033,
+       "bias": -0.025,
+       "tag": -0.557,
+       "tier": 0.052,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.119,
        "emb": 0
       }
      }
     },
     {
      "id": "deep-lattice",
-     "match_score": 87,
+     "match_score": 86,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -658,32 +661,33 @@
      "breakdown": {
       "tierBase": 65,
       "affinityBonus": 0,
-      "tagScore": 10,
+      "tagScore": 9,
       "awardScore": 12,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.887,
-      "sd": 1.021,
-      "pLike": 0.867,
-      "utility": 1.207,
+      "rating": 4.904,
+      "sd": 1.05,
+      "pLike": 0.864,
+      "utility": 1.224,
       "contributions": {
-       "bias": -0.038,
-       "tag": 0.279,
-       "tier": 0.504,
+       "bias": -0.025,
+       "tag": 0.283,
+       "tier": 0.502,
        "honor": 0.463,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": 0.002,
        "emb": 0
       }
      }
     },
     {
      "id": "signal-fires",
-     "match_score": 50,
+     "match_score": 47,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -692,34 +696,35 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": 0,
+      "tierBase": 48,
+      "affinityBonus": -5,
+      "tagScore": 1,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.744,
-      "sd": 0.97,
-      "pLike": 0.497,
-      "utility": 0.064,
+      "rating": 3.669,
+      "sd": 1.006,
+      "pLike": 0.468,
+      "utility": -0.011,
       "contributions": {
-       "bias": -0.038,
-       "tag": -0.004,
-       "tier": 0.033,
+       "bias": -0.025,
+       "tag": 0.008,
+       "tier": 0.052,
        "honor": 0.074,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.119,
        "emb": 0
       }
      }
     },
     {
      "id": "tea-and-moss",
-     "match_score": 29,
+     "match_score": 28,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -727,27 +732,28 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -18,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -17,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.213,
-      "sd": 0.949,
-      "pLike": 0.286,
-      "utility": -0.467,
+      "rating": 3.178,
+      "sd": 0.989,
+      "pLike": 0.282,
+      "utility": -0.502,
       "contributions": {
-       "bias": -0.038,
-       "tag": -0.461,
-       "tier": 0.033,
+       "bias": -0.025,
+       "tag": -0.449,
+       "tier": 0.052,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.08,
        "emb": 0
       }
      }
@@ -772,25 +778,26 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.678,
-      "sd": 0.973,
-      "pLike": 0.47,
-      "utility": -0.002,
+      "rating": 3.688,
+      "sd": 0.975,
+      "pLike": 0.475,
+      "utility": 0.008,
       "contributions": {
-       "bias": -0.038,
-       "tag": -0.097,
+       "bias": -0.025,
+       "tag": -0.099,
        "tier": 0,
        "honor": 0,
        "pedigree": 0.133,
        "imprint": 0,
        "series": 0,
+       "author": 0,
        "emb": 0
       }
      }
     },
     {
      "id": "middle-ground",
-     "match_score": 39,
+     "match_score": 38,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -799,34 +806,35 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -11,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -10,
       "awardScore": 0,
       "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.477,
-      "sd": 0.971,
-      "pLike": 0.389,
-      "utility": -0.203,
+      "rating": 3.443,
+      "sd": 1.008,
+      "pLike": 0.38,
+      "utility": -0.237,
       "contributions": {
-       "bias": -0.038,
-       "tag": -0.268,
-       "tier": 0.033,
+       "bias": -0.025,
+       "tag": -0.255,
+       "tier": 0.052,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.071,
        "series": 0,
+       "author": -0.08,
        "emb": 0
       }
      }
     },
     {
      "id": "unlogged-radar",
-     "match_score": 36,
+     "match_score": 37,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -834,7 +842,7 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 45,
+      "tierBase": 46,
       "affinityBonus": 0,
       "tagScore": -9,
       "awardScore": 0,
@@ -843,25 +851,26 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.424,
-      "sd": 0.888,
-      "pLike": 0.357,
-      "utility": -0.256,
+      "rating": 3.448,
+      "sd": 0.889,
+      "pLike": 0.367,
+      "utility": -0.232,
       "contributions": {
-       "bias": -0.038,
-       "tag": -0.219,
+       "bias": -0.025,
+       "tag": -0.208,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": 0,
        "emb": 0.001
       }
      }
     },
     {
      "id": "slow-drift",
-     "match_score": 33,
+     "match_score": 32,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -870,34 +879,35 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -14,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -13,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.313,
-      "sd": 0.97,
-      "pLike": 0.326,
-      "utility": -0.367,
+      "rating": 3.28,
+      "sd": 1.007,
+      "pLike": 0.321,
+      "utility": -0.4,
       "contributions": {
-       "bias": -0.038,
-       "tag": -0.361,
-       "tier": 0.033,
+       "bias": -0.025,
+       "tag": -0.347,
+       "tier": 0.052,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.08,
        "emb": 0
       }
      }
     },
     {
      "id": "half-gone",
-     "match_score": 34,
+     "match_score": 32,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -906,28 +916,29 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -13,
+      "tierBase": 48,
+      "affinityBonus": -5,
+      "tagScore": -11,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.364,
-      "sd": 0.957,
-      "pLike": 0.343,
-      "utility": -0.316,
+      "rating": 3.293,
+      "sd": 0.992,
+      "pLike": 0.322,
+      "utility": -0.387,
       "contributions": {
-       "bias": -0.038,
-       "tag": -0.307,
-       "tier": 0.033,
+       "bias": -0.025,
+       "tag": -0.292,
+       "tier": 0.052,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
-       "emb": -0.004
+       "author": -0.119,
+       "emb": -0.003
       }
      }
     },
@@ -942,27 +953,28 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 45,
+      "tierBase": 46,
       "affinityBonus": 0,
       "tagScore": 4,
       "awardScore": 0,
-      "imprintScore": 3,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.787,
-      "sd": 0.875,
-      "pLike": 0.517,
-      "utility": 0.107,
+      "rating": 3.805,
+      "sd": 0.876,
+      "pLike": 0.525,
+      "utility": 0.125,
       "contributions": {
-       "bias": -0.038,
-       "tag": 0.092,
+       "bias": -0.025,
+       "tag": 0.097,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.053,
        "series": 0,
+       "author": 0,
        "emb": 0
       }
      }
@@ -1469,25 +1481,26 @@
      "breakdown": {
       "tierBase": 65,
       "affinityBonus": 0,
-      "tagScore": 12,
+      "tagScore": 11,
       "awardScore": 0,
-      "imprintScore": 2,
+      "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.548,
-      "sd": 0.994,
-      "pLike": 0.789,
-      "utility": 0.868,
+      "rating": 4.565,
+      "sd": 1.021,
+      "pLike": 0.788,
+      "utility": 0.885,
       "contributions": {
-       "bias": -0.048,
-       "tag": 0.333,
-       "tier": 0.512,
+       "bias": -0.035,
+       "tag": 0.332,
+       "tier": 0.509,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.07,
        "series": 0,
+       "author": 0.009,
        "emb": 0
       }
      }
@@ -1505,33 +1518,34 @@
      ],
      "breakdown": {
       "tierBase": 65,
-      "affinityBonus": 6,
-      "tagScore": 4,
+      "affinityBonus": 7,
+      "tagScore": 3,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.449,
-      "sd": 1.032,
-      "pLike": 0.751,
-      "utility": 0.769,
+      "rating": 4.464,
+      "sd": 1.058,
+      "pLike": 0.75,
+      "utility": 0.784,
       "contributions": {
-       "bias": -0.048,
-       "tag": 0.107,
-       "tier": 0.512,
+       "bias": -0.035,
+       "tag": 0.103,
+       "tier": 0.509,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0.197,
+       "author": 0.009,
        "emb": 0
       }
      }
     },
     {
      "id": "low-tide",
-     "match_score": 24,
+     "match_score": 23,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1541,27 +1555,28 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 46,
-      "affinityBonus": 0,
-      "tagScore": -22,
+      "tierBase": 48,
+      "affinityBonus": -4,
+      "tagScore": -21,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.081,
-      "sd": 0.963,
-      "pLike": 0.243,
-      "utility": -0.599,
+      "rating": 3.015,
+      "sd": 0.997,
+      "pLike": 0.231,
+      "utility": -0.665,
       "contributions": {
-       "bias": -0.048,
-       "tag": -0.583,
-       "tier": 0.031,
+       "bias": -0.035,
+       "tag": -0.559,
+       "tier": 0.05,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.121,
        "emb": 0
       }
      }
@@ -1580,32 +1595,33 @@
      "breakdown": {
       "tierBase": 65,
       "affinityBonus": 0,
-      "tagScore": 10,
-      "awardScore": 11,
+      "tagScore": 9,
+      "awardScore": 12,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.871,
-      "sd": 1.021,
-      "pLike": 0.864,
-      "utility": 1.191,
+      "rating": 4.892,
+      "sd": 1.05,
+      "pLike": 0.862,
+      "utility": 1.212,
       "contributions": {
-       "bias": -0.048,
-       "tag": 0.279,
-       "tier": 0.512,
-       "honor": 0.447,
+       "bias": -0.035,
+       "tag": 0.281,
+       "tier": 0.509,
+       "honor": 0.448,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": 0.009,
        "emb": 0
       }
      }
     },
     {
      "id": "signal-fires",
-     "match_score": 49,
+     "match_score": 46,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1614,8 +1630,8 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
-      "affinityBonus": 0,
+      "tierBase": 48,
+      "affinityBonus": -5,
       "tagScore": 0,
       "awardScore": 3,
       "imprintScore": 0,
@@ -1623,18 +1639,19 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.735,
-      "sd": 0.969,
-      "pLike": 0.494,
-      "utility": 0.055,
+      "rating": 3.658,
+      "sd": 1.005,
+      "pLike": 0.464,
+      "utility": -0.022,
       "contributions": {
-       "bias": -0.048,
-       "tag": -0.009,
-       "tier": 0.031,
-       "honor": 0.08,
+       "bias": -0.035,
+       "tag": 0.003,
+       "tier": 0.05,
+       "honor": 0.081,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.121,
        "emb": 0
       }
      }
@@ -1649,27 +1666,28 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
-      "affinityBonus": 0,
-      "tagScore": -18,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -17,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.205,
-      "sd": 0.949,
-      "pLike": 0.283,
-      "utility": -0.475,
+      "rating": 3.171,
+      "sd": 0.989,
+      "pLike": 0.279,
+      "utility": -0.509,
       "contributions": {
-       "bias": -0.048,
-       "tag": -0.459,
-       "tier": 0.031,
+       "bias": -0.035,
+       "tag": -0.446,
+       "tier": 0.05,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.078,
        "emb": 0
       }
      }
@@ -1685,34 +1703,35 @@
       "hard-sf"
      ],
      "breakdown": {
-      "tierBase": 45,
+      "tierBase": 46,
       "affinityBonus": 0,
       "tagScore": -4,
-      "awardScore": 15,
+      "awardScore": 14,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.901,
-      "sd": 0.988,
-      "pLike": 0.561,
-      "utility": 0.221,
+      "rating": 3.91,
+      "sd": 0.991,
+      "pLike": 0.564,
+      "utility": 0.23,
       "contributions": {
-       "bias": -0.048,
-       "tag": -0.101,
+       "bias": -0.035,
+       "tag": -0.105,
        "tier": 0,
        "honor": 0.239,
-       "pedigree": 0.131,
+       "pedigree": 0.13,
        "imprint": 0,
        "series": 0,
+       "author": 0,
        "emb": 0
       }
      }
     },
     {
      "id": "middle-ground",
-     "match_score": 39,
+     "match_score": 38,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1721,8 +1740,8 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
-      "affinityBonus": 0,
+      "tierBase": 48,
+      "affinityBonus": -3,
       "tagScore": -10,
       "awardScore": 0,
       "imprintScore": 3,
@@ -1730,25 +1749,26 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.468,
-      "sd": 0.971,
-      "pLike": 0.386,
-      "utility": -0.212,
+      "rating": 3.434,
+      "sd": 1.008,
+      "pLike": 0.377,
+      "utility": -0.246,
       "contributions": {
-       "bias": -0.048,
-       "tag": -0.265,
-       "tier": 0.031,
+       "bias": -0.035,
+       "tag": -0.253,
+       "tier": 0.05,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.07,
        "series": 0,
+       "author": -0.078,
        "emb": 0
       }
      }
     },
     {
      "id": "unlogged-radar",
-     "match_score": 35,
+     "match_score": 36,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1758,25 +1778,26 @@
      "breakdown": {
       "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": -10,
+      "tagScore": -9,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.412,
-      "sd": 0.888,
-      "pLike": 0.352,
-      "utility": -0.268,
+      "rating": 3.436,
+      "sd": 0.889,
+      "pLike": 0.362,
+      "utility": -0.244,
       "contributions": {
-       "bias": -0.048,
-       "tag": -0.222,
+       "bias": -0.035,
+       "tag": -0.21,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": 0,
        "emb": 0.001
       }
      }
@@ -1792,34 +1813,35 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 46,
-      "affinityBonus": 0,
-      "tagScore": -14,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -13,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.305,
-      "sd": 0.97,
-      "pLike": 0.323,
-      "utility": -0.375,
+      "rating": 3.273,
+      "sd": 1.007,
+      "pLike": 0.318,
+      "utility": -0.407,
       "contributions": {
-       "bias": -0.048,
-       "tag": -0.358,
-       "tier": 0.031,
+       "bias": -0.035,
+       "tag": -0.344,
+       "tier": 0.05,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.078,
        "emb": 0
       }
      }
     },
     {
      "id": "half-gone",
-     "match_score": 42,
+     "match_score": 39,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": true,
@@ -1828,8 +1850,8 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 46,
-      "affinityBonus": 0,
+      "tierBase": 48,
+      "affinityBonus": -5,
       "tagScore": -12,
       "awardScore": 8,
       "imprintScore": 0,
@@ -1837,25 +1859,26 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.541,
-      "sd": 0.981,
-      "pLike": 0.416,
-      "utility": -0.139,
+      "rating": 3.469,
+      "sd": 1.014,
+      "pLike": 0.391,
+      "utility": -0.211,
       "contributions": {
-       "bias": -0.048,
-       "tag": -0.311,
-       "tier": 0.031,
-       "honor": 0.192,
+       "bias": -0.035,
+       "tag": -0.295,
+       "tier": 0.05,
+       "honor": 0.193,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.121,
        "emb": -0.004
       }
      }
     },
     {
      "id": "new-sky",
-     "match_score": 58,
+     "match_score": 59,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1866,25 +1889,26 @@
      "breakdown": {
       "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 4,
+      "tagScore": 5,
       "awardScore": 7,
       "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.936,
-      "sd": 0.894,
-      "pLike": 0.583,
-      "utility": 0.256,
+      "rating": 3.954,
+      "sd": 0.895,
+      "pLike": 0.59,
+      "utility": 0.274,
       "contributions": {
-       "bias": -0.048,
-       "tag": 0.091,
+       "bias": -0.035,
+       "tag": 0.095,
        "tier": 0,
-       "honor": 0.16,
+       "honor": 0.161,
        "pedigree": 0,
-       "imprint": 0.052,
+       "imprint": 0.053,
        "series": 0,
+       "author": 0,
        "emb": 0
       }
      }
@@ -3708,7 +3732,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -3727,9 +3752,9 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 71,
+      "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": 0,
+      "tagScore": 1,
       "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -3737,8 +3762,8 @@
      },
      "prediction": {
       "rating": 4.448,
-      "sd": 1.012,
-      "pLike": 0.755,
+      "sd": 1.055,
+      "pLike": 0.746,
       "utility": 0.648,
       "contributions": {
        "bias": 0,
@@ -3747,7 +3772,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -3764,18 +3790,18 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 69,
+      "tierBase": 68,
       "affinityBonus": 0,
       "tagScore": 8,
       "awardScore": 3,
-      "imprintScore": 1,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.746,
-      "sd": 1.113,
-      "pLike": 0.815,
+      "sd": 1.153,
+      "pLike": 0.806,
       "utility": 0.946,
       "contributions": {
        "bias": 0,
@@ -3784,7 +3810,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -3820,7 +3847,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -3858,13 +3886,14 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-the-last-song-of-ash",
-     "match_score": 78,
+     "match_score": 77,
      "tier": "core",
      "days_until_release": 232,
      "triggers_email": true,
@@ -3875,7 +3904,7 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 6,
       "awardScore": 0,
@@ -3885,8 +3914,8 @@
      },
      "prediction": {
       "rating": 4.553,
-      "sd": 1.058,
-      "pLike": 0.776,
+      "sd": 1.1,
+      "pLike": 0.767,
       "utility": 0.753,
       "contributions": {
        "bias": 0,
@@ -3895,7 +3924,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -3931,7 +3961,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -3968,13 +3999,14 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "christopher-ruocchio-the-smoke-of-sacrifice",
-     "match_score": 75,
+     "match_score": 74,
      "tier": "core",
      "days_until_release": null,
      "triggers_email": true,
@@ -3986,7 +4018,7 @@
      "breakdown": {
       "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -3994,8 +4026,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.093,
-      "pLike": 0.747,
+      "sd": 1.133,
+      "pLike": 0.74,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -4004,13 +4036,14 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "peter-watts-gremlin",
-     "match_score": 72,
+     "match_score": 71,
      "tier": "watchlist",
      "days_until_release": 185,
      "triggers_email": false,
@@ -4023,7 +4056,7 @@
      "breakdown": {
       "tierBase": 60,
       "affinityBonus": 0,
-      "tagScore": 8,
+      "tagScore": 7,
       "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -4031,8 +4064,8 @@
      },
      "prediction": {
       "rating": 4.421,
-      "sd": 1.145,
-      "pLike": 0.721,
+      "sd": 1.184,
+      "pLike": 0.714,
       "utility": 0.621,
       "contributions": {
        "bias": 0,
@@ -4041,7 +4074,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4078,7 +4112,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4097,16 +4132,16 @@
      "breakdown": {
       "tierBase": 60,
       "affinityBonus": 0,
-      "tagScore": 8,
-      "awardScore": 4,
+      "tagScore": 7,
+      "awardScore": 5,
       "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.466,
-      "sd": 1.148,
-      "pLike": 0.734,
+      "sd": 1.186,
+      "pLike": 0.727,
       "utility": 0.666,
       "contributions": {
        "bias": 0,
@@ -4115,7 +4150,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4152,7 +4188,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4188,7 +4225,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4223,7 +4261,8 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4259,7 +4298,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4295,13 +4335,14 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "christopher-ruocchio-songs-of-the-sun-eater",
-     "match_score": 75,
+     "match_score": 74,
      "tier": "core",
      "days_until_release": -18,
      "triggers_email": true,
@@ -4313,7 +4354,7 @@
      "breakdown": {
       "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -4321,8 +4362,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.093,
-      "pLike": 0.747,
+      "sd": 1.133,
+      "pLike": 0.74,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -4331,7 +4372,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4366,13 +4408,14 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-odysseus-rising",
-     "match_score": 81,
+     "match_score": 80,
      "tier": "core",
      "days_until_release": 75,
      "triggers_email": true,
@@ -4386,7 +4429,7 @@
      "breakdown": {
       "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 9,
+      "tagScore": 8,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -4394,8 +4437,8 @@
      },
      "prediction": {
       "rating": 4.702,
-      "sd": 1.092,
-      "pLike": 0.808,
+      "sd": 1.132,
+      "pLike": 0.8,
       "utility": 0.902,
       "contributions": {
        "bias": 0,
@@ -4404,7 +4447,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4441,7 +4485,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4479,7 +4524,8 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4517,13 +4563,14 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-reynard-triumphant",
-     "match_score": 78,
+     "match_score": 77,
      "tier": "core",
      "days_until_release": 236,
      "triggers_email": true,
@@ -4535,7 +4582,7 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 3,
       "awardScore": 4,
@@ -4545,8 +4592,8 @@
      },
      "prediction": {
       "rating": 4.568,
-      "sd": 1.077,
-      "pLike": 0.776,
+      "sd": 1.118,
+      "pLike": 0.768,
       "utility": 0.768,
       "contributions": {
        "bias": 0,
@@ -4555,13 +4602,14 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "christopher-ruocchio-sins-of-the-sun-eater",
-     "match_score": 75,
+     "match_score": 74,
      "tier": "core",
      "days_until_release": 248,
      "triggers_email": true,
@@ -4573,7 +4621,7 @@
      "breakdown": {
       "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -4581,8 +4629,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.093,
-      "pLike": 0.747,
+      "sd": 1.133,
+      "pLike": 0.74,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -4591,7 +4639,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4628,7 +4677,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4664,7 +4714,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4700,7 +4751,8 @@
        "honor": 0.25,
        "pedigree": 0.125,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4736,7 +4788,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4772,7 +4825,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4809,13 +4863,14 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-green-city-wars",
-     "match_score": 73,
+     "match_score": 72,
      "tier": "core",
      "days_until_release": 173,
      "triggers_email": true,
@@ -4831,14 +4886,14 @@
       "affinityBonus": 0,
       "tagScore": 1,
       "awardScore": 0,
-      "imprintScore": 2,
+      "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.383,
-      "sd": 1.035,
-      "pLike": 0.73,
+      "sd": 1.077,
+      "pLike": 0.722,
       "utility": 0.583,
       "contributions": {
        "bias": 0,
@@ -4847,13 +4902,14 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
-     "match_score": 73,
+     "match_score": 72,
      "tier": "core",
      "days_until_release": -9,
      "triggers_email": true,
@@ -4865,7 +4921,7 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 3,
       "awardScore": 0,
@@ -4875,8 +4931,8 @@
      },
      "prediction": {
       "rating": 4.373,
-      "sd": 1.037,
-      "pLike": 0.726,
+      "sd": 1.079,
+      "pLike": 0.718,
       "utility": 0.573,
       "contributions": {
        "bias": 0,
@@ -4885,7 +4941,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4920,7 +4977,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4955,7 +5013,8 @@
        "honor": 0,
        "pedigree": 0.088,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -4990,7 +5049,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -5025,7 +5085,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -5060,7 +5121,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -5096,7 +5158,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -5132,7 +5195,8 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -5167,7 +5231,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -5202,7 +5267,8 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -5237,7 +5303,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     }
@@ -7059,7 +7126,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7078,9 +7146,9 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 71,
+      "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": 0,
+      "tagScore": 1,
       "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -7088,8 +7156,8 @@
      },
      "prediction": {
       "rating": 4.448,
-      "sd": 1.012,
-      "pLike": 0.755,
+      "sd": 1.055,
+      "pLike": 0.746,
       "utility": 0.648,
       "contributions": {
        "bias": 0,
@@ -7098,7 +7166,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7115,18 +7184,18 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 69,
+      "tierBase": 68,
       "affinityBonus": 0,
       "tagScore": 8,
       "awardScore": 3,
-      "imprintScore": 1,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.746,
-      "sd": 1.113,
-      "pLike": 0.815,
+      "sd": 1.153,
+      "pLike": 0.806,
       "utility": 0.946,
       "contributions": {
        "bias": 0,
@@ -7135,7 +7204,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7171,7 +7241,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7209,13 +7280,14 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-the-last-song-of-ash",
-     "match_score": 78,
+     "match_score": 77,
      "tier": "core",
      "days_until_release": 232,
      "triggers_email": true,
@@ -7226,7 +7298,7 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 6,
       "awardScore": 0,
@@ -7236,8 +7308,8 @@
      },
      "prediction": {
       "rating": 4.553,
-      "sd": 1.058,
-      "pLike": 0.776,
+      "sd": 1.1,
+      "pLike": 0.767,
       "utility": 0.753,
       "contributions": {
        "bias": 0,
@@ -7246,7 +7318,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7282,7 +7355,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7319,13 +7393,14 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "christopher-ruocchio-the-smoke-of-sacrifice",
-     "match_score": 75,
+     "match_score": 74,
      "tier": "core",
      "days_until_release": null,
      "triggers_email": true,
@@ -7337,7 +7412,7 @@
      "breakdown": {
       "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -7345,8 +7420,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.093,
-      "pLike": 0.747,
+      "sd": 1.133,
+      "pLike": 0.74,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -7355,13 +7430,14 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "peter-watts-gremlin",
-     "match_score": 72,
+     "match_score": 71,
      "tier": "watchlist",
      "days_until_release": 185,
      "triggers_email": false,
@@ -7374,7 +7450,7 @@
      "breakdown": {
       "tierBase": 60,
       "affinityBonus": 0,
-      "tagScore": 8,
+      "tagScore": 7,
       "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -7382,8 +7458,8 @@
      },
      "prediction": {
       "rating": 4.421,
-      "sd": 1.145,
-      "pLike": 0.721,
+      "sd": 1.184,
+      "pLike": 0.714,
       "utility": 0.621,
       "contributions": {
        "bias": 0,
@@ -7392,7 +7468,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7429,7 +7506,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7448,16 +7526,16 @@
      "breakdown": {
       "tierBase": 60,
       "affinityBonus": 0,
-      "tagScore": 8,
-      "awardScore": 4,
+      "tagScore": 7,
+      "awardScore": 5,
       "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.466,
-      "sd": 1.148,
-      "pLike": 0.734,
+      "sd": 1.186,
+      "pLike": 0.727,
       "utility": 0.666,
       "contributions": {
        "bias": 0,
@@ -7466,7 +7544,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7503,7 +7582,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7539,7 +7619,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7574,7 +7655,8 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7610,7 +7692,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7646,13 +7729,14 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "christopher-ruocchio-songs-of-the-sun-eater",
-     "match_score": 75,
+     "match_score": 74,
      "tier": "core",
      "days_until_release": -18,
      "triggers_email": true,
@@ -7664,7 +7748,7 @@
      "breakdown": {
       "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -7672,8 +7756,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.093,
-      "pLike": 0.747,
+      "sd": 1.133,
+      "pLike": 0.74,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -7682,7 +7766,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7717,13 +7802,14 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-odysseus-rising",
-     "match_score": 81,
+     "match_score": 80,
      "tier": "core",
      "days_until_release": 75,
      "triggers_email": true,
@@ -7737,7 +7823,7 @@
      "breakdown": {
       "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 9,
+      "tagScore": 8,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -7745,8 +7831,8 @@
      },
      "prediction": {
       "rating": 4.702,
-      "sd": 1.092,
-      "pLike": 0.808,
+      "sd": 1.132,
+      "pLike": 0.8,
       "utility": 0.902,
       "contributions": {
        "bias": 0,
@@ -7755,7 +7841,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7792,7 +7879,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7830,7 +7918,8 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7868,13 +7957,14 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-reynard-triumphant",
-     "match_score": 78,
+     "match_score": 77,
      "tier": "core",
      "days_until_release": 236,
      "triggers_email": true,
@@ -7886,7 +7976,7 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 3,
       "awardScore": 4,
@@ -7896,8 +7986,8 @@
      },
      "prediction": {
       "rating": 4.568,
-      "sd": 1.077,
-      "pLike": 0.776,
+      "sd": 1.118,
+      "pLike": 0.768,
       "utility": 0.768,
       "contributions": {
        "bias": 0,
@@ -7906,13 +7996,14 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "christopher-ruocchio-sins-of-the-sun-eater",
-     "match_score": 75,
+     "match_score": 74,
      "tier": "core",
      "days_until_release": 248,
      "triggers_email": true,
@@ -7924,7 +8015,7 @@
      "breakdown": {
       "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -7932,8 +8023,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.093,
-      "pLike": 0.747,
+      "sd": 1.133,
+      "pLike": 0.74,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -7942,7 +8033,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.038,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -7979,7 +8071,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8015,7 +8108,8 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8051,7 +8145,8 @@
        "honor": 0.25,
        "pedigree": 0.125,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8087,7 +8182,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8123,7 +8219,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8160,13 +8257,14 @@
        "honor": 0,
        "pedigree": 0.15,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-green-city-wars",
-     "match_score": 73,
+     "match_score": 72,
      "tier": "core",
      "days_until_release": 173,
      "triggers_email": true,
@@ -8182,14 +8280,14 @@
       "affinityBonus": 0,
       "tagScore": 1,
       "awardScore": 0,
-      "imprintScore": 2,
+      "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.383,
-      "sd": 1.035,
-      "pLike": 0.73,
+      "sd": 1.077,
+      "pLike": 0.722,
       "utility": 0.583,
       "contributions": {
        "bias": 0,
@@ -8198,13 +8296,14 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
     {
      "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
-     "match_score": 73,
+     "match_score": 72,
      "tier": "core",
      "days_until_release": -9,
      "triggers_email": true,
@@ -8216,7 +8315,7 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 3,
       "awardScore": 0,
@@ -8226,8 +8325,8 @@
      },
      "prediction": {
       "rating": 4.373,
-      "sd": 1.037,
-      "pLike": 0.726,
+      "sd": 1.079,
+      "pLike": 0.718,
       "utility": 0.573,
       "contributions": {
        "bias": 0,
@@ -8236,7 +8335,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8271,7 +8371,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8306,7 +8407,8 @@
        "honor": 0,
        "pedigree": 0.088,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8341,7 +8443,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8376,7 +8479,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8411,7 +8515,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8447,7 +8552,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8483,7 +8589,8 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8518,7 +8625,8 @@
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8553,7 +8661,8 @@
        "honor": 0,
        "pedigree": 0.1,
        "imprint": 0,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     },
@@ -8588,7 +8697,8 @@
        "honor": 0,
        "pedigree": 0.125,
        "imprint": 0.05,
-       "series": 0
+       "series": 0,
+       "author": 0
       }
      }
     }
@@ -9180,7 +9290,7 @@
    "scored": [
     {
      "id": "orbit-down",
-     "match_score": 84,
+     "match_score": 83,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -9190,7 +9300,7 @@
      ],
      "breakdown": {
       "tierBase": 65,
-      "affinityBonus": 7,
+      "affinityBonus": 6,
       "tagScore": 10,
       "awardScore": 0,
       "imprintScore": 2,
@@ -9198,19 +9308,20 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.721,
-      "sd": 0.991,
-      "pLike": 0.836,
-      "utility": 0.905,
+      "rating": 4.726,
+      "sd": 1.009,
+      "pLike": 0.833,
+      "utility": 0.909,
       "contributions": {
-       "bias": -0.181,
-       "tag": 0.284,
+       "bias": -0.168,
+       "tag": 0.288,
        "theme": 0,
        "tier": 0.486,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.068,
        "series": 0.248,
+       "author": -0.014,
        "emb": 0
       }
      }
@@ -9236,26 +9347,27 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.441,
-      "sd": 0.974,
-      "pLike": 0.761,
-      "utility": 0.624,
+      "rating": 4.443,
+      "sd": 0.991,
+      "pLike": 0.758,
+      "utility": 0.626,
       "contributions": {
-       "bias": -0.181,
-       "tag": 0.078,
-       "theme": -0.007,
+       "bias": -0.168,
+       "tag": 0.079,
+       "theme": -0.006,
        "tier": 0.486,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0.248,
+       "author": -0.014,
        "emb": 0
       }
      }
     },
     {
      "id": "low-tide",
-     "match_score": 24,
+     "match_score": 23,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -9265,35 +9377,36 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -23,
+      "tierBase": 48,
+      "affinityBonus": -4,
+      "tagScore": -21,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.069,
-      "sd": 0.969,
-      "pLike": 0.241,
-      "utility": -0.747,
+      "rating": 3.008,
+      "sd": 1.002,
+      "pLike": 0.229,
+      "utility": -0.808,
       "contributions": {
-       "bias": -0.181,
-       "tag": -0.574,
-       "theme": -0.03,
-       "tier": 0.038,
+       "bias": -0.168,
+       "tag": -0.551,
+       "theme": -0.029,
+       "tier": 0.056,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.117,
        "emb": 0
       }
      }
     },
     {
      "id": "deep-lattice",
-     "match_score": 86,
+     "match_score": 85,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -9303,35 +9416,36 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 64,
-      "affinityBonus": 0,
-      "tagScore": 9,
+      "tierBase": 65,
+      "affinityBonus": -1,
+      "tagScore": 8,
       "awardScore": 13,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.833,
-      "sd": 1.008,
-      "pLike": 0.859,
-      "utility": 1.017,
+      "rating": 4.84,
+      "sd": 1.032,
+      "pLike": 0.855,
+      "utility": 1.024,
       "contributions": {
-       "bias": -0.181,
-       "tag": 0.247,
+       "bias": -0.168,
+       "tag": 0.254,
        "theme": 0,
        "tier": 0.486,
        "honor": 0.465,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.014,
        "emb": 0
       }
      }
     },
     {
      "id": "signal-fires",
-     "match_score": 50,
+     "match_score": 47,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -9340,35 +9454,36 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": 0,
-      "awardScore": 3,
+      "tierBase": 48,
+      "affinityBonus": -4,
+      "tagScore": 1,
+      "awardScore": 2,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.744,
-      "sd": 0.969,
-      "pLike": 0.498,
-      "utility": -0.073,
+      "rating": 3.671,
+      "sd": 1.006,
+      "pLike": 0.469,
+      "utility": -0.146,
       "contributions": {
-       "bias": -0.181,
-       "tag": -0.003,
+       "bias": -0.168,
+       "tag": 0.009,
        "theme": 0,
-       "tier": 0.038,
+       "tier": 0.056,
        "honor": 0.074,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.117,
        "emb": 0
       }
      }
     },
     {
      "id": "tea-and-moss",
-     "match_score": 29,
+     "match_score": 28,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -9376,35 +9491,36 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -18,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -17,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.217,
-      "sd": 0.949,
-      "pLike": 0.287,
-      "utility": -0.599,
+      "rating": 3.184,
+      "sd": 0.989,
+      "pLike": 0.284,
+      "utility": -0.633,
       "contributions": {
-       "bias": -0.181,
-       "tag": -0.456,
+       "bias": -0.168,
+       "tag": -0.444,
        "theme": 0,
-       "tier": 0.038,
+       "tier": 0.056,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.077,
        "emb": 0
       }
      }
     },
     {
      "id": "grey-machines",
-     "match_score": 46,
+     "match_score": 47,
      "tier": "muted",
      "days_until_release": -345,
      "triggers_email": false,
@@ -9413,21 +9529,21 @@
       "hard-sf"
      ],
      "breakdown": {
-      "tierBase": 45,
+      "tierBase": 46,
       "affinityBonus": 0,
-      "tagScore": -4,
-      "awardScore": 5,
+      "tagScore": -5,
+      "awardScore": 6,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.66,
-      "sd": 0.96,
-      "pLike": 0.463,
-      "utility": -0.157,
+      "rating": 3.673,
+      "sd": 0.964,
+      "pLike": 0.468,
+      "utility": -0.144,
       "contributions": {
-       "bias": -0.181,
+       "bias": -0.168,
        "tag": -0.109,
        "theme": 0,
        "tier": 0,
@@ -9435,13 +9551,14 @@
        "pedigree": 0.133,
        "imprint": 0,
        "series": 0,
+       "author": 0,
        "emb": 0
       }
      }
     },
     {
      "id": "middle-ground",
-     "match_score": 38,
+     "match_score": 37,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -9450,35 +9567,36 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -12,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -10,
       "awardScore": 0,
-      "imprintScore": 3,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.453,
-      "sd": 0.976,
-      "pLike": 0.38,
-      "utility": -0.364,
+      "rating": 3.421,
+      "sd": 1.013,
+      "pLike": 0.373,
+      "utility": -0.395,
       "contributions": {
-       "bias": -0.181,
-       "tag": -0.283,
+       "bias": -0.168,
+       "tag": -0.27,
        "theme": -0.005,
-       "tier": 0.038,
+       "tier": 0.056,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.068,
        "series": 0,
+       "author": -0.077,
        "emb": 0
       }
      }
     },
     {
      "id": "unlogged-radar",
-     "match_score": 35,
+     "match_score": 37,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -9488,26 +9606,27 @@
      "breakdown": {
       "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": -10,
+      "tagScore": -8,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.42,
-      "sd": 0.886,
-      "pLike": 0.355,
-      "utility": -0.396,
+      "rating": 3.444,
+      "sd": 0.888,
+      "pLike": 0.365,
+      "utility": -0.373,
       "contributions": {
-       "bias": -0.181,
-       "tag": -0.216,
+       "bias": -0.168,
+       "tag": -0.206,
        "theme": 0,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": 0,
        "emb": 0.001
       }
      }
@@ -9523,35 +9642,36 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -15,
+      "tierBase": 48,
+      "affinityBonus": -2,
+      "tagScore": -14,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.302,
-      "sd": 0.97,
-      "pLike": 0.322,
-      "utility": -0.515,
+      "rating": 3.271,
+      "sd": 1.008,
+      "pLike": 0.317,
+      "utility": -0.546,
       "contributions": {
-       "bias": -0.181,
-       "tag": -0.372,
+       "bias": -0.168,
+       "tag": -0.357,
        "theme": 0,
-       "tier": 0.038,
+       "tier": 0.056,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.077,
        "emb": 0
       }
      }
     },
     {
      "id": "half-gone",
-     "match_score": 36,
+     "match_score": 34,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -9561,35 +9681,36 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -11,
+      "tierBase": 48,
+      "affinityBonus": -4,
+      "tagScore": -10,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.389,
-      "sd": 0.991,
-      "pLike": 0.358,
-      "utility": -0.428,
+      "rating": 3.322,
+      "sd": 1.023,
+      "pLike": 0.338,
+      "utility": -0.495,
       "contributions": {
-       "bias": -0.181,
-       "tag": -0.258,
-       "theme": -0.023,
-       "tier": 0.038,
+       "bias": -0.168,
+       "tag": -0.242,
+       "theme": -0.022,
+       "tier": 0.056,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.117,
        "emb": -0.004
       }
      }
     },
     {
      "id": "new-sky",
-     "match_score": 51,
+     "match_score": 52,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -9600,26 +9721,27 @@
      "breakdown": {
       "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 3,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.766,
-      "sd": 0.876,
-      "pLike": 0.507,
-      "utility": -0.051,
+      "rating": 3.785,
+      "sd": 0.877,
+      "pLike": 0.516,
+      "utility": -0.032,
       "contributions": {
-       "bias": -0.181,
-       "tag": 0.083,
+       "bias": -0.168,
+       "tag": 0.087,
        "theme": -0.003,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.051,
        "series": 0,
+       "author": 0,
        "emb": 0
       }
      }
@@ -10120,18 +10242,19 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.564,
-      "sd": 0.994,
-      "pLike": 0.794,
-      "utility": 0.884,
+      "rating": 4.582,
+      "sd": 1.021,
+      "pLike": 0.792,
+      "utility": 0.902,
       "contributions": {
-       "bias": -0.041,
-       "tag": 0.341,
-       "tier": 0.514,
+       "bias": -0.028,
+       "tag": 0.339,
+       "tier": 0.511,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.069,
        "series": 0,
+       "author": 0.011,
        "emb": 0
       }
      }
@@ -10149,33 +10272,34 @@
      ],
      "breakdown": {
       "tierBase": 65,
-      "affinityBonus": 6,
-      "tagScore": 5,
+      "affinityBonus": 7,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.483,
-      "sd": 1.033,
-      "pLike": 0.761,
-      "utility": 0.803,
+      "rating": 4.498,
+      "sd": 1.058,
+      "pLike": 0.76,
+      "utility": 0.818,
       "contributions": {
-       "bias": -0.041,
-       "tag": 0.127,
-       "tier": 0.514,
+       "bias": -0.028,
+       "tag": 0.122,
+       "tier": 0.511,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0.203,
+       "author": 0.011,
        "emb": 0
       }
      }
     },
     {
      "id": "low-tide",
-     "match_score": 25,
+     "match_score": 23,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -10185,34 +10309,35 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -22,
+      "tierBase": 48,
+      "affinityBonus": -4,
+      "tagScore": -21,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.091,
-      "sd": 0.963,
-      "pLike": 0.247,
-      "utility": -0.589,
+      "rating": 3.028,
+      "sd": 0.997,
+      "pLike": 0.234,
+      "utility": -0.652,
       "contributions": {
-       "bias": -0.041,
-       "tag": -0.582,
-       "tier": 0.034,
+       "bias": -0.028,
+       "tag": -0.558,
+       "tier": 0.053,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.118,
        "emb": 0
       }
      }
     },
     {
      "id": "deep-lattice",
-     "match_score": 88,
+     "match_score": 87,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -10225,31 +10350,32 @@
       "tierBase": 65,
       "affinityBonus": 0,
       "tagScore": 10,
-      "awardScore": 13,
+      "awardScore": 12,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.938,
-      "sd": 1.023,
-      "pLike": 0.877,
-      "utility": 1.258,
+      "rating": 4.959,
+      "sd": 1.052,
+      "pLike": 0.875,
+      "utility": 1.279,
       "contributions": {
-       "bias": -0.041,
-       "tag": 0.287,
-       "tier": 0.514,
-       "honor": 0.497,
+       "bias": -0.028,
+       "tag": 0.289,
+       "tier": 0.511,
+       "honor": 0.498,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": 0.011,
        "emb": 0
       }
      }
     },
     {
      "id": "signal-fires",
-     "match_score": 49,
+     "match_score": 46,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -10258,34 +10384,35 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -1,
+      "tierBase": 48,
+      "affinityBonus": -5,
+      "tagScore": 0,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.736,
-      "sd": 0.97,
-      "pLike": 0.494,
-      "utility": 0.056,
+      "rating": 3.661,
+      "sd": 1.006,
+      "pLike": 0.465,
+      "utility": -0.019,
       "contributions": {
-       "bias": -0.041,
-       "tag": -0.011,
-       "tier": 0.034,
+       "bias": -0.028,
+       "tag": 0.001,
+       "tier": 0.053,
        "honor": 0.073,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.118,
        "emb": 0
       }
      }
     },
     {
      "id": "tea-and-moss",
-     "match_score": 29,
+     "match_score": 28,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -10293,27 +10420,28 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -18,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -17,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.212,
-      "sd": 0.949,
-      "pLike": 0.285,
-      "utility": -0.468,
+      "rating": 3.178,
+      "sd": 0.989,
+      "pLike": 0.281,
+      "utility": -0.502,
       "contributions": {
-       "bias": -0.041,
-       "tag": -0.461,
-       "tier": 0.034,
+       "bias": -0.028,
+       "tag": -0.448,
+       "tier": 0.053,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.079,
        "emb": 0
       }
      }
@@ -10329,34 +10457,35 @@
       "hard-sf"
      ],
      "breakdown": {
-      "tierBase": 45,
+      "tierBase": 46,
       "affinityBonus": 0,
       "tagScore": -3,
-      "awardScore": 6,
+      "awardScore": 5,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.694,
-      "sd": 0.973,
-      "pLike": 0.477,
-      "utility": 0.014,
+      "rating": 3.703,
+      "sd": 0.976,
+      "pLike": 0.481,
+      "utility": 0.023,
       "contributions": {
-       "bias": -0.041,
-       "tag": -0.078,
+       "bias": -0.028,
+       "tag": -0.082,
        "tier": 0,
        "honor": 0,
        "pedigree": 0.133,
        "imprint": 0,
        "series": 0,
+       "author": 0,
        "emb": 0
       }
      }
     },
     {
      "id": "middle-ground",
-     "match_score": 39,
+     "match_score": 38,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -10365,34 +10494,35 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -11,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -10,
       "awardScore": 0,
       "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.473,
-      "sd": 0.971,
-      "pLike": 0.388,
-      "utility": -0.207,
+      "rating": 3.438,
+      "sd": 1.008,
+      "pLike": 0.378,
+      "utility": -0.242,
       "contributions": {
-       "bias": -0.041,
-       "tag": -0.269,
-       "tier": 0.034,
+       "bias": -0.028,
+       "tag": -0.257,
+       "tier": 0.053,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.069,
        "series": 0,
+       "author": -0.079,
        "emb": 0
       }
      }
     },
     {
      "id": "unlogged-radar",
-     "match_score": 36,
+     "match_score": 37,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -10400,7 +10530,7 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 45,
+      "tierBase": 46,
       "affinityBonus": 0,
       "tagScore": -9,
       "awardScore": 0,
@@ -10409,25 +10539,26 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.421,
-      "sd": 0.888,
-      "pLike": 0.355,
-      "utility": -0.259,
+      "rating": 3.444,
+      "sd": 0.889,
+      "pLike": 0.365,
+      "utility": -0.236,
       "contributions": {
-       "bias": -0.041,
-       "tag": -0.22,
+       "bias": -0.028,
+       "tag": -0.209,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": 0,
        "emb": 0.001
       }
      }
     },
     {
      "id": "slow-drift",
-     "match_score": 33,
+     "match_score": 32,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -10436,34 +10567,35 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -14,
+      "tierBase": 48,
+      "affinityBonus": -3,
+      "tagScore": -13,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.311,
-      "sd": 0.97,
-      "pLike": 0.325,
-      "utility": -0.369,
+      "rating": 3.277,
+      "sd": 1.007,
+      "pLike": 0.32,
+      "utility": -0.403,
       "contributions": {
-       "bias": -0.041,
-       "tag": -0.362,
-       "tier": 0.034,
+       "bias": -0.028,
+       "tag": -0.348,
+       "tier": 0.053,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
+       "author": -0.079,
        "emb": 0
       }
      }
     },
     {
      "id": "half-gone",
-     "match_score": 34,
+     "match_score": 32,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -10472,34 +10604,35 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 47,
-      "affinityBonus": 0,
-      "tagScore": -13,
+      "tierBase": 48,
+      "affinityBonus": -5,
+      "tagScore": -11,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.361,
-      "sd": 0.958,
-      "pLike": 0.342,
-      "utility": -0.319,
+      "rating": 3.29,
+      "sd": 0.992,
+      "pLike": 0.321,
+      "utility": -0.39,
       "contributions": {
-       "bias": -0.041,
-       "tag": -0.309,
-       "tier": 0.034,
+       "bias": -0.028,
+       "tag": -0.293,
+       "tier": 0.053,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
-       "emb": -0.004
+       "author": -0.118,
+       "emb": -0.003
       }
      }
     },
     {
      "id": "new-sky",
-     "match_score": 64,
+     "match_score": 65,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -10508,7 +10641,7 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 45,
+      "tierBase": 46,
       "affinityBonus": 0,
       "tagScore": 4,
       "awardScore": 13,
@@ -10517,18 +10650,19 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.073,
-      "sd": 0.895,
-      "pLike": 0.641,
-      "utility": 0.393,
+      "rating": 4.089,
+      "sd": 0.896,
+      "pLike": 0.647,
+      "utility": 0.409,
       "contributions": {
-       "bias": -0.041,
-       "tag": 0.089,
+       "bias": -0.028,
+       "tag": 0.093,
        "tier": 0,
        "honor": 0.292,
        "pedigree": 0,
        "imprint": 0.052,
        "series": 0,
+       "author": 0,
        "emb": 0
       }
      }
