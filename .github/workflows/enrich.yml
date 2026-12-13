@@ -1,0 +1,154 @@
+# Weekly enrichment of the shared catalogue, on GitHub's runners.
+#
+# Enrichment works on the shared catalogue (data/*.json), not on anyone's
+# personal data, so it runs once here for every user of the app. GitHub's
+# runners can reach Open Library, Wikidata, Hugging Face and the Claude API,
+# which the Claude cloud sandbox cannot.
+#
+# Steps: enrich.py --only-new (backlist sweep, Claude profiles, embeddings,
+# themes, taste query, candidates, forthcoming sweep) -> fetch_covers.py ->
+# fetch_awards.py -> build_feeds.py -> schema check -> commit to main.
+# A step that fails is reported in the run summary and the rest still run;
+# only a failed schema check stops the commit.
+#
+# Needs the repository secret ANTHROPIC_API_KEY (Settings > Secrets and
+# variables > Actions). Without it the Claude step is skipped and cached
+# profiles are still applied.
+#
+# Schedule: Wednesdays 03:40 UTC, after both Tuesday scans (the Claude weekly
+# run at 19:05 Europe/Stockholm and the Antigravity run) have added their new
+# books, and a week before the next scan. Run it by hand from the Actions tab
+# (workflow_dispatch) at any time.
+name: enrich
+
+on:
+  schedule:
+    - cron: "40 3 * * 3"
+  workflow_dispatch:
+    inputs:
+      refresh_covers:
+        description: "Also re-check covers that are already stored (fetch_covers.py --refresh)"
+        type: boolean
+        default: false
+      refit_basis:
+        description: "Refit the embedding PCA basis on the whole catalogue (enrich.py --refit-basis)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Never two enrichment runs at once; a second one waits instead of cancelling.
+concurrency:
+  group: enrich
+  cancel-in-progress: false
+
+jobs:
+  enrich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      HF_HOME: ${{ github.workspace }}/../hf-cache
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/enrich.yml
+
+      - name: Cache the embedding model
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/../hf-cache
+          key: hf-all-MiniLM-L6-v2-v1
+
+      - name: Install
+        run: |
+          # CPU-only torch keeps the install small; the sentence-transformers
+          # encoder (all-MiniLM-L6-v2) must stay the same week to week, because
+          # data/embedding_basis.json records which encoder fitted it.
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install anthropic sentence-transformers numpy
+
+      - name: Enrich (Claude profiles, embeddings, themes, candidates)
+        id: enrich
+        continue-on-error: true
+        run: |
+          args="--only-new"
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::warning::ANTHROPIC_API_KEY is not set: skipping Claude, cached profiles still apply"
+            args="$args --no-claude"
+          fi
+          if [ "${{ inputs.refit_basis }}" = "true" ]; then args="$args --refit-basis"; fi
+          python scripts/enrich.py $args
+
+      - name: Covers
+        id: covers
+        continue-on-error: true
+        run: |
+          if [ "${{ inputs.refresh_covers }}" = "true" ]; then
+            python scripts/fetch_covers.py --refresh
+          else
+            python scripts/fetch_covers.py
+          fi
+
+      - name: Awards (Wikidata)
+        id: awards
+        continue-on-error: true
+        run: python scripts/fetch_awards.py
+
+      - name: Rebuild feeds and API files
+        id: feeds
+        continue-on-error: true
+        run: python scripts/build_feeds.py
+
+      - name: Schema check
+        run: python scripts/perihelion/schema.py --check data/
+
+      - name: Commit and push
+        run: |
+          git config user.name "perihelion-enrich[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data api feed.xml releases.ics authors.md seen_books.md
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            echo "No changes." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -q -m "Weekly enrichment $(date -u +%F)" \
+            -m "enrich: ${{ steps.enrich.outcome }}, covers: ${{ steps.covers.outcome }}, awards: ${{ steps.awards.outcome }}, feeds: ${{ steps.feeds.outcome }}" \
+            -m "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          # main may have moved during the run (a scan or a merged PR):
+          # rebase onto it and retry. A real conflict stops here without
+          # pushing; next week's run picks the books up again.
+          for i in 1 2 3 4; do
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((i * 10))
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort
+              echo "::error::Conflict with new commits on main; nothing pushed."
+              exit 1
+            fi
+          done
+          echo "::error::Push failed after 4 tries."
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Enrichment"
+            echo "| step | outcome |"
+            echo "|---|---|"
+            echo "| enrich.py | ${{ steps.enrich.outcome }} |"
+            echo "| fetch_covers.py | ${{ steps.covers.outcome }} |"
+            echo "| fetch_awards.py | ${{ steps.awards.outcome }} |"
+            echo "| build_feeds.py | ${{ steps.feeds.outcome }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
