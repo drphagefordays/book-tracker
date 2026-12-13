@@ -14,6 +14,7 @@ import {
   idsSlots,
   isCandidate,
   isConfidentDislike,
+  screenScouted,
   listCalibration,
   listMetrics,
   retiredGenres,
@@ -471,6 +472,19 @@ describe("J15: the stretch lane keeps 'unexplored', drops 'confident dislike'", 
     const ids = stretchList(m, bs, { authors: [], taste, week: "2026-W50", k: 5, cutoff: 101 }).map((i) => i.book.id)
     expect(ids).toContain("cand-unknown")
     expect(ids).not.toContain("cand-disliked")
+  })
+
+  it("J11: live scouting drops query-only matches and confident dislikes, orders by upside", () => {
+    const theme = T[3]
+    const scouted = [
+      mk("s-query-only", [theme]),
+      mk("s-disliked", [theme, disliked]),
+      mk("s-unknown", [theme, unknown]),
+      mk("s-liked", [theme, liked]),
+    ]
+    const ids = screenScouted(m, scouted, { fallbackTags: [theme] }).map((b) => b.id)
+    expect(ids).toEqual(["s-liked", "s-unknown"])
+    expect(screenScouted(m, scouted, { fallbackTags: [theme], limit: 1 }).map((b) => b.id)).toEqual(["s-liked"])
   })
 })
 

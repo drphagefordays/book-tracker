@@ -641,3 +641,26 @@ def test_cli_batch_flag_uses_batches(data_dir):
     enrich.run(["--today", "2026-12-12", "--batch"], data_dir=data_dir, client=client,
                embedder=emb.HashedTfidfEmbedder(), fetch=no_ol, sleep=lambda s: None, log=lambda *_: None)
     assert client.messages.batches.created and len(client.calls) == 1  # only the taste query is direct
+
+
+def test_stretch_neighbours_reach_outside_top_genres():
+    """Plan J10: kNN of 4★+ books by embedding, lead genre outside the top genres."""
+    authors = [{"id": "a", "name": "A", "tier": "core"}, {"id": "m", "name": "M", "tier": "muted"}]
+    books = [
+        {"id": "loved", "author_id": "a", "author": "A", "title": "L", "rating": 5, "reading_status": "read",
+         "tags": ["hard-sf"], "embedding": [1.0, 0.0, 0.0]},
+        {"id": "same-genre", "author_id": "a", "author": "A", "title": "S", "tags": ["hard-sf"],
+         "embedding": [0.99, 0.1, 0.0]},
+        {"id": "near-other", "author_id": "b", "author": "B", "title": "N", "tags": ["climate-sf", "hard-sf"],
+         "embedding": [0.9, 0.3, 0.0]},
+        {"id": "far-other", "author_id": "c", "author": "C", "title": "F", "tags": ["space-opera"],
+         "embedding": [-1.0, 0.0, 0.0]},
+        {"id": "muted-other", "author_id": "m", "author": "M", "title": "X", "tags": ["climate-sf"],
+         "embedding": [1.0, 0.0, 0.0]},
+        {"id": "no-emb", "author_id": "b", "author": "B", "title": "E", "tags": ["climate-sf"]},
+    ]
+    st = cand.stretch_neighbours(books, authors)
+    assert st["top_genres"] == ["hard-sf"]
+    assert [b["id"] for b in st["books"]] == ["near-other"]  # same-genre: top genre; far: cos < 0; muted; no embedding
+    assert st["books"][0]["via"] == ["loved"] and st["books"][0]["rank"] == 1
+    assert cand.generate(books, authors, AWARDS, {}, "2026-12-12")["stretch"] == st

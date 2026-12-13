@@ -190,6 +190,7 @@ import { DecodedText } from "./decoded-text"
 import { OrbitalBridge } from "./orbital-bridge"
 import { OrbitalTrajectory } from "./orbital-trajectory"
 import { isoWeek } from "@/lib/similarity"
+import { screenScouted } from "@/lib/discovery"
 import { HonorPip } from "./honor-badge"
 import { AwardWatchDrawer, type AlertTab } from "./award-watch"
 import { FollowingPanel } from "./following-panel"
@@ -2676,9 +2677,10 @@ export function BookRadarWorkspace({
             model,
             week: isoWeek(todayIso),
             themes: model.themes,
+            hints: discoveryHints,
           })
         : [],
-    [allScoredBooks, authorsData.authors, learnedTaste, model, todayIso]
+    [allScoredBooks, authorsData.authors, learnedTaste, model, todayIso, discoveryHints]
   )
 
   const handleScoutThemeLive = React.useCallback(
@@ -2691,15 +2693,17 @@ export function BookRadarWorkspace({
         const excludeIds = new Set(curBooks.map((b) => b.id))
         const excludeNormTitles = new Set(curBooks.map((b) => normalize(stripSeriesSuffix(b.title))))
         const queryStr = themeSearchQuery(themeKey, label)
-        const found = await searchBooksLiveByQuery(queryStr, {
+        const raw = await searchBooksLiveByQuery(queryStr, {
           knownTagKeys: Object.keys(curSnap.tasteData.tag_weights ?? {}),
           fallbackTags: [themeKey],
           excludeIds,
           excludeNormTitles,
-          limit: 5,
+          limit: 12,
           todayIso: todayIso ?? localIsoDate(),
           language: preferredLanguageRef.current,
         })
+        // J11: drop query-only matches and confident dislikes, keep the 5 with the most upside.
+        const found = screenScouted(model, raw, { fallbackTags: [themeKey], limit: 5 })
         if (found.length === 0) {
           toaster(`No fresh titles found right now for ${label}`, {
             description: "Try scouting again shortly or adding a custom theme query.",
@@ -2728,7 +2732,7 @@ export function BookRadarWorkspace({
         setScoutingThemeKey(null)
       }
     },
-    [scoutingThemeKey, persistLocal, todayIso, toaster]
+    [scoutingThemeKey, persistLocal, todayIso, toaster, model]
   )
 
   const handleAddCustomTheme = (e: React.FormEvent) => {

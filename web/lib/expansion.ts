@@ -11,6 +11,7 @@
  */
 import type { Author, AuthorTier, BookRecord, TasteData } from "./types"
 import { type Model, predict } from "./model"
+import { normCdf } from "./model/math"
 import { sameAuthor } from "./follows"
 import { canonicalAuthorId, findCanonicalAuthor } from "./live-catalog"
 import { type SignalState, recordAddAuthor, recordMoveAuthor } from "./signals"
@@ -151,6 +152,39 @@ export function pickExpansionTargetTags(opts: {
 export const UCB_Z = 1
 /** Stars added for a curated similar_to link: below the half-star rating step, so it only orders near-ties. */
 export const ANCHOR_TIE_BREAK = 0.05
+/** J9: a tag is "liked" when P(w > 0) ≥ this under the posterior (z ≈ 0.84). */
+export const BRIDGE_LIKED_P = 0.8
+/** J9: a tag is "frontier" while fewer rated books than this carry it (discovery's FRONTIER_MAX_RATED)… */
+export const BRIDGE_FRONTIER_RATED = 3
+/** …and it is not retired: P(w > 0) ≥ this (discovery's RETIRE_P). */
+export const BRIDGE_FRONTIER_MIN_P = 0.2
+
+/**
+ * Model view of each tag for bridge labels (plan J9): P(w_t > 0) =
+ * Φ(μ_t/σ_t) from the posterior marginal, and the number of rated books
+ * carrying the tag (feature ≥ 0.5). Liked = P ≥ 0.8; frontier = rated in
+ * < 3 books and P ≥ 0.2. A bridge author carries both kinds.
+ */
+function tagEvidence(model: Model, books: readonly BookRecord[]) {
+  const { names, index } = model.post.space
+  const pPos = new Map<string, number>()
+  const sd = new Map<string, number>()
+  for (const n of names) {
+    if (!n.startsWith("tag:")) continue
+    const i = index[n]
+    const s = Math.sqrt(Math.max(model.post.cov[i][i], 1e-12))
+    pPos.set(n.slice(4), normCdf(model.post.mean[i] / s))
+    sd.set(n.slice(4), s)
+  }
+  const rated = new Map<string, number>()
+  for (const b of books) {
+    if (!((b.rating ?? 0) > 0)) continue
+    const x = model.featuresOf(b)
+    for (const n of names)
+      if (n.startsWith("tag:") && (x[index[n]] ?? 0) >= 0.5) rated.set(n.slice(4), (rated.get(n.slice(4)) ?? 0) + 1)
+  }
+  return { pPos, sd, rated }
+}
 
 export function suggestExpansionAuthors(opts: {
   model?: Model
@@ -226,6 +260,7 @@ export function suggestExpansionAuthors(opts: {
   }
 
   const maxRosterCount = Math.max(1, ...rosterTagCount.values())
+  const ev = opts.model ? tagEvidence(opts.model, opts.books ?? []) : null
 
   const scored: AuthorExpansionSuggestion[] = []
   for (const [id, c] of deduped.entries()) {
@@ -259,6 +294,27 @@ export function suggestExpansionAuthors(opts: {
         const fs = scarcity * 0.7 + unc * 0.5 + Math.max(0, mu) * 0.3
         if (fs > bestFrontierScore) {
           bestFrontierScore = fs
+          frontierTag = t
+        }
+      }
+    }
+
+    if (ev) {
+      // J9: with a model, liked and frontier come from the posterior and the
+      // rated-book counts, not the hand-tuned scarcity/uncertainty mix above.
+      likedTag = undefined
+      frontierTag = undefined
+      let bestP = -1
+      let bestSd = -1
+      for (const t of tags) {
+        const p = ev.pPos.get(t)
+        if (p === undefined) continue
+        const n = ev.rated.get(t) ?? 0
+        if (p >= BRIDGE_LIKED_P && n >= BRIDGE_FRONTIER_RATED && p > bestP) {
+          bestP = p
+          likedTag = t
+        } else if (n < BRIDGE_FRONTIER_RATED && p >= BRIDGE_FRONTIER_MIN_P && (ev.sd.get(t) ?? 0) > bestSd) {
+          bestSd = ev.sd.get(t) ?? 0
           frontierTag = t
         }
       }

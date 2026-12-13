@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { BookRecord } from "./types"
 import type { Posterior } from "./model"
-import { NO_HINTS, compareByHints, parseDiscoveryHints, queryCosine } from "./discovery-hints"
+import { NO_HINTS, compareByHints, forStretch, parseDiscoveryHints, queryCosine } from "./discovery-hints"
 import { rankForYou, type DiscoveryModel } from "./discovery"
 
 const book = (id: string, embedding?: number[]): BookRecord => ({
@@ -102,5 +102,24 @@ describe("rankForYou with hints", () => {
     const hints = parseDiscoveryHints({ books: [{ id: "tie2", rank: 1 }, { id: "best", rank: 9 }] }, undefined, undefined)
     const hinted = rankForYou(model, books, { authors: [], hints }).map((r) => r.book.id)
     expect(hinted).toEqual(["best", "tie2", "tie1"])
+  })
+})
+
+describe("stretch neighbours (J10)", () => {
+  it("parses candidates.json stretch ranks and puts them ahead of PPR ranks in the stretch lane", () => {
+    const h = parseDiscoveryHints(
+      { books: [{ id: "p1", rank: 1 }, { id: "s2", rank: 2 }], stretch: { books: [{ id: "s1", rank: 1 }, { id: "s2", rank: 2 }, 7] } },
+      null,
+      undefined
+    )
+    expect(h.stretchRank).toEqual({ s1: 1, s2: 2 })
+    const st = forStretch(h)
+    expect(st.candidateRank.s1).toBe(1)
+    expect(st.candidateRank.s2).toBe(2)
+    expect(st.candidateRank.p1).toBeGreaterThan(2)
+    const cmp = compareByHints(st)
+    const b = (id: string) => ({ id }) as BookRecord
+    expect(cmp(b("s1"), b("p1"))).toBe(-1)
+    expect(forStretch(NO_HINTS).candidateRank).toEqual({})
   })
 })
