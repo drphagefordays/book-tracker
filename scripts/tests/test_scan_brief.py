@@ -120,7 +120,7 @@ def test_shipped_prior_favours_hard_sf_and_space_opera_over_cozy():
     520 weeks stayed at 0.75.) The rank is not frozen: cozy still
     leads some weeks (exploration), so the assertion is a frequency.
     """
-    load = lambda n: json.loads((ROOT / "data" / n).read_text(encoding="utf-8"))
+    load = lambda n: json.loads((ROOT / "data" / "fixtures" / "snapshot" / n).read_text(encoding="utf-8"))
     books, authors, taste = load("books.json")["books"], load("authors.json")["authors"], load("taste.json")
     from perihelion.feeds import scan_model
 
@@ -261,8 +261,8 @@ def test_golden_inputs_and_written_files(tmp_path):
     out = SB.build_brief(GOLDEN["books"], GOLDEN["authors"], GOLDEN["taste"], GOLDEN["today"])
     assert out["model"]["events"] > 0
     SB.write_brief(out, tmp_path / "api", tmp_path / "data")
-    assert json.loads((tmp_path / "api" / "scan-brief.json").read_text())["today"] == GOLDEN["today"]
-    md = (tmp_path / "data" / "scan-brief.md").read_text()
+    assert json.loads((tmp_path / "api" / "scan-brief.json").read_text(encoding="utf-8"))["today"] == GOLDEN["today"]
+    md = (tmp_path / "data" / "scan-brief.md").read_text(encoding="utf-8")
     assert md.startswith(f"# Scan brief — {GOLDEN['today']}")
 
 
@@ -272,9 +272,9 @@ def test_cli_with_today(tmp_path):
     for name, payload in (("books.json", {"books": b}), ("authors.json", {"authors": a}), ("taste.json", t)):
         (tmp_path / "data" / name).write_text(json.dumps(payload))
     SB.main(["--today", TODAY, "--root", str(tmp_path)])
-    first = (tmp_path / "api" / "scan-brief.json").read_text()
+    first = (tmp_path / "api" / "scan-brief.json").read_text(encoding="utf-8")
     SB.main(["--today", TODAY, "--root", str(tmp_path)])
-    assert (tmp_path / "api" / "scan-brief.json").read_text() == first
+    assert (tmp_path / "api" / "scan-brief.json").read_text(encoding="utf-8") == first
 
 
 def test_new_authors_use_candidate_names_i7():

@@ -61,7 +61,7 @@ class FakeNet:
 
 
 def taste() -> dict:
-    t = json.loads((REPO / "data" / "taste.json").read_text(encoding="utf-8"))
+    t = json.loads((REPO / "data" / "fixtures" / "snapshot" / "taste.json").read_text(encoding="utf-8"))
     t["feedback_history"] = []
     t.pop("model", None)
     return t
@@ -312,7 +312,7 @@ def test_sweep_sources_selectable():
 @pytest.fixture()
 def data_dir(tmp_path):
     d = tmp_path / "data"
-    shutil.copytree(REPO / "data", d, ignore=shutil.ignore_patterns("fixtures"))
+    shutil.copytree(REPO / "data" / "fixtures" / "snapshot", d, ignore=shutil.ignore_patterns("fixtures"))
     return d
 
 
@@ -351,7 +351,7 @@ def test_enrich_full_run_can_skip_backlist(data_dir):
     s = enrich.run(["--today", TODAY, "--no-claude"], data_dir=data_dir, fetch=FakeNet(), sleep=lambda s: None,
                    embedder=emb.HashedTfidfEmbedder(), log=QUIET)
     assert s["backlist"]["added"] > 0
-    books = json.loads((data_dir / "books.json").read_text())["books"]
+    books = json.loads((data_dir / "books.json").read_text(encoding="utf-8"))["books"]
     # step 0 runs before the Claude/embedding steps, so this run already saw the new books
     assert any(schema.is_backlist(b) for b in books)
     assert s["embeddings"]
@@ -362,13 +362,13 @@ def test_enrich_full_run_can_skip_backlist(data_dir):
 
 @pytest.fixture()
 def repo(tmp_path, monkeypatch):
-    shutil.copytree(REPO / "data", tmp_path / "data", ignore=shutil.ignore_patterns("fixtures"))
+    shutil.copytree(REPO / "data" / "fixtures" / "snapshot", tmp_path / "data", ignore=shutil.ignore_patterns("fixtures"))
     monkeypatch.setattr(BF, "ROOT", tmp_path)
     monkeypatch.setattr(BF, "DATA_DIR", tmp_path / "data")
     monkeypatch.setattr(BF, "API_DIR", tmp_path / "api")
     p = tmp_path / "data" / "books.json"
-    data = json.loads(p.read_text())
-    authors = json.loads((tmp_path / "data" / "authors.json").read_text())["authors"]
+    data = json.loads(p.read_text(encoding="utf-8"))
+    authors = json.loads((tmp_path / "data" / "authors.json").read_text(encoding="utf-8"))["authors"]
     core = next(a for a in authors if a["tier"] == "core")
     data["books"].append({
         "id": "backlist-core-book", "author": core["name"], "author_id": core["id"], "title": "Backlist Core Book",
@@ -382,7 +382,7 @@ def repo(tmp_path, monkeypatch):
 
 def test_build_feeds_keeps_backlist_out_of_release_outputs(repo):
     BF.main(["--today", "2026-12-12"])
-    read = lambda p: json.loads((repo / p).read_text())
+    read = lambda p: json.loads((repo / p).read_text(encoding="utf-8"))
     up = read("api/upcoming.json")
     assert "backlist-core-book" not in {b["id"] for b in up["books"]} and up["backlist_count"] == 1
     digest = read("api/digest-latest.json")
@@ -390,16 +390,16 @@ def test_build_feeds_keeps_backlist_out_of_release_outputs(repo):
     assert all(a["book_id"] != "backlist-core-book" for a in digest["honor_alerts"])
     assert all(a["book_id"] != "backlist-core-book" for a in read("data/honor_alerts.json")["alerts"])
     assert "backlist-core-book" not in read("data/release_dates.json")["dates"]
-    assert "Backlist Core Book" not in (repo / "releases.ics").read_text()
-    assert "Backlist Core Book" not in (repo / "feed.xml").read_text()
-    seen = (repo / "seen_books.md").read_text()
+    assert "Backlist Core Book" not in (repo / "releases.ics").read_text(encoding="utf-8")
+    assert "Backlist Core Book" not in (repo / "feed.xml").read_text(encoding="utf-8")
+    seen = (repo / "seen_books.md").read_text(encoding="utf-8")
     upcoming_table, rest = seen.split("## Backlist for Calibration")
     assert "Backlist Core Book" not in upcoming_table and "Backlist Core Book" in rest.split("## Weekly Run Log")[0]
     brief = read("api/scan-brief.json")
     assert brief["backlist"] == {"count": 1, "pending": 1}
     assert all(g["id"] != "backlist-core-book" for g in brief["data_gaps"]["books"])
     assert all(g["id"] != "backlist-core-book" for g in brief["stale"])
-    assert "origin: \"backlist\"" in (repo / "data" / "scan-brief.md").read_text()
+    assert "origin: \"backlist\"" in (repo / "data" / "scan-brief.md").read_text(encoding="utf-8")
 
 
 def test_score_books_never_triggers_email_for_backlist():

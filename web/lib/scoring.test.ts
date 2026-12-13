@@ -19,7 +19,7 @@ import { recordDismiss, recordRating } from "./signals"
 
 const TODAY = "2026-12-12"
 const read = <T,>(f: string): T =>
-  JSON.parse(fs.readFileSync(path.join(__dirname, "../../data", f), "utf-8")) as T
+  JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/fixtures/snapshot", f), "utf-8")) as T
 const books = read<BooksData>("books.json").books
 const authors = read<AuthorsData>("authors.json").authors
 const taste = read<TasteData>("taste.json")
@@ -163,7 +163,7 @@ describe("computeDiscoveryFocus", () => {
 
 describe("formatPrediction (G1: stars ± sd instead of the 0–100 score)", () => {
   const fixture = read<{ cases: { prediction: { rating: number; sd: number } | null; text: string }[] }>(
-    "fixtures/format_prediction.json"
+    "../format_prediction.json"
   )
   it.each(fixture.cases)("$prediction → $text (shared with feeds.format_prediction)", ({ prediction, text }) => {
     expect(formatPrediction(prediction)).toBe(text)

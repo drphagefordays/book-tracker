@@ -363,7 +363,7 @@ def test_http_get_json_classifies_errors(monkeypatch):
 @pytest.fixture
 def data_dir(tmp_path):
     for name in ("books.json", "authors.json", "taste.json", "award_catalog.json"):
-        shutil.copy(ROOT / "data" / name, tmp_path / name)
+        shutil.copy(ROOT / "data" / "fixtures" / "snapshot" / name, tmp_path / name)
     return tmp_path
 
 
@@ -394,9 +394,9 @@ def test_cli_full_run_includes_forthcoming_step(data_dir):
     s = enrich.run(["--today", TODAY, "--no-claude"], data_dir=data_dir, fetch=fetch, sleep=lambda s: None,
                    embedder=emb.HashedTfidfEmbedder(), log=QUIET)
     assert s["forthcoming"]["written"] and (data_dir / "forthcoming.json").exists()
-    cands = json.loads((data_dir / "candidates.json").read_text())
+    cands = json.loads((data_dir / "candidates.json").read_text(encoding="utf-8"))
     untracked = [a for a in cands["authors"] if not a["tracked"]]
-    tracked = sum(1 for a in json.loads((data_dir / "authors.json").read_text())["authors"]
+    tracked = sum(1 for a in json.loads((data_dir / "authors.json").read_text(encoding="utf-8"))["authors"]
                   if a["tier"] in ("core", "watchlist"))
     # The backlist step (plan B7) runs first and asks the same author URLs; the
     # run shares one response per URL, so each author is fetched once.
@@ -426,4 +426,4 @@ def test_cli_all_authors_failing_keeps_previous_file(data_dir):
     s = enrich.run(["--today", TODAY, "--forthcoming-only"], data_dir=data_dir, fetch=fetch,
                    sleep=lambda s: None, log=QUIET)
     assert s["forthcoming"]["written"] is False and s["forthcoming"]["authors_checked"] == 0
-    assert (data_dir / "forthcoming.json").read_text() == '{"previous": true}\n'
+    assert (data_dir / "forthcoming.json").read_text(encoding="utf-8") == '{"previous": true}\n'

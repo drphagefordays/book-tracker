@@ -125,7 +125,7 @@ def test_later_stamp_never_moves_backwards():
 
 
 def _build(root: Path, monkeypatch, today: str) -> None:
-    shutil.copytree(REPO / "data", root / "data", ignore=shutil.ignore_patterns("fixtures"))
+    shutil.copytree(REPO / "data" / "fixtures" / "snapshot", root / "data", ignore=shutil.ignore_patterns("fixtures"))
     monkeypatch.setattr(BF, "ROOT", root)
     monkeypatch.setattr(BF, "DATA_DIR", root / "data")
     monkeypatch.setattr(BF, "API_DIR", root / "api")
@@ -141,5 +141,5 @@ def test_whole_build_is_byte_reproducible(tmp_path, monkeypatch):
     assert any(str(p) == "feed.xml" for p in files) and any(str(p) == "releases.ics" for p in files)
     for rel in files:
         assert (a / rel).read_bytes() == (b / rel).read_bytes(), rel
-    up = (a / "api" / "upcoming.json").read_text()
+    up = (a / "api" / "upcoming.json").read_text(encoding="utf-8")
     assert '"generated_at": "2026-12-13T00:00:00+00:00"' in up

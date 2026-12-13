@@ -65,7 +65,7 @@ def test_catalog_is_the_shared_json_with_expected_keys_and_boosts():
 
 
 def test_every_boost_is_in_taste_award_boosts():
-    taste = json.loads((ROOT / "data" / "taste.json").read_text(encoding="utf-8"))
+    taste = json.loads((ROOT / "data" / "fixtures" / "snapshot" / "taste.json").read_text(encoding="utf-8"))
     for a in ac.AWARDS:
         assert a["boost"] in taste["award_boosts"], a["key"]
 

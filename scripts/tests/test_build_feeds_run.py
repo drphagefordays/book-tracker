@@ -16,7 +16,7 @@ TODAY = "2026-12-12"
 
 @pytest.fixture()
 def repo(tmp_path, monkeypatch):
-    shutil.copytree(REPO / "data", tmp_path / "data", ignore=shutil.ignore_patterns("fixtures"))
+    shutil.copytree(REPO / "data" / "fixtures" / "snapshot", tmp_path / "data", ignore=shutil.ignore_patterns("fixtures"))
     monkeypatch.setattr(BF, "ROOT", tmp_path)
     monkeypatch.setattr(BF, "DATA_DIR", tmp_path / "data")
     monkeypatch.setattr(BF, "API_DIR", tmp_path / "api")
@@ -41,7 +41,7 @@ def test_weekly_run_scores_with_model_and_writes_brief(repo):
     assert up["email_threshold"] == data["taste"].get("email_threshold", 73)
     brief = read(repo / "api" / "scan-brief.json")
     assert brief["today"] == TODAY
-    assert (repo / "data" / "scan-brief.md").read_text().startswith(f"# Scan brief — {TODAY}")
+    assert (repo / "data" / "scan-brief.md").read_text(encoding="utf-8").startswith(f"# Scan brief — {TODAY}")
     digest = read(repo / "api" / "digest-latest.json")
     scores = [b["match_score"] for b in digest["top_upcoming"]]
     assert scores == sorted(scores, reverse=True)
@@ -56,9 +56,9 @@ def test_weekly_run_scores_with_model_and_writes_brief(repo):
 
 def test_brief_is_identical_across_runs(repo):
     BF.main(["--today", TODAY])
-    first = (repo / "api" / "scan-brief.json").read_text()
+    first = (repo / "api" / "scan-brief.json").read_text(encoding="utf-8")
     BF.main(["--today", TODAY])
-    assert (repo / "api" / "scan-brief.json").read_text() == first
+    assert (repo / "api" / "scan-brief.json").read_text(encoding="utf-8") == first
 
 
 def test_reply_commands_through_main_are_idempotent(repo):
@@ -70,9 +70,9 @@ def test_reply_commands_through_main_are_idempotent(repo):
     assert taste["tag_weights"] == weights  # B5
     assert [f["action"] for f in taste["feedback_history"][:2]] == ["author-add", "author-move"]
     assert next(a for a in authors if a["id"] == "brand-new-writer")["tags"] == []  # B7
-    snap = {n: (repo / "data" / n).read_text() for n in ("taste.json", "authors.json", "books.json")}
+    snap = {n: (repo / "data" / n).read_text(encoding="utf-8") for n in ("taste.json", "authors.json", "books.json")}
     BF.main(["--today", TODAY, *cmds])
-    assert {n: (repo / "data" / n).read_text() for n in snap} == snap
+    assert {n: (repo / "data" / n).read_text(encoding="utf-8") for n in snap} == snap
 
 
 def test_model_block_reports_source_and_reason(repo):
@@ -83,6 +83,12 @@ def test_model_block_reports_source_and_reason(repo):
     m = M.build_model(data["books"]["books"], data["authors"]["authors"], data["taste"], today=TODAY)
     taste = data["taste"]
     taste["model"] = M.save_posterior(m.post)
+    basis_path = repo / "data" / "embedding_basis.json"
+    if basis_path.exists():
+        # Once enrich.py has fitted a basis, a save without basis_id is distrusted as
+        # embedding-mismatch; record the basis the way a real save would, so this test
+        # stays about fingerprints.
+        taste["model"]["basis_id"] = read(basis_path)["id"]
     (repo / "data" / "taste.json").write_text(json.dumps(taste), encoding="utf-8")
     BF.main(["--today", TODAY])
     up = read(repo / "api" / "upcoming.json")
@@ -114,7 +120,7 @@ def test_brief_reads_optional_enrichment_files(repo):
     assert [a["id"] for a in brief["new_authors"]] == ["someone-new"]
     assert [b["title"] for b in brief["announced_untracked"]["books"]] == ["A Brand New Novel"]
     assert brief["recall"]["hits"] == 3
-    md = (repo / "data" / "scan-brief.md").read_text()
+    md = (repo / "data" / "scan-brief.md").read_text(encoding="utf-8")
     assert "Someone New" in md and "A Brand New Novel" in md and "3/4 reference books tracked" in md
 
 

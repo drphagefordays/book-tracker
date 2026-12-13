@@ -19,7 +19,7 @@ import {
   sameContent,
 } from "./merge"
 
-const data = (f: string) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../data", f), "utf-8"))
+const data = (f: string) => JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/fixtures/snapshot", f), "utf-8"))
 
 const book = (o: Partial<BookRecord>): BookRecord => ({
   id: "ann-leckie-x",

@@ -76,7 +76,7 @@ def _data_dir(tmp_path: Path) -> Path:
     d = tmp_path / "data"
     d.mkdir()
     for k in S.KINDS:
-        shutil.copy(ROOT / "data" / f"{k}.json", d / f"{k}.json")
+        shutil.copy(ROOT / "data" / "fixtures" / "snapshot" / f"{k}.json", d / f"{k}.json")
     return d
 
 

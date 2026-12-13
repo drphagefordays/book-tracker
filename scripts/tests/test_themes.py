@@ -29,7 +29,7 @@ from test_enrich import DESC, FakeClient, answer, message, no_ol
 GOLDEN = json.loads((ROOT / "data" / "fixtures" / "model_golden.json").read_text(encoding="utf-8"))
 TH = GOLDEN["themed"]
 INP = GOLDEN["inputs"]
-TASTE = json.loads((ROOT / "data" / "taste.json").read_text(encoding="utf-8"))
+TASTE = json.loads((ROOT / "data" / "fixtures" / "snapshot" / "taste.json").read_text(encoding="utf-8"))
 # Proposal and migration tests pin their arithmetic on the base subgenres only:
 # any extra slider in data/taste.json (6a1a1db added six frontier ones) is a
 # custom theme that migration would add, which is correct but not what they test.
@@ -192,21 +192,21 @@ def test_theme_probs_for_non_retired_child_themes():
 
 def test_cli_writes_candidates_from_claude_themes(tmp_path):
     for name in ("books.json", "authors.json", "taste.json", "award_catalog.json", "themes.json"):
-        shutil.copy(ROOT / "data" / name, tmp_path / name)
+        shutil.copy(ROOT / "data" / "fixtures" / "snapshot" / name, tmp_path / name)
     themed = message(answer(themes=[_t("generation ship", 0.9, "multigenerational voyage"), _t("found family", 0.6)]))
     client = FakeClient(default=themed)
     s = enrich.run(["--today", "2026-12-12"], data_dir=tmp_path, client=client, embedder=emb.HashedTfidfEmbedder(),
                    fetch=no_ol, sleep=lambda _s: None, log=lambda *_: None)
     assert s["themes"]["new"] >= 1
-    out = json.loads((tmp_path / "themes.json").read_text())
+    out = json.loads((tmp_path / "themes.json").read_text(encoding="utf-8"))
     assert S.validate("themes", out) == []
     assert {t["key"] for t in out["themes"]} >= {"generation-ship"}
     # Proposals never auto-activate; sliders migrated from taste.json are active by design.
     assert all(t["status"] == "candidate" for t in out["themes"] if t.get("source") != "migration")
-    books = json.loads((tmp_path / "books.json").read_text())["books"]
+    books = json.loads((tmp_path / "books.json").read_text(encoding="utf-8"))["books"]
     assert all(b["theme_probs"].get("generation-ship") == 0.9 for b in books)
     # The model ignores candidates: scores equal a model without themes.
-    taste = json.loads((tmp_path / "taste.json").read_text())
+    taste = json.loads((tmp_path / "taste.json").read_text(encoding="utf-8"))
     a = M.build_model(books, [], taste)
     b = M.build_model(books, [], taste, themes=out)
     assert a.post.space["names"] == b.post.space["names"]

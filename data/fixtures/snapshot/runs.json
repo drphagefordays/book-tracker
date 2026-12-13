@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {
+      "date": "2026-12-07",
+      "updates_found": 11,
+      "email_sent": false,
+      "notes": "Initial live seed scan populated 11 upcoming/just-released 2026-2027 books across Core and Watchlist authors."
+    },
+    {
+      "date": "2026-12-08",
+      "updates_found": 8,
+      "email_sent": false,
+      "notes": "Added 90-day lookback sweep (Sep-Dec 2026): 7 recent releases plus Gareth L. Powell's Downdraft (Oct 2027)."
+    },
+    {
+      "date": "2026-12-08",
+      "updates_found": 13,
+      "email_sent": true,
+      "notes": "Weekly radar scan: added 6 Core/Watchlist 2027 announcements (Galaxy Engines, Silence, Odysseus Rising, Reynard Triumphant, Sins of the Sun Eater, The Disintegration Loops), 4 exact-date updates (The Grave of Perfection, Unauthorized Bread, Once Upon a Time on the Moon, Gremlin), and 3 discovered authors (Robert Charles Wilson, Ken Liu, E.J. Swift) with 2026 Clarke & BSFA honors. Sent digest email."
+    },
+    {
+      "date": "2026-12-13",
+      "updates_found": 3,
+      "email_sent": false,
+      "notes": "Weekly radar scan (2026-W50): quiet week for Core/Watchlist releases; filled verified pages/ISBN gaps on 5 Core 2027 books (Merlin's Way, The Grave of Perfection, The Eighth Face, Once Upon a Time on the Moon, By a Whisker) and added 3 discovered 2027 sci-fi releases aligned with scan-brief Thompson draw (R.J. Barker's Beasts of the Wild Black, M.R. Carey's Orpheus, Jo Walton's Sunlit Uplands)."
+    },
+    {
+      "date": "2026-12-13",
+      "updates_found": 8,
+      "email_sent": false,
+      "notes": "Weekly cloud run (web search), after the external scanner's run the same day. Added 4: Exodus: The Helium Sea (Hamilton, 2027-04-15, panmacmillan.com), Green City Wars (Tchaikovsky, 2027-06-03, panmacmillan.com), The Best of Adrian Tchaikovsky (2026-12-03, Head of Zeus listing), Palaces of the Crow (Nayler, 2027-03-18, hachette.co.uk). Updated 6: Downdraft date 2027-10-01 -> 2027-10 (publisher announcement gives only October 2027); Merlin's Way synopsis/source, Sins of the Sun Eater, Silence, The Disintegration Loops, Galaxy Engines confirmed with publisher sources. Not added: paperback reissues (Children of Strife, Radiant Star), Hearthspace (June 2026, outside window), Old Man's War #8 and Prescribed Burn (no title/date from a reliable source). Correction (follow-up PR): removed Palaces of the Crow and Exodus: The Helium Sea; their 2027 dates are UK paperback editions of books first published in hardback on 2026-05-21 (hachette.co.uk 9781399637596) and 2026-06-18 (Waterstones 9781529073782), outside the 90-day window, consistent with not tracking the Children of Strife and Radiant Star paperbacks."
+    },
+    {
+      "date": "2026-12-13",
+      "updates_found": 0,
+      "email_sent": false,
+      "notes": "Weekly cloud run #3 of the day (web search only; enrich.py, fetch_awards.py, fetch_covers.py and Gmail need David's machine). Quiet: no new announcements, date shifts, launch-week releases or award honors for roster authors. Re-confirmed stale records with sources: Beasts of the Wild Black 2027-01-05 (barnesandnoble.com), Orpheus 2027-02-16 (hachettebookgroup.com), Sunlit Uplands 2027-08-24 (bookshop.org); updated their source URLs only. Checked with no new 2026-09+ English release found: Martine (Prescribed Burn still TBA), Tesh, Weir, Wells (Platform Decay was 2026-05-05, outside window), Egan, Chiang, Older, Newman, Scalzi, Chambers, KSR, Cixin Liu; Hamilton Heavy Light and Ruocchio The Smoke of Sacrifice still have no date; Alecto the Ninth TBA. Not added: Bacigalupi's Dracchus Rising (Knopf 2027-06-22) is Navola fantasy, outside this SF app. Award season: BSFA longlist/PKD/Kitschies shortlists not out yet (due Jan)."
+    }
+  ]
+}
