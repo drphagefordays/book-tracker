@@ -35,7 +35,7 @@ weekly-enrichment) or the Award Watch UI (`web/components/book-radar-workspace.t
   - `honorAlertKey(bookId, h)` = `honorKey` + `|longlist` while a nomination is on a longlist;
     `honorAlertAliases(bookId, h)` = keys meaning "already alerted" (the alert key; the same with the year blank;
     for a longlist, the pre-stage `honorKey`).
-  - `collectHonorAlerts(books)` → `HonorAlert[]` (`key`, `aliases`, `book`, `honor`, `date`), skipping
+  - `collectHonorAlerts(books)` → `HonorAlert[]` (`key`, `aliases`, `book`, `honor`, `date`), skipping backlist books (`isBacklist`, plan B7: their ballots are old news; mirrored in `build_feeds.update_honor_alerts`) and
     `tier: muted` and `user_signal: dismissed` books, dated `detected ?? announced ?? ""`, newest first, wins first
     on ties. `unseenHonorAlerts(alerts, seen)` (no alias seen) and `seenAlertKeys(alerts, seen)` (seen plus keys
     seen through an alias, for `award-watch.tsx`'s `seen.has(a.key)`).
@@ -102,7 +102,7 @@ a year later does not re-alert. Ledger at `data/honor_alerts.json` (sorted by al
 `recent_honor_alerts` = alerted in the last `HONOR_ALERT_WINDOW_DAYS` (7) → digest `honor_alerts`,
 `email_honor_alerts`, per-book `honor_alert`, and RSS items (first 20, guid `honor:<key>`). Separately
 `triggers_email` fires on `hasFreshHonor` (detected, else announced, within 7 days). The app's Award Watch shows
-`unseenHonorAlerts(collectHonorAlerts(allScoredBooks), seen)` with `seen` from
+`unseenHonorAlerts(collectHonorAlerts(releaseBooks), seen)` (releaseBooks = allScoredBooks without backlist books, B7) with `seen` from
 `localStorage["perihelion_honor_seen_v1"]`; the drawer gets `seenAlertKeys(...)`.
 
 **Award season.** `awardSeason` / `award_season`: for each catalog award, every longlist/shortlist/winner month

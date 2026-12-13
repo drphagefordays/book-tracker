@@ -3,6 +3,13 @@ export type BookTier = AuthorTier | "discovered"
 export type UserSignal = "liked" | "seen" | "dismissed" | null | undefined
 /** "dnf" = did not finish: abandoned, a weak negative taste signal. */
 export type ReadingStatus = "want" | "reading" | "read" | "dnf"
+/**
+ * Where a catalogue book came from, when not the weekly scanner's release
+ * radar. "backlist": first published in the year before it was added, added by
+ * scripts/enrich.py --backlist (plan B7) as calibration material: it can be read
+ * and rated now, so it is never shown or alerted as an upcoming release.
+ */
+export type BookOrigin = "backlist"
 
 export interface Author {
   id: string
@@ -199,6 +206,8 @@ export interface BookRecord {
   cover_url?: string
   last_reported?: string
   tier?: BookTier
+  /** Absent = a tracked release from the scanner; see BookOrigin. Catalog-owned. */
+  origin?: BookOrigin
   user_signal?: UserSignal
   reading_status?: ReadingStatus
   /** Half stars 0.5–5. null = explicitly cleared (A3: a local null must beat a remote value in merges). */

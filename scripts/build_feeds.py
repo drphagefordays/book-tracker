@@ -101,6 +101,8 @@ def update_honor_alerts(
     for b in books:
         if b.get("tier") == "muted" or b.get("user_signal") == "dismissed":
             continue
+        if schema.is_backlist(b):
+            continue  # plan B7: a backlist book's ballots are old news (honors.ts collectHonorAlerts)
         for h in b.get("honors") or []:
             key = honor_alert_key(b["id"], h)
             if any(k in known for k in honor_alert_aliases(b["id"], h)):
@@ -145,8 +147,8 @@ def track_release_dates(
     for b in books:
         bid = b.get("id")
         new = b.get("release_date")
-        if not bid or not new:
-            continue
+        if not bid or not new or schema.is_backlist(b):
+            continue  # backlist books (plan B7) are published: no date to watch
         old = seen.get(bid)
         if old and old != new:
             history = b.setdefault("release_history", [])
@@ -362,6 +364,7 @@ def sync_markdown(
     authors_data: dict[str, Any],
     scored_books: list[dict[str, Any]],
     runs_data: dict[str, Any],
+    backlist_books: list[dict[str, Any]] | None = None,
 ) -> None:
     """Keep human-readable authors.md and seen_books.md in sync with data/*.json."""
     by_tier: dict[str, list[dict[str, Any]]] = {"core": [], "watchlist": [], "muted": []}
@@ -416,6 +419,25 @@ def sync_markdown(
             f"{b.get('title', '')} | {b.get('release_date', 'TBA')} | {b.get('status', '')} | {honors} | "
             f"{b.get('last_reported', '—')} | {url} |"
         )
+
+    if backlist_books:
+        seen_lines.extend(
+            [
+                "",
+                "## Backlist for Calibration",
+                "",
+                "Published in the last year; added by `scripts/enrich.py --backlist` so the deck can ask whether you read them.",
+                "",
+                "| Predicted | Author | Title | Published | Source |",
+                "| --- | --- | --- | --- | --- |",
+            ]
+        )
+        for b in sorted(backlist_books, key=lambda b: (b.get("release_date", ""), b.get("id", "")), reverse=True):
+            url = f"[Link]({b['url']})" if b.get("url") else "—"
+            seen_lines.append(
+                f"| {feeds.format_prediction(b.get('prediction'))} | {b.get('author', '')} | {b.get('title', '')} | "
+                f"{b.get('release_date', '')} | {url} |"
+            )
 
     seen_lines.extend(
         [
@@ -547,6 +569,11 @@ def main(argv: list[str] | None = None) -> None:
         b["honor_alert"] = b["id"] in alerted_ids
 
     scored_books = sort_for_feeds(scored_books)
+    # Plan B7: backlist books (origin "backlist") are calibration material, not
+    # releases. They stay out of upcoming.json, the digest, iCal, RSS and the
+    # "Tracked Upcoming Books" table; seen_books.md lists them separately.
+    backlist_books = [b for b in scored_books if schema.is_backlist(b)]
+    scored_books = [b for b in scored_books if not schema.is_backlist(b)]
     # source "saved" only on a fingerprint match; reason says why (feeds.SAVED_MODEL_REASONS).
     model_info = model.info()
 
@@ -557,6 +584,7 @@ def main(argv: list[str] | None = None) -> None:
             "generated_at": now_iso,
             "today": today_iso,
             "count": len(scored_books),
+            "backlist_count": len(backlist_books),
             "email_threshold": _plain(feeds.email_threshold(taste_data)),
             "model": model_info,
             "books": scored_books,
@@ -588,13 +616,13 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     brief = scan_brief.build_brief(
-        books_data.get("books", []), authors_data.get("authors", []), taste_data, today_iso, model=model, scored=scored_books, extras=extras
+        books_data.get("books", []), authors_data.get("authors", []), taste_data, today_iso, model=model, scored=scored_books + backlist_books, extras=extras
     )
     scan_brief.write_brief(brief, API_DIR, DATA_DIR)
 
     (ROOT / "releases.ics").write_text(generate_ics(scored_books, today), encoding="utf-8")
     (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url, ledger["alerts"], recent_release_changes(scored_books, today), today), encoding="utf-8")
-    sync_markdown(authors_data, scored_books, runs_data)
+    sync_markdown(authors_data, scored_books, runs_data, backlist_books)
 
     print(
         f"Built Perihelion feeds: {len(authors_data['authors'])} authors, "

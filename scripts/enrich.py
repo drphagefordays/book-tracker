@@ -10,6 +10,14 @@ reach api.anthropic.com or Hugging Face):
     python3 scripts/enrich.py --only-new
 
 Steps, in order (each later step uses the earlier ones' output):
+  0. Backlist sweep (plan B7): SF books first published in the 365 days
+     before --today (tracked authors' works on Open Library, Wikidata award
+     ballots, OL's science-fiction subject feed), deduplicated against the
+     catalogue, ranked by expected information for the preference model and
+     appended to data/books.json with origin "backlist" (at most 40 a run).
+     They are calibration material, never upcoming releases. Running first
+     lets steps 1-2 profile and embed them in the same run. --backlist runs
+     just this step; --no-backlist skips it.
   1. Claude profiles per book (tag_probs, llm_profile, series gaps), cached
      in data/enrich_cache.json. Skipped with --no-claude, or without the
      `anthropic` package or credentials (cached profiles are still applied).
@@ -45,6 +53,8 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from perihelion import schema
+from perihelion.enrich import backlist as bl
 from perihelion.enrich import candidates as cand
 from perihelion.enrich import claude as cl
 from perihelion.enrich import embeddings as emb
@@ -79,9 +89,14 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
     ap.add_argument("--embedder", choices=["auto", "st", "hashed"], default="auto",
                     help="auto: sentence-transformers if installed, else hashed TF-IDF")
     ap.add_argument("--no-network", action="store_true",
-                    help="no network calls: implies --no-claude, skips the forthcoming sweep")
+                    help="no network calls: implies --no-claude, skips the backlist and forthcoming sweeps")
     ap.add_argument("--forthcoming-only", action="store_true",
                     help="only the Open Library forthcoming sweep (writes data/forthcoming.json)")
+    ap.add_argument("--backlist", action="store_true",
+                    help="only the backlist sweep: add last year's SF books to data/books.json for calibration")
+    ap.add_argument("--no-backlist", action="store_true", help="skip the backlist sweep in a full run")
+    ap.add_argument("--backlist-max", type=int, default=bl.MAX_ADD,
+                    help=f"most backlist books added per run (default {bl.MAX_ADD})")
     args = ap.parse_args(argv)
     today = args.today or dt.datetime.now(dt.timezone.utc).astimezone().date().isoformat()
     if args.no_network:
@@ -89,8 +104,17 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
     fc_kw: dict[str, Any] = {"log": log}
     if sleep:
         fc_kw["sleep"] = sleep
-    if fetch:
-        fc_kw["fetch"] = fetch
+    # One response per URL per run: the backlist and forthcoming sweeps ask
+    # Open Library the same author query (forthcoming.search_url).
+    base_fetch = fetch or fc.http_get_json
+    memo: dict[str, Any] = {}
+
+    def shared_fetch(url: str) -> Any:
+        if url not in memo:
+            memo[url] = base_fetch(url)
+        return memo[url]
+
+    fc_kw["fetch"] = shared_fetch
 
     books_path = data_dir / "books.json"
     books_data = _read(books_path)
@@ -102,9 +126,23 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
         cand_authors = (_read(cand_path).get("authors") or []) if cand_path.exists() else []
         return {"forthcoming": _forthcoming(args, books, authors, cand_authors, today, fc_path, fc_kw, log)}
     taste = _read(data_dir / "taste.json")
+    themes_path = data_dir / "themes.json"
+    if args.backlist:
+        added = _backlist(args, books_data, authors, taste, today, themes_path, fc_kw, log)
+        if added.get("added") and not args.dry_run:
+            books_data["updated_at"] = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
+            _write(books_path, books_data)
+            log(f"Wrote {books_path}")
+        return {"backlist": added}
     awards = _read(data_dir / "award_catalog.json")["awards"]
     before = json.dumps(books, sort_keys=True)
     summary: dict[str, Any] = {}
+
+    # 0. Backlist sweep (appends to books; written with the other book changes below)
+    if args.no_backlist:
+        summary["backlist"] = {"skipped": "--no-backlist"}
+    else:
+        summary["backlist"] = _backlist(args, books_data, authors, taste, today, themes_path, fc_kw, log)
 
     # 1. Claude profiles
     tags = cl.tag_vocabulary(taste)
@@ -141,7 +179,6 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
     log(f"Embeddings: {summary['embeddings']}")
 
     # 2b. Themes: candidates + migration → themes.json; theme_probs on books
-    themes_path = data_dir / "themes.json"
     old_themes = _read(themes_path) if themes_path.exists() else None
     new_themes = None
     if basis:
@@ -211,6 +248,32 @@ def run(argv: list[str] | None = None, *, data_dir: Path = DATA, client: Any = N
         log(f"Wrote {themes_path}")
     _write(data_dir / "candidates.json", payload)
     return summary
+
+
+def _backlist(args, books_data, authors, taste, today, themes_path: Path, kw: dict[str, Any], log) -> dict[str, Any]:
+    """Run the backlist sweep unless offline/dry and append the picks to
+    books_data["books"] after a schema check (schema.py, the B4 rules): any
+    problem with the new records drops them all and says why."""
+    if args.no_network or args.dry_run:
+        log("Backlist: skipped (" + ("--no-network" if args.no_network else "--dry-run") + ")")
+        return {"skipped": True}
+    log("Backlist: Open Library + Wikidata, books first published in the last 365 days")
+    themes = _read(themes_path) if themes_path.exists() else None
+    out = bl.sweep(books_data["books"], authors, taste, today, themes=themes,
+                   max_add=max(0, args.backlist_max), **kw)
+    st = out["stats"]
+    if out["added"]:
+        trial = {**books_data, "books": books_data["books"] + out["added"]}
+        problems = schema.validate("books", trial) + schema.duplicate_problems(trial["books"])
+        if problems:
+            for p in problems[:10]:
+                log(f"  schema: {p}")
+            log("  backlist records failed the schema check; nothing added")
+            return {**st, "added": 0, "schema_problems": len(problems)}
+        books_data["books"].extend(out["added"])
+    log(f"  added {st.get('added', 0)} (candidates {st.get('candidates', 0)}, already tracked "
+        f"{st.get('matched_catalogue', 0)}, pending before {st.get('pending_before', 0)})")
+    return {k: v for k, v in st.items() if k != "failed"} | {"failed": len(st.get("failed", []))}
 
 
 def _forthcoming(args, books, authors, cand_authors, today, path: Path, kw: dict[str, Any], log) -> dict[str, Any]:

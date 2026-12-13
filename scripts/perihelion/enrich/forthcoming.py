@@ -6,7 +6,7 @@ candidate author (data/candidates.json `authors` with tracked=false), ask the
 Open Library search API for the author's newest works:
 
     https://openlibrary.org/search.json?author=<name>&sort=new
-        &fields=key,title,author_name,first_publish_year,publish_date,isbn,edition_key
+        &fields=key,title,author_name,first_publish_year,publish_date,isbn,edition_key,…  (FIELDS)
         &limit=SEARCH_LIMIT
 
 and keep the works whose first publication falls between today − 30 days and
@@ -62,7 +62,13 @@ from typing import Any
 SCHEMA = 1
 SOURCE = "openlibrary"
 SEARCH_URL = "https://openlibrary.org/search.json"
-FIELDS = "key,title,author_name,first_publish_year,publish_date,isbn,edition_key"
+FIELDS = (
+    "key,title,author_name,first_publish_year,publish_date,isbn,edition_key,"
+    "subject,cover_i,number_of_pages_median,edition_count,ratings_count,readinglog_count"
+)
+"""Fields per work. The last six are read only by the backlist sweep
+(backlist.py, plan B7), which shares this exact URL so one response per
+author serves both steps of an enrich run."""
 SEARCH_LIMIT = 20
 """Newest works fetched per author. sort=new orders by first publication
 year, so the window's works come first; a prolific SF author publishes 1–3

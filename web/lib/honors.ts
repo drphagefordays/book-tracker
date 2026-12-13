@@ -1,5 +1,6 @@
 import type { BookHonor, BookRecord, TasteData } from "./types"
 import catalogJson from "../../data/award_catalog.json"
+import { isBacklist } from "./backlist"
 
 /*
  * Award catalog: data/award_catalog.json is the single source of truth, also
@@ -168,6 +169,9 @@ export function collectHonorAlerts(books: BookRecord[]): HonorAlert[] {
   const out: HonorAlert[] = []
   for (const book of books) {
     if (book.tier === "muted" || book.user_signal === "dismissed") continue
+    // Backlist books (plan B7) carry the ballots they came from; those are
+    // old news, not alerts (Python mirror: build_feeds.update_honor_alerts).
+    if (isBacklist(book)) continue
     for (const honor of book.honors ?? []) {
       out.push({
         key: honorAlertKey(book.id, honor),

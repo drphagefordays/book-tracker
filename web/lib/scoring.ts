@@ -154,8 +154,9 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000
  *   match_score    round(100 · pLike)
  *   matched_tags   definingTags: own tags in listed order, then the author's (B1)
  *   triggers_email core author, or match_score ≥ taste.email_threshold, or an
- *                  honor detected in the last 7 days; never for muted authors
- *                  or dismissed books
+ *                  honor detected in the last 7 days; never for muted authors,
+ *                  dismissed books or backlist books (origin "backlist", plan B7:
+ *                  calibration material, not a release; lib/backlist.ts)
  *   prediction     {rating, sd, pLike, utility, contributions}
  *   breakdown      see breakdownFromContributions
  *
@@ -185,6 +186,7 @@ export function scoreBooks(
     const triggers_email =
       tier !== "muted" &&
       book.user_signal !== "dismissed" &&
+      book.origin !== "backlist" && // isBacklist (lib/backlist.ts imports this file)
       (tier === "core" || match_score >= threshold || hasFreshHonor(book, todayIso))
     const prediction: BookPrediction = {
       rating: r3(p.rating),

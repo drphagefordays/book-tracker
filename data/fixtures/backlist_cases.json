@@ -1,0 +1,244 @@
+{
+ "_about": "web/lib/backlist.ts + calibration.ts read-chance cases (plan B7); regenerate with gen_backlist_cases.ts",
+ "today": "2026-12-13",
+ "books": [
+  {
+   "book": {
+    "id": "bl-1",
+    "author": "A",
+    "title": "bl-1",
+    "release_date": "2026-03",
+    "origin": "backlist"
+   },
+   "is_backlist": true,
+   "could_have_read": true,
+   "could_have_read_no_today": true,
+   "label": "Backlist · 2026"
+  },
+  {
+   "book": {
+    "id": "bl-2",
+    "author": "A",
+    "title": "bl-2",
+    "release_date": "2026",
+    "origin": "backlist"
+   },
+   "is_backlist": true,
+   "could_have_read": true,
+   "could_have_read_no_today": true,
+   "label": "Backlist · 2026"
+  },
+  {
+   "book": {
+    "id": "released",
+    "author": "A",
+    "title": "released",
+    "release_date": "2026-11-03"
+   },
+   "is_backlist": false,
+   "could_have_read": true,
+   "could_have_read_no_today": false,
+   "label": "Backlist · 2026"
+  },
+  {
+   "book": {
+    "id": "today",
+    "author": "A",
+    "title": "today",
+    "release_date": "2026-12-13"
+   },
+   "is_backlist": false,
+   "could_have_read": true,
+   "could_have_read_no_today": false,
+   "label": "Backlist · 2026"
+  },
+  {
+   "book": {
+    "id": "upcoming",
+    "author": "A",
+    "title": "upcoming",
+    "release_date": "2027-02-16"
+   },
+   "is_backlist": false,
+   "could_have_read": false,
+   "could_have_read_no_today": false,
+   "label": "Backlist · 2027"
+  },
+  {
+   "book": {
+    "id": "partial-past",
+    "author": "A",
+    "title": "partial-past",
+    "release_date": "2026-10"
+   },
+   "is_backlist": false,
+   "could_have_read": false,
+   "could_have_read_no_today": false,
+   "label": "Backlist · 2026"
+  },
+  {
+   "book": {
+    "id": "tba",
+    "author": "A",
+    "title": "tba",
+    "release_date": ""
+   },
+   "is_backlist": false,
+   "could_have_read": false,
+   "could_have_read_no_today": false,
+   "label": "Backlist"
+  }
+ ],
+ "read_chance": [
+  {
+   "name": "none",
+   "history": [],
+   "expected": 0.25
+  },
+  {
+   "name": "one read",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "action": "mark-read",
+     "target": "bl-1",
+     "book_id": "bl-1"
+    }
+   ],
+   "expected": 0.4
+  },
+  {
+   "name": "mixed",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "action": "mark-read",
+     "target": "bl-1",
+     "book_id": "bl-1"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-pass",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-must",
+     "target": "released",
+     "book_id": "released"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-radar",
+     "target": "upcoming",
+     "book_id": "upcoming"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "mark-read",
+     "target": "x"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "boost",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    }
+   ],
+   "expected": 0.2857142857142857
+  },
+  {
+   "name": "many unread",
+   "history": [
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-pass",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-pass",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-pass",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-pass",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-pass",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-pass",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-pass",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    },
+    {
+     "date": "2026-12-10",
+     "action": "calibrate-pass",
+     "target": "bl-2",
+     "book_id": "bl-2"
+    }
+   ],
+   "expected": 0.08333333333333333
+  }
+ ],
+ "card_bits": [
+  {
+   "m": 0,
+   "v": 0.3,
+   "rho": 0,
+   "expected": 0.1373912187332078
+  },
+  {
+   "m": 0,
+   "v": 0.3,
+   "rho": 0.25,
+   "expected": 0.17236702050961053
+  },
+  {
+   "m": 0.4,
+   "v": 0.1,
+   "rho": 0.5,
+   "expected": 0.07728077457576768
+  },
+  {
+   "m": -0.6,
+   "v": 0.6,
+   "rho": 1,
+   "expected": 0.4770981551934375
+  },
+  {
+   "m": 0.1,
+   "v": 0,
+   "rho": 0.25,
+   "expected": 0
+  },
+  {
+   "m": 0.2,
+   "v": 0.05,
+   "rho": 0.2,
+   "expected": 0.03198031864676744
+  }
+ ]
+}
