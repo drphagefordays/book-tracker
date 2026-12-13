@@ -16,13 +16,13 @@ Read `perihelion-backend/SKILL.md` and `.claude/BACKEND_PLAN.md` first.
   `TYPICAL_MIN_PER_PAGE = 275/260 ≈ 1.058` (≈ 57 pages/h; Brysbaert 2019, J. Mem. Lang. 109:104047),
   `readingHours(pages)`, `formatHours(h)` (< 1 h → "N min", < 10 h → 1 dp, else whole hours).
   `TYPICAL_MIN_PER_PAGE` also sets the pace prior and the sitting size.
-- Tests: `web/lib/reading-stats.test.ts` (25 tests). No test file for `reading-time.ts`.
+- Tests: `web/lib/reading-stats.test.ts` (35 tests). No test file for `reading-time.ts`.
 
 ## Callers (not owned; don't edit)
 - `web/components/reading-log.tsx`: `toReadQueue(books, b => b.match_score)`, `estimateFinish` per queue row
   and per in-progress book (shows `date`, `days`, "(typical)" for `basis: "median-duration"`),
   `weeklyPages(books, today, 12)`, `pagesPerWeek(books, today, 8)` (0 → "—"), `finishDurations`,
-  `yearRecap`, `recapYears`. PaceView recomputes a median itself (upper-middle element, not the lib's mean of the two middles).
+  `yearRecap`, `recapYears`, `median` (PaceView "Days / book" = `ceil(median(finishDurations))`, the same rounding as the "(typical)" ETA).
 - `web/components/book-radar-workspace.tsx`: `rankQueue(books, orderedIds)` on reorder; `estimateFinish(selectedBook, …)` for the dossier.
 - `web/components/book-dossier.tsx`: `FinishEstimate` type; hides it for `read`/`dnf` (`showFinish`, ~l.605); `readingHours`/`formatHours`.
 - Computed but **not shown anywhere**: `pacePosterior`, `interval80`, `concurrent`, `share`, `ratingSE`, `ratingCI95`.
@@ -31,22 +31,33 @@ Read `perihelion-backend/SKILL.md` and `.claude/BACKEND_PLAN.md` first.
 | function | what |
 | --- | --- |
 | `dayOf(iso)` (private) | `YYYY-MM-DD` prefix → UTC day index; rejects bad month/day and rollovers (2026-02-31). Ignores anything after the date (a timestamp's time zone is not applied). |
+| `median(xs)` (exported) | mean of the two middles for even n; null when empty |
+| `durationImputer(books)` (private) | days a span of N pages with a missing endpoint took (see Spans) |
 | `pageSpans(books, today)` | one `{bookId, startDay, endDay, pages}` per book, inclusive days, pages spread evenly |
 | `weeklyPages(books, today, weeks=12)` | 7-day buckets oldest first, last ends today, rounded pages |
 | `pacePosterior(books, today, opts)` | weekly-rate posterior `{mean, shape, rate, lo80, hi80, exposureDays, observedPages}` |
 | `pagesPerWeek(books, today, windowWeeks=8)` | posterior mean, 1 dp; half-life `windowWeeks × 3.5` d; **0 when no span** |
 | `finishDurations(books)` | `read` books with both dates: `max(1, read − start + 1)` days |
 | `estimateFinish(book, books, today, windowWeeks=8)` | `FinishEstimate` or null |
-| `toReadQueue(books, score)` / `rankQueue(books, ids)` | queue order / rewrite `queue_rank` 0…n−1 |
+| `toReadQueue(books, score)` / `rankQueue(books, ids)` | queue order / rewrite `queue_rank` 0…n−1 (want books only) |
 | `tagMix(tags)` / `yearRecap(books, year)` / `recapYears(books)` | recap |
 | `gammaQuantile`, `betaQuantile`, `studentTQuantile` (exported) | bisection (200 iters) on NR3e `gammaP` / `betaI` (Press et al. 2007 §6.1–6.4) |
 
 ## Spans (`pageSpans`)
 - `read`: needs `read_date` and `pages > 0`; else skipped (still counts in `finishDurations` if dated).
-- `dnf`: pages = `min(current_page, pages)`; end = `dnf_date ?? started_date`; skipped if no end or 0 pages.
+- `dnf`: pages = `min(current_page, pages)`; skipped if 0 pages. With `dnf_date`: closed span ending there (start
+  imputed backwards if missing). Without `dnf_date` but with `started_date` (H6): spread **forward** from the start
+  over D(pages) days, end capped at today (`max(start, min(today, start + D − 1))`); a future start stays a future
+  span (ignored by the pace). Neither date → skipped.
 - `reading`: `min(current_page, pages)` from `started_date` (clamped ≤ today) to today; skipped without start or pages.
-- No start date (read/dnf): start imputed as end − D + 1, D = median `finishDurations` if any, else
-  `pages / prior pages-per-day` (≈ 28.4/day), min 1. Start after end → single-day span at end.
+- No start date (read/dnf): start imputed as end − D(pages) + 1. Start after end → single-day span at end.
+- D(pages) (`durationImputer`, H6, length-aware), `max(1, round(·))`:
+  1. pages ÷ median per-book calendar pace (pages / (read − start + 1)) over `read` books with both dates and
+     `pages > 0`. Median, not pooled Σpages/Σdays, so one stalled book can't drag it (Huber & Ronchetti 2009 §1.4).
+     Equals "median duration × pages / median pages" for a constant-pace reader without a second median.
+  2. else median `finishDurations` (dated books without page counts; length-blind);
+  3. else `pages / prior pages-per-day` (≈ 28.4/day).
+  D only places pages on days: the pace total is unchanged, only weekly shape and recency weights move.
 
 ## Pace model (`paceState`, `toPosterior`)
 Event = one sitting of `SITTING_MINUTES = 30` min = φ = `PAGES_PER_SITTING` ≈ 28.36 pages (quasi-Poisson
@@ -88,15 +99,17 @@ overdispersion: count sittings, not pages; McCullagh & Nelder 1989 §4.5). Daily
 
 ## Queue and recap
 - `toReadQueue`: `reading_status === "want"`, `queue_rank` ascending (missing = ∞), ties by `score` desc; stable.
-- `rankQueue`: ranks only the ids given; other books keep whatever `queue_rank` they had.
-- `yearRecap`: `read` books whose `read_date` string starts with the year (string prefix, not `dayOf`),
-  sorted by date. `pages`/`pagedBooks`/`longest` over books with pages; DNF pages are not in the recap.
+- `rankQueue`: listed ids get 0…n−1 (duplicates ignored); unlisted `want` books follow in their current
+  `toReadQueue` order (n, n+1, …), so no two want books share a rank; non-`want` books lose `queue_rank` (a stale
+  rank would put a book moved back to `want` at its old slot). Never mutates input.
+- `yearRecap`: `read` books whose `read_date` parses with `dayOf` (via `yearMonthOf`) to that UTC year, sorted
+  by day; impossible dates (2025-02-31) are excluded, as in the pace. `recapYears` uses the same parser. `pages`/`pagedBooks`/`longest` over books with pages; DNF pages are not in the recap.
   `rated` = `rating > 0` (null/undefined excluded). `topRated`/`longest` ties → earliest read.
   `awardWinners` = any honor `result: "won"`; `awardNominees` = has honors, none won. `perMonth` by read month.
 - `tagMix`: own tags weighted `OWN_DECAY^i` (0.8, from `model/features.ts`) by list position, duplicates keep
   their first position, normalised to 1. `genres` = summed mixes, rounded 1 dp, zeros dropped, sorted count desc then tag.
 - `ratingStats`: mean (2 dp); n ≥ 2: SE = s/√n (sample sd, n−1; 3 dp), 95% CI = mean ± t₀.₉₇₅,ₙ₋₁·SE clamped
-  to [1, 5] (2 dp). t, not bootstrap: the percentile bootstrap under-covers below n ≈ 20 (Efron &
+  to [`STARS_MIN`, `STARS_MAX`] = [0.5, 5] from `scoring.ts` (H5; the half-star scale of `normalizeRating`) (2 dp). t, not bootstrap: the percentile bootstrap under-covers below n ≈ 20 (Efron &
   Tibshirani 1993 §13). n < 2 → SE and CI null.
 - `recapYears`: years > 1900 with a `read` book, newest first.
 
@@ -111,12 +124,14 @@ overdispersion: count sittings, not pages; McCullagh & Nelder 1989 §4.5). Daily
 - Export signatures are stable; the UI depends on `FinishEstimate.{days,date,basis}` and `YearRecap` fields.
 
 ## Tests
-- From the repo root: `cd web && npx vitest run lib/reading-stats.test.ts` (25 pass; also with `TZ=America/New_York`; the DST block sets it itself).
+- From the repo root: `cd web && npx vitest run lib/reading-stats.test.ts` (35 pass; also with `TZ=America/New_York`; the DST block sets it itself).
 - Checks: `cd web && npx next typegen && npx tsc --noEmit && npx eslint lib/reading-stats.ts lib/reading-time.ts lib/reading-stats.test.ts`.
 - Covers: known quantiles; prior with no history (`pagesPerWeek` 0); one-week history not ÷ 8 weeks;
   convergence; recency; narrowing; DNF with/without start; imputed start; finish fields + interval; 0 left;
   sharing, favoured share, processor sharing, not-started share; median fallback; DST and impossible dates;
-  recap tag mix, SE/CI, n < 2, old fields; `weeklyPages`, queue/rank back-compat; determinism.
+  recap tag mix, SE/CI, 0.5★ clamp, dayOf-parsed recap dates, n < 2, old fields; DNF without `dnf_date` spread
+  forward / capped / skipped; length-aware imputation, median-pace robustness, duration fallback; `weeklyPages`,
+  queue/rank back-compat, no stale/duplicate ranks; `median`; determinism.
 - Fixtures use `TODAY = "2026-06-30"` and `steadyHistory(count, pages, days)`; `PRIOR_WEEKLY = 7φ`.
 
 ## Pitfalls
@@ -124,13 +139,13 @@ overdispersion: count sittings, not pages; McCullagh & Nelder 1989 §4.5). Daily
 - `pagesPerWeek` returns 0, not the prior, with no history; `pacePosterior` returns the prior. Keep both behaviours.
 - Changing `TYPICAL_MIN_PER_PAGE` moves the pace prior, φ, the imputed durations and reading hours at once.
 - `estimateFinish` does not check status; callers must hide it for read/dnf (the dossier does).
-- A DNF with `dnf_date` null falls back to `started_date` as the *end*, so all its pages land on one day.
-- Imputed durations ignore book length (a 150- and a 900-page book get the same median duration).
+- A DNF without `dnf_date` is placed from its start forward over D days; if the reader really stopped much
+  later (slowly, with gaps) its pages sit too early. Nothing better is identifiable without progress events (C1).
+- Imputation's median pace comes only from `read` books with both dates and pages; DNF/reading books don't feed it.
 - Exposure counts every day since the first span: reading untracked books looks like not reading.
-- `ratingCI95` lower clamp is 1★, but ratings go down to 0.5★ (`normalizeRating` in signals.ts).
 - Identical ratings give a zero-width CI (s = 0).
 - `tagMix` skips empty tags but they still consume a decay position.
-- Two medians exist (lib vs reading-log PaceView) and differ for even counts.
+- `reading-stats.ts` imports `STARS_MIN/MAX` from `scoring.ts`; `scoring.ts` must never import `reading-stats.ts` (cycle).
 
 ## Thin data (be honest)
 On main: ~28 books and no ratings; real reading logs live in the browser. With < ~2 weeks of spans the pace
@@ -146,5 +161,6 @@ hierarchical per-book pace) would not be identifiable on this data.
 - A3: nullable `rating`/`dnf_date` — done (PR #19); handled here as absent.
 - A1: Log-a-book keeps ratings only for `read` — done (PR #19); recap relies on it (no phantom 4.5★).
 - C1: event log as source of truth — todo; would let spans use logged progress events instead of one span per book.
-- No plan id yet (propose adding): lower CI clamp 0.5★; DNF with null `dnf_date`; length-aware imputed
-  duration (pages ÷ reader's own pace); show `interval80`/`ratingCI95` (UI, integrator); tests for `reading-time.ts`.
+- H5 (0.5★ CI clamp) and H6 (DNF without `dnf_date` spread forward; length-aware imputed duration) — done (pending merge).
+  Same pass: recap/pace share `dayOf`; `rankQueue` clears stale ranks; PaceView uses the lib `median`.
+- No plan id yet (propose adding): show `interval80`/`ratingCI95` (UI, integrator); tests for `reading-time.ts`.

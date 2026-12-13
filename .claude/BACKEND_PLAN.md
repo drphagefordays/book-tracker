@@ -159,8 +159,8 @@ fixed, and there are many closely related but distinct themes. Design:
 | H2 | Follow alerts duplicate when a date moves A→B→C (A>B, B>C and A>C). Compare against the acknowledged date only. | series-follows | todo |
 | H3 | `isFollowed`/`followedSince`/`snapshotFor`, dossier and following panel call `seriesOf(book)` without `books`, so "sequel to <title>" series can't be followed. | series-follows + integrator | todo |
 | H4 | `scan_brief.series_watch` ignores finale/planned size ("look for #4" after a finished trilogy) and groups only explicit series; no pytest for `track_release_dates`/`recent_release_changes`. | scanner-feeds | todo |
-| H5 | `ratingCI95` clamps to [1, 5]; ratings go to 0.5★. | reading-stats | todo |
-| H6 | DNF without `dnf_date` puts all pages on `started_date`; filled-in start dates ignore page count. | reading-stats | todo |
+| H5 | `ratingCI95` clamps to [1, 5]; ratings go to 0.5★. | reading-stats | done (pending merge): clamps to `STARS_MIN`–`STARS_MAX` (0.5–5) from scoring.ts |
+| H6 | DNF without `dnf_date` puts all pages on `started_date`; filled-in start dates ignore page count. | reading-stats | done (pending merge): such a DNF is spread forward from its start over D(pages) days (capped at today); D = pages ÷ median per-book pace, else median duration, else prior pace. Also: recap uses `dayOf`, `rankQueue` drops stale ranks, PaceView uses lib `median` |
 | H7 | `driftFrames` defaults `legacyPairs` to `[]` while `buildModel` uses `LEGACY_PAIRS`; stale header comments on legacy deltas and r̄. | taste-drift | todo |
 | H8 | Orbit thumbnails show cached `urls[0]` with no `onError` (404 on ISBN miss); TS tries one ISBN, Python all; untested `valid_cover`/`looksLikeCover`. | covers + integrator | todo |
 | H9 | Honors: year-less Wikidata nominations can duplicate; stage upgrades don't re-alert; `--add` lacks validation; app Award Watch shows muted/dismissed books; a 429 aborts the whole loop. | awards-honors | todo |
