@@ -759,29 +759,6 @@
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/14/11/53/1411534d-0aa2-4416-6a46-06341322f151/9781250314246.jpg/600x600bb.jpg"
     },
     {
-      "id": "peter-f-hamilton-exodus-the-helium-sea",
-      "author": "Peter F. Hamilton",
-      "author_id": "peter-f-hamilton",
-      "title": "Exodus: The Helium Sea",
-      "series": "The Archimedes Engine",
-      "series_number": 2,
-      "release_date": "2027-04-15",
-      "status": "New Announcement",
-      "pages": 752,
-      "isbn": "9781529073805",
-      "tags": [
-        "space-opera",
-        "post-human-ai",
-        "political-imperial-sf"
-      ],
-      "awards": [],
-      "imprint": "Tor",
-      "source_name": "Pan Macmillan",
-      "synopsis": "Final book of the Archimedes Engine duology: an exiled faction returns from beyond the Helium Sea after seven thousand years, and Finn and his human allies hunt ancient artifacts to outwit the Celestials who rule the Crown Dominion.",
-      "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/exodus-the-helium-sea/9781529073805",
-      "last_reported": "2026-12-13"
-    },
-    {
       "id": "adrian-tchaikovsky-green-city-wars",
       "author": "Adrian Tchaikovsky",
       "author_id": "adrian-tchaikovsky",
@@ -819,24 +796,6 @@
       "source_name": "Archway Bookshop listing / adriantchaikovsky.com",
       "synopsis": "Collection of 37 short stories spanning science fiction, fantasy and weird fiction, with a foreword by John Scalzi and the author's commentary (UK trade edition; Subterranean Press limited edition 2026).",
       "url": "https://archwaybookshop.co.uk/products/9781035930241",
-      "last_reported": "2026-12-13"
-    },
-    {
-      "id": "ray-nayler-palaces-of-the-crow",
-      "author": "Ray Nayler",
-      "author_id": "ray-nayler",
-      "title": "Palaces of the Crow",
-      "release_date": "2027-03-18",
-      "status": "New Announcement",
-      "isbn": "9781399637619",
-      "tags": [
-        "speculative-history",
-        "alien-biology-uplift"
-      ],
-      "awards": [],
-      "source_name": "Hachette UK",
-      "synopsis": "June 1941, the German invasion of Eastern Europe: four young people hiding in the Lithuanian woods bond with a flock of crows whose strange intelligence points to something older than they imagined.",
-      "url": "https://www.hachette.co.uk/titles/ray-nayler/palaces-of-the-crow/9781399637619/",
       "last_reported": "2026-12-13"
     }
   ]

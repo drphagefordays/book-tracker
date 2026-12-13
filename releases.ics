@@ -141,24 +141,6 @@ DESCRIPTION:Predicted: 4.7★ ± 1.1 (CORE)\nOn an isolated world\, a monastic c
 URL:https://www.fantasticfiction.com/t/adrian-tchaikovsky/
 END:VEVENT
 BEGIN:VEVENT
-UID:ray-nayler-palaces-of-the-crow@perihelion.local
-DTSTAMP:20261213T000000Z
-DTSTART;VALUE=DATE:20270318
-DTEND;VALUE=DATE:20270319
-SUMMARY:Book Release: Palaces of the Crow — Ray Nayler
-DESCRIPTION:Predicted: 3.9★ ± 1.0 (WATCHLIST)\nJune 1941\, the German invasion of Eastern Europe: four young people hiding in the Lithuanian woods bond with a flock of crows whose strange intelligence points to something older than they imagined.\nMore info: https://www.hachette.co.uk/titles/ray-nayler/palaces-of-the-crow/9781399637619/
-URL:https://www.hachette.co.uk/titles/ray-nayler/palaces-of-the-crow/9781399637619/
-END:VEVENT
-BEGIN:VEVENT
-UID:peter-f-hamilton-exodus-the-helium-sea@perihelion.local
-DTSTAMP:20261213T000000Z
-DTSTART;VALUE=DATE:20270415
-DTEND;VALUE=DATE:20270416
-SUMMARY:Book Release: Exodus: The Helium Sea — Peter F. Hamilton
-DESCRIPTION:Predicted: 4.6★ ± 1.0 (CORE)\nFinal book of the Archimedes Engine duology: an exiled faction returns from beyond the Helium Sea after seven thousand years\, and Finn and his human allies hunt ancient artifacts to outwit the Celestials who rule the Crown Dominion.\nMore info: https://www.panmacmillan.com/authors/peter-f-hamilton/exodus-the-helium-sea/9781529073805
-URL:https://www.panmacmillan.com/authors/peter-f-hamilton/exodus-the-helium-sea/9781529073805
-END:VEVENT
-BEGIN:VEVENT
 UID:cory-doctorow-unauthorized-bread-a-radicalized-graphic-novel@perihelion.local
 DTSTAMP:20261213T000000Z
 DTSTART;VALUE=DATE:20270420
