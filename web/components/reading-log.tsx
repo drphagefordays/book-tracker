@@ -27,6 +27,7 @@ import type { BookRecord, ScoredBook, TasteData } from "@/lib/types"
 import {
   estimateFinish,
   finishDurations,
+  median,
   pagesPerWeek,
   recapYears,
   toReadQueue,
@@ -373,9 +374,8 @@ function PaceView({ books, today }: { books: BookRecord[]; today: string }) {
   const series = weeklyPages(books, today, 12)
   const pace = pagesPerWeek(books, today, 8)
   const durations = finishDurations(books)
-  const medianDays = durations.length
-    ? [...durations].sort((a, b) => a - b)[Math.floor(durations.length / 2)]
-    : null
+  const med = median(durations)
+  const medianDays = med === null ? null : Math.ceil(med)
   const year = Number(today.slice(0, 4))
   const thisYear = yearRecap(books, year)
   const max = Math.max(1, ...series.map((w) => w.pages))
