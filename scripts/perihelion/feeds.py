@@ -343,8 +343,9 @@ def score_books(
     """Mirror of scoreBooks (web/lib/scoring.ts). Returns new dicts; inputs are not mutated.
 
     match_score    round(100 · pLike)
-    triggers_email not muted, not dismissed, and (core author, match_score ≥
-                   threshold, or an honor detected in the last 7 days)
+    triggers_email not muted, not dismissed, not backlist (plan B7), and (core
+                   author, match_score ≥ threshold, or an honor detected in the
+                   last 7 days)
     matched_tags   definingTags (own tags in order, then the author's)
     breakdown      breakdown_from_contributions (TS ScoreBreakdown keys)
     prediction     {rating, sd, pLike, utility, contributions}, rounded to 1e-3
@@ -365,6 +366,7 @@ def score_books(
         triggers = (
             tier != "muted"
             and book.get("user_signal") != "dismissed"
+            and book.get("origin") != "backlist"
             and (tier == "core" or match_score >= threshold or has_fresh_honor(book, today_iso))
         )
         scored = dict(book)

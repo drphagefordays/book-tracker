@@ -221,7 +221,7 @@ def test_sweep_is_polite_and_well_formed_requests():
     q = urllib.parse.parse_qs(urllib.parse.urlparse(fetch.urls[0]).query)
     assert fetch.urls[0].startswith("https://openlibrary.org/search.json?")
     assert q["sort"] == ["new"] and q["limit"] == [str(fc.SEARCH_LIMIT)]
-    assert q["fields"] == ["key,title,author_name,first_publish_year,publish_date,isbn,edition_key"]
+    assert q["fields"] == [fc.FIELDS] and fc.FIELDS.startswith("key,title,author_name,first_publish_year,publish_date,isbn,edition_key")
 
 
 def test_sweep_is_deterministic():
@@ -358,7 +358,11 @@ def test_cli_full_run_includes_forthcoming_step(data_dir):
     untracked = [a for a in cands["authors"] if not a["tracked"]]
     tracked = sum(1 for a in json.loads((data_dir / "authors.json").read_text(encoding="utf-8"))["authors"]
                   if a["tier"] in ("core", "watchlist"))
-    assert len(fetch.urls) == tracked + len(untracked)
+    # The backlist step (plan B7) runs first and asks the same author URLs; the
+    # run shares one response per URL, so each author is fetched once.
+    author_urls = [u for u in fetch.urls if "author=" in u]
+    assert len(author_urls) == len(set(author_urls)) == tracked + len(untracked)
+    assert s["backlist"]["requests"] == tracked + 1 + 1  # authors, the SPARQL ballot query, one subject page
 
 
 def test_cli_no_network_and_dry_run_skip_the_sweep(data_dir):

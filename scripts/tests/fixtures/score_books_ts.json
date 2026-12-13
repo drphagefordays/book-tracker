@@ -7719,6 +7719,915 @@
      }
     }
    ]
+  },
+  {
+   "name": "golden_backlist",
+   "today": "2026-12-12",
+   "books": [
+    {
+     "release_date": "2026-01-01",
+     "id": "orbit-down",
+     "title": "Orbit Down",
+     "author": "Ada Vance",
+     "author_id": "ada-vance",
+     "tags": [
+      "hard-sf",
+      "space-opera"
+     ],
+     "series": "Orbit Cycle",
+     "series_number": 1,
+     "reading_status": "read",
+     "rating": 5,
+     "read_date": "2026-03-01",
+     "imprint": "Orbit",
+     "origin": "backlist"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "orbit-rising",
+     "title": "Orbit Rising",
+     "author": "Ada Vance",
+     "tags": [
+      "hard-sf",
+      "post-human-ai"
+     ],
+     "series": "Orbit Cycle",
+     "series_number": 2,
+     "theme_probs": {
+      "generation-ships": 0.9
+     }
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "low-tide",
+     "title": "Low Tide",
+     "author": "Cyra Okafor",
+     "tags": [
+      "climate-sf",
+      "cozy-humanist-sf"
+     ],
+     "reading_status": "read",
+     "rating": 2,
+     "read_date": "2026-03-20",
+     "user_signal": "liked",
+     "theme_probs": {
+      "solarpunk": 0.8,
+      "biopunk": 0.3
+     }
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "deep-lattice",
+     "title": "Deep Lattice",
+     "author": "Ada Vance",
+     "tags": [
+      "hard-sf",
+      "first-contact"
+     ],
+     "user_signal": "liked",
+     "honors": [
+      {
+       "award": "hugo",
+       "result": "won",
+       "year": 2026
+      },
+      {
+       "award": "nebula",
+       "result": "nominated",
+       "stage": "finalist",
+       "year": 2026
+      }
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "signal-fires",
+     "title": "Signal Fires",
+     "author": "Cyra Okafor",
+     "tags": [
+      "first-contact"
+     ],
+     "user_signal": "liked",
+     "honors": [
+      {
+       "award": "clarke",
+       "result": "nominated",
+       "stage": "longlist"
+      },
+      {
+       "award": "unknown-prize",
+       "result": "nominated"
+      }
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "tea-and-moss",
+     "title": "Tea and Moss",
+     "author": "B. L. Quist",
+     "tags": [
+      "cozy-humanist-sf"
+     ],
+     "user_signal": "dismissed"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "grey-machines",
+     "title": "Grey Machines",
+     "author": "Dov Maren",
+     "tags": [
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "user_signal": "dismissed",
+     "awards": [
+      "Hugo Award winner (2019)",
+      "Locus Award"
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "middle-ground",
+     "title": "Middle Ground",
+     "author": "Bo Lindqvist",
+     "tags": [
+      "space-opera",
+      "cozy-humanist-sf"
+     ],
+     "user_signal": "seen",
+     "imprint": "Tor Books",
+     "theme_probs": {
+      "gen-ark": 0.7,
+      "generation-ships": 0.2
+     }
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "unlogged-radar",
+     "title": "Unlogged Radar",
+     "author": "Nobody Known",
+     "tags": [
+      "climate-sf"
+     ],
+     "user_signal": "seen",
+     "tag_probs": {
+      "climate-sf": 0.9,
+      "first-contact": 0.4,
+      "not-a-tag": 1
+     },
+     "embedding": [
+      0.1,
+      -0.2,
+      0.3
+     ]
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "slow-drift",
+     "title": "Slow Drift",
+     "author": "Bo Lindqvist",
+     "tags": [
+      "cozy-humanist-sf",
+      "space-opera"
+     ],
+     "reading_status": "dnf",
+     "pages": 400,
+     "current_page": 100,
+     "dnf_date": "2026-04-18",
+     "user_signal": "liked"
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "half-gone",
+     "title": "Half Gone",
+     "author": "Cyra Okafor",
+     "tags": [
+      "climate-sf",
+      "solar-sails"
+     ],
+     "reading_status": "dnf",
+     "embedding": [
+      0.5,
+      0.25
+     ],
+     "theme_probs": {
+      "solarpunk": 0.6,
+      "xeno-linguistics": 1.4
+     }
+    },
+    {
+     "release_date": "2026-01-01",
+     "id": "new-sky",
+     "title": "New Sky",
+     "author": "Ezra Pell",
+     "tags": [
+      "first-contact",
+      "space-opera"
+     ],
+     "tier": "discovered",
+     "imprint": "DAW",
+     "tag_probs": {
+      "space-opera": 0.2
+     },
+     "theme_probs": {
+      "generation-ships": 0.4,
+      "solarpunk": -0.2
+     },
+     "origin": "backlist",
+     "honors": [
+      {
+       "award": "clarke",
+       "result": "won",
+       "detected": "2026-12-10"
+      }
+     ]
+    }
+   ],
+   "authors": [
+    {
+     "id": "ada-vance",
+     "name": "Ada Vance",
+     "tier": "core",
+     "affinity": 5,
+     "tags": [
+      "hard-sf",
+      "space-opera"
+     ]
+    },
+    {
+     "id": "bo-lindqvist",
+     "name": "Bo Lindqvist",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "cozy-humanist-sf"
+     ],
+     "aliases": [
+      "B. L. Quist"
+     ]
+    },
+    {
+     "id": "cyra-okafor",
+     "name": "Cyra Okafor",
+     "tier": "watchlist",
+     "affinity": 4,
+     "tags": [
+      "first-contact",
+      "climate-sf"
+     ]
+    },
+    {
+     "id": "dov-maren",
+     "name": "Dov Maren",
+     "tier": "muted",
+     "affinity": 1,
+     "tags": [
+      "post-human-ai"
+     ]
+    }
+   ],
+   "taste": {
+    "schema_version": 1,
+    "updated_at": "2026-06-30T12:00:00+02:00",
+    "email_threshold": 85,
+    "tier_base_scores": {
+     "core": 62,
+     "watchlist": 46,
+     "discovered": 34
+    },
+    "tag_weights": {
+     "hard-sf": {
+      "label": "Hard SF",
+      "weight": 1.6
+     },
+     "space-opera": {
+      "label": "Space Opera",
+      "weight": 1.3
+     },
+     "first-contact": {
+      "label": "First Contact",
+      "weight": 1.1
+     },
+     "cozy-humanist-sf": {
+      "label": "Cozy",
+      "weight": 0.7
+     },
+     "climate-sf": {
+      "label": "Climate",
+      "weight": 0.9
+     },
+     "post-human-ai": {
+      "label": "AI",
+      "weight": 1
+     }
+    },
+    "award_boosts": {
+     "Hugo": 12,
+     "Nebula": 10,
+     "Arthur C. Clarke": 10,
+     "Locus": 8
+    },
+    "imprint_boosts": {
+     "Tor": 4,
+     "Orbit": 4,
+     "DAW": 3
+    },
+    "launch_week_boost": 6,
+    "feedback_history": [
+     {
+      "date": "2026-06-20",
+      "action": "tune",
+      "target": "cozy-humanist-sf",
+      "note": "Tuned Cozy",
+      "deltas": {
+       "cozy-humanist-sf": -0.2
+      }
+     },
+     {
+      "date": "2026-06-01",
+      "action": "matchup-soften",
+      "target": "Cozy Found Family",
+      "note": "Softened",
+      "deltas": {
+       "cozy-humanist-sf": -0.03
+      }
+     },
+     {
+      "date": "2026-06-01",
+      "action": "matchup",
+      "target": "Hard Engineering",
+      "note": "Preferred",
+      "deltas": {
+       "hard-sf": 0.07
+      }
+     },
+     {
+      "date": "2026-05-20",
+      "action": "matchup",
+      "target": "Climate Systems",
+      "note": "Legacy, no soften entry"
+     },
+     {
+      "date": "2026-05-12",
+      "action": "matchup",
+      "target": "New Sky",
+      "pair": {
+       "a": {
+        "title": "New Sky",
+        "book_id": "new-sky"
+       },
+       "b": {
+        "title": "Orbit Rising",
+        "book_id": "orbit-rising"
+       },
+       "winner": "a"
+      }
+     },
+     {
+      "date": "2026-05-10",
+      "action": "matchup",
+      "target": "Orbit Down",
+      "pair": {
+       "a": {
+        "title": "Orbit Down",
+        "book_id": "orbit-down"
+       },
+       "b": {
+        "title": "Low Tide",
+        "book_id": "low-tide"
+       },
+       "winner": "a"
+      }
+     },
+     {
+      "date": "2026-05-15T09:00:00Z",
+      "action": "matchup",
+      "target": "Orbit Down",
+      "pair": {
+       "a": {
+        "title": "Orbit Down",
+        "book_id": "orbit-down"
+       },
+       "b": {
+        "title": "Gentle Archetype",
+        "tags": [
+         "cozy-humanist-sf",
+         "climate-sf"
+        ]
+       },
+       "winner": "a"
+      }
+     },
+     {
+      "date": "2026-05-01",
+      "action": "boost",
+      "target": "Signal Fires",
+      "book_id": "signal-fires",
+      "deltas": {
+       "first-contact": 0.04
+      }
+     },
+     {
+      "date": "2026-04-20",
+      "action": "dnf",
+      "target": "Slow Drift",
+      "book_id": "slow-drift"
+     },
+     {
+      "date": "2026-04-10",
+      "action": "calibrate-radar",
+      "target": "Middle Ground",
+      "book_id": "middle-ground"
+     },
+     {
+      "date": "2026-04-05",
+      "action": "calibrate-pass",
+      "target": "TEA AND MOSS"
+     },
+     {
+      "date": "2026-04-03",
+      "action": "dismiss",
+      "target": "Grey Machines",
+      "book_id": "grey-machines"
+     },
+     {
+      "date": "2026-04-02",
+      "action": "calibrate-must",
+      "target": "Signal Fires",
+      "book_id": "signal-fires"
+     },
+     {
+      "date": "2026-04-01",
+      "action": "calibrate-must",
+      "target": "Deep Lattice",
+      "book_id": "deep-lattice"
+     },
+     {
+      "date": "2026-03-10",
+      "action": "calibrate-must",
+      "target": "Low Tide",
+      "book_id": "low-tide"
+     },
+     {
+      "date": "2026-03-02",
+      "action": "rate",
+      "target": "Orbit Down",
+      "book_id": "orbit-down",
+      "deltas": {
+       "hard-sf": 0.05
+      }
+     },
+     {
+      "date": "2026-02-01",
+      "action": "core",
+      "target": "Ada Vance",
+      "deltas": {
+       "hard-sf": 0.08,
+       "space-opera": 0.08
+      }
+     },
+     {
+      "date": "2026-01-01",
+      "action": "init",
+      "target": "taste-profile"
+     }
+    ]
+   },
+   "scored": [
+    {
+     "id": "orbit-down",
+     "match_score": 80,
+     "tier": "core",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "hard-sf",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 65,
+      "affinityBonus": 0,
+      "tagScore": 13,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.584,
+      "sd": 0.991,
+      "pLike": 0.8,
+      "utility": 0.904,
+      "contributions": {
+       "bias": -0.047,
+       "tag": 0.372,
+       "tier": 0.511,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.069,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "orbit-rising",
+     "match_score": 76,
+     "tier": "core",
+     "days_until_release": -345,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "post-human-ai",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 65,
+      "affinityBonus": 6,
+      "tagScore": 5,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.484,
+      "sd": 1.029,
+      "pLike": 0.762,
+      "utility": 0.804,
+      "contributions": {
+       "bias": -0.047,
+       "tag": 0.136,
+       "tier": 0.511,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0.204,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "low-tide",
+     "match_score": 25,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "climate-sf",
+      "cozy-humanist-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -21,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.093,
+      "sd": 0.961,
+      "pLike": 0.247,
+      "utility": -0.587,
+      "contributions": {
+       "bias": -0.047,
+       "tag": -0.571,
+       "tier": 0.031,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "deep-lattice",
+     "match_score": 88,
+     "tier": "core",
+     "days_until_release": -345,
+     "triggers_email": true,
+     "matched_tags": [
+      "hard-sf",
+      "first-contact",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 65,
+      "affinityBonus": 0,
+      "tagScore": 11,
+      "awardScore": 12,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.952,
+      "sd": 1.022,
+      "pLike": 0.88,
+      "utility": 1.272,
+      "contributions": {
+       "bias": -0.047,
+       "tag": 0.312,
+       "tier": 0.511,
+       "honor": 0.496,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "signal-fires",
+     "match_score": 50,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "first-contact",
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 3,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.758,
+      "sd": 0.971,
+      "pLike": 0.503,
+      "utility": 0.078,
+      "contributions": {
+       "bias": -0.047,
+       "tag": 0.02,
+       "tier": 0.031,
+       "honor": 0.073,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "tea-and-moss",
+     "match_score": 28,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "cozy-humanist-sf"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -18,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.2,
+      "sd": 0.952,
+      "pLike": 0.282,
+      "utility": -0.48,
+      "contributions": {
+       "bias": -0.047,
+       "tag": -0.464,
+       "tier": 0.031,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "grey-machines",
+     "match_score": 48,
+     "tier": "muted",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "post-human-ai",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 45,
+      "affinityBonus": 0,
+      "tagScore": -3,
+      "awardScore": 6,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.689,
+      "sd": 0.968,
+      "pLike": 0.475,
+      "utility": 0.009,
+      "contributions": {
+       "bias": -0.047,
+       "tag": -0.077,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.133,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "middle-ground",
+     "match_score": 39,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "space-opera",
+      "cozy-humanist-sf"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -9,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.49,
+      "sd": 0.968,
+      "pLike": 0.394,
+      "utility": -0.19,
+      "contributions": {
+       "bias": -0.047,
+       "tag": -0.243,
+       "tier": 0.031,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.069,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "unlogged-radar",
+     "match_score": 36,
+     "tier": "discovered",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "climate-sf"
+     ],
+     "breakdown": {
+      "tierBase": 45,
+      "affinityBonus": 0,
+      "tagScore": -9,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.422,
+      "sd": 0.888,
+      "pLike": 0.356,
+      "utility": -0.258,
+      "contributions": {
+       "bias": -0.047,
+       "tag": -0.212,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0.001
+      }
+     }
+    },
+    {
+     "id": "slow-drift",
+     "match_score": 33,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "cozy-humanist-sf",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -13,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.322,
+      "sd": 0.967,
+      "pLike": 0.329,
+      "utility": -0.358,
+      "contributions": {
+       "bias": -0.047,
+       "tag": -0.342,
+       "tier": 0.031,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    },
+    {
+     "id": "half-gone",
+     "match_score": 34,
+     "tier": "watchlist",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "climate-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 46,
+      "affinityBonus": 0,
+      "tagScore": -12,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.365,
+      "sd": 0.958,
+      "pLike": 0.344,
+      "utility": -0.315,
+      "contributions": {
+       "bias": -0.047,
+       "tag": -0.296,
+       "tier": 0.031,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0,
+       "emb": -0.004
+      }
+     }
+    },
+    {
+     "id": "new-sky",
+     "match_score": 65,
+     "tier": "discovered",
+     "days_until_release": -345,
+     "triggers_email": false,
+     "matched_tags": [
+      "first-contact",
+      "space-opera"
+     ],
+     "breakdown": {
+      "tierBase": 45,
+      "affinityBonus": 0,
+      "tagScore": 5,
+      "awardScore": 13,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.091,
+      "sd": 0.896,
+      "pLike": 0.648,
+      "utility": 0.411,
+      "contributions": {
+       "bias": -0.047,
+       "tag": 0.115,
+       "tier": 0,
+       "honor": 0.292,
+       "pedigree": 0,
+       "imprint": 0.051,
+       "series": 0,
+       "emb": 0
+      }
+     }
+    }
+   ]
   }
  ]
 }

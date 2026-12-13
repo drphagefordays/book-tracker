@@ -55,6 +55,10 @@ AUTHOR_TIERS = ("core", "watchlist", "muted")
 BOOK_TIERS = AUTHOR_TIERS + ("discovered",)
 SIGNALS = ("liked", "seen", "dismissed")
 READING = ("want", "reading", "read", "dnf")
+#: BookOrigin values (web/lib/types.ts); absent = a scanner-tracked release.
+#: "backlist" = added by scripts/enrich.py --backlist as calibration material (plan B7).
+ORIGINS = ("backlist",)
+BACKLIST_ORIGIN = "backlist"
 
 #: User fields in which null means "cleared" (mirror of schema.ts).
 NULLABLE_USER_BOOK_FIELDS = (
@@ -252,6 +256,7 @@ def _check_book(c: _Checker, v: Any, p: str) -> None:
     for k in _BOOK_STR_FIELDS:
         c.opt(v, k, p, _is_str, "string")
     c.opt(v, "tier", p, _one_of(*BOOK_TIERS), "|".join(BOOK_TIERS))
+    c.opt(v, "origin", p, _one_of(*ORIGINS), "|".join(ORIGINS))
     c.opt(v, "user_signal", p, _one_of(*SIGNALS), "|".join(SIGNALS))
     c.opt(v, "reading_status", p, _one_of(*READING), "|".join(READING))
     c.opt(v, "rating", p, lambda x: _is_num(x) and 0 <= x <= 5, "number 0–5")
@@ -481,6 +486,12 @@ def parse_file(kind: str, data: Any, source: str | None = None) -> Any:
 def slugify(text: str) -> str:
     """Mirror of scoring.ts ``slugify``."""
     return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-") or "item"
+
+
+def is_backlist(b: dict) -> bool:
+    """Mirror of web/lib/backlist.ts isBacklist: added as calibration material
+    (origin "backlist"), so never an upcoming release (feeds, alerts, dates)."""
+    return isinstance(b, dict) and b.get("origin") == BACKLIST_ORIGIN
 
 
 def normalize_isbn13(raw: Any) -> str | None:

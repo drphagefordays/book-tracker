@@ -67,6 +67,7 @@ No visual or CSS changes.
   `certainty(model)`, fresh rounds suppressed by `shouldStop`; frozen rounds keep ids (triage) or `Matchup` objects.
 - Display (G1/D1): every score shown is `formatPrediction(book.prediction)` ("4.2★ ± 0.6"); `match_score` is internal.
 - Themes (I10): radar axes `themeDistribution(model, model.themes ?? [], 8, {taste})`; candidate panel → `recordThemeDecision` + Undo.
+- Backlist books (B7, `origin: "backlist"`, lib/backlist.ts): `releaseBooks` (no backlist) feeds honor alerts, launch day, the beacon and the SIGNALS count; the stage shows `stageBooks` (`onReleaseRadar`, all under the Backlist filter); the manifest filter has a `backlist` value, "Upcoming" excludes them, date sort puts them after releases and rows read `releaseLabel` ("Backlist · 2026"); palette, dossier and deck status show the label; triage uses `readChanceOf` (calibration).
 - Wildcard `pickWildcard(model, …)`, drift `driftFrames(modelInputs, today)`, rate preview `ratingPull(model, x, r)`.
 - Sync: `syncToGitHub` with `model: savePosterior(model.post)` and `discovery_focus = computeDiscoveryFocus(taste, model)`;
   load: `parseSnapshot` + `mergeProfileData` with the build's data.
@@ -87,7 +88,7 @@ No visual or CSS changes.
 | Mechanic skill | Owns |
 | --- | --- |
 | preference-model | `web/lib/model/**`, `scripts/perihelion/model.py`, `data/fixtures/model_golden.json` |
-| data-layer | `web/lib/data.ts`, `web/lib/sync.ts`, `web/lib/merge.ts`, `web/lib/schema.ts` |
+| data-layer | `web/lib/data.ts`, `web/lib/sync.ts`, `web/lib/merge.ts`, `web/lib/schema.ts`, `web/lib/backlist.ts` (origin helpers, B7) |
 | feedback-signals | `web/lib/signals.ts` (event-recording helpers), `web/lib/scoring.ts` |
 | calibration-deck | `web/lib/calibration.ts` |
 | discovery | `web/lib/discovery.ts`, `web/lib/discovery-hints.ts`, `web/lib/similarity.ts` |

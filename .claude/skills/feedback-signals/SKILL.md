@@ -52,7 +52,7 @@ Invariants:
 - The header table in `signals.ts` copies NOISE / pairNoiseSd; change it when posterior.ts changes.
 
 Scoring: `match_score = round(100·pLike)`; `matched_tags = definingTags` (B1);
-`triggers_email = !muted && !dismissed && (core || score ≥ email_threshold || honor detected ≤7 days)`;
+`triggers_email = !muted && !dismissed && origin !== "backlist" (B7) && (core || score ≥ email_threshold || honor detected ≤7 days)`;
 breakdown = sequential attribution of the score over groups (bias+tier, tag+emb, honor+pedigree, imprint,
 series→affinityBonus; launch and feedback 0), integer parts summing to match_score. Dismissed books
 get no −30 (B9); callers filter them.

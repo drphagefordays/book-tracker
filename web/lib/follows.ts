@@ -10,6 +10,7 @@
  * which catches a change even between scanner runs.
  */
 import type { Author, BookRecord } from "./types"
+import { isBacklist } from "./backlist"
 import { slugify } from "./scoring"
 import { seriesKey, seriesOf } from "./series"
 
@@ -41,11 +42,43 @@ export function followsStorageKey(profileId: string): string {
 export function loadFollows(profileId: string): FollowState {
   try {
     const raw = JSON.parse(localStorage.getItem(followsStorageKey(profileId)) || "null")
-    if (raw && typeof raw === "object") return { ...EMPTY_FOLLOWS, ...raw }
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) return normalizeFollows(raw)
   } catch {
     // Fall through
   }
   return EMPTY_FOLLOWS
+}
+
+const isRecord = (x: unknown): x is Record<string, unknown> =>
+  Boolean(x) && typeof x === "object" && !Array.isArray(x)
+
+/**
+ * Coerce stored JSON to a FollowState: a field of the wrong shape falls back
+ * to empty, and wrongly typed entries are dropped, so a corrupted save loses
+ * only what is broken instead of throwing later (e.g. `new Set(seen)`).
+ */
+export function normalizeFollows(raw: unknown): FollowState {
+  const r = isRecord(raw) ? raw : {}
+  const strings = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === "string") : [])
+  const stringMap = (x: unknown) =>
+    isRecord(x)
+      ? Object.fromEntries(Object.entries(x).filter((e): e is [string, string] => typeof e[1] === "string"))
+      : {}
+  const series: FollowState["series"] = {}
+  if (isRecord(r.series)) {
+    for (const [k, v] of Object.entries(r.series)) {
+      if (isRecord(v) && typeof v.name === "string" && typeof v.followed === "string") {
+        series[k] = { name: v.name, followed: v.followed }
+      }
+    }
+  }
+  return {
+    authors: stringMap(r.authors),
+    series,
+    known: strings(r.known),
+    dates: stringMap(r.dates),
+    seen: strings(r.seen),
+  }
 }
 
 export function saveFollows(profileId: string, state: FollowState): void {
@@ -198,9 +231,19 @@ export function makeAuthorResolver(books: BookRecord[], authors: Author[] = []):
   }
 }
 
-export function isFollowed(book: BookRecord, f: FollowState, resolve: AuthorResolver = authorIdOf): boolean {
+/**
+ * Pass `books` (the catalogue the book belongs to) so a series known only
+ * from "sequel to <title>" resolves; without it only explicit fields and
+ * self-contained cues count (BACKEND_PLAN H3).
+ */
+export function isFollowed(
+  book: BookRecord,
+  f: FollowState,
+  resolve: AuthorResolver = authorIdOf,
+  books?: BookRecord[],
+): boolean {
   if (f.authors[resolve(book)]) return true
-  const s = seriesOf(book)
+  const s = seriesOf(book, books)
   return Boolean(s && f.series[seriesKey(s.name)])
 }
 
@@ -228,9 +271,11 @@ function daysBetween(a?: string, b?: string): number | undefined {
   return Math.round((db - da) / 86_400_000)
 }
 
-function dateAlertKind(from: string, to: string): FollowAlertKind {
+/** null when both sides name the same day (no change worth an alert). */
+function dateAlertKind(from: string, to: string): FollowAlertKind | null {
   const shift = daysBetween(from, to)
   if (shift === undefined) return "dated" // e.g. "2027" → "2027-05-04"
+  if (shift === 0) return null
   return shift > 0 ? "slipped" : "moved-up"
 }
 
@@ -238,9 +283,10 @@ function followedSince(
   book: BookRecord,
   f: FollowState,
   resolve: AuthorResolver,
+  books: BookRecord[],
 ): { via: string; since: string } | null {
   const aid = resolve(book)
-  const s = seriesOf(book)
+  const s = seriesOf(book, books)
   const viaSeries = s ? f.series[seriesKey(s.name)] : undefined
   const viaAuthor = f.authors[aid]
   if (!viaAuthor && !viaSeries) return null
@@ -261,11 +307,13 @@ export function collectFollowAlerts(books: BookRecord[], f: FollowState, authors
   const known = new Set(f.known)
   const out: FollowAlert[] = []
   for (const b of books) {
-    const fol = followedSince(b, f, resolve)
+    const fol = followedSince(b, f, resolve, books)
     if (!fol) continue
 
     // Books already on your shelf are not news.
     if (b.is_cataloged || b.reading_status === "read") continue
+    // Backlist books (plan B7) were published last year: not an announcement.
+    if (isBacklist(b)) continue
 
     if (!known.has(b.id)) {
       // New to you: one alert, carrying its current date.
@@ -280,44 +328,28 @@ export function collectFollowAlerts(books: BookRecord[], f: FollowState, authors
       continue
     }
 
-    // Changes the scanner recorded since the follow began.
-    const hist = b.release_history ?? []
-    const keys = new Set<string>()
-    hist.forEach((h, i) => {
-      if (h.changed_on < fol.since) return
-      const to = hist[i + 1]?.date ?? b.release_date
-      if (!to || to === h.date) return
-      const key = `date:${b.id}:${h.date}>${to}`
-      keys.add(key)
-      out.push({
-        key,
-        kind: dateAlertKind(h.date, to),
-        book: b,
-        via: fol.via,
-        from: h.date,
-        to,
-        shiftDays: daysBetween(h.date, to),
-        date: h.changed_on,
-      })
+    // One net alert per book: what this browser last acknowledged → the
+    // current date. Comparing each history step as well gave A>B, B>C and
+    // A>C for A→B→C (BACKEND_PLAN H2). The history only supplies the "from"
+    // when nothing was acknowledged (a follow made before `dates` existed),
+    // and the date the change was recorded.
+    const to = b.release_date
+    if (!to) continue
+    const hist = (b.release_history ?? []).filter((h) => h.changed_on >= fol.since)
+    const from = f.dates[b.id] ?? hist[0]?.date
+    if (!from || from === to) continue // unchanged, or moved and moved back
+    const kind = dateAlertKind(from, to)
+    if (!kind) continue // same day, e.g. a time suffix added: not news
+    out.push({
+      key: `date:${b.id}:${from}>${to}`,
+      kind,
+      book: b,
+      via: fol.via,
+      from,
+      to,
+      shiftDays: daysBetween(from, to),
+      date: hist.length ? hist[hist.length - 1].changed_on : b.last_reported,
     })
-
-    // A change this browser noticed that the history doesn't have yet.
-    const ack = f.dates[b.id]
-    if (ack && b.release_date && ack !== b.release_date) {
-      const key = `date:${b.id}:${ack}>${b.release_date}`
-      if (!keys.has(key)) {
-        out.push({
-          key,
-          kind: dateAlertKind(ack, b.release_date),
-          book: b,
-          via: fol.via,
-          from: ack,
-          to: b.release_date,
-          shiftDays: daysBetween(ack, b.release_date),
-          date: b.last_reported,
-        })
-      }
-    }
   }
   return out.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || a.key.localeCompare(b.key))
 }
@@ -332,7 +364,7 @@ export function snapshotFor(
   const known = new Set(f.known)
   const dates = { ...f.dates }
   for (const b of books) {
-    if (!isFollowed(b, f, resolve)) continue
+    if (!isFollowed(b, f, resolve, books)) continue
     known.add(b.id)
     if (!dates[b.id] && b.release_date) dates[b.id] = b.release_date
   }

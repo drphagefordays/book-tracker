@@ -313,8 +313,9 @@ _AWARD_BOOST_CACHE: dict[str, str] | None = None
 def award_boost_of(key: str) -> str:
     """taste.award_boosts entry an honor's catalog key scores against (TS: awardInfo(key).boost).
 
-    The only place this module reads the award catalog; if the catalog moves
-    (e.g. to data/award_catalog.json), change this function only.
+    The only place this module reads the award catalog: scripts/award_catalog.py,
+    which loads data/award_catalog.json (the same file web/lib/honors.ts imports).
+    Unknown keys fall back to the key itself, like awardInfo().
     """
     global _AWARD_BOOST_CACHE
     if _AWARD_BOOST_CACHE is None:

@@ -68,6 +68,17 @@ cases.push({ name: "golden", today: golden.today, books: golden.books, authors: 
   cases.push({ name: "golden_themed", today: golden.today, books, authors: golden.authors, taste: g.taste, themes: g.themes_file })
 }
 
+// Backlist books (plan B7): a fresh honor and a core author would trigger email, but
+// origin "backlist" never does; the books still get a full prediction.
+{
+  const books = clone(golden.books) as BookRecord[]
+  for (const b of books) {
+    if (b.id === "orbit-down" || b.id === "new-sky") b.origin = "backlist"
+    if (b.id === "new-sky") b.honors = [{ award: "clarke", result: "won", detected: "2026-12-10" }]
+  }
+  cases.push({ name: "golden_backlist", today: golden.today, books, authors: golden.authors, taste: golden.taste })
+}
+
 const modelFor = (c: Case) =>
   c.themes
     ? buildModel({ books: c.books, authors: c.authors, taste: c.taste, awardBoostOf: (k) => awardInfo(k).boost, today: c.today, themes: c.themes })

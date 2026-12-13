@@ -17,19 +17,25 @@ dated events (perihelion-backend principle 5). Owned file: `web/lib/taste-histor
   - `biggestMovers(from, to, n = 3, zMin = MOVER_Z): DriftMover[]`, `MOVER_Z = 1`.
   - `recordTune(history, tag, label, change, todayIso)`: logs a slider drag as a `tune` entry.
   - `isTune(e)`, `hasDeltas(e)`: what counts as a prior-changing entry.
-  - Types `DriftFrame {date, label, weights, sd, events}`, `DriftMover {tag, from, to, change, z}`.
-- `web/lib/taste-history.test.ts`: 11 tests (driftFrames 8, biggestMovers 2, recordTune 1).
+  - Types `DriftFrame {date, label, weights, sd, axes, events}` (`axes`: every `themeDistribution` axis key →
+    `{weight, sd}`, parents and active children), `DriftMover {tag, from, to, change, z}`.
+- `web/lib/taste-history.test.ts`: 14 tests (driftFrames 8, driftFrames H7 3, biggestMovers 2, recordTune 1).
 - Model pieces used (preference-model owns them, `web/lib/model/posterior.ts`):
   `buildModel`/`replayModel`, `deriveObservations` (sorted by date, then kind), `applyObservation`,
   `drift`, `DRIFT_PER_DAY`, `priorFor`, `sliderWeights`, `referenceTagWeight`, `tagWeightView`,
   `TAG_SCALE = 0.5`, `PRIOR_SD.tag = 0.25`, `RATING_PRIOR_MEAN`.
 - `web/lib/model/asof.ts:sliderTasteAt`: a reimplementation of `priorTaste` for evaluation
-  (asof.ts cannot import this module: taste-history imports the model). Keep the two in step.
+  (asof.ts cannot import this module: taste-history imports the model). Both round to 6 dp; a test
+  checks a frame's prior equals `sliderTasteAt` at its date. Keep the two in step.
+- Also used: `web/lib/themes.ts:themeDistribution` (discovery owns) for `frame.axes`; `web/lib/honors.ts:awardInfo`
+  for the bare-`TasteData` `awardBoostOf`; `LEGACY_PAIRS` from `web/lib/model/archetypes.ts`.
 - Callers (integrator-owned):
   - `web/components/taste-drift.tsx:TasteDrift`: props `taste` (= `learnedTaste`, tag_weights from
     `tagWeightView`, drawn live) and `inputs` (= the workspace's `modelInputs`). It calls
     `driftFrames(inputs, todayIso)` only once replay is opened; movers = `biggestMovers(frames[0], frame)`
-    (pre-history vs the frame on screen). Steps every 900 ms (`STEP_MS`).
+    (pre-history vs the frame on screen). Steps every 900 ms (`STEP_MS`). Prop `axes` (live
+    `themeDistribution`, I10): replay keeps the axes and swaps in `frame.weights` for `feature === "tag"` axes only,
+    with sd 0 and no children (it does not yet read `frame.axes`/`frame.sd`; see Open items).
   - `web/components/book-radar-workspace.tsx`: `<TasteDrift taste={learnedTaste} inputs={modelInputs} …>`;
     the slider handler `onChangeWeight` calls `recordTune(…, Math.round((val − prev)·1000)/1000, localIsoDate())`
     and writes the new `tag_weights` in the same commit.
@@ -57,7 +63,8 @@ sd = √Σ_tag,tag / `TAG_SCALE`, rounded to 0.001. Prior sd on the slider scale
 
 **Prior epochs per tune.** Sliders are the prior. Each drag is logged as a `tune` entry with the exact
 applied `deltas`, so prior_D = today's `tag_weights` − Σ deltas of tunes dated after D
-(`priorTaste`, rounded to 3 dp), then `priorFor` → `sliderWeights` also removes every legacy non-tune
+(`priorTaste`, rounded to 6 dp like `sliderTasteAt` and `sliderWeights`; recordTune keeps 3 dp, so this only removes
+float noise), then `priorFor` → `sliderWeights` also removes every legacy non-tune
 delta. Tunes split the timeline into epochs (epoch of a frame = number of tunes after its end day).
 Consecutive frames with the same epoch are replayed together; each epoch is replayed **from the start**
 with its own prior. A mean offset would be wrong: with Gaussian updates the posterior mean moves by
@@ -76,6 +83,16 @@ A tune dated after today is clamped to today, so the last frame always uses toda
   (`1970-01-01`, `deriveObservations`' fallback when `taste.updated_at` is missing) are applied in the
   first frame without drift but counted in no frame and don't set the range.
 
+**Theme axes per frame.** `frame.axes` = `themeDistribution({post, vectors: base.vectors, observations ≤ D,
+sliders: sliderWeights(prior_D)}, base.themes, ∞, {taste: prior_D, childrenPerParent: ∞})`, flattened to
+key → {weight, sd}. Child (theme-feature) axis: weight = w̄ + (μ_p + μ_c)/TAG_SCALE, var = Σ_pp + Σ_cc + 2Σ_pc
+(themes.ts). For a tag axis it equals `weights`/`sd` (same w̄ = `referenceTagWeight`). Since a child's prior mean
+is 0, before evidence a child axis sits exactly at its parent. Themes come from today's `themes.json`
+(a theme accepted later is shown at its parent in earlier frames, not absent).
+
+**Legacy A/B pairs.** Winner-only matchup entries resolve against `base.legacyPairs` (= `inputs.legacyPairs ??
+LEGACY_PAIRS`, buildModel's default), so "Now" equals the current model for the same inputs; `[]` resolves none.
+
 **Movers rule.** `biggestMovers` keeps tag t iff |Δ| > z·√(sd₁² + sd₂²), Δ = to − from rounded to
 0.01, z = `MOVER_Z = 1`. z = 1 ≈ "outside both ±1 sd bands" (one-sided p ≈ 0.16 under independence).
 Frames share evidence, so they are positively correlated and the true sd of Δ is smaller: the rule
@@ -92,11 +109,16 @@ They are not evidence: the book state they came from replays as observations at 
 `sliderWeights` subtracts every non-`tune` delta from the prior, so nothing is counted twice and the
 nudges do not appear anywhere on the timeline. An old entry whose book state is gone carries no evidence.
 
-**Bare `TasteData` input** (older callers): no books or authors, so only A/B entries with
-inline sides and tunes replay.
+**Bare `TasteData` input** (older callers): no books or authors, so only A/B entries (inline sides or
+`LEGACY_PAIRS`) and tunes replay; `awardBoostOf = (k) => awardInfo(k).boost` (the app's lookup; it returns a
+`taste.award_boosts` key, a string, per the `AwardBoostOf` type, and is unused without books).
 
 ## Invariants (all tested)
-- Last frame: date = today, label "Now", equals `tagWeightView(buildModel({...inputs, today}).post, taste)`.
+- Last frame: date = today, label "Now", equals `tagWeightView(buildModel({...inputs, today}).post, taste)`,
+  also with a winner-only A/B entry and `legacyPairs` omitted.
+- Last frame's `axes` equal `themeDistribution(buildModel({...inputs, today}))` for every axis, child themes included;
+  tag axes equal `weights`; first frame's child axis = its parent.
+- A frame's prior equals `asof.ts sliderTasteAt` at its date (6-dp rounding; 30 × 0.0004 tunes are kept, not rounded away).
 - First frame (with dated history) is before the first event, has 0 events, weights = sliders, sd = 0.5.
 - Every frame = a rebuild stopped at its date (test covers the no-ratings case; ratings also match, see above).
 - Evidence shrinks sd; time without evidence widens it again.
@@ -111,7 +133,7 @@ inline sides and tunes replay.
 ## Tests and checks
 ```
 cd /home/user/<worktree>/web
-npx vitest run lib/taste-history.test.ts          # 11 tests
+npx vitest run lib/taste-history.test.ts lib/model   # 14 tests here; lib/model includes golden.test.ts
 npx next typegen && npx tsc --noEmit
 npx eslint lib/taste-history.ts lib/taste-history.test.ts
 python3 -m pytest scripts/tests/test_feedback_commands.py -q   # from repo root: Python _record_tune parity
@@ -119,33 +141,32 @@ python3 -m pytest scripts/tests/test_feedback_commands.py -q   # from repo root:
 Tests read the real `data/*.json` and fix today at 2026-12-12.
 
 ## Pitfalls
-- **Default `legacyPairs` differs.** `driftFrames` derives observations with `inputs.legacyPairs ?? []`,
-  `buildModel` with `?? LEGACY_PAIRS`. Callers that omit it lose winner-only A/B entries from the
-  timeline, so "Now" ≠ the current model. The app passes `LEGACY_PAIRS`; tests omit it (their pairs carry sides).
 - **Features are today's, not as-of.** `base.vectors` come from today's books/authors (tiers, honors,
   `series:continuation`, embeddings). A past frame applies old events with today's features. The
   prequential evaluator uses `asof.ts` point-in-time features; the timeline does not.
-- `priorTaste` rounds to 3 dp; `asof.ts:sliderTasteAt` to 6 dp. Same rule, different rounding: change both.
+- `priorTaste` and `asof.ts:sliderTasteAt` both round to 6 dp. Change both together (and the parity test).
 - Tunes on a tag no longer in `tag_weights` are ignored; tune entries without a valid `date` are not tunes,
   so their deltas sit in the prior for the whole timeline.
 - Writing `tag_weights` without a `tune` entry (any new code path) makes every past prior wrong.
 - Clamping to 0.2–2.0 in `tagWeightView` hides movement past the ends; sd is not clamped.
 - Changing `DRIFT_PER_DAY`, `TAG_SCALE`, `PRIOR_SD` or observation noise shifts every frame (preference-model
   owns them; golden fixture + Python parity).
-- The bare-`TasteData` path passes `awardBoostOf: (k) => k` (returns a string); harmless only because there are no books.
+- `frame.axes` calls `themeDistribution`, which also counts support per axis over all vectors: O(frames × axes × books).
+  Fine for this catalogue; if it gets slow, compute weights/sd directly (same formulas) instead.
 - `epochOf` is O(frames × tunes) and each epoch is a full replay: fine to 1,000 events; revisit for many tune days
   only if the 2 s test starts failing.
-- Docstring drift: keep the header and `driftFrames` comments in step with this file (see Open items).
+- Docstring drift: keep the header and `driftFrames` comments in step with this file.
 
 ## Open items (BACKEND_PLAN ids)
 - E1: this SKILL.md rewrite (done for taste-drift when merged).
-- Doc fix (no id): `taste-history.ts` header says legacy nudges show as a constant prior offset, and the
-  `driftFrames` doc says frames use today's r̄; the code removes legacy deltas and uses the running r̄. Fix the comments.
-- Bug (no id): default `legacyPairs` to `LEGACY_PAIRS` in `driftFrames` to match `buildModel`; add a test with a winner-only A/B entry.
+- H7: done (pending merge): legacyPairs default, header/r̄ comments, numeric→real `awardBoostOf`, 6-dp rounding, `frame.axes`.
+- Wiring (integrator, I10 follow-up): `components/taste-drift.tsx` `frameAxes` should take `frame.axes[a.key]`
+  (weight and sd) for every axis and child, not only `feature === "tag"` with sd 0; its comment "the frame has no sd" is stale.
 - C1 event log: once taste = f(prior, events.jsonl), replace tune-delta subtraction with "prior events up to D"; undo removes an event, so the timeline follows.
 - C13 multi-device fields: a merge that keeps one device's `tag_weights` but both logs breaks prior reconstruction; solved by C1.
-- F2 child themes (`theme:<key>`): `tagWeightView` iterates `space.tags` only; frames need a themes view, and a theme added mid-history should start at its parent (prior mean 0), not as a mover.
-- F6 theme distribution view: the radar axes become dynamic; frames must carry themes that did not exist at D (`biggestMovers` already skips tags missing from `from`).
+- F2 child themes (`theme:<key>`): done via `frame.axes` (themeDistribution per frame); a theme starts at its parent (prior mean 0).
+- F6 theme distribution view: frames carry every axis (`frame.axes`); a theme added mid-history shows at its parent
+  before that (prior mean 0). `biggestMovers` still reads `weights` only (tags); movers over theme axes are not done.
 - A7: optional point-in-time features (`asof.ts` `featuresAt`) for past frames; costs a feature rebuild per event.
 - A8c/A8d (learned triage cuts, ordinal ratings): change ADF updates; frames follow automatically, re-run the equality tests.
 

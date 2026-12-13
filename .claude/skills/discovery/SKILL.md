@@ -85,17 +85,22 @@ False when `reading_status` is read/reading/dnf, `rating > 0`, `user_signal === 
   xᵢ(Σx)ᵢ share (tag → "little evidence yet on <label>", emb, honor/pedigree, tier; others: head only).
 - Cost: O(d³) Cholesky + O(k·(d² + n·d)) per call.
 
-### List: `discovery.ts:buildList(model, books, {authors, week, taste?, k = 10, lambda, exploreK})`
-- `cands = rankForYou(model, books, {authors, taste})` (no hints passed), rel_i = r̄ + utility_i (stars,
+### List: `discovery.ts:buildList(model, books, {authors, week, taste?, k = 10, lambda, exploreK, frontierK, themes?, hints?})`
+- Slot budget (H1): `room = k − 1`; exploreK ≤ room, frontierK ≤ room − exploreK (both floored), so
+  position 0 is always an exploit pick (the model's best book) and every item has a book, whatever the
+  caller passes. k = 1 → one exploit pick.
+- `cands = rankForYou(model, books, {authors, taste, themes, hints})`; MMR keeps the earlier-ranked
+  book on exact ties, so hints order model ties in the list too. rel_i = r̄ + utility_i (stars,
   unclamped, not min–max scaled), sim = `profileSimilarity`.
-- MMR (Carbonell & Goldstein 1998) via `mmrExtend`: argmax λ·rel − (1−λ)·max_{j∈S} sim(i, j), strict
-  improvement > 1e-12 (earlier = better-ranked index wins ties). λ = `LIST_LAMBDA` = 2/3: an exact
+- MMR (Carbonell & Goldstein 1998) via `mmrExtend`: argmax λ·rel − (1−λ)·max(0, max_{j∈S} sim(i, j)), strict
+  improvement > 1e-12 (earlier = better-ranked index wins ties). Redundancy floors at 0: a negative
+  embedding cosine ("opposed") is treated as unrelated, not rewarded. λ = `LIST_LAMBDA` = 2/3: an exact
   duplicate (s = 1) pays (1−λ)/λ = 0.5★, one half-star rating step. λ = 1 = pure ranking (tested).
 - k − exploreK exploit picks first, then `exploreSlots(..., exploreK, {exclude: exploit ids})`,
   exploreK default round(k·`EXPLORE_SHARE`) = round(0.2k) (2 of 10). If exploit + explore < k, MMR fills
   the rest (with the explore picks counted as already listed).
-- Explore items go at `explorePositions(n, e)`: p_i = clamp(round(i·n/(e+1)), 1, n−1), bumped forward
-  on collision; 10/2 → [3, 7], 5/1 → [3]. Fixed positions keep position bias equal for explore and
+- Explore items go at `explorePositions(n, e)`: c = min(e, n−1) positions p_i = round(i·n/(c+1)),
+  provably distinct and in [1, n−1] (step n/(c+1) ≥ 1); 10/2 → [3, 7], 5/1 → [3], 2/2 → [1]. Fixed positions keep position bias equal for explore and
   exploit picks so later feedback on them is comparable. Items carry `slot: "exploit" | "explore"`.
 
 ### Frontier slot (plan F5): `discovery.ts`
@@ -103,8 +108,9 @@ False when `reading_status` is read/reading/dnf, `rating > 0`, `user_signal === 
   < `FRONTIER_MAX_RATED` (3) rated books, then the author if it has < 3 rated books.
 - `frontierSlots(model, books, week, k, opts)`: batch Thompson, seed `frontier:<week>`; explanation
   "new theme for you: X, because you like P" when μ_P > 0.
-- `buildList({frontierK = FRONTIER_SLOTS (1), themes})` puts the pick at the last free position
-  (`slot: "frontier"`, with a `frontier` element); `frontierK: 0` turns it off.
+- `buildList({frontierK = FRONTIER_SLOTS (1) when k ≥ 3, themes})` puts the pick at the last free
+  position (`slot: "frontier"`, with a `frontier` element); `frontierK: 0` turns it off. Clamped with
+  exploreK to k − 1 in total (see List).
 - `RankOptions/ExploreOptions.themes`: `explain` rewrites a positive parent reason as
   "<child>, because you like <parent>" and names `theme:` terms.
 - With 0 ratings every author is frontier, so the slot is just a Thompson pick until ~3 books per
@@ -138,7 +144,7 @@ or null when either mix is empty. Accepts books or `{book}` items.
 ## Testing
 ```
 cd /home/user/<worktree>/web
-npx vitest run lib/discovery.test.ts lib/discovery-hints.test.ts   # 21 tests, all pass (Dec 2026)
+npx vitest run lib/discovery.test.ts lib/discovery-hints.test.ts   # discovery.test.ts: 29 tests, all pass (Dec 2026)
 npx next typegen && npx tsc --noEmit
 npx eslint lib/discovery.ts lib/discovery-hints.ts lib/similarity.ts lib/discovery.test.ts lib/discovery-hints.test.ts
 ```
@@ -150,16 +156,17 @@ npx eslint lib/discovery.ts lib/discovery-hints.ts lib/similarity.ts lib/discove
   `exclude`, variation over 12 weeks; high- vs low-variance sign test over 400 weeks (z > 4, H rate
   0.5–0.75); MMR more diverse and lower KL than pure ranking, λ = 1 = pure; explore positions [3, 7]
   in a 10-list, stable per week; MMR fill with 3 candidates; listCalibration null / ≈0; explorePositions cases.
+  H1 block ("buildList slot clamping"): explorePositions sweep n 0..30, e 0..n+2 (min(e, n−1) distinct,
+  sorted, in [1, n−1]); buildList k = 2/3/4/10 with exploreK = k, with frontierK 1/k/2k, frontier-only
+  = k, and k = 1 (every item has a book, no duplicates, slot 0 exploit = rankForYou's best); hints
+  pass-through orders model ties; MMR floor (opposed embedding gets no bonus). All 12 fail on the old code.
 - `discovery-hints.test.ts`: parsing and basis check, `queryCosine`, `compareByHints`, rankForYou with
   hints reorders only model ties.
-- Not tested: `isoWeek`, `hash01`, `explain` term ordering beyond word matching, `by: "pLike"`,
-  exploreK ≥ k (see Pitfalls).
+- Not tested: `isoWeek`, `hash01`, `explain` term ordering beyond word matching, `by: "pLike"`.
 
 ## Pitfalls (break silently)
-- **`buildList` with `exploreK = k` (or e ≥ n) yields a malformed item**: `explorePositions` never
-  returns 0 and returns duplicates once e ≥ n (e.g. (2, 2) → [1, 1]), so position 0 is an "exploit"
-  slot with no exploit pick: `{slot: "exploit"}` with `book` undefined, and the last explore pick is
-  dropped. Default exploreK (≤ k−1 for k ≥ 1) is safe. Verified with k = 2/3/4/10 on shipped data.
+- `buildList` silently clamps exploreK/frontierK (explore + frontier ≤ k − 1): asking for k explore
+  slots returns k − 1. Callers that need "all explore" should call `exploreSlots` directly.
 - `vectorOf` prefers `model.vectors.get(id)`: passing an edited copy of a book with the same id silently
   scores the model's cached vector, not the edit.
 - Thompson draws are aligned to feature *indices*: adding a tag, an embedding dim or (F2) a theme
@@ -168,12 +175,11 @@ npx eslint lib/discovery.ts lib/discovery-hints.ts lib/similarity.ts lib/discove
 - Missing-embedding imputation favours un-embedded books: a tag-identical book with no embedding scores
   s = 1, above an embedded near-twin (0.5 + 0.5·0.95). Tested as intended behaviour; matters once
   only some books are embedded.
-- Embedding cosines can be negative, so in MMR a book *opposed* to everything listed gets a bonus
-  (−(1−λ)·s > 0; in stars (1−λ)/λ·|s|, e.g. 0.25★ at s = −0.5). Tag-only, s ≥ 0, so not yet reachable.
+- Embedding cosines can be negative. MMR floors redundancy at 0, but `nearestNeighbours` still reports
+  the signed similarity (filtered by `minSimilarity`).
 - `similarity.ts` counts every tag on the book; the model and `tagMix` only see tags in
   `taste.tag_weights` (`buildFeatureSpace`). A book tag missing from tag_weights affects similarity and
   MMR but not score or calibration KL.
-- `buildList` does not take or pass `hints`; its ties fall to rankForYou's id order.
 - Constellation links and bridge filaments use tag-only `cosine(bookVector)` while `nearestNeighbours`
   is embedding-aware: once embeddings land, the links and the neighbour list can disagree.
 - `reasonText`/`uncertaintyText` know only today's feature groups; new groups (F2 `theme:*`) fall to the
@@ -206,4 +212,5 @@ npx eslint lib/discovery.ts lib/discovery-hints.ts lib/similarity.ts lib/discove
 - **C6, C10** (enrichment/awards): more PPR edges and non-tracked nominees feed `candidates.json` → hints.
 - **I6** (integrator): posterior `basis_id`; the taste-query basis check here already exists.
 - **A7** gate: needed before tuning α, λ, explore share.
-- Unlisted bug: the exploreK ≥ k malformed item (Pitfalls) has no plan id yet.
+- **H1** done (pending merge): slot clamping, distinct explore positions; also hints pass-through and
+  the MMR redundancy floor.

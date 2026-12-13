@@ -81,6 +81,8 @@ const AUTHOR_TIERS = ["core", "watchlist", "muted"]
 const BOOK_TIERS = [...AUTHOR_TIERS, "discovered"]
 const SIGNALS = ["liked", "seen", "dismissed"]
 const READING = ["want", "reading", "read", "dnf"]
+/** BookOrigin values (types.ts); absent = a scanner-tracked release. */
+const ORIGINS = ["backlist"]
 const isRating = (v: unknown) => isNum(v) && v >= 0 && v <= 5
 const isNonNeg = (v: unknown) => isNum(v) && v >= 0
 
@@ -185,6 +187,7 @@ const checkBook: ItemCheck = (c, v, p) => {
   for (const k of ["status", "imprint", "synopsis", "cover_url", "series", "isbn13", "isbn", "ol_work", "wikidata", "read_date", "started_date", "dnf_date", "user_note"])
     c.opt(v, k, p, isStr, "string")
   c.opt(v, "tier", p, oneOf(...BOOK_TIERS), BOOK_TIERS.join("|"))
+  c.opt(v, "origin", p, oneOf(...ORIGINS), ORIGINS.join("|"))
   c.opt(v, "user_signal", p, oneOf(...SIGNALS), SIGNALS.join("|"))
   c.opt(v, "reading_status", p, oneOf(...READING), READING.join("|"))
   c.opt(v, "rating", p, isRating, "number 0–5")

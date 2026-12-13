@@ -1,5 +1,7 @@
 "use client"
 
+import { bookIsbns } from "@/lib/covers"
+import { backlistLabel, isBacklist } from "@/lib/backlist"
 import * as React from "react"
 import { Button } from "@ui-sdk/react/button"
 import {
@@ -309,7 +311,7 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
         >
           <BookCover
             bookId={book.id}
-            isbn13={book.isbn13 ?? book.isbn}
+            isbns={bookIsbns(book)}
             title={book.title}
             author={book.author}
             coverUrl={book.cover_url}
@@ -370,7 +372,7 @@ function TriageCard({ book, taste, zoomed, onToggleZoom, onOpenDossier }: Triage
           <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:grid-cols-4">
             {[
               ["Release", book.release_date || "TBA"],
-              ["Status", book.status || "Announced"],
+              ["Status", isBacklist(book) ? backlistLabel(book) : book.status || "Announced"],
               ["Imprint", book.imprint || "—"],
               ["Predicted", formatPrediction(book.prediction)],
             ].map(([k, v]) => (

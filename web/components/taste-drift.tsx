@@ -70,9 +70,13 @@ export function TasteDrift({ taste, inputs, todayIso, axes }: TasteDriftProps) {
     if (!axes || !replay || !frame) return axes
     return axes.map((a) => ({
       ...a,
-      weight: a.feature === "tag" && a.key in frame.weights ? frame.weights[a.key] : a.weight,
-      sd: 0,
-      children: [],
+      weight: frame.axes?.[a.key]?.weight ?? a.weight,
+      sd: frame.axes?.[a.key]?.sd ?? 0,
+      children: a.children.map((c) => ({
+        ...c,
+        weight: frame.axes?.[c.key]?.weight ?? c.weight,
+        sd: frame.axes?.[c.key]?.sd ?? 0,
+      })),
     }))
   }, [axes, replay, frame])
 

@@ -1,5 +1,7 @@
 "use client"
 
+import { bookIsbns } from "@/lib/covers"
+import { backlistLabel, isBacklist } from "@/lib/backlist"
 import { Button } from "@ui-sdk/react/button"
 import * as React from "react"
 import { Meter } from "@ui-sdk/react/meter"
@@ -135,7 +137,7 @@ export function BookDossier({
             <div className="dossier-float">
               <BookCover
                 bookId={book.id}
-                isbn13={book.isbn13 ?? book.isbn}
+                isbns={bookIsbns(book)}
                 title={book.title}
                 author={book.author}
                 coverUrl={book.cover_url}
@@ -486,7 +488,11 @@ export function BookDossier({
         {/* Telemetry */}
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Telemetry icon={CalendarClockIcon} label="Release" value={book.release_date || "TBA"} />
-          <Telemetry icon={RadioTowerIcon} label="Status" value={book.status || "Announced"} />
+          <Telemetry
+            icon={RadioTowerIcon}
+            label="Status"
+            value={isBacklist(book) ? backlistLabel(book) : book.status || "Announced"}
+          />
           <Telemetry icon={LibraryIcon} label="Imprint" value={book.imprint || "Unknown"} />
         </dl>
 

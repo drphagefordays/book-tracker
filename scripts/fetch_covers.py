@@ -3,7 +3,7 @@
 Find verified covers for data/books.json.
 
 Sources (queried for every book): first Open Library's exact-edition cover
-by ISBN, when the book has a valid one (isbn13, isbn or isbns; ISBN-10 is
+by ISBN, when the book has a valid one (isbn13 or isbn; ISBN-10 is
 converted, bad check digits are dropped); then a text search of Open Library,
 Apple Books and Google Books. A search hit is only used when it passes the
 same checks as web/lib/covers.ts (both run data/fixtures/cover_cases.json):
@@ -53,7 +53,9 @@ STOP = {"the", "a", "an"}
 
 def normalize(s: str) -> str:
     s = unicodedata.normalize("NFKD", s)
-    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    # Drop every General Category M code point (Mn, Mc, Me), matching \p{M}
+    # in covers.ts; unicodedata.combining() missed marks with class 0.
+    s = "".join(c for c in s if not unicodedata.category(c).startswith("M")).lower()
     s = s.replace("&", " and ")
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
@@ -77,7 +79,11 @@ def to_isbn13(raw: object) -> str | None:
 
 
 def book_isbns(book: dict) -> list[str]:
-    raw = [book.get("isbn13"), book.get("isbn"), *(book.get("isbns") or [])]
+    """Valid ISBN-13s from isbn13 then isbn, deduped; mirrors bookIsbns in covers.ts.
+
+    BookRecord has no `isbns` list, so it is not read (it never existed in data).
+    """
+    raw = [book.get("isbn13"), book.get("isbn")]
     out: list[str] = []
     for r in raw:
         v = to_isbn13(r)
@@ -100,6 +106,7 @@ def strip_series_suffix(title: str) -> str:
 
 
 def title_variants(title: str) -> list[str]:
+    """Full title + head/tail of the first-colon split; word-list duplicates dropped (= titleVariants)."""
     base = strip_series_suffix(title)
     out = [base]
     if ":" in base:
@@ -108,7 +115,14 @@ def title_variants(title: str) -> list[str]:
             out.append(head)
         if len(words(tail)) >= 2:
             out.append(tail)
-    return out
+    seen: set[str] = set()
+    uniq: list[str] = []
+    for v in out:
+        k = " ".join(words(v))
+        if k not in seen:
+            seen.add(k)
+            uniq.append(v)
+    return uniq
 
 
 def jaccard(a: list[str], b: list[str]) -> float:
@@ -174,11 +188,17 @@ def surname_of(author: str) -> str:
     return " ".join(split_author_name(author)[1]) or author
 
 
+def parse_year(v: object) -> int | None:
+    """Four ASCII digits at the start ("2027", 2027, "2027-06-15"), else None; = parseYear."""
+    m = re.match(r"[0-9]{4}", "" if v is None else str(v))
+    return int(m.group(0)) if m else None
+
+
 def year_ok(release: str | None, hit: object) -> bool:
-    try:
-        return int(str(hit)[:4]) >= int(str(release)[:4]) - 1
-    except (TypeError, ValueError):
+    mine, theirs = parse_year(release), parse_year(hit)
+    if mine is None or theirs is None:
         return True
+    return theirs >= mine - 1
 
 
 def accept(book: dict, title: str, authors: list[str], year: object) -> bool:

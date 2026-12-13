@@ -28,6 +28,7 @@ import {
 } from "lucide-react"
 import type { ScoredBook } from "@/lib/types"
 import { formatPrediction } from "@/lib/scoring"
+import { backlistLabel, isBacklist } from "@/lib/backlist"
 
 interface CommandPaletteProps {
   open: boolean
@@ -132,6 +133,7 @@ export function CommandPalette({
                     </span>
                   </span>
                   <span className="shrink-0 font-mono text-[11px] text-neutral-500">
+                    {isBacklist(book) ? `${backlistLabel(book)} · ` : ""}
                     {formatPrediction(book.prediction)}
                   </span>
                 </CommandItem>

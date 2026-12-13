@@ -512,6 +512,40 @@
       ]
     },
     {
+      "name": "book origin (plan B7)",
+      "kind": "books",
+      "data": {
+        "schema_version": 2,
+        "updated_at": "2026-12-13",
+        "books": [
+          {
+            "id": "bl",
+            "author": "Ann Leckie",
+            "title": "X",
+            "release_date": "2027-01-01",
+            "origin": "backlist"
+          },
+          {
+            "id": "bad",
+            "author": "Ann Leckie",
+            "title": "X",
+            "release_date": "2027-01-01",
+            "origin": "scanner"
+          },
+          {
+            "id": "null",
+            "author": "Ann Leckie",
+            "title": "X",
+            "release_date": "2027-01-01",
+            "origin": null
+          }
+        ]
+      },
+      "problems": [
+        "books.books[1].origin: expected backlist, got string \"scanner\""
+      ]
+    },
+    {
       "name": "runs ok",
       "kind": "runs",
       "data": {

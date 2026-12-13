@@ -24,7 +24,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from award_catalog import BY_KEY as AWARD_BY_KEY
-from award_catalog import honor_key, honor_title, stage_label
+from award_catalog import honor_alert_aliases, honor_alert_key, honor_title, stage_label
 from perihelion import feeds, scan_brief, schema
 from perihelion.feeds import (
     apply_feedback_command,
@@ -63,25 +63,49 @@ def parse_release_date(value: str | None) -> dt.date | None:
     return None
 
 
+def slip_days(old: str | None, new: str | None) -> int | None:
+    """Days a release date moved (> 0 slipped, < 0 moved up), or None unless both are full dates.
+
+    A partial date ("2027", "2027-05") is a period, not a day: "2027" → "2027-06-15"
+    is a refinement, not a 165-day slip. Mirrors web/lib/follows.ts dateAlertKind,
+    which calls such a change "dated" rather than slipped/moved-up.
+    """
+    if not (isinstance(old, str) and isinstance(new, str) and len(old.strip()) >= 10 and len(new.strip()) >= 10):
+        return None
+    a, b = parse_release_date(old.strip()[:10]), parse_release_date(new.strip()[:10])
+    return (b - a).days if a and b else None
+
+
 def update_honor_alerts(
     books: list[dict[str, Any]],
     ledger: dict[str, Any],
     today: dt.date,
 ) -> list[dict[str, Any]]:
-    """Add an alert for every honor (at its current result) not yet in the ledger.
+    """Add an alert for every honor (at its current step) not yet in the ledger.
 
-    Muted authors and dismissed books are skipped. A nominee that later wins
-    gets a second alert, since the key includes the result. Returns the alerts
-    added this run.
+    Muted authors and dismissed books are skipped. Keys are
+    award_catalog.honor_alert_key: a nominee that later wins, or a longlisted
+    book that reaches the shortlist, gets a second alert. An honor counts as
+    alerted if any of honor_alert_aliases is in the ledger (e.g. the year-less
+    key, when the year was filled in later). Mirrors collectHonorAlerts +
+    unseenHonorAlerts in web/lib/honors.ts. Returns the alerts added this run.
     """
-    known = {a["key"] for a in ledger.setdefault("alerts", [])}
+    alerts = ledger.setdefault("alerts", [])
+    # Ledgers written before honor_alert_key stored longlist alerts under the
+    # stage-less key; rename them so that key is free for the shortlist alert.
+    for a in alerts:
+        if a.get("result") == "nominated" and a.get("stage") == "longlist" and not a.get("key", "").endswith("|longlist"):
+            a["key"] = a.get("key", "") + "|longlist"
+    known = {a["key"] for a in alerts}
     added: list[dict[str, Any]] = []
     for b in books:
         if b.get("tier") == "muted" or b.get("user_signal") == "dismissed":
             continue
+        if schema.is_backlist(b):
+            continue  # plan B7: a backlist book's ballots are old news (honors.ts collectHonorAlerts)
         for h in b.get("honors") or []:
-            key = honor_key(b["id"], h)
-            if key in known:
+            key = honor_alert_key(b["id"], h)
+            if any(k in known for k in honor_alert_aliases(b["id"], h)):
                 continue
             alert = {
                 "key": key,
@@ -123,14 +147,13 @@ def track_release_dates(
     for b in books:
         bid = b.get("id")
         new = b.get("release_date")
-        if not bid or not new:
-            continue
+        if not bid or not new or schema.is_backlist(b):
+            continue  # backlist books (plan B7) are published: no date to watch
         old = seen.get(bid)
         if old and old != new:
             history = b.setdefault("release_history", [])
             if not history or history[-1].get("date") != old:
                 history.append({"date": old, "changed_on": today.isoformat()})
-            old_d, new_d = parse_release_date(old), parse_release_date(new)
             changes.append(
                 {
                     "book_id": bid,
@@ -138,7 +161,7 @@ def track_release_dates(
                     "author": b.get("author", ""),
                     "from": old,
                     "to": new,
-                    "slip_days": (new_d - old_d).days if old_d and new_d else None,
+                    "slip_days": slip_days(old, new),
                     "changed_on": today.isoformat(),
                 }
             )
@@ -156,7 +179,6 @@ def recent_release_changes(books: list[dict[str, Any]], today: dt.date, days: in
             if h.get("changed_on", "") < cutoff:
                 continue
             to = history[i + 1]["date"] if i + 1 < len(history) else b.get("release_date")
-            old_d, new_d = parse_release_date(h.get("date")), parse_release_date(to)
             out.append(
                 {
                     "book_id": b.get("id"),
@@ -165,7 +187,7 @@ def recent_release_changes(books: list[dict[str, Any]], today: dt.date, days: in
                     "series": b.get("series"),
                     "from": h.get("date"),
                     "to": to,
-                    "slip_days": (new_d - old_d).days if old_d and new_d else None,
+                    "slip_days": slip_days(h.get("date"), to),
                     "changed_on": h.get("changed_on"),
                     "url": b.get("url"),
                 }
@@ -179,8 +201,47 @@ def recent_honor_alerts(ledger: dict[str, Any], today: dt.date) -> list[dict[str
     return [a for a in ledger.get("alerts", []) if a.get("alerted", "") >= cutoff]
 
 
-def generate_ics(books: list[dict[str, Any]]) -> str:
-    now_stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+def build_stamp(today: dt.date) -> dt.datetime:
+    """I9: every timestamp a build writes is derived from --today, never the clock.
+
+    00:00 UTC of the build date, so the same data + --today give byte-identical
+    feeds and JSON (replayable, diffable runs). RFC 5545 §3.8.7.2 only needs
+    DTSTAMP to be a UTC date-time; RSS 2.0 pubDate/lastBuildDate any RFC 822
+    date. The cost is that two builds on one day carry the same stamp.
+    """
+    return dt.datetime.combine(today, dt.time(0, 0), dt.timezone.utc)
+
+
+def stamp_iso(today: dt.date) -> str:
+    """`generated_at` / `updated_at` value for a build on ``today`` (I9)."""
+    return build_stamp(today).isoformat(timespec="seconds")
+
+
+def later_stamp(previous: Any, stamp: str) -> str:
+    """The later of a file's existing ``updated_at`` and ``stamp``.
+
+    A clock-stamped value from the app (e.g. 14:00 local on the build day)
+    must not move backwards to the build's 00:00 UTC stamp: web/lib/merge.ts
+    keeps the later ``updated_at`` (laterIso), and posterior.ts uses its day
+    as the fallback event date. Unparseable or missing → ``stamp``.
+    """
+    try:
+        prev = dt.datetime.fromisoformat(str(previous).replace("Z", "+00:00"))
+        if prev.tzinfo is None:
+            prev = prev.replace(tzinfo=dt.timezone.utc)
+    except ValueError:
+        return stamp
+    return str(previous) if prev > dt.datetime.fromisoformat(stamp) else stamp
+
+
+def _rfc822(when: dt.datetime) -> str:
+    return when.strftime("%a, %d %b %Y %H:%M:%S +0000")
+
+
+def generate_ics(books: list[dict[str, Any]], today: dt.date | None = None) -> str:
+    """iCal feed. ``today`` (the build date) sets DTSTAMP (I9); None keeps the clock for old callers."""
+    when = build_stamp(today) if today else dt.datetime.now(dt.timezone.utc)
+    now_stamp = when.strftime("%Y%m%dT%H%M%SZ")
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -228,12 +289,16 @@ def generate_rss(
     site_url: str,
     honor_alerts: list[dict[str, Any]] | None = None,
     release_changes: list[dict[str, Any]] | None = None,
+    today: dt.date | None = None,
 ) -> str:
-    now_rfc822 = dt.datetime.now(dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
+    """RSS feed. ``today`` (the build date) sets lastBuildDate and book pubDates (I9); None keeps the clock."""
+    build = build_stamp(today) if today else dt.datetime.now(dt.timezone.utc)
+    build_day = build.date()
+    now_rfc822 = _rfc822(build)
     items_xml: list[str] = []
     # Award alerts first, dated when they were raised, so feed readers notify.
     for a in (honor_alerts or [])[:20]:
-        when = parse_release_date(a.get("alerted")) or dt.date.today()
+        when = parse_release_date(a.get("alerted")) or build_day
         pub = dt.datetime.combine(when, dt.time(9, 0), dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
         verb = "won" if a.get("result") == "won" else "is a nominee for"
         items_xml.append(
@@ -248,7 +313,7 @@ def generate_rss(
         )
     # Release-date slips and pull-ins, so followed books notify too.
     for c in (release_changes or [])[:20]:
-        when = parse_release_date(c.get("changed_on")) or dt.date.today()
+        when = parse_release_date(c.get("changed_on")) or build_day
         pub = dt.datetime.combine(when, dt.time(9, 0), dt.timezone.utc).strftime("%a, %d %b %Y %H:%M:%S +0000")
         slip = c.get("slip_days")
         verb = "slipped" if slip is not None and slip > 0 else "moved up" if slip is not None and slip < 0 else "changed"
@@ -299,6 +364,7 @@ def sync_markdown(
     authors_data: dict[str, Any],
     scored_books: list[dict[str, Any]],
     runs_data: dict[str, Any],
+    backlist_books: list[dict[str, Any]] | None = None,
 ) -> None:
     """Keep human-readable authors.md and seen_books.md in sync with data/*.json."""
     by_tier: dict[str, list[dict[str, Any]]] = {"core": [], "watchlist": [], "muted": []}
@@ -353,6 +419,25 @@ def sync_markdown(
             f"{b.get('title', '')} | {b.get('release_date', 'TBA')} | {b.get('status', '')} | {honors} | "
             f"{b.get('last_reported', '—')} | {url} |"
         )
+
+    if backlist_books:
+        seen_lines.extend(
+            [
+                "",
+                "## Backlist for Calibration",
+                "",
+                "Published in the last year; added by `scripts/enrich.py --backlist` so the deck can ask whether you read them.",
+                "",
+                "| Predicted | Author | Title | Published | Source |",
+                "| --- | --- | --- | --- | --- |",
+            ]
+        )
+        for b in sorted(backlist_books, key=lambda b: (b.get("release_date", ""), b.get("id", "")), reverse=True):
+            url = f"[Link]({b['url']})" if b.get("url") else "—"
+            seen_lines.append(
+                f"| {feeds.format_prediction(b.get('prediction'))} | {b.get('author', '')} | {b.get('title', '')} | "
+                f"{b.get('release_date', '')} | {url} |"
+            )
 
     seen_lines.extend(
         [
@@ -436,7 +521,7 @@ def main(argv: list[str] | None = None) -> None:
 
     today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()  # noqa: DTZ011 (reader-local date)
     today_iso = today.isoformat()
-    now_iso = dt.datetime.now(dt.timezone.utc).astimezone().isoformat(timespec="seconds")
+    now_iso = stamp_iso(today)  # I9: from --today, never the clock (byte-reproducible builds)
 
     # B4: validate and migrate every data file before anything is applied or written
     # (scripts/perihelion/schema.py mirrors web/lib/schema.ts); bad scanner edits fail here.
@@ -453,9 +538,8 @@ def main(argv: list[str] | None = None) -> None:
         for r in results:
             print(r["message"])
         if any(r["status"] == "applied" for r in results):
-            authors_data["updated_at"] = now_iso
-            taste_data["updated_at"] = now_iso
-            books_data["updated_at"] = now_iso
+            for d in (authors_data, taste_data, books_data):
+                d["updated_at"] = later_stamp(d.get("updated_at"), now_iso)
             save_json(DATA_DIR / "authors.json", authors_data)
             save_json(DATA_DIR / "taste.json", taste_data)
             save_json(DATA_DIR / "books.json", books_data)
@@ -465,7 +549,7 @@ def main(argv: list[str] | None = None) -> None:
     date_changes = track_release_dates(books_data.get("books", []), dates_ledger, today)
     save_json(dates_path, dates_ledger)
     if date_changes:
-        books_data["updated_at"] = now_iso
+        books_data["updated_at"] = later_stamp(books_data.get("updated_at"), now_iso)
         save_json(DATA_DIR / "books.json", books_data)
 
     # Optional enrichment outputs (candidates, forthcoming sweep, embedding basis) and the last recall check.
@@ -485,6 +569,11 @@ def main(argv: list[str] | None = None) -> None:
         b["honor_alert"] = b["id"] in alerted_ids
 
     scored_books = sort_for_feeds(scored_books)
+    # Plan B7: backlist books (origin "backlist") are calibration material, not
+    # releases. They stay out of upcoming.json, the digest, iCal, RSS and the
+    # "Tracked Upcoming Books" table; seen_books.md lists them separately.
+    backlist_books = [b for b in scored_books if schema.is_backlist(b)]
+    scored_books = [b for b in scored_books if not schema.is_backlist(b)]
     # source "saved" only on a fingerprint match; reason says why (feeds.SAVED_MODEL_REASONS).
     model_info = model.info()
 
@@ -495,6 +584,7 @@ def main(argv: list[str] | None = None) -> None:
             "generated_at": now_iso,
             "today": today_iso,
             "count": len(scored_books),
+            "backlist_count": len(backlist_books),
             "email_threshold": _plain(feeds.email_threshold(taste_data)),
             "model": model_info,
             "books": scored_books,
@@ -526,13 +616,13 @@ def main(argv: list[str] | None = None) -> None:
     )
 
     brief = scan_brief.build_brief(
-        books_data.get("books", []), authors_data.get("authors", []), taste_data, today_iso, model=model, scored=scored_books, extras=extras
+        books_data.get("books", []), authors_data.get("authors", []), taste_data, today_iso, model=model, scored=scored_books + backlist_books, extras=extras
     )
     scan_brief.write_brief(brief, API_DIR, DATA_DIR)
 
-    (ROOT / "releases.ics").write_text(generate_ics(scored_books), encoding="utf-8", newline="\n")
-    (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url, ledger["alerts"], recent_release_changes(scored_books, today)), encoding="utf-8", newline="\n")
-    sync_markdown(authors_data, scored_books, runs_data)
+    (ROOT / "releases.ics").write_text(generate_ics(scored_books, today), encoding="utf-8", newline="\n")
+    (ROOT / "feed.xml").write_text(generate_rss(scored_books, args.site_url, ledger["alerts"], recent_release_changes(scored_books, today), today), encoding="utf-8", newline="\n")
+    sync_markdown(authors_data, scored_books, runs_data, backlist_books)
 
     print(
         f"Built Perihelion feeds: {len(authors_data['authors'])} authors, "

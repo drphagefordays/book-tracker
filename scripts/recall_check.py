@@ -161,6 +161,8 @@ def check(reference: list[dict], books: list[dict], authors: list[dict], candida
     by_isbn: dict[str, str] = {}
     by_title: set[tuple[str, str]] = set()
     for b in books:
+        if b.get("origin") == "backlist":
+            continue  # plan B7: published calibration books are not tracked releases
         for f in ("isbn13", "isbn"):
             i = norm_isbn(b.get(f))
             if i:

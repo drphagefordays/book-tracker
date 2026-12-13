@@ -58,7 +58,10 @@ def match_award(label: str) -> tuple[str, str | None] | None:
 
 
 def honor_key(book_id: str, honor: dict[str, Any]) -> str:
-    """Same shape as honorKey() in web/lib/honors.ts."""
+    """Identity of one honor at one result; same shape as honorKey() in web/lib/honors.ts.
+
+    Used for display keys. Alerts use honor_alert_key(), which also sees stages.
+    """
     return "|".join(
         [
             book_id,
@@ -70,6 +73,52 @@ def honor_key(book_id: str, honor: dict[str, Any]) -> str:
     )
 
 
+# Stage order for upgrades: a longlist is the only stage below the rest.
+# finalist and shortlist are the same step under different award bodies'
+# names, and a nomination without a stage is treated as that step too.
+STAGE_RANK = {"longlist": 1, "shortlist": 2, "finalist": 2, None: 2}
+
+
+def stage_rank(honor: dict[str, Any]) -> int:
+    """longlist 1 < shortlist = finalist = no stage 2 < won 3."""
+    if honor.get("result") == "won":
+        return 3
+    return STAGE_RANK.get(honor.get("stage"), 2)
+
+
+def honor_alert_key(book_id: str, honor: dict[str, Any]) -> str:
+    """Ledger / Award Watch key: one alert per honor per step it reaches (TS: honorAlertKey).
+
+    honor_key plus "|longlist" while the honor is on a longlist, so the
+    longlist -> shortlist step (the only stage upgrade merge_honor makes) gets
+    a new key and alerts again, as nominee -> winner does through the result.
+    Keys of wins and non-longlist nominations equal honor_key, so ledgers and
+    seen-lists written before this change keep matching them.
+    """
+    key = honor_key(book_id, honor)
+    if honor.get("result") != "won" and honor.get("stage") == "longlist":
+        key += "|longlist"
+    return key
+
+
+def honor_alert_aliases(book_id: str, honor: dict[str, Any]) -> list[str]:
+    """Keys whose presence in a ledger / seen list means this alert was already raised (TS: honorAlertAliases).
+
+    The alert key itself; the same key with the year blank (an alert raised
+    before the year was known, then merge_honor filled it in); and, for a
+    longlist, the pre-stage key honor_key (ledgers from before honor_alert_key
+    existed). Stages never go down, so a pre-stage key on a still-longlisted
+    honor can only have been raised for that longlist.
+    """
+    keys = [honor_alert_key(book_id, honor)]
+    if honor.get("result") != "won" and honor.get("stage") == "longlist":
+        keys.append(honor_key(book_id, honor))
+    if honor.get("year"):
+        yearless = {**honor, "year": None}
+        keys += [k for k in honor_alert_aliases(book_id, yearless) if k not in keys]
+    return keys
+
+
 def honor_slot(honor: dict[str, Any]) -> tuple[str, str, str]:
     """Identity of an honor regardless of result (nominee -> winner upgrades)."""
     return (
@@ -77,6 +126,18 @@ def honor_slot(honor: dict[str, Any]) -> tuple[str, str, str]:
         str(honor.get("category") or "").lower(),
         str(honor.get("year") or ""),
     )
+
+
+def same_honor(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Same award and category, and the same year or a year missing on either side.
+
+    A book is eligible for an award category in one year (eligibility is by
+    publication year for the Hugo, Nebula, Clarke, Booker and the rest of the
+    catalog), so a Wikidata nomination without a point-in-time qualifier
+    (P585) and a dated record of the same award and category are one honor.
+    """
+    sa, sb = honor_slot(a), honor_slot(b)
+    return sa[:2] == sb[:2] and (sa[2] == sb[2] or not sa[2] or not sb[2])
 
 
 def stage_label(honor: dict[str, Any]) -> str:
@@ -93,32 +154,48 @@ def honor_title(honor: dict[str, Any]) -> str:
     return " · ".join(p for p in parts if p)
 
 
+FILLABLE = ("year", "source", "announced")
+
+
+def _find_match(existing: list[dict[str, Any]], new: dict[str, Any]) -> dict[str, Any] | None:
+    """The record `new` refers to: the exact slot, else a year-compatible one (newest year first)."""
+    exact = [c for c in existing if honor_slot(c) == honor_slot(new)]
+    if exact:
+        return exact[0]
+    loose = [c for c in existing if same_honor(c, new)]
+    if not loose:
+        return None
+    return max(loose, key=lambda c: int(c.get("year") or 0))
+
+
 def merge_honor(existing: list[dict[str, Any]], new: dict[str, Any], today_iso: str) -> str:
     """Merge one honor into a book's list in place.
 
-    Returns "added", "upgraded" (nominee -> winner, or a later stage) or "same".
-    A win is never downgraded to a nomination.
+    Returns "added" (new honor), "upgraded" (nominee -> winner, or a later
+    stage; `detected` = today, so it alerts), "updated" (only filled missing
+    year / source / announced: written, but no new alert) or "same".
+    A win is never downgraded to a nomination. A record without a year and a
+    dated one of the same award and category merge (same_honor), so a
+    year-less Wikidata nomination does not duplicate a dated record.
     """
-    rank = {"longlist": 1, "shortlist": 2, "finalist": 2, None: 2}
-    for cur in existing:
-        if honor_slot(cur) != honor_slot(new):
-            continue
+    cur = _find_match(existing, new)
+    if cur is None:
+        entry = {k: v for k, v in new.items() if v is not None}
+        entry.setdefault("detected", today_iso)
+        existing.append(entry)
+        return "added"
+    if cur.get("result") != "won" and stage_rank(new) > stage_rank(cur):
+        cur.update({k: v for k, v in new.items() if v is not None and k != "detected"})
         if cur.get("result") == "won":
-            return "same"
-        if new.get("result") == "won" or rank.get(new.get("stage"), 2) > rank.get(cur.get("stage"), 2):
-            cur.update({k: v for k, v in new.items() if v is not None})
-            if cur.get("result") == "won":
-                cur.pop("stage", None)
-            cur["detected"] = today_iso
-            return "upgraded"
-        for k in ("source", "announced", "category"):
-            if new.get(k) and not cur.get(k):
-                cur[k] = new[k]
-        return "same"
-    entry = {k: v for k, v in new.items() if v is not None}
-    entry.setdefault("detected", today_iso)
-    existing.append(entry)
-    return "added"
+            cur.pop("stage", None)
+        cur["detected"] = today_iso
+        return "upgraded"
+    filled = False
+    for k in FILLABLE:
+        if new.get(k) and not cur.get(k):
+            cur[k] = new[k]
+            filled = True
+    return "updated" if filled else "same"
 
 
 # --- award season ------------------------------------------------------------
