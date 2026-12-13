@@ -1,6 +1,6 @@
 # Weekly scan and maintenance run
 
-A scheduled Claude Code task (Mondays ~07:00 Europe/Stockholm, fresh cloud
+A scheduled Claude Code task (Tuesdays 19:05 Europe/Stockholm, just after the weekly usage reset; fresh cloud
 session each time) follows this file. Edit this file to change what the run
 does; the task's prompt only points here.
 
