@@ -11,23 +11,30 @@ towards rejecting.
 
 ## Where (file:function)
 - `web/lib/covers.ts` (owned): runtime fallback in the browser.
-  - `lookupCoverCandidates(q: CoverQuery, signal)`: candidate URLs, best first, deduped. `CoverQuery = {title, author, releaseDate?, isbn13?}`.
-  - `toIsbn13`, `isbnCoverUrl`; `stripSeriesSuffix`, `titleVariants`, `titleMatches`; `splitAuthorName` (→ `NameParts {given, surname}`),
-    `authorMatches`, `surnameOf`; `yearOk`; `hitMatches(q, title, authors, year)` (title && author && year; aliased `accept`).
+  - `lookupCoverCandidates(q: CoverQuery, signal)`: candidate URLs, best first, deduped. `CoverQuery = {title, author, releaseDate?, isbn13?, isbns?}`;
+    ISBN candidates = `validIsbns([isbn13, ...isbns])`.
+  - `toIsbn13`, `validIsbns(raw[])`, `bookIsbns(book)` (`[isbn13, isbn]` valid, deduped; = Python `book_isbns`), `isbnCoverUrl`;
+    `normalize`, `stripSeriesSuffix`, `titleVariants`, `titleMatches`; `splitAuthorName` (→ `NameParts {given, surname}`),
+    `authorMatches`, `surnameOf`; `parseYear`, `yearOk`; `hitMatches(q, title, authors, year)` (title && author && year; aliased `accept`).
+  - Cache helpers: `COVER_CACHE_KEY` (`perihelion_cover_cache_v4`, the single source for the key), `cachedCoverUrls(raw, bookId)`
+    (string urls of one entry, [] on missing/corrupt, no TTL), `coverChain(coverUrl, cached)` (stored cover first, then cached, deduped).
   - Sources (private): `fromOpenLibrary`, `fromGoogleBooks`, `fromAppleBooks`, via `getJson` (throws on non-2xx; every source swallows errors).
   - `looksLikeCover(img)`: loaded-image check (≥40×60 px, height/width 1.15–2.0).
 - `scripts/fetch_covers.py` (owned): bakes `cover_url` into `data/books.json`. Stdlib only.
-  - Matching mirror: `normalize`, `words`, `to_isbn13`, `book_isbns`, `isbn_cover_url`, `strip_series_suffix`, `title_variants`,
-    `jaccard`, `title_matches`, `split_author_name` (→ `(given, surname)` tuple), `split_author_list`, `author_matches`, `surname_of`, `year_ok`, `accept(book, title, authors, year)`.
+  - Matching mirror: `normalize`, `words`, `to_isbn13`, `book_isbns` (`isbn13`, `isbn`; no `isbns` field exists), `isbn_cover_url`, `strip_series_suffix`, `title_variants`,
+    `jaccard`, `title_matches`, `split_author_name` (→ `(given, surname)` tuple), `split_author_list`, `author_matches`, `surname_of`, `parse_year`, `year_ok`, `accept(book, title, authors, year)`.
   - Network: `get`, `get_json`, `from_open_library`, `from_google_books`, `from_apple_books`. Image: `image_size` (PNG/GIF/JPEG header parse), `valid_cover`.
   - `find_cover(book)` → `(first valid URL or None, all candidates)`; `main()` (`--refresh`).
-- `data/fixtures/cover_cases.json`: shared table, `match_cases` (38: book, hit, `accept|reject`, `why`) and `isbn_cases` (9).
+- `data/fixtures/cover_cases.json`: shared table, `match_cases` (42: book, hit, `accept|reject`, `why`), `isbn_cases` (9),
+  `normalize_cases` (4), `variant_cases` (5), `year_cases` (7). Both test files run every section.
 - Callers (not owned):
   - `web/components/book-cover.tsx` `BookCover`: candidates = `[cover_url, ...lookup]`; looks up only when no candidate is left;
     `<img onError>` and `onLoad` + `looksLikeCover` advance to the next. localStorage cache `perihelion_cover_cache_v4` keyed by book id,
-    `{urls, at}`; hit TTL 30 d, miss TTL 2 d (new releases get covers late). Used by book-dossier, calibration-deck,
-    launch-sequence, rate-prompt, wildcard-card, all passing `isbn13={book.isbn13 ?? book.isbn}`.
-  - `web/components/orbital-trajectory.tsx` `readCachedCover`: reads the same cache key, takes `urls[0]` for books without `cover_url`.
+    `{urls, at}`; hit TTL 30 d, miss TTL 2 d (new releases get covers late). Still declares its own copy of the key and passes a single
+    `isbn13={book.isbn13 ?? book.isbn}` from book-dossier, calibration-deck, launch-sequence, rate-prompt, wildcard-card (wiring pending: `isbns`).
+  - `web/components/orbital-trajectory.tsx`: reads the cache via `COVER_CACHE_KEY` + `cachedCoverUrls`, shows `coverChain(cover_url, cached)[step]`;
+    `onError`, `onLoad` + `looksLikeCover`, and a ref check for images settled before hydration advance `step` (guarded so one failure
+    advances once); past the end shows the Cover TBA sprite. Steps reset when `books` changes.
   - `scripts/fetch_awards.py` imports `fetch_covers.words` for title normalisation (awards-honors). Renaming `words`/`normalize` breaks it.
   - `scripts/perihelion/scan_brief.py` lists books missing `cover_url` / ISBN as data gaps.
   - `web/lib/types.ts` `BookRecord`: `cover_url?`, `isbn13?`, legacy `isbn?` (ISBN-10 or 13, any punctuation), `ol_work?`.
@@ -35,7 +42,8 @@ towards rejecting.
 ## Order of candidates
 1. **ISBN** (exact edition, no fuzzy matching): `https://covers.openlibrary.org/b/isbn/{isbn13}-L.jpg?default=false`.
    `default=false` makes a missing cover a 404 instead of a 1×1 pixel, so the next candidate is tried.
-   TS uses the one ISBN in `CoverQuery.isbn13`; Python `book_isbns` reads `isbn13`, `isbn`, `isbns[]` (all valid ones, deduped, in that order).
+   Every valid ISBN is tried, deduped, in order: TS `[q.isbn13, ...q.isbns]`, Python `book_isbns` = `[isbn13, isbn]` (callers should pass
+   `isbns: bookIsbns(book)` so both sides agree).
 2. **Text search**, every hit filtered by `hitMatches` / `accept`, 10 results per query:
    - Open Library `search.json?title=<variant>&author=<full author>&fields=title,subtitle,author_name,cover_i,first_publish_year`;
      hit needs `cover_i > 0` → `https://covers.openlibrary.org/b/id/{cover_i}-L.jpg` (Python appends `?default=false`).
@@ -46,9 +54,10 @@ towards rejecting.
    - Order: TS runs OL, Apple, Google in parallel (`Promise.all`) and concatenates in that order; Python runs them in the same order, sequentially, 0.3 s apart.
 
 ## Match rules (identical in TS and Python; the fixture enforces it)
-- **Normalise**: NFKD, drop combining marks, lower-case, `&` → " and ", non-`[a-z0-9]` → space. `words` also drops `the`, `a`, `an`.
+- **Normalise**: NFKD, drop every General Category M code point (TS `\p{M}`, Python `category(c)[0] == "M"`), lower-case, `&` → " and ", non-`[a-z0-9]` → space. `words` also drops `the`, `a`, `an`.
 - **Title**: `stripSeriesSuffix` repeatedly drops a trailing `(...)` / `[...]` group (never down to empty, so "(Untitled)" stays).
-  `titleVariants` = [base] + head of a `Head: Tail` split (if ≥2 words or ≥6 normalised chars) + tail (if ≥2 words).
+  `titleVariants` = [base] + head of a `Head: Tail` split at the first colon, even at position 0 (head if ≥2 words or ≥6 normalised chars)
+  + tail (if ≥2 words); a variant whose word list equals an earlier one is dropped (saves a query, never changes a match).
   Match when any book variant and any hit variant have equal word lists or word-set Jaccard ≥ 0.75.
   With J = |∩|/|∪|: one added/dropped word on an n-word title gives n/(n+1), accepted iff n ≥ 3; one substituted word gives
   (n−1)/(n+1), accepted iff n ≥ 7. So short titles must match almost exactly. Hand-set and checked against the fixture,
@@ -62,7 +71,8 @@ towards rejecting.
   name or the book's first given initial equals the first letter of one of the hit's remaining tokens ("Ken Liu" ≠ "Liu Cixin").
   Empty book surname → reject.
 - **Year**: hit year ≥ release year − 1 (one year allows ARCs / early foreign editions; older same-title books are rejected).
-  Unparseable or missing year on either side passes.
+  `parseYear`/`parse_year`: exactly four ASCII digits at the start of `String(v)` ("2027-06-15", 2027), else unparseable
+  ("20a7", " 2027", "27", null). Unparseable or missing year on either side passes.
 
 ## Image validation
 - Python `valid_cover`: `Content-Type` `image/*`, ≥ 2048 bytes, and when `image_size` can read it, ≥40×60 px with height/width in
@@ -83,14 +93,18 @@ towards rejecting.
   40×60, 1.15–2.0). Any rule change: edit both, add a `cover_cases.json` row, run both test files.
 - ISBN candidates come before text-search candidates; invalid check digits never produce a URL.
 - A stored `cover_url` is always tried first by `BookCover`; lookups only fill in behind it.
-- Bumping the matching rules in a way that changes accepted URLs needs a new cache key in book-cover.tsx *and*
-  orbital-trajectory.tsx (integrator), or old wrong covers persist up to 30 days.
+- Bumping the matching rules in a way that could make a cached list hold a now-rejected cover needs a new `COVER_CACHE_KEY` in
+  covers.ts (orbital-trajectory imports it; book-cover.tsx must too, see wiring), or old wrong covers persist up to 30 days.
+  H8 kept v4: its changes only *add* ISBN candidates and loosen "20a7"-style years / exotic marks that occur in no data, so no cached
+  entry holds a cover the new rules reject.
 
 ## Tests (exact commands)
-- `cd web && npx vitest run lib/covers.test.ts` (51: fixture table, name/title helpers, `lookupCoverCandidates` with stubbed `fetch`).
-- `python3 -m pytest scripts/tests/test_fetch_covers.py -q` (51: fixture table, helpers, `book_isbns`, `from_open_library` with monkeypatched `get_json`).
-- Checks: `cd web && npx tsc --noEmit && npx eslint lib/covers.ts lib/covers.test.ts`.
-- No test covers `valid_cover`/`image_size`, `main`'s outcome logic, Google/Apple parsing, or `looksLikeCover`.
+- `cd web && npx vitest run lib/covers.test.ts` (86: every fixture section, ISBN lists, `yearOk`, `looksLikeCover` size/ratio table,
+  cache helpers, `lookupCoverCandidates` with stubbed `fetch` incl. multi-ISBN).
+- `python3 -m pytest scripts/tests -q -k cover` (84: every fixture section, helpers, `book_isbns`, `image_size` on hand-built
+  PNG/GIF/JPEG(+DHT skip)/WebP headers, `valid_cover` table with monkeypatched `get`, `from_open_library`).
+- Checks: `cd web && npx tsc --noEmit && npx eslint lib/covers.ts lib/covers.test.ts components/orbital-trajectory.tsx`.
+- No test covers `main`'s outcome logic, Google/Apple parsing, or the orbit component's render.
 
 ## Environment
 - The cloud sandbox cannot reach openlibrary.org, covers.openlibrary.org, googleapis.com or itunes.apple.com. Tests use stubs only;
@@ -98,23 +112,18 @@ towards rejecting.
 - Data (Dec 2026): 28 books, 19 with `cover_url`, 6 with an ISBN, 0 with `ol_work`.
 
 ## Pitfalls
-- `orbital-trajectory.tsx` shows cached `urls[0]` with no `onError`/`looksLikeCover` fallback. With ISBN-first, `urls[0]` is the
-  `?default=false` ISBN URL even when OL has no cover, so the orbit thumbnail can be a broken image while `BookCover` moved on.
-- TS only gets one ISBN (`isbn13 ?? isbn`); Python tries all of `isbn13`, `isbn`, `isbns`. A book whose `isbn13` is invalid but
-  `isbn` valid gets no ISBN candidate in the app (the `??` picks the bad value).
+- Until BookCover passes `isbns`, a book whose `isbn13` is invalid but `isbn` valid still gets no ISBN candidate in the app
+  (callers' `??` picks the bad value); the lib side is ready.
+- The orbit reads the cache without a TTL, so it can show a stale-but-valid hit; it never writes the cache.
+- Node 22 ships Unicode 15.1, Python 3 here 17.0: a mark added after 15.1 is stripped in Python only. Fixture rows use old marks.
 - `fetch_awards.py` depends on `fetch_covers.words`/`normalize`; changing normalisation changes award title matching too.
 - Python stores OL URLs without `?default=false`, so a cover OL later deletes becomes a 1×1 pixel; the app's `looksLikeCover` catches it.
 - Apple's query uses the raw title including any series suffix; Apple hits are still filtered, but recall is lower for such titles.
-- Known minor TS/Python divergences not in the fixture: (1) `titleVariants` skips a split when `:` is the first character
-  (TS `i > 0`), Python still adds the tail; (2) `yearOk` uses `parseInt` (prefix parse: "20a7" → 20, rejects), Python `int()`
-  fails and passes; (3) TS strips only U+0300–U+036F marks, Python every `unicodedata.combining` char, so a mark outside that
-  block between letters splits a word in TS only. None occurs in real data; add a fixture row before relying on either side.
 - Thin data: ~40 hand cases and 28 books. Don't tune thresholds against this; there is no labelled precision/recall set.
 
 ## Open items (BACKEND_PLAN.md ids)
 - B3 / I8: feed `data/forthcoming.json` `gaps` (`ol_work`, `isbn13` OL can fill) into books so ISBN-first covers more of the catalogue (6/28 have an ISBN).
 - Add an `ol_work` path: when a book has `ol_work`, use the work's `cover_i` (OL works API) before fuzzy search (follows B3; no plan id yet).
-- `CoverQuery` takes several ISBNs (mirror `book_isbns`) so TS ≡ Python (no plan id; needs integrator change to callers).
-- Orbit thumbnail should use the first *validated* URL from the cache, not `urls[0]` (integrator; no plan id).
-- Tests for `valid_cover`/`image_size` with tiny byte fixtures and for `main`'s keep/replace/remove/unverified table (no plan id).
+- H8 wiring (integrator): BookCover takes `isbns` and imports `COVER_CACHE_KEY` (see BACKEND_PLAN H8).
+- Tests for `main`'s keep/replace/remove/unverified table (no plan id).
 - E1: this file now meets E1 (pointers, invariants, tests, Pitfalls, Open items).

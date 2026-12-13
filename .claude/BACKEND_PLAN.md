@@ -162,7 +162,7 @@ fixed, and there are many closely related but distinct themes. Design:
 | H5 | `ratingCI95` clamps to [1, 5]; ratings go to 0.5★. | reading-stats | todo |
 | H6 | DNF without `dnf_date` puts all pages on `started_date`; filled-in start dates ignore page count. | reading-stats | todo |
 | H7 | `driftFrames` defaults `legacyPairs` to `[]` while `buildModel` uses `LEGACY_PAIRS`; stale header comments on legacy deltas and r̄. | taste-drift | todo |
-| H8 | Orbit thumbnails show cached `urls[0]` with no `onError` (404 on ISBN miss); TS tries one ISBN, Python all; untested `valid_cover`/`looksLikeCover`. | covers + integrator | todo |
+| H8 | Orbit thumbnails show cached `urls[0]` with no `onError` (404 on ISBN miss); TS tries one ISBN, Python all; untested `valid_cover`/`looksLikeCover`. Lib + orbit + fixture done; wiring left: BookCover prop `isbns` (callers `isbns={bookIsbns(book)}`) and import `COVER_CACHE_KEY` from lib/covers. | covers + integrator | done (pending merge) |
 | H9 | Honors: year-less Wikidata nominations can duplicate; stage upgrades don't re-alert; `--add` lacks validation; app Award Watch shows muted/dismissed books; a 429 aborts the whole loop. | awards-honors | todo |
 | H10 | Wildcard: "well-regarded" isn't enforced; "award-winning author" shows for uncatalogued awards; `learningBits` measures an answer the card never collects; no Python mirror (C8). | wildcard | todo |
 | H11 | Clustering thresholds for candidate themes (link 0.60 / distinct 0.75; hashed fallback 0.35 / 0.50) are unvalidated: tune after David's first accept/reject decisions. | weekly-enrichment | todo |

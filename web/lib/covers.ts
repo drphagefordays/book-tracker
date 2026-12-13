@@ -32,14 +32,27 @@ export interface CoverQuery {
   releaseDate?: string
   /** ISBN-13 (or ISBN-10) of the tracked edition; invalid values are ignored. */
   isbn13?: string
+  /**
+   * Every ISBN the book carries, best first (use `bookIsbns(book)`, i.e.
+   * `[isbn13, isbn]`). Tried after `isbn13`; invalid ones and duplicates are
+   * dropped. Mirrors `book_isbns` in scripts/fetch_covers.py, so a book whose
+   * `isbn13` is malformed still gets its valid legacy `isbn` tried.
+   */
+  isbns?: (string | null | undefined)[]
 }
 
 const STOP = new Set(["the", "a", "an"])
 
+/*
+ * Combining marks are every code point of Unicode General Category M
+ * (Mn, Mc, Me), not just the U+0300-U+036F block, so "e" + U+1AB0 folds like
+ * "é" does. Python uses unicodedata.category(c)[0] == "M": the same set, up
+ * to the Unicode version each runtime ships (fixture rows use old marks).
+ */
 export function normalize(s: string): string {
   return s
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/\p{M}/gu, "")
     .toLowerCase()
     .replace(/&/g, " and ")
     .replace(/[^a-z0-9]+/g, " ")
@@ -76,6 +89,24 @@ export function toIsbn13(raw: string | undefined | null): string | null {
   return null
 }
 
+/**
+ * The valid ISBN-13s among `raw` (13 or 10 digits, any punctuation), in
+ * order, without duplicates. Same as Python `book_isbns`.
+ */
+export function validIsbns(raw: readonly (string | null | undefined)[]): string[] {
+  const out: string[] = []
+  for (const r of raw) {
+    const v = toIsbn13(r)
+    if (v && !out.includes(v)) out.push(v)
+  }
+  return out
+}
+
+/** The ISBN fields a book record carries, best first: `isbn13`, then legacy `isbn`. */
+export function bookIsbns(book: { isbn13?: string; isbn?: string }): string[] {
+  return validIsbns([book.isbn13, book.isbn])
+}
+
 /** Open Library's exact-edition cover URL (404 when it has none). */
 export function isbnCoverUrl(isbn13: string): string {
   return `https://covers.openlibrary.org/b/isbn/${isbn13}-L.jpg?default=false`
@@ -93,18 +124,30 @@ export function stripSeriesSuffix(title: string): string {
   }
 }
 
-/** Full title plus each side of a "Title: Subtitle" split, when long enough. */
+/**
+ * Full title plus each side of a "Title: Subtitle" split (first colon, even
+ * at position 0), when long enough. A variant whose word list equals an
+ * earlier one is dropped (": Heavy Water" and "Heavy Water" are one query).
+ * Matching is an any-over-variants test, so dropping duplicates never changes
+ * a match; it only saves a network request. Python `title_variants` is identical.
+ */
 export function titleVariants(title: string): string[] {
   const base = stripSeriesSuffix(title)
   const out = [base]
   const i = base.indexOf(":")
-  if (i > 0) {
+  if (i >= 0) {
     const head = base.slice(0, i).trim()
     const tail = base.slice(i + 1).trim()
     if (words(head).length >= 2 || normalize(head).length >= 6) out.push(head)
     if (words(tail).length >= 2) out.push(tail)
   }
-  return out
+  const seen = new Set<string>()
+  return out.filter((v) => {
+    const k = words(v).join(" ")
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  })
 }
 
 function jaccard(a: string[], b: string[]): number {
@@ -200,10 +243,22 @@ export function surnameOf(author: string): string {
 
 // --- year -------------------------------------------------------------------
 
+/**
+ * The year a date-ish value starts with: exactly four ASCII digits at the
+ * start ("2027", 2027, "2027-06-15"), else null. "20a7", " 2027", "27" and
+ * missing values are unparseable. Python `parse_year` is identical (the old
+ * parseInt/int() pair disagreed on prefixes like "20a7").
+ */
+export function parseYear(v: unknown): number | null {
+  const m = /^[0-9]{4}/.exec(String(v ?? ""))
+  return m ? Number(m[0]) : null
+}
+
+/** Hit year >= release year - 1; an unparseable year on either side passes. */
 export function yearOk(releaseDate: string | undefined, hitYear: unknown): boolean {
-  const mine = parseInt(String(releaseDate ?? "").slice(0, 4), 10)
-  const theirs = parseInt(String(hitYear ?? "").slice(0, 4), 10)
-  if (!Number.isFinite(mine) || !Number.isFinite(theirs)) return true
+  const mine = parseYear(releaseDate)
+  const theirs = parseYear(hitYear)
+  if (mine === null || theirs === null) return true
   return theirs >= mine - 1
 }
 
@@ -328,13 +383,13 @@ export async function lookupCoverCandidates(
   q: CoverQuery,
   signal: AbortSignal
 ): Promise<string[]> {
-  const isbn = toIsbn13(q.isbn13)
+  const isbns = validIsbns([q.isbn13, ...(q.isbns ?? [])])
   const lists = await Promise.all([
     fromOpenLibrary(q, signal),
     fromAppleBooks(q, signal),
     fromGoogleBooks(q, signal),
   ])
-  return [...new Set([...(isbn ? [isbnCoverUrl(isbn)] : []), ...lists.flat()])]
+  return [...new Set([...isbns.map(isbnCoverUrl), ...lists.flat()])]
 }
 
 /*
@@ -342,10 +397,48 @@ export async function lookupCoverCandidates(
  * This rejects Open Library's 1x1 "no cover" pixel and the square or wide
  * "image not available" placeholders some sources return.
  */
-export function looksLikeCover(img: HTMLImageElement): boolean {
+export function looksLikeCover(img: Pick<HTMLImageElement, "naturalWidth" | "naturalHeight">): boolean {
   const w = img.naturalWidth
   const h = img.naturalHeight
   if (w < 40 || h < 60) return false
   const ratio = h / w
   return ratio >= 1.15 && ratio <= 2.0
+}
+
+// --- browser cache (shared by book-cover.tsx and orbital-trajectory.tsx) ----
+
+/**
+ * localStorage key of the cover cache. v4: ISBN-first lookups. Bump it (here
+ * only; both components import it) when a rule change could make a cached
+ * list hold a cover that the new rules reject, or old wrong covers persist up
+ * to the 30-day hit TTL.
+ */
+export const COVER_CACHE_KEY = "perihelion_cover_cache_v4"
+
+/**
+ * Cached candidate URLs for one book from the raw localStorage value
+ * (`{[bookId]: {urls, at}}`), or [] for a missing/corrupt entry. Non-string
+ * entries are dropped. No TTL check: callers that only display (the orbit)
+ * may show a stale hit; BookCover re-looks-up on expiry.
+ */
+export function cachedCoverUrls(raw: string | null, bookId: string): string[] {
+  if (!raw) return []
+  try {
+    const urls = (JSON.parse(raw) as Record<string, { urls?: unknown }> | null)?.[bookId]?.urls
+    return Array.isArray(urls) ? urls.filter((u): u is string => typeof u === "string" && u !== "") : []
+  } catch {
+    return []
+  }
+}
+
+/**
+ * The order to try images in: the stored `cover_url` first (when present),
+ * then cached lookups, without duplicates. The same order BookCover uses.
+ * A display walks this list on <img> error or a failed `looksLikeCover`
+ * and shows the placeholder when it runs out.
+ */
+export function coverChain(coverUrl: string | undefined | null, cached: readonly string[]): string[] {
+  const out: string[] = coverUrl ? [coverUrl] : []
+  for (const u of cached) if (!out.includes(u)) out.push(u)
+  return out
 }
