@@ -5,6 +5,13 @@ Europe/Stockholm (just after David's weekly usage reset). Each run is one
 straight line that ends with **one PR, merged to main, so the live site and
 data on GitHub are updated**. Edit this file to change what the run does.
 
+The same task runs this runbook in both drphagefordays/perihelion and
+drphagefordays/emberglass, one after the other, one merged PR per repo.
+Other jobs own the rest of the week, so don't try them here: enrichment,
+covers and the Wikidata award pull run in GitHub Actions (below), and the
+Antigravity run on David's computer reads Gmail reply commands and sends the
+digest after this run has merged.
+
 Rules: merge your own PR once CI (`.github/workflows/test.yml`) is green,
 without waiting for review. Never push to `main` directly. Never skip,
 disable or loosen a test to get green. No step below may block the push:
@@ -28,11 +35,18 @@ if a step can't run, skip it and say so in the PR.
 3. Add or update `data/books.json` in the existing record shape (id
    `<author-id>-<title-slug>`, `author_id`, `title`, `release_date`, `status`,
    `tags` from the 11 base subgenres, `imprint`, `synopsis`, `url` = source,
-   `last_reported` = today). Never invent a date, ISBN or cover; leave a field
+   no `last_reported`: the digest run stamps it when it
+   emails). Never invent a date, ISBN or cover; leave a field
    out if no source confirms it. Never change user fields (rating, read/dnf,
    user_signal, queue, read dates) or `data/taste.json`.
-4. `python3 scripts/perihelion/schema.py --check data/`.
-5. Append the run to `data/runs.json` (`date`, `updates_found`,
+4. Award honors: check the brief's Award season section and search the web
+   for new longlists, shortlists, finalists and winners of the awards in
+   `data/award_catalog.json`. Record each confirmed one with
+   `python3 scripts/fetch_awards.py --add <book-id> --award <key> --result <won|nominated> [--stage <stage>] --year <YYYY> --category "<cat>" --source "<url>"`
+   (works offline; dedupes and upgrades stages). Never add an honor without
+   a source.
+5. `python3 scripts/perihelion/schema.py --check data/`.
+6. Append the run to `data/runs.json` (`date`, `updates_found`,
    `email_sent: false`, `notes` with what changed and sources).
 
 ## 3. Fix bugs
