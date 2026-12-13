@@ -7,4 +7,4 @@
 :HL["/book-tracker/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/book-tracker/_next/static/media/fd0cf0e1fc72cdfe-s.p.0gwn7w9k-i020.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"dcUan6ehQvpstsUidtRxD","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"ARFXzec3OvoTi1IZnsN5b","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

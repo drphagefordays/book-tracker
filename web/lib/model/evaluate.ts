@@ -102,6 +102,10 @@ export interface EvalReport {
   n: number
   steps: PrequentialStep[]
   model: Metrics
+  /** Reliability of the model's P(≥4★) (plan A8e). */
+  reliability: ReliabilityBin[]
+  /** Same for the baseline, when it predicts P(≥4★). */
+  baselineReliability?: ReliabilityBin[]
   baseline?: Metrics
   /** Paired model − baseline (negative is better for losses, positive for nDCG). */
   diff?: Metrics
@@ -308,9 +312,120 @@ export function prequential(inp: ModelInputs, opts: EvalOptions = {}): EvalRepor
     n,
     steps,
     model: pack(modelStats, 0),
+    reliability: reliabilityTable(
+      steps.map((s) => s.model.pLike),
+      liked
+    ),
+    baselineReliability: hasP ? reliabilityTable(base!.map((b) => b.pLike!), liked) : undefined,
     baseline: base ? pack(baseStats, modelStats.length) : undefined,
     diff: base ? pack(paired, modelStats.length + baseStats.length) : undefined,
   }
+}
+
+/** 95% two-sided normal quantile. */
+const Z95 = 1.959963984540054
+
+/**
+ * Wilson score interval for a binomial proportion k/n (Wilson 1927, JASA
+ * 22:209). Unlike the Wald interval it stays inside [0, 1] and keeps close
+ * to nominal coverage for small n and rates near 0 or 1 (Brown, Cai &
+ * DasGupta 2001, Stat. Sci. 16:101), which is the regime of a reliability
+ * table with a few dozen ratings. n = 0 gives the uninformative [0, 1].
+ */
+export function wilsonInterval(k: number, n: number, z = Z95): { lo: number; hi: number } {
+  if (n <= 0) return { lo: 0, hi: 1 }
+  const p = k / n
+  const z2 = z * z
+  const denom = 1 + z2 / n
+  const centre = (p + z2 / (2 * n)) / denom
+  const half = (z / denom) * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))
+  return { lo: Math.max(0, centre - half), hi: Math.min(1, centre + half) }
+}
+
+export interface ReliabilityBin {
+  /** Bin edges on predicted P(≥4★): [from, to), the last bin closed. */
+  from: number
+  to: number
+  /** Ratings whose prediction fell in the bin. */
+  n: number
+  /** Mean predicted P(≥4★) in the bin (NaN when empty). */
+  predicted: number
+  /** Observed share of ≥4★ (3.75 cut) ratings (NaN when empty). */
+  observed: number
+  /** 95% Wilson interval of `observed`. */
+  lo: number
+  hi: number
+}
+
+/**
+ * Reliability table (DeGroot & Fienberg 1983, "The comparison and evaluation
+ * of forecasters", The Statistician 32:12; the reliability diagram of
+ * Murphy & Winkler 1977): predictions binned into `bins` equal-width bins
+ * on [0, 1], each bin's mean prediction against its observed like rate with
+ * a Wilson interval. A calibrated P(≥4★) has `predicted` inside [lo, hi] in
+ * most bins; with few ratings per bin the intervals are wide, and that is
+ * the honest answer. Five bins by default: with ~20–50 ratings, ten bins
+ * leave most of them nearly empty.
+ */
+export function reliabilityTable(ps: number[], ys: boolean[], bins = 5): ReliabilityBin[] {
+  if (ps.length !== ys.length) throw new Error("reliabilityTable: ps and ys differ in length")
+  const k = Math.max(1, Math.floor(bins))
+  const sumP = new Array<number>(k).fill(0)
+  const hits = new Array<number>(k).fill(0)
+  const count = new Array<number>(k).fill(0)
+  ps.forEach((p, i) => {
+    const q = Math.min(1, Math.max(0, p))
+    const b = Math.min(k - 1, Math.floor(q * k))
+    sumP[b] += q
+    count[b] += 1
+    if (ys[i]) hits[b] += 1
+  })
+  return count.map((n, b) => {
+    const { lo, hi } = wilsonInterval(hits[b], n)
+    return {
+      from: b / k,
+      to: (b + 1) / k,
+      n,
+      predicted: n ? sumP[b] / n : NaN,
+      observed: n ? hits[b] / n : NaN,
+      lo,
+      hi,
+    }
+  })
+}
+
+/**
+ * Expected calibration error: Σ (n_b / N) · |predicted_b − observed_b| over
+ * non-empty bins (Naeini, Cooper & Hauskrecht 2015, AAAI). NaN with no data.
+ */
+export function expectedCalibrationError(table: ReliabilityBin[]): number {
+  const total = table.reduce((s, b) => s + b.n, 0)
+  if (!total) return NaN
+  return table.reduce((s, b) => (b.n ? s + (b.n / total) * Math.abs(b.predicted - b.observed) : s), 0)
+}
+
+/** Plain-text reliability table, one line per bin; "inside" marks bins whose mean prediction lies in the Wilson interval. */
+export function formatReliability(table: ReliabilityBin[], label = "model"): string {
+  const lines = [`reliability of P(≥4★), ${label} (95% Wilson intervals; ECE ${fmtNum(expectedCalibrationError(table))}):`]
+  lines.push(["  bin".padEnd(14), "n".padStart(4), "predicted".padStart(11), "observed".padStart(10), "  interval".padEnd(18), "check"].join(" "))
+  for (const b of table) {
+    const inside = b.n ? (b.predicted >= b.lo && b.predicted <= b.hi ? "inside" : "OUTSIDE") : "-"
+    lines.push(
+      [
+        `  ${b.from.toFixed(1)}–${b.to.toFixed(1)}`.padEnd(14),
+        String(b.n).padStart(4),
+        fmtNum(b.predicted).padStart(11),
+        fmtNum(b.observed).padStart(10),
+        `  [${b.lo.toFixed(2)}, ${b.hi.toFixed(2)}]`.padEnd(18),
+        inside,
+      ].join(" ")
+    )
+  }
+  return lines.join("\n")
+}
+
+function fmtNum(x: number): string {
+  return Number.isFinite(x) ? x.toFixed(3) : "n/a"
 }
 
 /**

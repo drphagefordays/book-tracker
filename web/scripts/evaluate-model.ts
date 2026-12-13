@@ -30,6 +30,7 @@ import {
   type ModelInputs,
   calibratedScoreBaseline,
   constantBaseline,
+  formatReliability,
   formatReport,
   prequential,
   unreplayableTierMoves,
@@ -103,6 +104,10 @@ export function formatEvaluation(e: Evaluation): string {
     "vs constant (shrunk mean rating):",
     formatReport(e.constant, "constant"),
   ]
+  if (e.legacy.n) {
+    out.push("", formatReliability(e.legacy.reliability, "model"))
+    if (e.legacy.baselineReliability) out.push("", formatReliability(e.legacy.baselineReliability, "legacy (recalibrated)"))
+  }
   if (e.unreplayableTierMoves) {
     out.push("", `note: ${e.unreplayableTierMoves} tier move(s) in the log record no earlier tier; today's tier was used before them.`)
   }
@@ -110,7 +115,14 @@ export function formatEvaluation(e: Evaluation): string {
 }
 
 function summary(r: EvalReport) {
-  return { n: r.n, model: r.model, baseline: r.baseline, diff: r.diff }
+  return {
+    n: r.n,
+    model: r.model,
+    baseline: r.baseline,
+    diff: r.diff,
+    reliability: r.reliability,
+    baseline_reliability: r.baselineReliability,
+  }
 }
 
 export function main(argv: string[]): number {

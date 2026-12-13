@@ -16,7 +16,8 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
   - `asof.ts`: point-in-time views for evaluation (`sliderTasteAt`, `tasteAsOf`, `authorsAsOf`, `honorsAsOf`,
     `candidateAsOf`, `pointInTimeFeatures`, `unreplayableTierMoves`).
   - `active.ts`: BALD and greedy batches.
-  - `evaluate.ts`: `prequential` (causal by default), `constantBaseline`, `calibratedScoreBaseline`, `formatReport`.
+  - `evaluate.ts`: `prequential` (causal by default), `constantBaseline`, `calibratedScoreBaseline`, `formatReport`,
+    `reliabilityTable` / `wilsonInterval` / `expectedCalibrationError` / `formatReliability` (A8e).
 - `web/scripts/evaluate-model.ts`: CLI, `cd web && npm run evaluate -- [export.json | data-dir] [--json] [--resamples N] [--seed S] [--non-causal]`.
   It reads an app profile export (`{authorsData, tasteData, booksData}`, validated by `parseSnapshot`) or a
   data dir (default `data/`). It compares the model with `legacyScoreBook` (recalibrated online) and with
@@ -73,6 +74,10 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
   Python print identically.
 - Prequential (`evaluate.ts`, Dawid 1984) predicts each rating before applying it. Each prediction gets
   log-loss, Brier, RMSE and nDCG@10, with seeded bootstrap CIs and paired CIs against a baseline.
+  - Reliability (A8e): `EvalReport.reliability` (and `baselineReliability` when the baseline gives P(≥4★)) bins
+    P(≥4★) into 5 equal-width bins (DeGroot & Fienberg 1983) with the observed like rate and a 95% Wilson
+    interval (Wilson 1927; Brown, Cai & DasGupta 2001), plus ECE (Naeini et al. 2015). The CLI prints both
+    tables after the metric tables and `--json` includes `reliability` / `baseline_reliability` (empty bins: null).
   - **Causal by default**: features and prior are as of each rating's date (`replayModel(..., {featuresAt})`
     plus one replay per tune epoch).
     - series:continuation counts only books with read_date before the date.
@@ -110,7 +115,8 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
   Golden `themed` section + `test_model_parity.py` theme tests (resolution, features, posterior, theme_view, decision entries).
 - `cd web && npx vitest run lib/model`: model, golden, evaluate, `residual.test.ts` (pair noise, duel drop,
   legacy default, tag reference, fingerprint), `asof.test.ts` (causal features, prior epochs, baselines),
-  `evaluate-cli.test.ts` (CLI on a synthetic export, also run as a subprocess).
+  `evaluate-cli.test.ts` (CLI on a synthetic export, also run as a subprocess). `evaluate.test.ts` also covers
+  the Wilson closed form, binning/ECE, a calibrated vs an overconfident forecaster, and that tables cover every scored rating.
 - `python3 -m pytest scripts/tests/test_model_parity.py -q`. It includes pair noise, the duel drop,
   `LEGACY_PAIRS` == TS dump, custom-theme invariance, and fingerprint parity.
 

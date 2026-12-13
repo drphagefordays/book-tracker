@@ -458,21 +458,26 @@ def _node_label(node: str, names: dict[str, str]) -> str:
 def new_authors(candidates: dict | None, authors: list[dict], n: int = NEW_AUTHORS_N) -> list[dict]:
     """Untracked authors from data/candidates.json (personalised PageRank, weekly-enrichment), by rank.
 
-    candidates.json authors carry {id, score, tracked, tier, rank,
-    provenance:[{via, edge, share}]}; only tracked=false rows are new. The
-    id is a slug (no display name is stored), so the name is a best guess.
+    candidates.json authors carry {id, name, score, tracked, tier, rank,
+    provenance:[{via, edge, share}]}; only tracked=false rows are new.
+    `name` is the byline enrichment found (authors.json, else a catalogued
+    book's author field; plan I7); it is null for ids reached only through
+    similar_to edges, and then the de-slugged id is the best guess.
+    Provenance labels use the same names.
     """
     if not candidates:
         return []
-    names = {a["id"]: a.get("name", a["id"]) for a in authors}
+    tracked = {a["id"]: a.get("name", a["id"]) for a in authors}
+    rows = candidates.get("authors") or []
+    names = {**{r["id"]: r["name"] for r in rows if r.get("id") and isinstance(r.get("name"), str) and r["name"].strip()}, **tracked}
     out = []
-    for r in candidates.get("authors") or []:
-        if r.get("tracked") or not r.get("id") or r["id"] in names:
+    for r in rows:
+        if r.get("tracked") or not r.get("id") or r["id"] in tracked:
             continue
         out.append(
             {
                 "id": r["id"],
-                "name": _name_from_slug(r["id"]),
+                "name": names.get(r["id"]) or _name_from_slug(r["id"]),
                 "rank": r.get("rank"),
                 "score": r.get("score"),
                 "provenance": [

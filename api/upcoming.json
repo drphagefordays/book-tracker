@@ -1,7 +1,16 @@
 {
-  "generated_at": "2026-12-08T15:34:30+01:00",
-  "count": 28,
-  "email_threshold": 85,
+  "generated_at": "2026-12-13T00:00:00+00:00",
+  "today": "2026-12-13",
+  "count": 32,
+  "backlist_count": 0,
+  "email_threshold": 73,
+  "model": {
+    "source": "replay",
+    "reason": "no-saved-model",
+    "events": 0,
+    "as_of": "2026-12-13",
+    "fingerprint": "2a726a62"
+  },
   "books": [
     {
       "id": "peter-watts-fold-catastrophes",
@@ -25,24 +34,39 @@
       "url": "https://www.rifters.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/cc/e8/a7/cce8a7d5-2c0d-f3a6-2639-0382b611eb0d/9781616964689.jpg/600x600bb.jpg",
-      "match_score": 88,
+      "match_score": 75,
       "tier": "watchlist",
-      "days_until_release": -84,
+      "days_until_release": -89,
       "triggers_email": true,
       "matched_tags": [
-        "alien-biology-uplift",
-        "first-contact",
         "hard-sf",
-        "post-human-ai"
+        "first-contact",
+        "post-human-ai",
+        "alien-biology-uplift"
       ],
-      "score_breakdown": {
-        "tier_base": 46.0,
-        "affinity_bonus": 3.0,
-        "tag_score": 23.8,
-        "award_score": 12.0,
-        "imprint_score": 3.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 61,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 5,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.466,
+        "sd": 1.073,
+        "pLike": 0.748,
+        "utility": 0.666,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.229,
+          "tier": 0.25,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.038,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -67,23 +91,38 @@
       "url": "https://www.otherscribbles.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg",
-      "match_score": 100,
+      "match_score": 79,
       "tier": "core",
-      "days_until_release": -56,
+      "days_until_release": -61,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
-        "first-contact",
-        "space-opera"
+        "space-opera",
+        "first-contact"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 17.5,
-        "award_score": 12.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 3,
+        "awardScore": 4,
+        "imprintScore": 2,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.584,
+        "sd": 1.054,
+        "pLike": 0.786,
+        "utility": 0.784,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.084,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -107,24 +146,39 @@
       "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
       "url": "https://www.nealstephenson.com/",
       "last_reported": "2026-12-08",
-      "match_score": 90,
+      "match_score": 71,
       "tier": "core",
-      "days_until_release": -56,
+      "days_until_release": -61,
       "triggers_email": true,
       "matched_tags": [
-        "climate-sf",
         "hard-sf",
+        "speculative-history",
         "near-future-tech",
-        "speculative-history"
+        "climate-sf"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 21.8,
-        "award_score": 0.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 1,
+        "awardScore": 0,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.333,
+        "sd": 1.042,
+        "pLike": 0.712,
+        "utility": 0.533,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.033,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -148,61 +202,37 @@
       "url": "https://www.yoonhalee.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/32/52/e2/3252e2dd-0698-aa8d-9bcb-4b01eb0609a2/9781668059999.jpg/600x600bb.jpg",
-      "match_score": 70,
+      "match_score": 72,
       "tier": "watchlist",
-      "days_until_release": -42,
+      "days_until_release": -47,
       "triggers_email": false,
       "matched_tags": [
-        "political-imperial-sf",
-        "space-opera"
+        "space-opera",
+        "political-imperial-sf"
       ],
-      "score_breakdown": {
-        "tier_base": 46.0,
-        "affinity_bonus": 3.0,
-        "tag_score": 12.5,
-        "award_score": 8.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 62,
+        "affinityBonus": 0,
+        "tagScore": 7,
+        "awardScore": 3,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
       },
-      "honor_alert": false
-    },
-    {
-      "id": "john-scalzi-monsters-of-ohio",
-      "author": "John Scalzi",
-      "author_id": "john-scalzi",
-      "title": "Monsters of Ohio",
-      "release_date": "2026-11-03",
-      "status": "Recent (90d)",
-      "tags": [
-        "cozy-humanist-sf",
-        "near-future-tech",
-        "space-opera"
-      ],
-      "awards": [],
-      "imprint": "Tor",
-      "source_name": "Pan Macmillan / Tor",
-      "synopsis": "Standalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.",
-      "url": "https://whatever.scalzi.com/",
-      "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5c/c8/b0/5cc8b0f8-93fc-3d9f-21db-617e578da4cf/9780765389046.jpg/600x600bb.jpg",
-      "match_score": 89,
-      "tier": "core",
-      "days_until_release": -35,
-      "triggers_email": true,
-      "matched_tags": [
-        "cozy-humanist-sf",
-        "near-future-tech",
-        "space-opera"
-      ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 17.0,
-        "award_score": 0.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "prediction": {
+        "rating": 4.342,
+        "sd": 1.013,
+        "pLike": 0.72,
+        "utility": 0.542,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.192,
+          "tier": 0.25,
+          "honor": 0.0,
+          "pedigree": 0.1,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -227,23 +257,92 @@
       "url": "https://www.simonandschuster.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://covers.openlibrary.org/b/id/15271185-L.jpg",
-      "match_score": 71,
+      "match_score": 74,
       "tier": "watchlist",
-      "days_until_release": -35,
-      "triggers_email": false,
+      "days_until_release": -40,
+      "triggers_email": true,
       "matched_tags": [
         "hard-sf",
-        "post-human-ai",
+        "space-opera",
+        "post-human-ai"
+      ],
+      "breakdown": {
+        "tierBase": 61,
+        "affinityBonus": 0,
+        "tagScore": 12,
+        "awardScore": 0,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.426,
+        "sd": 1.041,
+        "pLike": 0.742,
+        "utility": 0.626,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.338,
+          "tier": 0.25,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.038,
+          "series": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "john-scalzi-monsters-of-ohio",
+      "author": "John Scalzi",
+      "author_id": "john-scalzi",
+      "title": "Monsters of Ohio",
+      "release_date": "2026-11-03",
+      "status": "Recent (90d)",
+      "tags": [
+        "cozy-humanist-sf",
+        "near-future-tech",
         "space-opera"
       ],
-      "score_breakdown": {
-        "tier_base": 46.0,
-        "affinity_bonus": 3.0,
-        "tag_score": 19.2,
-        "award_score": 0.0,
-        "imprint_score": 3.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "awards": [],
+      "imprint": "Tor",
+      "source_name": "Pan Macmillan / Tor",
+      "synopsis": "Standalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.",
+      "url": "https://whatever.scalzi.com/",
+      "last_reported": "2026-12-08",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5c/c8/b0/5cc8b0f8-93fc-3d9f-21db-617e578da4cf/9780765389046.jpg/600x600bb.jpg",
+      "match_score": 72,
+      "tier": "core",
+      "days_until_release": -40,
+      "triggers_email": true,
+      "matched_tags": [
+        "cozy-humanist-sf",
+        "near-future-tech",
+        "space-opera"
+      ],
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 1,
+        "awardScore": 0,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.365,
+        "sd": 1.043,
+        "pLike": 0.722,
+        "utility": 0.565,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.015,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -267,23 +366,38 @@
       "url": "https://www.sollanempire.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ea/28/e2/ea28e21a-4c5d-fc6b-8810-e651d02d7cad/9780756421519.d.jpg/600x600bb.jpg",
-      "match_score": 88,
+      "match_score": 76,
       "tier": "core",
-      "days_until_release": -14,
+      "days_until_release": -19,
       "triggers_email": true,
       "matched_tags": [
-        "cosmology",
+        "space-opera",
         "political-imperial-sf",
-        "space-opera"
+        "cosmology"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 17.5,
-        "award_score": 0.0,
-        "imprint_score": 3.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 5,
+        "awardScore": 0,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.478,
+        "sd": 1.041,
+        "pLike": 0.758,
+        "utility": 0.678,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.14,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.038,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -309,9 +423,9 @@
       "url": "https://www.kimstanleyrobinson.info/",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4e/11/93/4e1193d0-0b4f-8f25-98f3-06ddb9509065/9780316570749.jpg/600x600bb.jpg",
-      "match_score": 100,
+      "match_score": 78,
       "tier": "core",
-      "days_until_release": -7,
+      "days_until_release": -12,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -319,14 +433,85 @@
         "near-future-tech",
         "political-imperial-sf"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 23.2,
-        "award_score": 12.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 3,
+        "awardScore": 5,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.555,
+        "sd": 1.053,
+        "pLike": 0.778,
+        "utility": 0.755,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.105,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.0,
+          "series": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "The Best of Adrian Tchaikovsky",
+      "release_date": "2026-12-03",
+      "status": "Just Released",
+      "pages": 608,
+      "isbn": "9781035930241",
+      "tags": [
+        "alien-biology-uplift",
+        "post-human-ai"
+      ],
+      "awards": [],
+      "imprint": "Head of Zeus",
+      "source_name": "Archway Bookshop listing / adriantchaikovsky.com",
+      "synopsis": "Collection of 37 short stories spanning science fiction, fantasy and weird fiction, with a foreword by John Scalzi and the author's commentary (UK trade edition; Subterranean Press limited edition 2026).",
+      "url": "https://archwaybookshop.co.uk/products/9781035930241",
+      "last_reported": "2026-12-13",
+      "match_score": 73,
+      "tier": "core",
+      "days_until_release": -10,
+      "triggers_email": true,
+      "matched_tags": [
+        "alien-biology-uplift",
+        "post-human-ai",
+        "space-opera",
+        "hard-sf",
+        "first-contact"
+      ],
+      "breakdown": {
+        "tierBase": 71,
+        "affinityBonus": 0,
+        "tagScore": 2,
+        "awardScore": 0,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.373,
+        "sd": 0.998,
+        "pLike": 0.734,
+        "utility": 0.573,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.073,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -349,24 +534,39 @@
       "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
       "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
       "last_reported": "2026-12-07",
-      "match_score": 92,
+      "match_score": 80,
       "tier": "core",
-      "days_until_release": 24,
+      "days_until_release": null,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
-        "near-future-tech",
+        "space-opera",
         "post-human-ai",
-        "space-opera"
+        "near-future-tech"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 0.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 10,
+        "awardScore": 0,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.637,
+        "sd": 1.046,
+        "pLike": 0.802,
+        "utility": 0.837,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.337,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -390,23 +590,38 @@
       "synopsis": "Opening volume of the Doomsong Saga, a Mediterranean-inspired epic following the conclusion of the Sun Eater universe.",
       "url": "https://www.sollanempire.com/",
       "last_reported": "2026-12-07",
-      "match_score": 88,
+      "match_score": 76,
       "tier": "core",
-      "days_until_release": 24,
+      "days_until_release": null,
       "triggers_email": true,
       "matched_tags": [
-        "cosmology",
+        "space-opera",
         "political-imperial-sf",
-        "space-opera"
+        "cosmology"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 17.5,
-        "award_score": 0.0,
-        "imprint_score": 3.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 5,
+        "awardScore": 0,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.478,
+        "sd": 1.041,
+        "pLike": 0.758,
+        "utility": 0.678,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.14,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.038,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -438,26 +653,41 @@
           "changed_on": "2026-12-08"
         }
       ],
-      "match_score": 100,
+      "match_score": 76,
       "tier": "core",
-      "days_until_release": 63,
+      "days_until_release": 58,
       "triggers_email": true,
       "matched_tags": [
-        "alien-biology-uplift",
-        "first-contact",
-        "hard-sf",
         "political-imperial-sf",
+        "speculative-history",
+        "alien-biology-uplift",
         "space-opera",
-        "speculative-history"
+        "hard-sf",
+        "first-contact"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 10.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 71,
+        "affinityBonus": 0,
+        "tagScore": 1,
+        "awardScore": 4,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.448,
+        "sd": 0.984,
+        "pLike": 0.761,
+        "utility": 0.648,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.023,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.125,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -476,29 +706,46 @@
       ],
       "awards": [],
       "imprint": "Gollancz",
-      "source_name": "Publisher / SFF Catalog",
-      "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
-      "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
-      "last_reported": "2026-12-07",
+      "source_name": "Hachette Book Group / Orbit",
+      "synopsis": "A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds's Merlin stories (Minla's Flowers, Merlin's Gun).",
+      "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
-      "match_score": 96,
+      "pages": 496,
+      "isbn": "9780316607124",
+      "match_score": 80,
       "tier": "core",
-      "days_until_release": 70,
+      "days_until_release": 65,
       "triggers_email": true,
       "matched_tags": [
-        "cosmology",
         "hard-sf",
-        "post-human-ai",
-        "space-opera"
+        "space-opera",
+        "cosmology",
+        "post-human-ai"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 0.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 9,
+        "awardScore": 0,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.638,
+        "sd": 1.047,
+        "pLike": 0.802,
+        "utility": 0.838,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.288,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -522,25 +769,40 @@
       "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-08",
-      "match_score": 100,
+      "match_score": 82,
       "tier": "core",
-      "days_until_release": 79,
+      "days_until_release": 74,
       "triggers_email": true,
       "matched_tags": [
-        "alien-biology-uplift",
+        "space-opera",
         "cosmology",
-        "first-contact",
         "hard-sf",
-        "space-opera"
+        "alien-biology-uplift",
+        "first-contact"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 10.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 9,
+        "awardScore": 3,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.702,
+        "sd": 1.033,
+        "pLike": 0.822,
+        "utility": 0.902,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.277,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.125,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -565,24 +827,151 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg",
-      "match_score": 100,
+      "match_score": 83,
       "tier": "core",
-      "days_until_release": 98,
+      "days_until_release": 93,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
-        "first-contact",
         "hard-sf",
-        "space-opera"
+        "space-opera",
+        "first-contact"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 10.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 4,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.746,
+        "sd": 1.054,
+        "pLike": 0.828,
+        "utility": 0.946,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.271,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.125,
+          "imprint": 0.05,
+          "series": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "ray-nayler-palaces-of-the-crow",
+      "author": "Ray Nayler",
+      "author_id": "ray-nayler",
+      "title": "Palaces of the Crow",
+      "release_date": "2027-03-18",
+      "status": "New Announcement",
+      "isbn": "9781399637619",
+      "tags": [
+        "speculative-history",
+        "alien-biology-uplift"
+      ],
+      "awards": [],
+      "source_name": "Hachette UK",
+      "synopsis": "June 1941, the German invasion of Eastern Europe: four young people hiding in the Lithuanian woods bond with a flock of crows whose strange intelligence points to something older than they imagined.",
+      "url": "https://www.hachette.co.uk/titles/ray-nayler/palaces-of-the-crow/9781399637619/",
+      "last_reported": "2026-12-13",
+      "match_score": 56,
+      "tier": "watchlist",
+      "days_until_release": 95,
+      "triggers_email": false,
+      "matched_tags": [
+        "speculative-history",
+        "alien-biology-uplift",
+        "first-contact",
+        "near-future-tech",
+        "climate-sf"
+      ],
+      "breakdown": {
+        "tierBase": 62,
+        "affinityBonus": 0,
+        "tagScore": -6,
+        "awardScore": 0,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 3.889,
+        "sd": 0.994,
+        "pLike": 0.556,
+        "utility": 0.089,
+        "contributions": {
+          "bias": 0.0,
+          "tag": -0.161,
+          "tier": 0.25,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.0,
+          "series": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "peter-f-hamilton-exodus-the-helium-sea",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "title": "Exodus: The Helium Sea",
+      "series": "The Archimedes Engine",
+      "series_number": 2,
+      "release_date": "2027-04-15",
+      "status": "New Announcement",
+      "pages": 752,
+      "isbn": "9781529073805",
+      "tags": [
+        "space-opera",
+        "post-human-ai",
+        "political-imperial-sf"
+      ],
+      "awards": [],
+      "imprint": "Tor",
+      "source_name": "Pan Macmillan",
+      "synopsis": "Final book of the Archimedes Engine duology: an exiled faction returns from beyond the Helium Sea after seven thousand years, and Finn and his human allies hunt ancient artifacts to outwit the Celestials who rule the Crown Dominion.",
+      "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/exodus-the-helium-sea/9781529073805",
+      "last_reported": "2026-12-13",
+      "match_score": 79,
+      "tier": "core",
+      "days_until_release": 123,
+      "triggers_email": true,
+      "matched_tags": [
+        "space-opera",
+        "post-human-ai",
+        "political-imperial-sf",
+        "hard-sf"
+      ],
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 0,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.579,
+        "sd": 1.029,
+        "pLike": 0.79,
+        "utility": 0.779,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.229,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -610,23 +999,38 @@
           "changed_on": "2026-12-08"
         }
       ],
-      "match_score": 84,
+      "match_score": 70,
       "tier": "core",
-      "days_until_release": 133,
+      "days_until_release": 128,
       "triggers_email": true,
       "matched_tags": [
         "near-future-tech",
         "political-imperial-sf",
         "speculative-history"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 15.5,
-        "award_score": 0.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 71,
+        "affinityBonus": 0,
+        "tagScore": -1,
+        "awardScore": 0,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.279,
+        "sd": 1.012,
+        "pLike": 0.699,
+        "utility": 0.479,
+        "contributions": {
+          "bias": 0.0,
+          "tag": -0.021,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -653,23 +1057,38 @@
       "synopsis": "Hugo-winning author Robert Charles Wilson's first novel in a decade: fleeing ecological collapse, a scientist and his community leap 40 million years forward into a world of alien monoliths and interstellar war.",
       "url": "https://tachyonpublications.com/",
       "last_reported": "2026-12-08",
-      "match_score": 69,
-      "days_until_release": 147,
+      "match_score": 63,
+      "days_until_release": 142,
       "triggers_email": false,
       "matched_tags": [
-        "climate-sf",
-        "cosmology",
+        "hard-sf",
         "first-contact",
-        "hard-sf"
+        "cosmology",
+        "climate-sf"
       ],
-      "score_breakdown": {
-        "tier_base": 34.0,
-        "affinity_bonus": 0.0,
-        "tag_score": 23.0,
-        "award_score": 12.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 52,
+        "affinityBonus": 0,
+        "tagScore": 5,
+        "awardScore": 6,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.076,
+        "sd": 0.947,
+        "pLike": 0.635,
+        "utility": 0.276,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.126,
+          "tier": 0.0,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -698,22 +1117,37 @@
       "url": "https://www.simonandschuster.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg",
-      "match_score": 64,
-      "days_until_release": 147,
+      "match_score": 62,
+      "days_until_release": 142,
       "triggers_email": false,
       "matched_tags": [
-        "hard-sf",
         "near-future-tech",
-        "post-human-ai"
+        "post-human-ai",
+        "hard-sf"
       ],
-      "score_breakdown": {
-        "tier_base": 34.0,
-        "affinity_bonus": 0.0,
-        "tag_score": 18.0,
-        "award_score": 12.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 52,
+        "affinityBonus": 0,
+        "tagScore": 4,
+        "awardScore": 6,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.04,
+        "sd": 0.938,
+        "pLike": 0.622,
+        "utility": 0.24,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.09,
+          "tier": 0.0,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -740,27 +1174,42 @@
       "imprint": "Orbit",
       "source_name": "Hachette Book Group / Orbit",
       "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
-      "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
-      "last_reported": "2026-12-08",
+      "url": "https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/9780316575331/",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg",
-      "match_score": 100,
+      "match_score": 84,
       "tier": "core",
-      "days_until_release": 161,
+      "days_until_release": 156,
       "triggers_email": true,
       "matched_tags": [
-        "first-contact",
-        "hard-sf",
+        "space-opera",
         "political-imperial-sf",
-        "space-opera"
+        "first-contact",
+        "hard-sf"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 12.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 9,
+        "awardScore": 4,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.791,
+        "sd": 1.057,
+        "pLike": 0.838,
+        "utility": 0.991,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.291,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -781,30 +1230,102 @@
         "Locus"
       ],
       "imprint": "Orion",
-      "source_name": "W&N / FSG Catalog",
+      "source_name": "Hachette UK",
       "synopsis": "Alternate 1956 Cold War sci-fi thriller where an OSS operative rides reverse-engineered alien 'Loops' to relive the memories of the dead amid a superpower tech race.",
-      "url": "https://www.raynayler.net/",
-      "last_reported": "2026-12-08",
+      "url": "https://www.hachette.co.uk/titles/ray-nayler/the-disintegration-loops/9781399647250/",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg",
-      "match_score": 81,
+      "isbn": "9781399647250",
+      "match_score": 62,
       "tier": "watchlist",
-      "days_until_release": 170,
+      "days_until_release": 165,
       "triggers_email": false,
+      "matched_tags": [
+        "near-future-tech",
+        "speculative-history",
+        "first-contact",
+        "alien-biology-uplift",
+        "climate-sf"
+      ],
+      "breakdown": {
+        "tierBase": 61,
+        "affinityBonus": 0,
+        "tagScore": -3,
+        "awardScore": 4,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.065,
+        "sd": 1.03,
+        "pLike": 0.62,
+        "utility": 0.265,
+        "contributions": {
+          "bias": 0.0,
+          "tag": -0.085,
+          "tier": 0.25,
+          "honor": 0.0,
+          "pedigree": 0.1,
+          "imprint": 0.0,
+          "series": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "adrian-tchaikovsky-green-city-wars",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Green City Wars",
+      "release_date": "2027-06-03",
+      "status": "New Announcement",
+      "pages": 368,
+      "isbn": "9781035045747",
+      "tags": [
+        "alien-biology-uplift",
+        "climate-sf"
+      ],
+      "awards": [],
+      "imprint": "Tor",
+      "source_name": "Pan Macmillan",
+      "synopsis": "In a solar-powered city where animals secretly keep human luxury running, raccoon investigator Skotch hunts a fugitive mouse scientist past rat gangsters and a weasel assassin before he breaks the animals' core rule.",
+      "url": "https://www.panmacmillan.com/authors/adrian-tchaikovsky/green-city-wars/9781035045747",
+      "last_reported": "2026-12-13",
+      "match_score": 74,
+      "tier": "core",
+      "days_until_release": 172,
+      "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
         "climate-sf",
-        "first-contact",
-        "near-future-tech",
-        "speculative-history"
+        "space-opera",
+        "hard-sf",
+        "first-contact"
       ],
-      "score_breakdown": {
-        "tier_base": 46.0,
-        "affinity_bonus": 3.0,
-        "tag_score": 24.0,
-        "award_score": 8.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 71,
+        "affinityBonus": 0,
+        "tagScore": 1,
+        "awardScore": 0,
+        "imprintScore": 2,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.383,
+        "sd": 1.003,
+        "pLike": 0.736,
+        "utility": 0.583,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.033,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -838,24 +1359,39 @@
           "changed_on": "2026-12-08"
         }
       ],
-      "match_score": 85,
+      "match_score": 73,
       "tier": "watchlist",
-      "days_until_release": 189,
+      "days_until_release": 184,
       "triggers_email": true,
       "matched_tags": [
-        "alien-biology-uplift",
-        "first-contact",
         "hard-sf",
-        "post-human-ai"
+        "post-human-ai",
+        "first-contact",
+        "alien-biology-uplift"
       ],
-      "score_breakdown": {
-        "tier_base": 46.0,
-        "affinity_bonus": 3.0,
-        "tag_score": 23.8,
-        "award_score": 12.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 61,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 4,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.421,
+        "sd": 1.071,
+        "pLike": 0.734,
+        "utility": 0.621,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.221,
+          "tier": 0.25,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -888,25 +1424,40 @@
           "changed_on": "2026-12-08"
         }
       ],
-      "match_score": 100,
+      "match_score": 82,
       "tier": "core",
-      "days_until_release": 191,
+      "days_until_release": 186,
       "triggers_email": true,
       "matched_tags": [
-        "climate-sf",
         "hard-sf",
         "near-future-tech",
         "political-imperial-sf",
-        "space-opera"
+        "space-opera",
+        "climate-sf"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 8.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 3,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.705,
+        "sd": 1.049,
+        "pLike": 0.819,
+        "utility": 0.905,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.255,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.1,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -935,27 +1486,42 @@
       "source_name": "Gollancz / Orion Catalog",
       "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
       "url": "https://www.stephen-baxter.com/",
-      "last_reported": "2026-12-08",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg",
-      "match_score": 100,
+      "match_score": 83,
       "tier": "core",
-      "days_until_release": 198,
+      "days_until_release": 193,
       "triggers_email": true,
       "matched_tags": [
-        "cosmology",
-        "first-contact",
         "hard-sf",
+        "space-opera",
+        "cosmology",
         "post-human-ai",
-        "space-opera"
+        "first-contact"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 8.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 9,
+        "awardScore": 3,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.754,
+        "sd": 1.059,
+        "pLike": 0.828,
+        "utility": 0.954,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.304,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.1,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -1001,22 +1567,37 @@
         }
       ],
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg",
-      "match_score": 68,
-      "days_until_release": 217,
+      "match_score": 64,
+      "days_until_release": 212,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
         "near-future-tech",
         "speculative-history"
       ],
-      "score_breakdown": {
-        "tier_base": 34.0,
-        "affinity_bonus": 0.0,
-        "tag_score": 14.8,
-        "award_score": 15.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 52,
+        "affinityBonus": 0,
+        "tagScore": -6,
+        "awardScore": 16,
+        "imprintScore": 2,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.089,
+        "sd": 0.955,
+        "pLike": 0.639,
+        "utility": 0.289,
+        "contributions": {
+          "bias": 0.0,
+          "tag": -0.136,
+          "tier": 0.0,
+          "honor": 0.25,
+          "pedigree": 0.125,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": true
     },
@@ -1038,24 +1619,39 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/9a/96/1e/9a961ef1-d44c-e9be-b0e2-3733f6c62e53/9781250495549.jpg/600x600bb.jpg",
-      "match_score": 96,
+      "match_score": 78,
       "tier": "core",
-      "days_until_release": 236,
+      "days_until_release": 231,
       "triggers_email": true,
       "matched_tags": [
+        "space-opera",
         "alien-biology-uplift",
-        "first-contact",
         "hard-sf",
-        "space-opera"
+        "first-contact"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 0.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 7,
+        "awardScore": 0,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.553,
+        "sd": 1.021,
+        "pLike": 0.784,
+        "utility": 0.753,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.203,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -1083,25 +1679,40 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg",
-      "match_score": 100,
+      "match_score": 79,
       "tier": "core",
-      "days_until_release": 240,
+      "days_until_release": 235,
       "triggers_email": true,
       "matched_tags": [
-        "alien-biology-uplift",
-        "first-contact",
-        "hard-sf",
         "space-opera",
-        "speculative-history"
+        "speculative-history",
+        "alien-biology-uplift",
+        "hard-sf",
+        "first-contact"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 24.0,
-        "award_score": 10.0,
-        "imprint_score": 3.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 4,
+        "awardScore": 3,
+        "imprintScore": 2,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.568,
+        "sd": 1.035,
+        "pLike": 0.785,
+        "utility": 0.768,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.105,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.125,
+          "imprint": 0.038,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -1121,27 +1732,44 @@
       "awards": [],
       "imprint": "DAW",
       "source_name": "Penguin Random House / DAW",
-      "synopsis": "Second traditional-publishing short-fiction omnibus in the Sun Eater universe from DAW Books, following November 2026's Songs of the Sun Eater.",
-      "url": "https://www.sollanempire.com/",
-      "last_reported": "2026-12-08",
+      "synopsis": "Eighteen tales from the Sun Eater universe collected for the first time, plus a new novelette set during Kingdoms of Death: a gladiator in the criminal underworld, a starship captain's last stand, a detective in deep space.",
+      "url": "https://www.penguinrandomhouse.com/books/862215/sins-of-the-sun-eater-by-christopher-ruocchio/",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg",
-      "match_score": 88,
+      "pages": 304,
+      "isbn": "9780756421618",
+      "match_score": 76,
       "tier": "core",
-      "days_until_release": 252,
+      "days_until_release": 247,
       "triggers_email": true,
       "matched_tags": [
-        "cosmology",
+        "space-opera",
         "political-imperial-sf",
-        "space-opera"
+        "cosmology"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 17.5,
-        "award_score": 0.0,
-        "imprint_score": 3.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 5,
+        "awardScore": 0,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.478,
+        "sd": 1.041,
+        "pLike": 0.758,
+        "utility": 0.678,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.14,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.038,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -1166,23 +1794,38 @@
       "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
       "url": "https://www.fantasticfiction.com/l/ann-leckie/",
       "last_reported": "2026-12-07",
-      "match_score": 100,
+      "match_score": 81,
       "tier": "core",
-      "days_until_release": 280,
+      "days_until_release": 275,
       "triggers_email": true,
       "matched_tags": [
-        "political-imperial-sf",
+        "space-opera",
         "post-human-ai",
-        "space-opera"
+        "political-imperial-sf"
       ],
-      "score_breakdown": {
-        "tier_base": 62.0,
-        "affinity_bonus": 6.0,
-        "tag_score": 18.0,
-        "award_score": 12.0,
-        "imprint_score": 4.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 70,
+        "affinityBonus": 0,
+        "tagScore": 6,
+        "awardScore": 4,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.686,
+        "sd": 1.054,
+        "pLike": 0.813,
+        "utility": 0.886,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.186,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.05,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     },
@@ -1191,7 +1834,7 @@
       "author": "Gareth L. Powell",
       "author_id": "gareth-l-powell",
       "title": "Downdraft",
-      "release_date": "2027-10-01",
+      "release_date": "2027-10",
       "status": "New Announcement",
       "tags": [
         "space-opera",
@@ -1202,25 +1845,46 @@
       ],
       "imprint": "Stars and Sabers Publishing",
       "source_name": "Stars and Sabers Publishing",
-      "synopsis": "Forthcoming science fiction thriller novella from BSFA Award winner Gareth L. Powell, centering on an amnesiac whose forgotten memories hold the key to averting catastrophe.",
-      "url": "https://www.garethlpowell.com/",
-      "last_reported": "2026-12-08",
-      "match_score": 69,
+      "synopsis": "Novella: an amnesiac wakes trapped in a flooded coffin and must recover his memories, tracing two outcast teenagers in a Welsh border town, or about 14,000 people will die.",
+      "url": "https://www.starsandsabers.com/?p=4226",
+      "last_reported": "2026-12-13",
+      "release_history": [
+        {
+          "date": "2027-10-01",
+          "changed_on": "2026-12-13"
+        }
+      ],
+      "match_score": 71,
       "tier": "watchlist",
-      "days_until_release": 297,
+      "days_until_release": null,
       "triggers_email": false,
       "matched_tags": [
-        "post-human-ai",
-        "space-opera"
+        "space-opera",
+        "post-human-ai"
       ],
-      "score_breakdown": {
-        "tier_base": 46.0,
-        "affinity_bonus": 3.0,
-        "tag_score": 12.2,
-        "award_score": 8.0,
-        "imprint_score": 0.0,
-        "launch_bonus": 0.0,
-        "feedback_bonus": 0.0
+      "breakdown": {
+        "tierBase": 62,
+        "affinityBonus": 0,
+        "tagScore": 6,
+        "awardScore": 3,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.313,
+        "sd": 1.013,
+        "pLike": 0.711,
+        "utility": 0.513,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.163,
+          "tier": 0.25,
+          "honor": 0.0,
+          "pedigree": 0.1,
+          "imprint": 0.0,
+          "series": 0.0
+        }
       },
       "honor_alert": false
     }

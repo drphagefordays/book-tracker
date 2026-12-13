@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "updated_at": "2026-12-08T15:33:39+01:00",
+  "schema_version": 2,
+  "updated_at": "2026-12-13T09:30:00+01:00",
   "books": [
     {
       "id": "alastair-reynolds-merlins-way",
@@ -17,11 +17,13 @@
       ],
       "awards": [],
       "imprint": "Gollancz",
-      "source_name": "Publisher / SFF Catalog",
-      "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
-      "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
-      "last_reported": "2026-12-07",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg"
+      "source_name": "Hachette Book Group / Orbit",
+      "synopsis": "A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds's Merlin stories (Minla's Flowers, Merlin's Gun).",
+      "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
+      "last_reported": "2026-12-13",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
+      "pages": 496,
+      "isbn": "9780316607124"
     },
     {
       "id": "adrian-tchaikovsky-the-grave-of-perfection",
@@ -420,7 +422,7 @@
       "author": "Gareth L. Powell",
       "author_id": "gareth-l-powell",
       "title": "Downdraft",
-      "release_date": "2027-10-01",
+      "release_date": "2027-10",
       "status": "New Announcement",
       "tags": [
         "space-opera",
@@ -431,9 +433,15 @@
       ],
       "imprint": "Stars and Sabers Publishing",
       "source_name": "Stars and Sabers Publishing",
-      "synopsis": "Forthcoming science fiction thriller novella from BSFA Award winner Gareth L. Powell, centering on an amnesiac whose forgotten memories hold the key to averting catastrophe.",
-      "url": "https://www.garethlpowell.com/",
-      "last_reported": "2026-12-08"
+      "synopsis": "Novella: an amnesiac wakes trapped in a flooded coffin and must recover his memories, tracing two outcast teenagers in a Welsh border town, or about 14,000 people will die.",
+      "url": "https://www.starsandsabers.com/?p=4226",
+      "last_reported": "2026-12-13",
+      "release_history": [
+        {
+          "date": "2027-10-01",
+          "changed_on": "2026-12-13"
+        }
+      ]
     },
     {
       "id": "adrian-tchaikovsky-odysseus-rising",
@@ -479,8 +487,8 @@
       "imprint": "Orbit",
       "source_name": "Hachette Book Group / Orbit",
       "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
-      "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
-      "last_reported": "2026-12-08",
+      "url": "https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/9780316575331/",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg"
     },
     {
@@ -500,11 +508,12 @@
         "Locus"
       ],
       "imprint": "Orion",
-      "source_name": "W&N / FSG Catalog",
+      "source_name": "Hachette UK",
       "synopsis": "Alternate 1956 Cold War sci-fi thriller where an OSS operative rides reverse-engineered alien 'Loops' to relive the memories of the dead amid a superpower tech race.",
-      "url": "https://www.raynayler.net/",
-      "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg"
+      "url": "https://www.hachette.co.uk/titles/ray-nayler/the-disintegration-loops/9781399647250/",
+      "last_reported": "2026-12-13",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg",
+      "isbn": "9781399647250"
     },
     {
       "id": "stephen-baxter-galaxy-engines",
@@ -531,7 +540,7 @@
       "source_name": "Gollancz / Orion Catalog",
       "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
       "url": "https://www.stephen-baxter.com/",
-      "last_reported": "2026-12-08",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg"
     },
     {
@@ -575,10 +584,12 @@
       "awards": [],
       "imprint": "DAW",
       "source_name": "Penguin Random House / DAW",
-      "synopsis": "Second traditional-publishing short-fiction omnibus in the Sun Eater universe from DAW Books, following November 2026's Songs of the Sun Eater.",
-      "url": "https://www.sollanempire.com/",
-      "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg"
+      "synopsis": "Eighteen tales from the Sun Eater universe collected for the first time, plus a new novelette set during Kingdoms of Death: a gladiator in the criminal underworld, a starship captain's last stand, a detective in deep space.",
+      "url": "https://www.penguinrandomhouse.com/books/862215/sins-of-the-sun-eater-by-christopher-ruocchio/",
+      "last_reported": "2026-12-13",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg",
+      "pages": 304,
+      "isbn": "9780756421618"
     },
     {
       "id": "robert-charles-wilson-forty-million-summers",
@@ -672,6 +683,87 @@
         }
       ],
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg"
+    },
+    {
+      "id": "peter-f-hamilton-exodus-the-helium-sea",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "title": "Exodus: The Helium Sea",
+      "series": "The Archimedes Engine",
+      "series_number": 2,
+      "release_date": "2027-04-15",
+      "status": "New Announcement",
+      "pages": 752,
+      "isbn": "9781529073805",
+      "tags": [
+        "space-opera",
+        "post-human-ai",
+        "political-imperial-sf"
+      ],
+      "awards": [],
+      "imprint": "Tor",
+      "source_name": "Pan Macmillan",
+      "synopsis": "Final book of the Archimedes Engine duology: an exiled faction returns from beyond the Helium Sea after seven thousand years, and Finn and his human allies hunt ancient artifacts to outwit the Celestials who rule the Crown Dominion.",
+      "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/exodus-the-helium-sea/9781529073805",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "adrian-tchaikovsky-green-city-wars",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Green City Wars",
+      "release_date": "2027-06-03",
+      "status": "New Announcement",
+      "pages": 368,
+      "isbn": "9781035045747",
+      "tags": [
+        "alien-biology-uplift",
+        "climate-sf"
+      ],
+      "awards": [],
+      "imprint": "Tor",
+      "source_name": "Pan Macmillan",
+      "synopsis": "In a solar-powered city where animals secretly keep human luxury running, raccoon investigator Skotch hunts a fugitive mouse scientist past rat gangsters and a weasel assassin before he breaks the animals' core rule.",
+      "url": "https://www.panmacmillan.com/authors/adrian-tchaikovsky/green-city-wars/9781035045747",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "The Best of Adrian Tchaikovsky",
+      "release_date": "2026-12-03",
+      "status": "Just Released",
+      "pages": 608,
+      "isbn": "9781035930241",
+      "tags": [
+        "alien-biology-uplift",
+        "post-human-ai"
+      ],
+      "awards": [],
+      "imprint": "Head of Zeus",
+      "source_name": "Archway Bookshop listing / adriantchaikovsky.com",
+      "synopsis": "Collection of 37 short stories spanning science fiction, fantasy and weird fiction, with a foreword by John Scalzi and the author's commentary (UK trade edition; Subterranean Press limited edition 2026).",
+      "url": "https://archwaybookshop.co.uk/products/9781035930241",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "ray-nayler-palaces-of-the-crow",
+      "author": "Ray Nayler",
+      "author_id": "ray-nayler",
+      "title": "Palaces of the Crow",
+      "release_date": "2027-03-18",
+      "status": "New Announcement",
+      "isbn": "9781399637619",
+      "tags": [
+        "speculative-history",
+        "alien-biology-uplift"
+      ],
+      "awards": [],
+      "source_name": "Hachette UK",
+      "synopsis": "June 1941, the German invasion of Eastern Europe: four young people hiding in the Lithuanian woods bond with a flock of crows whose strange intelligence points to something older than they imagined.",
+      "url": "https://www.hachette.co.uk/titles/ray-nayler/palaces-of-the-crow/9781399637619/",
+      "last_reported": "2026-12-13"
     }
   ]
 }
