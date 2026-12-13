@@ -143,7 +143,7 @@ fixed, and there are many closely related but distinct themes. Design:
 
 Plan doc: https://claude.ai/artifact/CiSzac4BnULAb9deNNUr34. Approved in full
 ("plan and execute stepwise comprehensive implementation of all recommended
-steps"). Do J1 → J13 in order; each phase is one PR in perihelion plus a
+steps"). Do J1 → J15 in order, except J14/J15 come right after J5 (J6 builds on them); each phase is one PR in perihelion plus a
 mirror PR in drphagefordays/emberglass (same lib files; fantasy tag set),
 merged when CI is green. Gate for every phase: prequential replay
 (`evaluate.ts`) must not lose to the current ranking (bootstrap CI of the
@@ -169,6 +169,8 @@ possible (Cloudflare Worker sync; replay can run in CI with the Sync Key as a se
 | J11 | Phase 4: live scouting (live-catalog `searchBooksLiveByQuery`): dedupe vs catalogue, score with model before showing, drop books whose only tags are the query's fallback tags | discovery + integrator | todo |
 | J12 | Metrics in evaluate.ts: genre coverage@10, intra-list diversity, calibration KL, serendipity share (4★+ from explore/frontier), frontier hit rate with Beta(1,1) | preference-model + discovery | todo |
 | J13 | Stop rule: retire a frontier theme after ≥ 3 rated books when P(theme weight > 0) < 0.2 | discovery + themes | todo |
+| J14 | (David's idea, 2026-12-13; do before J6) Correlated theme prior: Cov(w_g, w_h) = σ_g σ_h · K(g,h), K = PSD similarity of tags/child themes (synopsis-embedding centroid cosine blended with tag co-occurrence, shrunk toward I, nearest-PSD by eigenvalue clipping). Rating one theme moves its unrated neighbours (GP prior; Rasmussen & Williams 2006 ch. 2). TS posterior.ts priorFor + model.py + golden regen | preference-model | todo |
+| J15 | Lane split by why a book is low: drop "confident dislike" (84th-percentile rating < like line), keep "unexplored but similar" (low only because sd is wide); lane order by J6 IDS | discovery + themes | todo |
 
 ## Integration wiring queue (I)
 | id | item | status |
