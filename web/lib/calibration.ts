@@ -42,6 +42,7 @@
  * answers pull in opposite directions instead of counting as agreement.
  */
 import type { BookRecord, FeedbackEntry, PairRecord, PairSide } from "./types"
+import { couldHaveRead } from "./backlist"
 import {
   type ArchetypeMatchup,
   type ArchetypeSide,
@@ -204,6 +205,94 @@ export function questionBits(post: Posterior, a: Vec, kind: QuestionKind, s?: nu
   return ordinalInfoBits(dot(a, post.mean), Math.max(0, dot(a, matVec(post.cov, a))), spec.s, spec.cuts)
 }
 
+// ---- "Have you read it?" cards (plan B7) ---------------------------------------------
+
+/*
+ * A triage card for a book the reader could already have read (a backlist
+ * book, or any book already released) has a fourth answer, "Already read",
+ * after which the deck asks for a rating (workspace rate prompt). Whether the
+ * reader has read it, R, is part of the answer. Assuming R is independent of
+ * w (whether you happened to read a book says little about how your taste
+ * weights sit, given its features),
+ *
+ *   I(answer; w) = I(R; w) + I(Y; w | R) = ρ·I_rating + (1 − ρ)·I_triage,
+ *
+ * with ρ = P(already read), I_rating the information of one rating (Gaussian,
+ * noise NOISE.rating: ½·log₂(1 + v/0.8²)) and I_triage the ordinal triage
+ * information. A rating is the model's strongest likelihood, so books that
+ * could have been read win ties against upcoming ones in proportion to ρ.
+ * The fantasised covariance update is the same mixture:
+ * κ = ρ/(v + 0.8²) + (1 − ρ)·κ_triage (a Gaussian observation shrinks by
+ * exactly 1/S²). Independence is optimistic (people read what they expect
+ * to like), which only matters once ρ is large.
+ */
+
+/**
+ * Beta prior on P(already read) for a released book dealt as a card:
+ * Beta(1, 3), mean 0.25 and worth 4 answers. David tracks a 28-author SF
+ * roster and the backlist starts with those authors' books of the last year,
+ * so a quarter is a fair guess; 4 pseudo-answers let his own answers take
+ * over after one or two rounds (Gelman et al. 2013, BDA3 §2.4, conjugate
+ * Beta–Bernoulli).
+ */
+export const READ_PRIOR = { read: 1, unread: 3 } as const
+
+/**
+ * Posterior mean of P(already read) for a card about a book that could have
+ * been read, from the deck's own answers: `mark-read` entries (Already read)
+ * against `calibrate-*` entries (triage) on books that `couldHaveRead`.
+ */
+export function alreadyReadChance(
+  books: Pick<BookRecord, "id" | "origin" | "release_date">[],
+  history: FeedbackEntry[] | undefined,
+  todayIso?: string | null
+): number {
+  const eligible = new Set(books.filter((b) => couldHaveRead(b, todayIso)).map((b) => b.id))
+  let read = 0
+  let unread = 0
+  for (const f of history ?? []) {
+    if (!f.book_id || !eligible.has(f.book_id)) continue
+    if (f.action === "mark-read") read++
+    else if (f.action.startsWith("calibrate-")) unread++
+  }
+  return (READ_PRIOR.read + read) / (READ_PRIOR.read + READ_PRIOR.unread + read + unread)
+}
+
+/** ρ per book for pickTriageRound / triageProbe: alreadyReadChance for books that could have been read, else 0. */
+export function readChanceOf(
+  books: Pick<BookRecord, "id" | "origin" | "release_date">[],
+  history: FeedbackEntry[] | undefined,
+  todayIso?: string | null
+): (b: Pick<BookRecord, "origin" | "release_date">) => number {
+  const rho = alreadyReadChance(books, history, todayIso)
+  return (b) => (couldHaveRead(b, todayIso) ? rho : 0)
+}
+
+/** Information (bits) of one rating about w when u ~ N(·, v): Gaussian, noise NOISE.rating. */
+export function ratingInfoBits(v: number): number {
+  return v > 1e-12 ? 0.5 * Math.log2(1 + v / (NOISE.rating * NOISE.rating)) : 0
+}
+
+/** Bits of a triage card that is answered "Already read" (then rated) with probability rho. */
+export function triageCardBits(m: number, v: number, rho = 0): number {
+  const t = ordinalInfoBits(m, v, NOISE.triage, TRIAGE_CUT_LIST)
+  return rho > 0 ? rho * ratingInfoBits(v) + (1 - rho) * t : t
+}
+
+/** Expected shrink κ of such a card (see expectedShrink), the same mixture. */
+function triageCardShrink(m: number, v: number, rho = 0): number {
+  const t = expectedShrink(m, v, NOISE.triage, TRIAGE_CUT_LIST)
+  return rho > 0 ? rho / (v + NOISE.rating * NOISE.rating) + (1 - rho) * t : t
+}
+
+/** describeProbe for a triage card, with the read chance rho of its book (frozen cards). */
+export function triageProbe(model: Pick<Model, "post">, x: Vec, rho = 0): Probe {
+  const post = model.post
+  const probe = describeProbe(model, x, "triage")
+  const v = Math.max(0, dot(x, matVec(post.cov, x)))
+  return { ...probe, bits: triageCardBits(dot(x, post.mean), v, rho) }
+}
+
 // ---- Greedy batch ---------------------------------------------------------------
 
 interface Candidate<T> {
@@ -217,6 +306,20 @@ interface Candidate<T> {
   tie: number
   /** Ids this candidate uses; two picks in one round may not share any. */
   uses?: string[]
+  /** Triage only: P(answered "Already read", then rated); see triageCardBits. */
+  rho?: number
+}
+
+function candidateBits<T>(c: Candidate<T>, m: number, v: number): number {
+  if (c.kind === "triage" && c.rho) return triageCardBits(m, v, c.rho)
+  const { cuts, s } = questionSpec(c.kind, c.s)
+  return ordinalInfoBits(m, v, s, cuts)
+}
+
+function candidateShrink<T>(c: Candidate<T>, m: number, v: number): number {
+  if (c.kind === "triage" && c.rho) return triageCardShrink(m, v, c.rho)
+  const { cuts, s } = questionSpec(c.kind, c.s)
+  return expectedShrink(m, v, s, cuts)
 }
 
 /** Bits within this of each other count as a tie (quadrature noise is ~1e-6). */
@@ -235,8 +338,7 @@ function greedyRound<T>(post: Posterior, cands: Candidate<T>[], k: number): { c:
     let bestBits = -Infinity
     for (let i = 0; i < n; i++) {
       if (taken[i] || (cands[i].uses ?? []).some((u) => used.has(u))) continue
-      const { cuts, s } = questionSpec(cands[i].kind, cands[i].s)
-      const bits = ordinalInfoBits(m[i], v[i], s, cuts)
+      const bits = candidateBits(cands[i], m[i], v[i])
       const better =
         best < 0 ||
         bits > bestBits + TIE_BITS ||
@@ -253,8 +355,7 @@ function greedyRound<T>(post: Posterior, cands: Candidate<T>[], k: number): { c:
     for (const u of cands[best].uses ?? []) used.add(u)
     out.push({ c: cands[best], bits: bestBits })
     // Fantasise: Σ ← Σ − κ·Σa_b(Σa_b)ᵀ, applied to every remaining Σa_i and v_i.
-    const { cuts, s } = questionSpec(cands[best].kind, cands[best].s)
-    const kappa = expectedShrink(m[best], v[best], s, cuts)
+    const kappa = candidateShrink(cands[best], m[best], v[best])
     if (kappa <= 0) continue
     const Sb = Sa[best].slice()
     for (let i = 0; i < n; i++) {
@@ -349,6 +450,12 @@ export interface TriageOptions<B> {
   tiebreak?: (book: B) => number
   /** Book ids not to deal (e.g. cards just skipped). */
   exclude?: Iterable<string>
+  /**
+   * P(the reader has already read it) per book (readChanceOf): such a card
+   * can come back as a rating, worth more than a triage answer (plan B7).
+   * Default 0 for every book: plain triage cards.
+   */
+  readChance?: (book: B) => number
 }
 
 /** Unread, unshelved, unrated books with no signal yet: the triage pool. */
@@ -361,9 +468,11 @@ function vectorOf(model: Pick<Model, "vectors" | "featuresOf">, b: BookRecord): 
 }
 
 /**
- * The k triage cards (pass / radar / must) expected to teach the model the
- * most together. Exact ordinal mutual information, greedy under fantasised
- * updates; ties by `tiebreak` (higher first) then book id.
+ * The k triage cards (pass / radar / must, or "Already read" for books that
+ * could have been read) expected to teach the model the most together. Exact
+ * ordinal mutual information, mixed with a rating's information by
+ * `readChance` (triageCardBits), greedy under fantasised updates; ties by
+ * `tiebreak` (higher first) then book id.
  */
 export function pickTriageRound<B extends BookRecord>(
   model: Pick<Model, "post" | "vectors" | "featuresOf">,
@@ -374,7 +483,14 @@ export function pickTriageRound<B extends BookRecord>(
   const exclude = new Set(opts.exclude ?? [])
   const cands: Candidate<B>[] = books
     .filter((b) => isTriageCandidate(b) && !exclude.has(b.id))
-    .map((b) => ({ item: b, key: b.id, a: vectorOf(model, b), kind: "triage", tie: opts.tiebreak?.(b) ?? 0 }))
+    .map((b) => ({
+      item: b,
+      key: b.id,
+      a: vectorOf(model, b),
+      kind: "triage",
+      tie: opts.tiebreak?.(b) ?? 0,
+      rho: opts.readChance?.(b) ?? 0,
+    }))
   return greedyRound(model.post, cands, k).map(({ c, bits }) => ({
     item: c.item,
     bits,

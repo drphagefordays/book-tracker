@@ -47,6 +47,7 @@ export const BOOK_FIELD_OWNER: Record<keyof BookRecord, FieldOwner> = {
   cover_url: "catalog",
   last_reported: "catalog",
   tier: "catalog",
+  origin: "catalog",
   series: "catalog",
   series_number: "catalog",
   release_history: "catalog",

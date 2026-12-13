@@ -63,7 +63,6 @@ import type {
 import {
   computeDiscoveryFocus,
   formatPrediction,
-  formatRelativeDate,
   localIsoDate,
   scoreBooks,
   slugify,
@@ -75,15 +74,17 @@ import {
   LEGACY_PAIRS,
   answeredPairKeys,
   certainty,
-  describeProbe,
   matchupProbe,
   pairRecord,
   pickMatchups,
   pickTriageRound,
+  readChanceOf,
   shouldStop,
+  triageProbe,
   type Matchup,
   type Probe,
 } from "@/lib/calibration"
+import { isBacklist, onReleaseRadar, releaseLabel } from "@/lib/backlist"
 import {
   recordAddAuthor,
   recordAlreadyRead,
@@ -553,6 +554,9 @@ export function BookRadarWorkspace({
     () => everyScoredBook.filter((b) => b.tier !== "muted" && b.user_signal !== "dismissed"),
     [everyScoredBook]
   )
+  // Tracked releases only (no backlist books, plan B7): alerts, launch day and
+  // the countdown beacon.
+  const releaseBooks = React.useMemo(() => allScoredBooks.filter((b) => !isBacklist(b)), [allScoredBooks])
 
   // The taste the model has learned, on the slider scale, for display (the
   // radar, the focus chips). tasteData.tag_weights stays the slider prior.
@@ -594,8 +598,8 @@ export function BookRadarWorkspace({
   const hintOrder = React.useMemo(() => compareByHints(discoveryHints), [discoveryHints])
 
   const honorAlerts = React.useMemo(
-    () => collectHonorAlerts(allScoredBooks),
-    [allScoredBooks]
+    () => collectHonorAlerts(releaseBooks),
+    [releaseBooks]
   )
   const unreadHonors = React.useMemo(
     () => (seenHonors ? unseenHonorAlerts(honorAlerts, seenHonors) : []),
@@ -702,6 +706,9 @@ export function BookRadarWorkspace({
     const list = allScoredBooks.filter((b) => {
       if (tierFilter === "upcoming") {
         if (b.reading_status === "read" || b.reading_status === "dnf" || b.is_cataloged) return false
+        if (isBacklist(b)) return false // plan B7: calibration material, not a release
+      } else if (tierFilter === "backlist") {
+        if (!isBacklist(b)) return false
       } else if (tierFilter === "reading") {
         if (b.reading_status !== "reading") return false
       } else if (tierFilter === "read") {
@@ -727,24 +734,42 @@ export function BookRadarWorkspace({
         ? (b.rating ?? 0) * 20 + b.match_score - ((a.rating ?? 0) * 20 + a.match_score) ||
           b.prediction.utility - a.prediction.utility ||
           hintOrder(a, b)
-        : (a.release_date || "9999").localeCompare(b.release_date || "9999") ||
+        : // Backlist books (plan B7) after the releases, so the chronological
+          // feed still opens on what is coming.
+          Number(isBacklist(a)) - Number(isBacklist(b)) ||
+          (a.release_date || "9999").localeCompare(b.release_date || "9999") ||
           b.match_score - a.match_score ||
           hintOrder(a, b)
     )
   }, [allScoredBooks, tierFilter, query, sortBy, hintOrder])
 
+  // The orbital stage is the release radar: untouched backlist books (plan B7)
+  // stay in the manifest, search and calibration unless the Backlist filter
+  // asks for them.
+  const stageBooks = React.useMemo(
+    () => (tierFilter === "backlist" ? visibleBooks : visibleBooks.filter(onReleaseRadar)),
+    [visibleBooks, tierFilter]
+  )
+
   const selectedBook = React.useMemo(() => {
     return (
       visibleBooks.find((b) => b.id === selectedBookId) ??
+      stageBooks[0] ??
       visibleBooks[0] ??
       null
     )
-  }, [visibleBooks, selectedBookId])
+  }, [visibleBooks, stageBooks, selectedBookId])
 
   // Calibration (lib/calibration.ts): each round deals the cards with the
   // most expected information about the model, greedily under fantasised
   // updates; a fresh round is not dealt once the best card is worth less
   // than STOP_BITS.
+  // P(already read) for cards about books that could have been read (backlist
+  // or released): those can come back as ratings (lib/calibration.ts, plan B7).
+  const readChance = React.useMemo(
+    () => readChanceOf(booksData.books, tasteData.feedback_history, todayIso),
+    [booksData.books, tasteData.feedback_history, todayIso]
+  )
   const triagePicks = React.useMemo(() => {
     void calRoundSeed
     if (calFrozenIds) {
@@ -753,12 +778,12 @@ export function BookRadarWorkspace({
         .filter((b): b is ModelScoredBook => Boolean(b))
         .map((b) => ({
           item: b,
-          probe: describeProbe(model, model.vectors.get(b.id) ?? model.featuresOf(b), "triage"),
+          probe: triageProbe(model, model.vectors.get(b.id) ?? model.featuresOf(b), readChance(b)),
         }))
     }
-    const round = pickTriageRound(model, allScoredBooks, 3, { tiebreak: (b) => b.match_score })
+    const round = pickTriageRound(model, allScoredBooks, 3, { tiebreak: (b) => b.match_score, readChance })
     return shouldStop(round).stop ? [] : round
-  }, [allScoredBooks, calRoundSeed, calFrozenIds, scoredById, model])
+  }, [allScoredBooks, calRoundSeed, calFrozenIds, scoredById, model, readChance])
   const triageQueue = React.useMemo(() => triagePicks.map((p) => p.item), [triagePicks])
 
   const learnedWeights = React.useMemo(() => {
@@ -1170,7 +1195,7 @@ export function BookRadarWorkspace({
 
   const latestRun = initialRuns.runs[initialRuns.runs.length - 1]
   // "Next perihelion": the soonest dated release that hasn't happened yet.
-  const nextApproach = allScoredBooks
+  const nextApproach = releaseBooks
     .filter((b) => b.days_until_release !== null && b.days_until_release >= 0)
     .sort((a, b) => (a.days_until_release ?? 0) - (b.days_until_release ?? 0))[0]
   const activeAuthorCount = authorsData.authors.filter((a) => a.tier !== "muted").length
@@ -1186,7 +1211,7 @@ export function BookRadarWorkspace({
       <main className="fixed inset-0 pt-[104px] pb-[64px]">
         {lens === "trajectory" ? (
           <OrbitalTrajectory
-            books={visibleBooks}
+            books={stageBooks}
             authors={authorsData.authors}
             themes={dynamicThemes}
             selectedBookId={selectedBook?.id ?? null}
@@ -1204,7 +1229,7 @@ export function BookRadarWorkspace({
           />
         ) : (
           <OrbitalBridge
-            books={visibleBooks}
+            books={stageBooks}
             authors={authorsData.authors}
             themes={dynamicThemes}
             selectedBookId={selectedBook?.id ?? null}
@@ -1248,7 +1273,7 @@ export function BookRadarWorkspace({
               </div>
               <div className="flex items-center gap-1.5 font-mono text-[9px] tracking-[0.16em] text-slate-400 uppercase">
                 <span className="size-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_#f97316]" />
-                <span>{allScoredBooks.length} SIGNALS</span>
+                <span>{releaseBooks.length} SIGNALS</span>
                 <span className="opacity-45">·</span>
                 <span>SCAN {latestRun ? latestRun.date.slice(5) : "—"}</span>
               </div>
@@ -1702,6 +1727,7 @@ export function BookRadarWorkspace({
             <SegmentedControlItem value="upcoming">Upcoming</SegmentedControlItem>
             <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
             <SegmentedControlItem value="read">Read</SegmentedControlItem>
+            <SegmentedControlItem value="backlist">Backlist</SegmentedControlItem>
           </SegmentedControl>
         </div>
 
@@ -1773,6 +1799,7 @@ export function BookRadarWorkspace({
                 <SegmentedControlItem value="upcoming">Upcoming</SegmentedControlItem>
                 <SegmentedControlItem value="reading">Reading</SegmentedControlItem>
                 <SegmentedControlItem value="read">Read</SegmentedControlItem>
+                <SegmentedControlItem value="backlist">Backlist</SegmentedControlItem>
               </SegmentedControl>
 
               <Button
@@ -1902,7 +1929,7 @@ export function BookRadarWorkspace({
                             dateTime={book.release_date}
                             className="mt-1 block font-mono text-[10.5px] text-slate-400"
                           >
-                            {formatRelativeDate(book.days_until_release, book.release_date)}
+                            {releaseLabel(book)}
                           </TimelineTime>
                         </div>
                         <div className="flex shrink-0 flex-col items-end gap-1">
@@ -1953,7 +1980,7 @@ export function BookRadarWorkspace({
       </Drawer>
 
       <LaunchSequence
-        books={allScoredBooks}
+        books={releaseBooks}
         todayIso={todayIso}
         onOpenBook={handleOpenDossier}
         onWantToRead={(book) => handleSetReadingStatus(book.id, "want")}

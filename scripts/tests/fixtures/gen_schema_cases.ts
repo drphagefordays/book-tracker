@@ -166,6 +166,15 @@ const validateCases: { name: string; kind: FileKind; data: unknown }[] = [
       ],
     },
   },
+  {
+    name: "book origin (plan B7)",
+    kind: "books",
+    data: {
+      schema_version: 2,
+      updated_at: "2026-12-13",
+      books: [book({ id: "bl", origin: "backlist" }), book({ id: "bad", origin: "scanner" }), book({ id: "null", origin: null })],
+    },
+  },
   { name: "runs ok", kind: "runs", data: { schema_version: 1, runs: [{ date: "2026-12-07", updates_found: 1, email_sent: false }] } },
 ]
 

@@ -10,6 +10,7 @@
  * which catches a change even between scanner runs.
  */
 import type { Author, BookRecord } from "./types"
+import { isBacklist } from "./backlist"
 import { slugify } from "./scoring"
 import { seriesKey, seriesOf } from "./series"
 
@@ -311,6 +312,8 @@ export function collectFollowAlerts(books: BookRecord[], f: FollowState, authors
 
     // Books already on your shelf are not news.
     if (b.is_cataloged || b.reading_status === "read") continue
+    // Backlist books (plan B7) were published last year: not an announcement.
+    if (isBacklist(b)) continue
 
     if (!known.has(b.id)) {
       // New to you: one alert, carrying its current date.
