@@ -149,16 +149,18 @@ merged when CI is green. Gate for every phase: prequential replay
 (`evaluate.ts`) must not lose to the current ranking (bootstrap CI of the
 difference includes or exceeds 0) and one beyond-accuracy metric (J12) improves.
 Choices made for David's open points: explore budget stays 2 of 10 (EXPLORE_SHARE);
-onboarding authors start as watchlist.
+onboarding authors start as watchlist. David: libraries stay SEPARATE (mirror by
+hand into emberglass, no shared package); keep everything in the cloud where
+possible (Cloudflare Worker sync; replay can run in CI with the Sync Key as a secret).
 
 | Id | Item | Owner | Status |
 | --- | --- | --- | --- |
 | J0 | Empty <75% lane: adaptive `horizonCutoff` (lib/themes.ts), both apps | themes | done (perihelion #30, emberglass #1) |
-| J1 | Phase 1: stretch lane + Horizon nudges built from `buildList` (rankForYou + MMR λ=2/3 + 2 Thompson explore + 1 frontier slot) instead of `pickHorizonNudges`' hand weights (30/24/0.45/6); keep one book per author. `pickHorizonNudges` becomes a thin adapter over `frontierSlots` + `exploreSlots` returning `HorizonNudge` | discovery + integrator | todo |
-| J2 | Phase 1: replace fixed `FRONTIER_THEME_KEYS` with model frontier (`frontierElements`: themes/authors with < 3 rated books); `buildDynamicThemes` horizonKind "frontier" from that | discovery + themes | todo |
-| J3 | Phase 1: onboarding adds authors as `watchlist` (author-onboarding.tsx resolveEntry); promotion to core stays in expansion.ts (rate ≥ 4.5 or 2 reads) | feedback-signals + integrator | todo |
-| J4 | Phase 1: `suggestExpansionAuthors` scored by model P(≥4★) of the author's best catalogue book / prior, not hand weights (0.9/0.55/0.5/0.45) | discovery | todo |
-| J5 | Phase 1: impression log for nudges (`feedback_history` entry or local log: book_id, slot kind, week, pick probability estimated from S Thompson draws) for later off-policy evaluation (Li et al. 2011) | feedback-signals + data-layer | todo |
+| J1 | Phase 1: stretch lane + Horizon nudges built from `buildList` (rankForYou + MMR λ=2/3 + 2 Thompson explore + 1 frontier slot) instead of `pickHorizonNudges`' hand weights (30/24/0.45/6); keep one book per author. `pickHorizonNudges` becomes a thin adapter over `frontierSlots` + `exploreSlots` returning `HorizonNudge` | discovery + integrator | done (Phase 1 PR) |
+| J2 | Phase 1: replace fixed `FRONTIER_THEME_KEYS` with model frontier (`frontierElements`: themes/authors with < 3 rated books); `buildDynamicThemes` horizonKind "frontier" from that | discovery + themes | done (Phase 1 PR) |
+| J3 | Phase 1: onboarding adds authors as `watchlist` (author-onboarding.tsx resolveEntry); promotion to core stays in expansion.ts (rate ≥ 4.5 or 2 reads) | feedback-signals + integrator | done (Phase 1 PR): onboarding default watchlist; core still selectable |
+| J4 | Phase 1: `suggestExpansionAuthors` scored by model P(≥4★) of the author's best catalogue book / prior, not hand weights (0.9/0.55/0.5/0.45) | discovery | done (Phase 1 PR): Bayes-UCB μ+σ, anchor 0.05★ tie-break; hand weights only without a model (onboarding) |
+| J5 | Phase 1 (deferred to after J12, needs a synced store): impression log for nudges (`feedback_history` entry or local log: book_id, slot kind, week, pick probability estimated from S Thompson draws) for later off-policy evaluation (Li et al. 2011) | feedback-signals + data-layer | todo |
 | J6 | Phase 2: information-directed sampling for explore slots: argmin Δ(x)²/g(x), g = ½ln(1 + xᵀΣx/σ_r²) (Russo & Van Roy 2018); reuse active.ts gaussianInfoBits; Python mirror if scan uses it | discovery | todo |
 | J7 | Phase 2: per-author feature `author:<id>` (prior mean 0, sd 0.3★, partial pooling under tier), TS + model.py + golden fixture regen | preference-model | todo |
 | J8 | Phase 3: calibrated stretch rerank: target p* = (1−β)p_hist + β·(p_hist A normalised), β = 0.2, A = genre adjacency (co-tagging + award co-nomination); greedy Σ E[stars] − λ·KL(p*‖q̃) (Steck 2018) | discovery | todo |

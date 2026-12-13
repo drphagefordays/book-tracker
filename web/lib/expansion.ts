@@ -10,7 +10,7 @@
  *     authors alongside release updates — always opt-in, never forced.
  */
 import type { Author, AuthorTier, BookRecord, TasteData } from "./types"
-import type { Model } from "./model"
+import { type Model, predict } from "./model"
 import { sameAuthor } from "./follows"
 import { canonicalAuthorId, findCanonicalAuthor } from "./live-catalog"
 import { type SignalState, recordAddAuthor, recordMoveAuthor } from "./signals"
@@ -147,6 +147,11 @@ export function pickExpansionTargetTags(opts: {
  * introducing a fresh angle) with "frontier" authors (opening under-explored
  * subgenres where the Bayesian model still has high uncertainty).
  */
+/** Bayes-UCB quantile for author suggestions: z = 1 is the 84th percentile of utility. */
+export const UCB_Z = 1
+/** Stars added for a curated similar_to link: below the half-star rating step, so it only orders near-ties. */
+export const ANCHOR_TIE_BREAK = 0.05
+
 export function suggestExpansionAuthors(opts: {
   model?: Model
   authors: readonly Author[]
@@ -265,10 +270,26 @@ export function suggestExpansionAuthors(opts: {
     const isBridge = Boolean(anchor || (likedTag && frontierTag && likedTag !== frontierTag))
     const kind: "bridge" | "frontier" = isBridge ? "bridge" : "frontier"
 
-    let score = avgAffinity + isUnratedBonus
-    if (anchor) score += anchor.tier === "core" ? 0.9 : 0.55
-    if (likedTag && frontierTag && likedTag !== frontierTag) score += 0.5
-    if (frontierTag) score += Math.max(0, bestFrontierScore) * 0.45
+    let score: number
+    if (opts.model) {
+      // Plan J4: score by the model, not by hand weights. A typical book by
+      // this author is the candidate's tags in order (an untracked author:
+      // no tier feature). Bayes-UCB (Kaufmann, Cappé & Garivier 2012,
+      // AISTATS) ranks by an upper posterior quantile of its utility,
+      // μ + z·σ with z = UCB_Z: optimism in proportion to what the model
+      // doesn't know, so an author opening an uncertain genre can outrank a
+      // safe near-copy only when the upside is plausibly real. The curated
+      // similar_to anchor is evidence the model can't see: it breaks ties.
+      const x = opts.model.featuresOf({ id: `expansion:${id}`, title: "", author: c.name, tags } as BookRecord)
+      const p = predict(opts.model.post, x)
+      score = p.utility + UCB_Z * Math.sqrt(p.utilityVar) + (anchor ? ANCHOR_TIE_BREAK : 0)
+    } else {
+      // No model yet (onboarding): the slider prior is all there is.
+      score = avgAffinity + isUnratedBonus
+      if (anchor) score += anchor.tier === "core" ? 0.9 : 0.55
+      if (likedTag && frontierTag && likedTag !== frontierTag) score += 0.5
+      if (frontierTag) score += Math.max(0, bestFrontierScore) * 0.45
+    }
 
     let reason: string
     if (anchor && frontierTag) {

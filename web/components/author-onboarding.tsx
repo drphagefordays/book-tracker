@@ -368,7 +368,11 @@ export function AuthorOnboarding({
       entry: {
         name: canonical?.name ?? clean,
         tags: mergedTags,
-        tier: "core",
+        // Watchlist by default (plan J3): core adds +0.5★ to every book by the
+        // author before any evidence, so onboarding twenty authors as core
+        // lifted the whole catalogue. Toggle to core here, or rate one of their
+        // books ≥ 4.5★ (lib/expansion.ts promotes).
+        tier: "watchlist",
         ...(notable.length > 0 ? { notable_works: notable } : {}),
         ...(canonical?.similar_to?.length ? { similar_to: [...canonical.similar_to] } : {}),
         ...(aliases.length > 0 ? { aliases } : {}),

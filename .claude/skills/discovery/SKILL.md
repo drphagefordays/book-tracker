@@ -199,9 +199,18 @@ npx eslint lib/discovery.ts lib/discovery-hints.ts lib/similarity.ts lib/discove
 - Single user → content-based only (Lops, de Gemmis & Semeraro 2011); item-item CF from UCSD Goodreads
   was declined (D2: do not build).
 
+## Stretch lane (plan J1/J2, Dec 13)
+- `stretchList(model, books, {authors, week, taste, themes, k, cutoff, maxPerAuthor=1})`: `buildList`
+  restricted (via `eligible`) to books with round(100·pLike) < cutoff and not liked; asks for 2k and keeps
+  one per author. Frontier uses `genres: true`: base tags with < 3 rated books are `kind: "genre"` elements.
+- `lib/themes.ts pickHorizonNudges(..., cutoff, {model, week, themes})` maps it to HorizonNudge (no model → []).
+  `buildDynamicThemes` horizonKind "frontier" = < 3 familiar books (read/reading/rated/liked/tracked author).
+- `lib/expansion.ts suggestExpansionAuthors` with a model ranks by Bayes-UCB μ + 1·σ of a typical book
+  (candidate's tags, no tier) + 0.05★ for a similar_to anchor; hand weights only without a model.
+
 ## Open items (BACKEND_PLAN.md ids)
-- **C11** (integrator, UI): show `rankForYou` / `buildList` / `exploreSlots` (with `explanation`,
-  `uncertainty`, `slot`) and `llm_profile` in the app; today none is called.
+- **C11** (integrator, UI): `buildList` now reaches the app through the stretch lane (J1); a main "for you"
+  list and `llm_profile` are still not shown.
 - **F5** built (see Frontier slot above); brief side lives in scan_brief.py `frontier`.
 - **F6**: `web/lib/themes.ts:themeDistribution(model, themes, n, {taste})` built (parents + strongest
   children, slider-scale mean ± sd, support/rated, sorted by weight × support); UI wiring is integrator's.

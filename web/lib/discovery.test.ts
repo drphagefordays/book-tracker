@@ -3,7 +3,7 @@ import fs from "node:fs"
 import path from "node:path"
 import type { Author, AuthorsData, BookRecord, BooksData, TasteData, ThemesData } from "./types"
 import { awardInfo } from "./honors"
-import { buildModel, type Model, type Posterior } from "./model"
+import { buildModel, predict, type Model, type Posterior } from "./model"
 import {
   buildList,
   explorePositions,
@@ -13,6 +13,7 @@ import {
   isCandidate,
   listCalibration,
   rankForYou,
+  stretchList,
   type DiscoveryModel,
 } from "./discovery"
 import { bookSimilarity, nearestNeighbours } from "./similarity"
@@ -406,5 +407,33 @@ describe("frontier slot (F5)", () => {
   it("ranked explanations name the child theme through its parent", () => {
     const r = rankForYou(m, cat, { authors: [known], taste: t, themes: m.themes }).find((x) => x.book.id === "solar-1")!
     expect(r.explanation).toContain("Solarpunk, because you like Climate SF")
+  })
+})
+
+describe("stretchList (plan J1/J2)", () => {
+  const model = realModel()
+  const score = (b: BookRecord) =>
+    Math.round(100 * predict(model.post, model.vectors.get(b.id) ?? model.featuresOf(b)).pLike)
+
+  it("lists only lane books, one per author, never elected, deterministic per week", () => {
+    const cutoff = 75
+    const list = stretchList(model, books, { authors, taste, week: "2026-W50", k: 6, cutoff })
+    expect(list.length).toBeGreaterThan(0)
+    expect(list.every((i) => score(i.book) < cutoff && i.book.user_signal !== "liked")).toBe(true)
+    const keys = list.map((i) => i.book.author_id ?? i.book.author)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(stretchList(model, books, { authors, taste, week: "2026-W50", k: 6, cutoff })).toEqual(list)
+  })
+
+  it("an empty lane gives an empty list", () => {
+    expect(stretchList(model, books, { authors, taste, week: "2026-W50", k: 6, cutoff: 0 })).toEqual([])
+  })
+
+  it("frontier genres: a base subgenre with < 3 rated books is a frontier element only when asked", () => {
+    const b = books.find((x) => (x.tags ?? []).length > 0)!
+    const withGenres = frontierElements(model, books, b, { authors, taste, genres: true })
+    const without = frontierElements(model, books, b, { authors, taste })
+    expect(withGenres.some((e) => e.kind === "genre")).toBe(true)
+    expect(without.some((e) => e.kind === "genre")).toBe(false)
   })
 })
