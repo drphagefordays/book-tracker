@@ -7,18 +7,22 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   CheckIcon,
+  CloudIcon,
   CompassIcon,
+  CopyIcon,
   DownloadIcon,
   FolderOpenIcon,
   GlobeIcon,
   HardDriveIcon,
+  KeyRoundIcon,
+  Link2Icon,
   Loader2Icon,
+  LockIcon,
   OrbitIcon,
   PlusIcon,
   RefreshCwIcon,
   ScaleIcon,
   SearchIcon,
-  ShieldCheckIcon,
   SparklesIcon,
   UploadIcon,
   UserIcon,
@@ -40,6 +44,7 @@ import {
   mapSubjectsToTags,
   searchAuthorsLive,
 } from "@/lib/live-catalog"
+import { buildMagicSyncLink, isValidSyncKey } from "@/lib/cloud-sync"
 
 export interface StarterAuthor {
   name: string
@@ -122,6 +127,8 @@ export interface AuthorOnboardingProps {
   profileName?: string
   profilePatchId?: string
   preferredLanguage?: EditionLanguage
+  cloudSyncKey?: string
+  onLinkCloudKey?: (rawKey: string) => Promise<boolean>
   linkedFileName?: string | null
   supportsDiskMemory?: boolean
   onChangeProfileName?: (name: string) => void
@@ -166,6 +173,8 @@ export function AuthorOnboarding({
   profileName = "",
   profilePatchId = "patch-1",
   preferredLanguage = DEFAULT_EDITION_LANGUAGE,
+  cloudSyncKey = "",
+  onLinkCloudKey,
   linkedFileName = null,
   supportsDiskMemory = false,
   onChangeProfileName,
@@ -181,6 +190,10 @@ export function AuthorOnboarding({
   onLoadShowcase,
 }: AuthorOnboardingProps) {
   const [step, setStep] = React.useState<OnboardingStep>(isFirstLaunch ? "profile" : "authors")
+  const [copiedCloud, setCopiedCloud] = React.useState<"key" | "link" | null>(null)
+  const [restoreKeyInput, setRestoreKeyInput] = React.useState("")
+  const [restoringCloud, setRestoringCloud] = React.useState(false)
+  const [restoreKeyError, setRestoreKeyError] = React.useState<string | null>(null)
   const [quizIndex, setQuizIndex] = React.useState(0)
   const [quizPicks, setQuizPicks] = React.useState<Record<string, "a" | "b">>({})
   const [selected, setSelected] = React.useState<Map<string, SelectedAuthorEntry>>(() =>
@@ -602,12 +615,11 @@ export function AuthorOnboarding({
                 id="perihelion-onboarding-title"
                 className="font-display mt-1 text-2xl font-bold tracking-wide text-white sm:text-3xl"
               >
-                Create Your Profile &amp; Save File
+                Create Your Profile
               </h2>
               <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-slate-400">
-                Perihelion runs 100% privately on your device—no account or cloud login. Name your profile and link a
-                local save file so your authors, ratings, reading log, and calibration preferences stay backed up across
-                browser clears and radar updates.
+                Perihelion automatically backs up your authors, ratings, and taste calibration using zero-knowledge
+                encrypted Cloud Sync—no account, no login, and no save files to juggle.
               </p>
             </div>
 
@@ -710,114 +722,145 @@ export function AuthorOnboarding({
                 </div>
               )}
 
-              {/* Save / Backup Options Card */}
-              <div className="rounded-xl border border-cyan-500/25 bg-[#080e1c]/95 p-4 shadow-inner">
+              {/* Automatic Encrypted Cloud Sync Card */}
+              <div className="rounded-xl border border-emerald-500/35 bg-gradient-to-b from-emerald-950/30 to-[#070d19]/95 p-4 shadow-inner">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <div className="flex items-center gap-2 font-mono text-[10.5px] font-semibold tracking-[0.14em] text-amber-300 uppercase">
-                      <ShieldCheckIcon className="size-4 text-orange-400" />
-                      <span>Save Your Profile Locally</span>
+                    <div className="flex items-center gap-2 font-mono text-[10.5px] font-semibold tracking-[0.14em] text-emerald-300 uppercase">
+                      <LockIcon className="size-4 text-emerald-400" />
+                      <span>Automatic Encrypted Cloud Sync</span>
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-400">
-                      {supportsDiskMemory
-                        ? "Link a single .json file anywhere on your computer (or iCloud / Dropbox / OneDrive). Every change auto-saves straight to that file."
-                        : "Your browser saves automatically in local storage. You can download a portable .json backup file at any time."}
+                    <p className="mt-1 text-xs leading-relaxed text-slate-300/90">
+                      Everything encrypts in your browser with your private Sync Key before syncing—no account or file
+                      saving required. Save this key or magic link to sync another device anytime.
                     </p>
                   </div>
+                  <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/45 bg-emerald-950/60 px-2.5 py-0.5 font-mono text-[9.5px] text-emerald-200">
+                    <CloudIcon className="size-3" />
+                    Active
+                  </span>
                 </div>
 
-                {linkedFileName ? (
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-500/50 bg-emerald-950/40 px-4 py-3">
-                    <div className="flex items-center gap-2.5">
-                      <span className="flex size-7 items-center justify-center rounded-full bg-emerald-900/80 text-emerald-300">
-                        <CheckIcon className="size-4" />
-                      </span>
-                      <div>
-                        <div className="text-xs font-semibold text-emerald-100">
-                          Auto-Save Linked: <span className="font-mono text-emerald-300">{linkedFileName}</span>
-                        </div>
-                        <div className="text-[11px] text-emerald-300/80">
-                          Your Taste Quiz picks, authors, ratings, and notes will save to this file automatically.
-                        </div>
-                      </div>
+                {cloudSyncKey && (
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-lg border border-slate-700/80 bg-[#04070f] px-3 py-2">
+                      <code className="truncate font-mono text-[11px] tracking-wider text-cyan-200 select-all">
+                        {cloudSyncKey}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(cloudSyncKey).then(() => {
+                            setCopiedCloud("key")
+                            window.setTimeout(() => setCopiedCloud((cur) => (cur === "key" ? null : cur)), 1800)
+                          })
+                        }}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded bg-cyan-500/15 px-2 py-0.5 font-mono text-[9.5px] text-cyan-200 uppercase hover:bg-cyan-500/30"
+                      >
+                        {copiedCloud === "key" ? <CheckIcon className="size-3 text-emerald-300" /> : <CopyIcon className="size-3" />}
+                        {copiedCloud === "key" ? "Copied" : "Copy Key"}
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => onLinkNewMemoryFile?.()}
-                      className="cursor-pointer rounded border border-emerald-500/50 px-2.5 py-1 font-mono text-[10px] text-emerald-200 uppercase hover:bg-emerald-900/50"
-                    >
-                      Change File
-                    </button>
-                  </div>
-                ) : (
-                  <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {supportsDiskMemory ? (
-                      <button
-                        type="button"
-                        onClick={() => onLinkNewMemoryFile?.()}
-                        className="flex cursor-pointer items-center gap-3 rounded-lg border border-amber-400/60 bg-gradient-to-b from-amber-500/18 to-orange-950/35 p-3.5 text-left transition-all hover:border-amber-300 hover:shadow-[0_0_24px_rgba(249,115,22,0.28)]"
-                      >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-amber-400/45 bg-[#090d18] text-amber-300">
-                          <HardDriveIcon className="size-4" />
-                        </span>
-                        <div>
-                          <div className="font-mono text-[10.5px] font-semibold tracking-wider text-amber-100 uppercase">
-                            Create Auto-Save File
-                          </div>
-                          <div className="mt-0.5 text-[11px] text-amber-200/75">
-                            Recommended · Auto-saves to disk
-                          </div>
-                        </div>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => onExportArchive?.()}
-                        className="flex cursor-pointer items-center gap-3 rounded-lg border border-amber-400/60 bg-gradient-to-b from-amber-500/18 to-orange-950/35 p-3.5 text-left transition-all hover:border-amber-300"
-                      >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-amber-400/45 bg-[#090d18] text-amber-300">
-                          <DownloadIcon className="size-4" />
-                        </span>
-                        <div>
-                          <div className="font-mono text-[10.5px] font-semibold tracking-wider text-amber-100 uppercase">
-                            Download Backup File
-                          </div>
-                          <div className="mt-0.5 text-[11px] text-amber-200/75">
-                            Save a portable .json copy
-                          </div>
-                        </div>
-                      </button>
-                    )}
-
                     <button
                       type="button"
                       onClick={() => {
-                        if (supportsDiskMemory && onOpenMemoryFile) {
-                          onOpenMemoryFile()
-                        } else {
-                          importInputRef.current?.click()
-                        }
+                        void navigator.clipboard?.writeText(buildMagicSyncLink(cloudSyncKey)).then(() => {
+                          setCopiedCloud("link")
+                          window.setTimeout(() => setCopiedCloud((cur) => (cur === "link" ? null : cur)), 1800)
+                        })
                       }}
-                      className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-700/80 bg-[#0b1220] p-3.5 text-left transition-colors hover:border-cyan-400/60 hover:bg-[#101a2e]"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-cyan-400/45 bg-cyan-500/15 px-3 py-2 font-mono text-[10px] font-semibold text-cyan-100 uppercase hover:border-cyan-300 hover:bg-cyan-500/25"
                     >
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-cyan-500/35 bg-[#060a14] text-cyan-300">
-                        {supportsDiskMemory ? (
-                          <FolderOpenIcon className="size-4" />
-                        ) : (
-                          <UploadIcon className="size-4" />
-                        )}
-                      </span>
-                      <div>
-                        <div className="font-mono text-[10.5px] font-semibold tracking-wider text-slate-100 uppercase">
-                          Load Existing Profile
-                        </div>
-                        <div className="mt-0.5 text-[11px] text-slate-400">
-                          Restore a saved .json file &amp; jump in
-                        </div>
-                      </div>
+                      {copiedCloud === "link" ? <CheckIcon className="size-3.5 text-emerald-300" /> : <Link2Icon className="size-3.5" />}
+                      {copiedCloud === "link" ? "Link Copied!" : "Copy Magic Link"}
                     </button>
                   </div>
                 )}
+
+                {onLinkCloudKey && (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault()
+                      if (!isValidSyncKey(restoreKeyInput)) {
+                        setRestoreKeyError("Paste a valid 24-character Sync Key or Magic Sync Link.")
+                        return
+                      }
+                      setRestoringCloud(true)
+                      setRestoreKeyError(null)
+                      const ok = await onLinkCloudKey(restoreKeyInput)
+                      setRestoringCloud(false)
+                      if (ok) {
+                        setRestoreKeyInput("")
+                        onOpenChange(false)
+                      } else {
+                        setRestoreKeyError("No profile found for that key (or key mismatch).")
+                      }
+                    }}
+                    className="mt-3 flex flex-col gap-1.5 border-t border-emerald-500/20 pt-3 sm:flex-row sm:items-center"
+                  >
+                    <div className="flex items-center gap-1.5 font-mono text-[10px] text-amber-200/90 uppercase sm:shrink-0">
+                      <KeyRoundIcon className="size-3.5 text-amber-300" />
+                      <span>Returning?</span>
+                    </div>
+                    <input
+                      type="text"
+                      value={restoreKeyInput}
+                      onChange={(e) => {
+                        setRestoreKeyInput(e.target.value)
+                        setRestoreKeyError(null)
+                      }}
+                      placeholder="Paste existing Sync Key or Magic Link to restore..."
+                      className="h-9 min-w-0 flex-1 rounded-md border border-slate-700/80 bg-[#050811] px-3 font-mono text-[11px] text-white outline-none placeholder:text-slate-500 focus:border-amber-400/80"
+                    />
+                    <button
+                      type="submit"
+                      disabled={restoringCloud || !restoreKeyInput.trim()}
+                      className="h-9 shrink-0 cursor-pointer rounded-md border border-amber-400/70 bg-amber-500/20 px-3.5 font-mono text-[10px] font-semibold text-amber-100 uppercase hover:bg-amber-500/35 disabled:opacity-50"
+                    >
+                      {restoringCloud ? "Restoring…" : "Restore Profile"}
+                    </button>
+                  </form>
+                )}
+                {restoreKeyError && <p className="mt-1.5 text-[11px] text-rose-300">{restoreKeyError}</p>}
+
+                {/* Quiet optional offline JSON backup links */}
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800/80 pt-2.5 text-[11px] text-slate-400">
+                  <span className="font-mono text-[9.5px] uppercase text-slate-500">Optional offline file:</span>
+                  {supportsDiskMemory && onLinkNewMemoryFile && (
+                    <button
+                      type="button"
+                      onClick={() => onLinkNewMemoryFile()}
+                      className="inline-flex cursor-pointer items-center gap-1 font-mono text-[10px] text-slate-300 hover:text-amber-200"
+                    >
+                      <HardDriveIcon className="size-3" />
+                      {linkedFileName ? `Linked (${linkedFileName})` : "Link Disk File"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (supportsDiskMemory && onOpenMemoryFile) {
+                        onOpenMemoryFile()
+                      } else {
+                        importInputRef.current?.click()
+                      }
+                    }}
+                    className="inline-flex cursor-pointer items-center gap-1 font-mono text-[10px] text-slate-300 hover:text-cyan-200"
+                  >
+                    {supportsDiskMemory ? <FolderOpenIcon className="size-3" /> : <UploadIcon className="size-3" />}
+                    Import .json
+                  </button>
+                  {onExportArchive && (
+                    <button
+                      type="button"
+                      onClick={() => onExportArchive()}
+                      className="inline-flex cursor-pointer items-center gap-1 font-mono text-[10px] text-slate-300 hover:text-cyan-200"
+                    >
+                      <DownloadIcon className="size-3" />
+                      Download .json
+                    </button>
+                  )}
+                </div>
               </div>
             </div>
 
@@ -827,7 +870,7 @@ export function AuthorOnboarding({
                 onClick={() => setStep("quiz")}
                 className="cursor-pointer font-mono text-[10.5px] text-slate-400 hover:text-cyan-200"
               >
-                {linkedFileName ? "File linked — ready!" : "Skip file for now (use browser storage)"}
+                {cloudSyncKey ? "Cloud Sync active — ready!" : linkedFileName ? "File linked — ready!" : "Continue to Taste Quiz"}
               </button>
 
               <button

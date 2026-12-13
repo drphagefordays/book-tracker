@@ -142,6 +142,19 @@ import {
   supportsFileSystemAccess,
   writeEnvelopeToHandle,
 } from "@/lib/local-memory"
+import {
+  type CloudSyncMeta,
+  type CloudSyncState,
+  cloudSyncStorageKey,
+  ensureCloudSyncMeta,
+  extractSyncKeyFromHash,
+  mergeMemoryEnvelopes,
+  normalizeSyncKey,
+  pullCloudProfile,
+  pushCloudProfile,
+  requestPersistentStorage,
+  saveCloudSyncMeta,
+} from "@/lib/cloud-sync"
 import { NO_HINTS, compareByHints, type DiscoveryHints } from "@/lib/discovery-hints"
 import { AuthorOnboarding, STARTER_POOL } from "./author-onboarding"
 import { BookDossier } from "./book-dossier"
@@ -188,7 +201,15 @@ import {
 } from "@/lib/follows"
 import { ReadingLogDrawer, type ReadingProgressPatch } from "./reading-log"
 import { rankQueue } from "@/lib/reading-stats"
-import { awardInfo, collectHonorAlerts, honorStageLabel, isWin, seenAlertKeys, unseenHonorAlerts } from "@/lib/honors"
+import {
+  awardInfo,
+  collectHonorAlerts,
+  groupHonorAlertsByBook,
+  honorStageLabel,
+  isWin,
+  seenAlertKeys,
+  unseenHonorAlerts,
+} from "@/lib/honors"
 import { TasteDrift } from "./taste-drift"
 import { WildcardCard } from "./wildcard-card"
 import { BookConstellation } from "./book-constellation"
@@ -196,6 +217,23 @@ import { LaunchSequence } from "./launch-sequence"
 import { estimateFinish } from "@/lib/reading-stats"
 import { recordTune } from "@/lib/taste-history"
 import { getPrimarySubgenre, getSubgenreStyle } from "@/lib/subgenres"
+import {
+  computePerihelionProgression,
+  createBaselineProgressionRecord,
+  detectProgressionEvents,
+  loadProgressionRecord,
+  progressionStorageKey,
+  saveProgressionRecord,
+  syncProgressionRecord,
+  type OrbitalRank,
+  type ProgressionRecord,
+} from "@/lib/progression"
+import {
+  TelemetryCelebrationOverlay,
+  TelemetryRankDrawer,
+  eventToCelebrationPayload,
+  type TelemetryCelebrationPayload,
+} from "./progression-celebration"
 
 const LOCAL_STATE_KEY = "perihelion_local_state_v1"
 const PROFILES_INDEX_KEY = "perihelion_profiles_index_v1"
@@ -347,13 +385,32 @@ export function BookRadarWorkspace({
   const [diskSupported, setDiskSupported] = React.useState(false)
   const [handleChecked, setHandleChecked] = React.useState(false)
   const [saveNudgeDismissed, setSaveNudgeDismissed] = React.useState(true)
+  const [cloudSyncKey, setCloudSyncKey] = React.useState<string>("")
+  const [cloudSyncStatus, setCloudSyncStatus] = React.useState<CloudSyncState>("idle")
+  const [cloudSyncVersion, setCloudSyncVersion] = React.useState<number>(0)
+  const [cloudSyncLastAt, setCloudSyncLastAt] = React.useState<string | null>(null)
+  const [cloudSyncError, setCloudSyncError] = React.useState<string | null>(null)
   const [preferredLanguage, setPreferredLanguage] = React.useState<EditionLanguage>(DEFAULT_EDITION_LANGUAGE)
   const [dismissedSuggestions, setDismissedSuggestions] = React.useState<Set<string>>(() => new Set())
   const [liveExpansionHits, setLiveExpansionHits] = React.useState<(LiveAuthorHit & { matchedTag: string })[]>([])
   const [scoutingExpansion, setScoutingExpansion] = React.useState(false)
+  const [rankDrawerOpen, setRankDrawerOpen] = React.useState(false)
+  const [activeCelebration, setActiveCelebration] = React.useState<TelemetryCelebrationPayload | null>(null)
+  const [floatingTp, setFloatingTp] = React.useState<{ delta: number; seq: number } | null>(null)
 
   const fileHandleRef = React.useRef<LocalFileHandle | null>(null)
+  const progressionRecordRef = React.useRef<ProgressionRecord | null>(null)
+  const progressionHydratedRef = React.useRef<boolean>(false)
+  const prevPointsRef = React.useRef<number | null>(null)
+  const celebrationSeqRef = React.useRef<number>(1)
+  const cloudMetaRef = React.useRef<CloudSyncMeta | null>(null)
+  const cloudTimerRef = React.useRef<number | null>(null)
+  const cloudInFlightRef = React.useRef<boolean>(false)
+  const cloudPendingRef = React.useRef<boolean>(false)
+  const flushCloudSyncRef = React.useRef<((silent?: boolean) => Promise<void>) | null>(null)
+  const applyEnvelopeRef = React.useRef<((env: MemoryFileEnvelope, opts?: { skipCloudPush?: boolean }) => void) | null>(null)
   const followsRef = React.useRef<FollowState>(EMPTY_FOLLOWS)
+  const seenHonorsRef = React.useRef<Set<string>>(new Set())
   const profilesRef = React.useRef<SoftProfileMeta[]>([DEFAULT_PROFILE])
   const activeProfileIdRef = React.useRef<string>("default")
   const profileNameRef = React.useRef<string>(DEFAULT_PROFILE.name)
@@ -361,6 +418,9 @@ export function BookRadarWorkspace({
   React.useEffect(() => {
     if (follows) followsRef.current = follows
   }, [follows])
+  React.useEffect(() => {
+    if (seenHonors) seenHonorsRef.current = seenHonors
+  }, [seenHonors])
   React.useEffect(() => {
     profilesRef.current = profiles
   }, [profiles])
@@ -396,6 +456,9 @@ export function BookRadarWorkspace({
       const loadedFollows = loadFollows(profileId)
       followsRef.current = loadedFollows
       setFollows(loadedFollows)
+      progressionRecordRef.current = loadProgressionRecord(profileId)
+      progressionHydratedRef.current = false
+      prevPointsRef.current = null
       try {
         const saved = JSON.parse(
           localStorage.getItem(profileStorageKey(profileId)) || "null"
@@ -450,6 +513,151 @@ export function BookRadarWorkspace({
     [initialAuthors, initialTaste, initialBooks, upstreamCatalogFp, upstreamSnapshot]
   )
 
+  const buildMemoryEnvelope = React.useCallback(
+    (
+      nextAuthors: AuthorsData,
+      nextTaste: TasteData,
+      nextBooks: BooksData,
+      nextProfileName?: string,
+      nextLanguage?: EditionLanguage
+    ): MemoryFileEnvelope => {
+      const cleanName = (nextProfileName ?? profileNameRef.current).trim()
+      const liveSummary = computePerihelionProgression({
+        authors: nextAuthors.authors,
+        books: nextBooks.books,
+        taste: nextTaste,
+        follows: followsRef.current,
+      })
+      const progressionSnapshot = syncProgressionRecord(progressionRecordRef.current, liveSummary)
+      return {
+        app: "perihelion",
+        schema_version: 1,
+        saved_at: new Date().toISOString(),
+        profile_name: cleanName || undefined,
+        preferred_language: nextLanguage ?? preferredLanguageRef.current,
+        catalog_fingerprint: upstreamCatalogFp,
+        state: { authorsData: nextAuthors, tasteData: nextTaste, booksData: nextBooks },
+        follows: followsRef.current,
+        seen_honors: [...seenHonorsRef.current],
+        progression: progressionSnapshot,
+      }
+    },
+    [upstreamCatalogFp]
+  )
+
+  const flushCloudSyncNow = React.useCallback(
+    async (silent = true) => {
+      const meta = cloudMetaRef.current
+      if (!meta || !meta.enabled || !meta.syncKey) return
+      if (cloudInFlightRef.current) {
+        cloudPendingRef.current = true
+        return
+      }
+      cloudInFlightRef.current = true
+      setCloudSyncStatus("syncing")
+      setCloudSyncError(null)
+      const pid = activeProfileIdRef.current
+      const cur = latestRef.current
+      const envelope = buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData)
+
+      const res = await pushCloudProfile({
+        app: "perihelion",
+        syncKey: meta.syncKey,
+        envelope,
+        expectedVersion: meta.version,
+      })
+
+      cloudInFlightRef.current = false
+      if (res.status === "ok") {
+        const nextMeta: CloudSyncMeta = {
+          ...meta,
+          version: res.version,
+          lastSyncedAt: res.updatedAt,
+        }
+        cloudMetaRef.current = nextMeta
+        saveCloudSyncMeta(cloudSyncStorageKey("perihelion", pid), nextMeta)
+        setCloudSyncVersion(res.version)
+        setCloudSyncLastAt(res.updatedAt)
+        setCloudSyncStatus("synced")
+        setCloudSyncError(null)
+        if (res.mergedEnvelope) {
+          applyEnvelopeRef.current?.(res.mergedEnvelope, { skipCloudPush: true })
+        }
+        if (!silent) {
+          toaster(`Encrypted cloud profile synced (v${res.version})`)
+        }
+      } else {
+        setCloudSyncStatus(res.offline ? "offline" : "error")
+        setCloudSyncError(res.offline ? null : res.message)
+        if (!silent) {
+          toaster("Cloud sync failed", { description: res.message })
+        }
+      }
+
+      if (cloudPendingRef.current) {
+        cloudPendingRef.current = false
+        if (cloudTimerRef.current) window.clearTimeout(cloudTimerRef.current)
+        cloudTimerRef.current = window.setTimeout(() => {
+          cloudTimerRef.current = null
+          void flushCloudSyncRef.current?.(true)
+        }, 500)
+      }
+    },
+    [buildMemoryEnvelope, toaster]
+  )
+  React.useEffect(() => {
+    flushCloudSyncRef.current = flushCloudSyncNow
+  }, [flushCloudSyncNow])
+
+  const scheduleCloudPush = React.useCallback(
+    (delayMs = 1500) => {
+      const meta = cloudMetaRef.current
+      if (!meta || !meta.enabled || !meta.syncKey) return
+      if (cloudTimerRef.current) window.clearTimeout(cloudTimerRef.current)
+      cloudTimerRef.current = window.setTimeout(() => {
+        cloudTimerRef.current = null
+        void flushCloudSyncNow(true)
+      }, delayMs)
+    },
+    [flushCloudSyncNow]
+  )
+
+  const handleLinkCloudKey = React.useCallback(async (rawKey: string): Promise<boolean> => {
+    const normalized = normalizeSyncKey(rawKey)
+    if (!normalized) return false
+    setCloudSyncStatus("syncing")
+    setCloudSyncError(null)
+    const res = await pullCloudProfile({ app: "perihelion", syncKey: normalized })
+    if (res.status === "ok") {
+      const pid = activeProfileIdRef.current
+      const nextMeta: CloudSyncMeta = {
+        syncKey: normalized,
+        version: res.version,
+        lastSyncedAt: res.updatedAt,
+        enabled: true,
+      }
+      cloudMetaRef.current = nextMeta
+      saveCloudSyncMeta(cloudSyncStorageKey("perihelion", pid), nextMeta)
+      setCloudSyncKey(normalized)
+      setCloudSyncVersion(res.version)
+      setCloudSyncLastAt(res.updatedAt)
+      setCloudSyncStatus("synced")
+      setCloudSyncError(null)
+      applyEnvelopeRef.current?.(res.envelope, { skipCloudPush: true })
+      toaster("Restored encrypted profile from Cloud Sync", {
+        description: `Vault v${res.version} linked to this browser`,
+      })
+      return true
+    }
+    if (res.status === "error") {
+      setCloudSyncStatus(res.offline ? "offline" : "error")
+      setCloudSyncError(res.message)
+    } else {
+      setCloudSyncStatus(cloudMetaRef.current?.version ? "synced" : "idle")
+    }
+    return false
+  }, [toaster])
+
   // Restore browser localStorage profiles, calibration & GitHub settings after mount
   // localStorage is only readable after hydration (the page is a static
   // export), so restoring from it in an effect is the intended sync.
@@ -460,10 +668,32 @@ export function BookRadarWorkspace({
       setGhBranch(localStorage.getItem("perihelion_gh_branch") || "main")
       setGhToken(localStorage.getItem("perihelion_gh_token") || "")
       try {
-        const seen = JSON.parse(localStorage.getItem(HONOR_SEEN_KEY) || "[]")
-        setSeenHonors(new Set(Array.isArray(seen) ? seen : []))
+        const rawSeen = localStorage.getItem(HONOR_SEEN_KEY)
+        if (rawSeen === null) {
+          // First visit: baseline-seed existing catalog honors so they remain
+          // browsable in Award Watch ("Earlier") without popping an immediate
+          // unsolicited toast on launch. Future new honors/upgrades will alert.
+          const baseline = collectHonorAlerts(initialBooks.books).map((a) => a.key)
+          const baselineSet = new Set(baseline)
+          seenHonorsRef.current = baselineSet
+          setSeenHonors(baselineSet)
+          try {
+            localStorage.setItem(HONOR_SEEN_KEY, JSON.stringify(baseline))
+          } catch {
+            // Ignore storage errors
+          }
+        } else {
+          const parsed = JSON.parse(rawSeen)
+          const loaded = new Set<string>(
+            Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : []
+          )
+          seenHonorsRef.current = loaded
+          setSeenHonors(loaded)
+        }
       } catch {
-        setSeenHonors(new Set())
+        const baselineSet = new Set(collectHonorAlerts(initialBooks.books).map((a) => a.key))
+        seenHonorsRef.current = baselineSet
+        setSeenHonors(baselineSet)
       }
 
       const savedProfiles = JSON.parse(
@@ -499,7 +729,6 @@ export function BookRadarWorkspace({
 
       const activeMeta = list.find((p) => p.id === validActive) ?? DEFAULT_PROFILE
       const initiatedMode = localStorage.getItem(INITIATED_KEY)
-      const wizardSeen = localStorage.getItem(PROFILE_WIZARD_KEY) === "done"
       const nudgeDismissed = localStorage.getItem(SAVE_NUDGE_DISMISSED_KEY) === "1"
       setSaveNudgeDismissed(nudgeDismissed)
 
@@ -507,7 +736,8 @@ export function BookRadarWorkspace({
         localStorage.getItem(profileStorageKey(validActive)) ||
           (Array.isArray(savedProfiles) && savedProfiles.length > 0)
       )
-      if (!initiatedMode && !hasExistingData) {
+      const hashSyncKey = extractSyncKeyFromHash(window.location.hash)
+      if (!initiatedMode && !hasExistingData && !hashSyncKey) {
         profileNameRef.current = ""
         setProfileNameInput("")
         setIsFirstLaunch(true)
@@ -516,61 +746,111 @@ export function BookRadarWorkspace({
         setOnboardingOpen(true)
         localStorage.setItem(catalogFpKey(validActive), upstreamCatalogFp)
       } else {
-        if (!initiatedMode) localStorage.setItem(INITIATED_KEY, "existing")
+        if (!initiatedMode && !hashSyncKey) localStorage.setItem(INITIATED_KEY, "existing")
         profileNameRef.current = activeMeta.name
         setProfileNameInput(activeMeta.name)
       }
 
-      // Restore previously linked local disk file handle if available, and prompt
-      // returning pre-profile unsaved browsers once to set up their profile & backup.
+      // Restore previously linked local disk file handle if available
       void loadStoredFileHandle("perihelion").then(async (handle) => {
         if (handle) {
           fileHandleRef.current = handle
           setLinkedFileName(handle.name)
           const granted = await ensureHandlePermission(handle, "readwrite", false)
           setLinkedFileNeedsReconnect(!granted)
-        } else if ((initiatedMode || hasExistingData) && !wizardSeen) {
-          setIsFirstLaunch(true)
-          setCanCloseOnboarding(true)
-          setOnboardingSessionKey((k) => k + 1)
-          setOnboardingOpen(true)
         }
         setHandleChecked(true)
       })
+
+      // Initialize zero-knowledge encrypted Cloud Sync (auto-generates Sync Key or imports #sync= link)
+      void requestPersistentStorage()
+      if (hashSyncKey) {
+        try {
+          window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`)
+        } catch {
+          // Ignore history errors
+        }
+        void handleLinkCloudKey(hashSyncKey).then((found) => {
+          if (!found) {
+            const nextMeta: CloudSyncMeta = {
+              syncKey: hashSyncKey,
+              version: 0,
+              lastSyncedAt: null,
+              enabled: true,
+            }
+            cloudMetaRef.current = nextMeta
+            saveCloudSyncMeta(cloudSyncStorageKey("perihelion", validActive), nextMeta)
+            setCloudSyncKey(hashSyncKey)
+            setCloudSyncVersion(0)
+            setCloudSyncLastAt(null)
+            scheduleCloudPush(400)
+          }
+        })
+      } else {
+        const meta = ensureCloudSyncMeta(cloudSyncStorageKey("perihelion", validActive))
+        cloudMetaRef.current = meta
+        setCloudSyncKey(meta.syncKey)
+        setCloudSyncVersion(meta.version)
+        setCloudSyncLastAt(meta.lastSyncedAt)
+        setCloudSyncStatus(meta.version > 0 ? "synced" : "idle")
+
+        if (meta.version > 0) {
+          void pullCloudProfile({ app: "perihelion", syncKey: meta.syncKey }).then((res) => {
+            if (res.status === "ok" && res.version > meta.version) {
+              const cur = latestRef.current
+              const localEnv = buildMemoryEnvelope(cur.authorsData, cur.tasteData, cur.booksData)
+              const merged = mergeMemoryEnvelopes(res.envelope, localEnv)
+              const nextMeta: CloudSyncMeta = {
+                ...meta,
+                version: res.version,
+                lastSyncedAt: res.updatedAt,
+              }
+              cloudMetaRef.current = nextMeta
+              saveCloudSyncMeta(cloudSyncStorageKey("perihelion", validActive), nextMeta)
+              setCloudSyncVersion(res.version)
+              setCloudSyncLastAt(res.updatedAt)
+              setCloudSyncStatus("synced")
+              applyEnvelopeRef.current?.(merged, { skipCloudPush: true })
+            }
+          })
+        } else if (initiatedMode || hasExistingData) {
+          scheduleCloudPush(1600)
+        }
+      }
     } catch {
       setHandleChecked(true)
     }
-  }, [loadProfileData, upstreamCatalogFp])
+  }, [buildMemoryEnvelope, handleLinkCloudKey, initialBooks.books, loadProfileData, scheduleCloudPush, upstreamCatalogFp])
 
-  const buildMemoryEnvelope = React.useCallback(
-    (
-      nextAuthors: AuthorsData,
-      nextTaste: TasteData,
-      nextBooks: BooksData,
-      nextProfileName?: string,
-      nextLanguage?: EditionLanguage
-    ): MemoryFileEnvelope => {
-      const cleanName = (nextProfileName ?? profileNameRef.current).trim()
-      return {
-        app: "perihelion",
-        schema_version: 1,
-        saved_at: new Date().toISOString(),
-        profile_name: cleanName || undefined,
-        preferred_language: nextLanguage ?? preferredLanguageRef.current,
-        catalog_fingerprint: upstreamCatalogFp,
-        state: { authorsData: nextAuthors, tasteData: nextTaste, booksData: nextBooks },
-        follows: followsRef.current,
+  // Flush pending encrypted cloud sync on tab hide or network reconnect
+  React.useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden" && cloudTimerRef.current) {
+        window.clearTimeout(cloudTimerRef.current)
+        cloudTimerRef.current = null
+        void flushCloudSyncNow(true)
       }
-    },
-    [upstreamCatalogFp]
-  )
+    }
+    const onOnline = () => {
+      if (cloudMetaRef.current?.enabled) {
+        void flushCloudSyncNow(true)
+      }
+    }
+    document.addEventListener("visibilitychange", onVisibility)
+    window.addEventListener("online", onOnline)
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility)
+      window.removeEventListener("online", onOnline)
+    }
+  }, [flushCloudSyncNow])
 
   const persistLocal = React.useCallback(
     (
       nextAuthors: AuthorsData,
       nextTaste: TasteData,
       nextBooks: BooksData,
-      targetProfileId?: string
+      targetProfileId?: string,
+      opts?: { skipCloudPush?: boolean }
     ) => {
       latestRef.current = { authorsData: nextAuthors, tasteData: nextTaste, booksData: nextBooks }
       const pid = targetProfileId ?? activeProfileIdRef.current
@@ -595,14 +875,19 @@ export function BookRadarWorkspace({
           if (!ok) setLinkedFileNeedsReconnect(true)
         })
       }
+      if (!opts?.skipCloudPush) {
+        scheduleCloudPush()
+      }
     },
-    [buildMemoryEnvelope]
+    [buildMemoryEnvelope, scheduleCloudPush]
   )
 
   const handleSwitchProfile = (profileId: string) => {
     activeProfileIdRef.current = profileId
     setActiveProfileId(profileId)
     localStorage.setItem(ACTIVE_PROFILE_KEY, profileId)
+    setActiveCelebration(null)
+    setFloatingTp(null)
     loadProfileData(profileId)
     setCalIndex(0)
     setCalBaseline(null)
@@ -613,6 +898,13 @@ export function BookRadarWorkspace({
     const nextName = found?.name ?? profileId
     profileNameRef.current = nextName
     setProfileNameInput(nextName)
+    const nextCloud = ensureCloudSyncMeta(cloudSyncStorageKey("perihelion", profileId))
+    cloudMetaRef.current = nextCloud
+    setCloudSyncKey(nextCloud.syncKey)
+    setCloudSyncVersion(nextCloud.version)
+    setCloudSyncLastAt(nextCloud.lastSyncedAt)
+    setCloudSyncStatus(nextCloud.version > 0 ? "synced" : "idle")
+    setCloudSyncError(null)
     toaster(`Switched to ${nextName}`)
   }
 
@@ -659,6 +951,29 @@ export function BookRadarWorkspace({
     ]
 
     setActiveProfileId(id)
+    const freshFollows = loadFollows(id)
+    followsRef.current = freshFollows
+    setFollows(freshFollows)
+    const freshSummary = computePerihelionProgression({
+      authors: nextAuthors.authors,
+      books: nextBooks.books,
+      taste: nextTaste,
+      follows: freshFollows,
+    })
+    const freshProg = createBaselineProgressionRecord(freshSummary)
+    progressionRecordRef.current = freshProg
+    prevPointsRef.current = freshSummary.points
+    progressionHydratedRef.current = true
+    saveProgressionRecord(id, freshProg)
+    setActiveCelebration(null)
+    setFloatingTp(null)
+    const nextCloud = ensureCloudSyncMeta(cloudSyncStorageKey("perihelion", id))
+    cloudMetaRef.current = nextCloud
+    setCloudSyncKey(nextCloud.syncKey)
+    setCloudSyncVersion(nextCloud.version)
+    setCloudSyncLastAt(nextCloud.lastSyncedAt)
+    setCloudSyncStatus("idle")
+    setCloudSyncError(null)
     setAuthorsData(nextAuthors)
     setTasteData(nextTaste)
     setBooksData(nextBooks)
@@ -692,6 +1007,7 @@ export function BookRadarWorkspace({
     setProfiles(next)
     localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(next))
     localStorage.removeItem(profileStorageKey(profileId))
+    localStorage.removeItem(progressionStorageKey(profileId))
     if (activeProfileId === profileId) {
       handleSwitchProfile("default")
     } else {
@@ -726,8 +1042,9 @@ export function BookRadarWorkspace({
           if (!ok) setLinkedFileNeedsReconnect(true)
         })
       }
+      scheduleCloudPush()
     },
-    [buildMemoryEnvelope]
+    [buildMemoryEnvelope, scheduleCloudPush]
   )
 
   const handleExportProfile = () => {
@@ -754,7 +1071,7 @@ export function BookRadarWorkspace({
   }
 
   const applyMemoryEnvelope = React.useCallback(
-    (env: MemoryFileEnvelope) => {
+    (env: MemoryFileEnvelope, opts?: { skipCloudPush?: boolean }) => {
       if (env.profile_name !== undefined) {
         profileNameRef.current = env.profile_name
         setProfileNameInput(env.profile_name)
@@ -785,10 +1102,26 @@ export function BookRadarWorkspace({
         setFollows(env.follows)
         saveFollows(activeProfileIdRef.current, env.follows)
       }
+      if (env.seen_honors) {
+        const nextSeen = new Set(env.seen_honors)
+        seenHonorsRef.current = nextSeen
+        setSeenHonors(nextSeen)
+        try {
+          localStorage.setItem(HONOR_SEEN_KEY, JSON.stringify(env.seen_honors))
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      if (env.progression) {
+        progressionRecordRef.current = env.progression
+        saveProgressionRecord(activeProfileIdRef.current, env.progression)
+      }
+      progressionHydratedRef.current = false
+      prevPointsRef.current = null
       setAuthorsData(env.state.authorsData)
       setTasteData(env.state.tasteData)
       setBooksData(env.state.booksData)
-      persistLocal(env.state.authorsData, env.state.tasteData, env.state.booksData)
+      persistLocal(env.state.authorsData, env.state.tasteData, env.state.booksData, undefined, opts)
       try {
         localStorage.setItem(INITIATED_KEY, "custom")
         localStorage.setItem(PROFILE_WIZARD_KEY, "done")
@@ -806,6 +1139,9 @@ export function BookRadarWorkspace({
     },
     [persistLocal]
   )
+  React.useEffect(() => {
+    applyEnvelopeRef.current = applyMemoryEnvelope
+  }, [applyMemoryEnvelope])
 
   const handleImportProfile = (jsonText: string) => {
     try {
@@ -1042,6 +1378,10 @@ export function BookRadarWorkspace({
     () => (seenHonors ? unseenHonorAlerts(honorAlerts, seenHonors) : []),
     [honorAlerts, seenHonors]
   )
+  const unreadHonorGroups = React.useMemo(
+    () => groupHonorAlertsByBook(unreadHonors),
+    [unreadHonors]
+  )
   const seenHonorKeys = React.useMemo(
     () => seenAlertKeys(honorAlerts, seenHonors ?? new Set()),
     [honorAlerts, seenHonors]
@@ -1051,6 +1391,7 @@ export function BookRadarWorkspace({
     setSeenHonors((prev) => {
       const next = new Set(prev ?? [])
       for (const k of keys) next.add(k)
+      seenHonorsRef.current = next
       try {
         localStorage.setItem(HONOR_SEEN_KEY, JSON.stringify([...next]))
       } catch {
@@ -1058,7 +1399,8 @@ export function BookRadarWorkspace({
       }
       return next
     })
-  }, [])
+    scheduleCloudPush()
+  }, [scheduleCloudPush])
 
   const followAlerts = React.useMemo(
     () => (follows ? collectFollowAlerts(allScoredBooks, follows, authorsData.authors) : []),
@@ -1070,8 +1412,10 @@ export function BookRadarWorkspace({
   }, [followAlerts, follows])
 
   const updateFollows = (next: FollowState) => {
+    followsRef.current = next
     setFollows(next)
     saveFollows(activeProfileId, next)
+    scheduleCloudPush()
   }
   const handleToggleFollowAuthor = (book: { author: string; author_id?: string }) => {
     const id = authorOf(book as BookRecord)
@@ -1089,10 +1433,10 @@ export function BookRadarWorkspace({
     toaster(on ? `Following the ${name} series` : `Unfollowed ${name}`)
   }
 
-  // Announce unread follow alerts once per visit too.
+  // Announce unread follow alerts once per visit (never over onboarding).
   const announcedFollows = React.useRef(false)
   React.useEffect(() => {
-    if (announcedFollows.current || follows === null) return
+    if (announcedFollows.current || follows === null || onboardingOpen) return
     announcedFollows.current = true
     if (unreadFollows.length === 0) return
     const first = unreadFollows[0]
@@ -1114,29 +1458,108 @@ export function BookRadarWorkspace({
         },
       },
     })
-  }, [follows, unreadFollows, toaster])
+  }, [follows, unreadFollows, onboardingOpen, toaster])
 
-  // Announce unread honors once per visit, as soon as they are known.
+  // Announce genuinely new unread honors once per visit, never over onboarding.
   const announcedHonors = React.useRef(false)
   React.useEffect(() => {
-    if (announcedHonors.current || seenHonors === null) return
+    if (announcedHonors.current || seenHonors === null || onboardingOpen) return
     announcedHonors.current = true
-    if (unreadHonors.length === 0) return
-    const first = unreadHonors[0]
-    const verb = isWin(first.honor) ? "Won" : honorStageLabel(first.honor)
+    if (unreadHonorGroups.length === 0) return
+    const firstGroup = unreadHonorGroups[0]
+    const leadHonor = firstGroup.alerts[0].honor
+    const verb = isWin(leadHonor) ? "Won" : honorStageLabel(leadHonor)
+    const awardNames = [...new Set(firstGroup.alerts.map((a) => awardInfo(a.honor.award).short))]
     toaster(
-      unreadHonors.length === 1
-        ? `${verb}: ${awardInfo(first.honor.award).label}`
-        : `${unreadHonors.length} new award alerts`,
+      unreadHonorGroups.length === 1
+        ? `${verb}: ${awardNames.length === 1 ? awardInfo(leadHonor.award).label : awardNames.join(" & ")}`
+        : `${unreadHonorGroups.length} books with new award alerts`,
       {
         description:
-          unreadHonors.length === 1
-            ? `"${first.book.title}" by ${first.book.author}`
-            : `Latest: "${first.book.title}", ${verb.toLowerCase()} ${awardInfo(first.honor.award).short}`,
-        action: { label: "View", onAction: () => setAwardsOpen(true) },
+          unreadHonorGroups.length === 1
+            ? `"${firstGroup.book.title}" by ${firstGroup.book.author}`
+            : `Latest: "${firstGroup.book.title}", ${verb.toLowerCase()} ${awardNames.join(" & ")}`,
+        action: {
+          label: "View",
+          onAction: () => {
+            setAlertTab("awards")
+            setAwardsOpen(true)
+          },
+        },
       }
     )
-  }, [seenHonors, unreadHonors, toaster])
+  }, [seenHonors, unreadHonorGroups, onboardingOpen, toaster])
+
+  // Per-profile Orbital Telemetry Points (TP) & Rank progression.
+  const progression = React.useMemo(
+    () =>
+      computePerihelionProgression({
+        authors: authorsData.authors,
+        books: booksData.books,
+        taste: tasteData,
+        follows,
+      }),
+    [authorsData.authors, booksData.books, tasteData, follows]
+  )
+
+  React.useEffect(() => {
+    if (follows === null) return
+    const pid = activeProfileIdRef.current
+    if (!progressionHydratedRef.current) {
+      const existing = progressionRecordRef.current ?? loadProgressionRecord(pid)
+      const synced = syncProgressionRecord(existing, progression)
+      progressionRecordRef.current = synced
+      saveProgressionRecord(pid, synced)
+      prevPointsRef.current = progression.points
+      progressionHydratedRef.current = true
+      return
+    }
+    if (onboardingOpen) return
+
+    const prevPts = prevPointsRef.current ?? progression.points
+    const curRec = progressionRecordRef.current ?? createBaselineProgressionRecord(progression)
+    const ev = detectProgressionEvents(prevPts, progression, curRec)
+    const nextRec = syncProgressionRecord(curRec, progression)
+    progressionRecordRef.current = nextRec
+    prevPointsRef.current = progression.points
+    saveProgressionRecord(pid, nextRec)
+
+    if (!ev) return
+    const seq = ++celebrationSeqRef.current
+    const payload = eventToCelebrationPayload(ev, seq)
+    const triggerTimer = window.setTimeout(() => {
+      if (ev.pointDelta > 0) {
+        setFloatingTp({ delta: ev.pointDelta, seq })
+      }
+      if (payload) {
+        setActiveCelebration(payload)
+      }
+    }, 0)
+    const clearFloatTimer =
+      ev.pointDelta > 0
+        ? window.setTimeout(() => {
+            setFloatingTp((cur) => (cur?.seq === seq ? null : cur))
+          }, 2200)
+        : null
+    return () => {
+      window.clearTimeout(triggerTimer)
+      if (clearFloatTimer !== null) window.clearTimeout(clearFloatTimer)
+    }
+  }, [progression, follows, onboardingOpen])
+
+  const handlePreviewRankAnimation = React.useCallback((rank: OrbitalRank) => {
+    const seq = ++celebrationSeqRef.current
+    setRankDrawerOpen(false)
+    setActiveCelebration({
+      id: seq,
+      title: rank.title,
+      subtitle: rank.motto,
+      badgeLabel: `Rank ${rank.index + 1} Replay · ${rank.animationLabel}`,
+      accentHex: rank.accentHex,
+      animation: rank.animation === "none" ? "sonar-ping" : rank.animation,
+      points: progression.points,
+    })
+  }, [progression.points])
 
   const visibleBooks = React.useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -1501,6 +1924,29 @@ export function BookRadarWorkspace({
     applySignal(recordRating(signalState(), { bookId, rating }, localIsoDate()))
     toaster(`Rated "${target.title}" ${rating.toFixed(1)} ★`, {
       description: "Your taste model learned from it",
+    })
+  }
+
+  const handleSaveBookNote = (bookId: string, note: string) => {
+    const target = booksData.books.find((b) => b.id === bookId)
+    if (!target) return
+    const clean = note.trim()
+    const nextBooks: BooksData = {
+      ...booksData,
+      updated_at: new Date().toISOString(),
+      books: booksData.books.map((b) =>
+        b.id === bookId ? { ...b, user_note: clean || undefined } : b
+      ),
+    }
+    setBooksData(nextBooks)
+    persistLocal(authorsData, tasteData, nextBooks)
+    toaster(clean ? `Saved field review for "${target.title}"` : `Cleared note for "${target.title}"`, {
+      description:
+        clean.length >= 120
+          ? "Deep review logged (+50 TP total)"
+          : clean.length >= 12
+            ? "Field review logged (+35 TP)"
+            : undefined,
     })
   }
 
@@ -1875,6 +2321,18 @@ export function BookRadarWorkspace({
     setFollows(nextFollows)
     saveFollows(activeProfileIdRef.current, nextFollows)
 
+    if (isFirstLaunch && picked.length > 0) {
+      const zeroSummary = computePerihelionProgression({
+        authors: [],
+        books: [],
+        taste: { ...initialTaste, feedback_history: [] },
+        follows: EMPTY_FOLLOWS,
+      })
+      progressionRecordRef.current = createBaselineProgressionRecord(zeroSummary)
+      prevPointsRef.current = 0
+      progressionHydratedRef.current = true
+    }
+
     setAuthorsData(nextAuthors)
     setTasteData(nextTaste)
     setBooksData(nextBooks)
@@ -1943,6 +2401,8 @@ export function BookRadarWorkspace({
   }
 
   const handleLoadShowcase = () => {
+    progressionHydratedRef.current = false
+    prevPointsRef.current = null
     const latestTaste = latestRef.current.tasteData
     const keepQuizTaste =
       latestTaste.feedback_history.some((e) => e.action === "matchup") ||
@@ -2225,22 +2685,76 @@ export function BookRadarWorkspace({
             </span>
           </Button>
 
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setRankDrawerOpen(true)}
+              title={`${progression.rank.title} · ${progression.points.toLocaleString()} Telemetry Points${progression.nextRank ? ` (${progression.pointsToNextRank.toLocaleString()} TP to ${progression.nextRank.title})` : ""}`}
+              aria-label={`Rank ${progression.rank.index + 1}: ${progression.rank.title}, ${progression.points} Telemetry Points`}
+              className={`relative flex h-8 cursor-pointer items-center gap-1.5 overflow-hidden rounded-md border px-2 text-xs transition-all hover:brightness-125 ${
+                progression.rank.index >= 6 ? "peri-rank-sovereign" : ""
+              }`}
+              style={{
+                borderColor: `${progression.rank.accentHex}55`,
+                background: `linear-gradient(180deg, ${progression.rank.accentHex}18, rgba(8,13,26,0.92))`,
+              }}
+            >
+              <span
+                className="size-2 shrink-0 rounded-full"
+                style={{
+                  backgroundColor: progression.rank.accentHex,
+                  boxShadow: `0 0 8px ${progression.rank.accentHex}`,
+                }}
+              />
+              <span className="hidden font-display text-[11px] font-semibold tracking-wide text-white xl:inline">
+                {progression.rank.shortTitle}
+              </span>
+              <span
+                className="font-mono text-[10.5px] font-semibold tabular-nums"
+                style={{ color: progression.rank.accentHex }}
+              >
+                {progression.points.toLocaleString()} TP
+              </span>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-white/10"
+              >
+                <span
+                  className="block h-full transition-all duration-500"
+                  style={{
+                    width: `${progression.progressPct}%`,
+                    backgroundColor: progression.rank.accentHex,
+                  }}
+                />
+              </span>
+            </button>
+            {floatingTp && (
+              <span
+                key={floatingTp.seq}
+                aria-live="polite"
+                className="peri-tp-float absolute -bottom-6 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-cyan-400/50 bg-[#060c18]/95 px-2 py-0.5 font-mono text-[10px] font-bold text-cyan-200 shadow-lg"
+              >
+                +{floatingTp.delta} TP
+              </span>
+            )}
+          </div>
+
           <Button
             data-variant="ghost"
             className="alert-bell h-8 gap-1.5 px-2 text-xs text-slate-300 hover:text-amber-200"
-            data-unread={unreadHonors.length + unreadFollows.length > 0 || undefined}
+            data-unread={unreadHonorGroups.length + unreadFollows.length > 0 || undefined}
             onClick={() => {
               setAlertTab(
-                unreadHonors.length === 0 && unreadFollows.length > 0 ? "following" : "awards"
+                unreadHonorGroups.length === 0 && unreadFollows.length > 0 ? "following" : "awards"
               )
               setAwardsOpen(true)
             }}
           >
             <BellIcon className="size-3.5" />
             <span className="max-md:sr-only">Alerts</span>
-            {unreadHonors.length + unreadFollows.length > 0 && (
+            {unreadHonorGroups.length + unreadFollows.length > 0 && (
               <span className="alert-bell-count">
-                {unreadHonors.length + unreadFollows.length}
+                {unreadHonorGroups.length + unreadFollows.length}
                 <span className="sr-only"> new</span>
               </span>
             )}
@@ -2273,6 +2787,15 @@ export function BookRadarWorkspace({
           <SaveProfilePopover
             profileName={profileNameInput}
             onChangeProfileName={handleChangeProfileName}
+            cloudSyncKey={cloudSyncKey}
+            cloudSyncStatus={cloudSyncStatus}
+            cloudSyncVersion={cloudSyncVersion}
+            cloudSyncLastAt={cloudSyncLastAt}
+            cloudSyncError={cloudSyncError}
+            onSyncCloudNow={() => {
+              void flushCloudSyncNow(false)
+            }}
+            onLinkCloudKey={handleLinkCloudKey}
             linkedFileName={linkedFileName}
             linkedFileNeedsReconnect={linkedFileNeedsReconnect}
             supportsDiskMemory={diskSupported}
@@ -2388,8 +2911,8 @@ export function BookRadarWorkspace({
         </div>
       </div>
 
-      {/* VISIBLE DISMISSIBLE SAVE-PROFILE NUDGE BAR (SHOWN WHEN NO LOCAL BACKUP FILE IS LINKED YET) */}
-      {handleChecked && !onboardingOpen && !linkedFileName && !saveNudgeDismissed && (
+      {/* VISIBLE DISMISSIBLE SAVE-PROFILE NUDGE BAR (ONLY IF NEITHER CLOUD SYNC NOR LOCAL FILE IS ACTIVE) */}
+      {handleChecked && !onboardingOpen && !linkedFileName && !cloudSyncKey && !saveNudgeDismissed && (
         <div
           role="region"
           aria-label="Profile backup reminder"
@@ -2488,6 +3011,7 @@ export function BookRadarWorkspace({
               }}
               onSetReadingStatus={handleSetReadingStatus}
               onRateBook={handleRateBook}
+              onSaveNote={handleSaveBookNote}
               onSetPages={handleSetPages}
               finish={
                 todayIso
@@ -2964,8 +3488,9 @@ export function BookRadarWorkspace({
         onOpenChange={setAwardsOpen}
         alerts={honorAlerts}
         seen={seenHonorKeys}
-        onOpenBook={(bookId, key) => {
-          markHonorsSeen([key])
+        todayIso={todayIso}
+        onOpenBook={(bookId, keys) => {
+          markHonorsSeen(keys)
           setAwardsOpen(false)
           const book = allScoredBooks.find((b) => b.id === bookId)
           if (book) handleOpenDossier(book)
@@ -3057,6 +3582,8 @@ export function BookRadarWorkspace({
         profileName={profileNameInput}
         profilePatchId={activeProfile.patchId}
         preferredLanguage={preferredLanguage}
+        cloudSyncKey={cloudSyncKey}
+        onLinkCloudKey={handleLinkCloudKey}
         linkedFileName={linkedFileName}
         supportsDiskMemory={diskSupported}
         onChangeProfileName={handleChangeProfileName}
@@ -3099,7 +3626,18 @@ export function BookRadarWorkspace({
         onOpenChange={setProfileOpen}
         profiles={profiles}
         activeProfileId={activeProfileId}
+        progression={progression}
+        onOpenRankDrawer={() => setRankDrawerOpen(true)}
         preferredLanguage={preferredLanguage}
+        cloudSyncKey={cloudSyncKey}
+        cloudSyncStatus={cloudSyncStatus}
+        cloudSyncVersion={cloudSyncVersion}
+        cloudSyncLastAt={cloudSyncLastAt}
+        cloudSyncError={cloudSyncError}
+        onSyncCloudNow={() => {
+          void flushCloudSyncNow(false)
+        }}
+        onLinkCloudKey={handleLinkCloudKey}
         linkedFileName={linkedFileName}
         linkedFileNeedsReconnect={linkedFileNeedsReconnect}
         supportsDiskMemory={diskSupported}
@@ -3212,6 +3750,20 @@ export function BookRadarWorkspace({
           navigator.clipboard?.writeText(url)
           toaster("Copied feed URL")
         }}
+      />
+
+      <TelemetryRankDrawer
+        open={rankDrawerOpen}
+        onOpenChange={setRankDrawerOpen}
+        summary={progression}
+        profileName={activeProfile.name}
+        onPreviewRank={handlePreviewRankAnimation}
+      />
+
+      <TelemetryCelebrationOverlay
+        celebration={activeCelebration}
+        onDismiss={() => setActiveCelebration(null)}
+        onOpenRankDrawer={() => setRankDrawerOpen(true)}
       />
 
       {/* Toast Region */}

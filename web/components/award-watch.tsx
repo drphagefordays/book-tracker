@@ -15,8 +15,16 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from "@ui-sdk/react/segmented-control"
-import { CheckCheckIcon, RssIcon } from "lucide-react"
-import { awardInfo, honorStageLabel, isWin, type HonorAlert } from "@/lib/honors"
+import { CalendarClockIcon, CheckCheckIcon, RssIcon } from "lucide-react"
+import {
+  awardInfo,
+  awardSeason,
+  groupHonorAlertsByBook,
+  honorStageLabel,
+  isWin,
+  type BookHonorAlertGroup,
+  type HonorAlert,
+} from "@/lib/honors"
 import { HonorGlyph } from "./honor-badge"
 
 const FEED_URL = "https://perihelion.davidparker.se/feed.xml"
@@ -26,7 +34,8 @@ interface AwardWatchDrawerProps {
   onOpenChange: (open: boolean) => void
   alerts: HonorAlert[]
   seen: Set<string>
-  onOpenBook: (bookId: string, key: string) => void
+  todayIso?: string | null
+  onOpenBook: (bookId: string, keys: string[]) => void
   onMarkAllRead: () => void
   /** The alert bell's second channel: followed authors and series. */
   tab?: AlertTab
@@ -42,6 +51,7 @@ export function AwardWatchDrawer({
   onOpenChange,
   alerts,
   seen,
+  todayIso,
   onOpenBook,
   onMarkAllRead,
   tab = "awards",
@@ -51,6 +61,12 @@ export function AwardWatchDrawer({
 }: AwardWatchDrawerProps) {
   const unread = alerts.filter((a) => !seen.has(a.key))
   const earlier = alerts.filter((a) => seen.has(a.key))
+  const unreadGroups = React.useMemo(() => groupHonorAlertsByBook(unread), [unread])
+  const earlierGroups = React.useMemo(() => groupHonorAlertsByBook(earlier), [earlier])
+  const upcomingSeason = React.useMemo(
+    () => (todayIso ? awardSeason(todayIso, 10).slice(0, 5) : []),
+    [todayIso]
+  )
   const wins = alerts.filter((a) => isWin(a.honor)).length
 
   return (
@@ -83,7 +99,7 @@ export function AwardWatchDrawer({
           >
             <SegmentedControlIndicator />
             <SegmentedControlItem value="awards">
-              Awards{unread.length > 0 ? ` · ${unread.length}` : ""}
+              Awards{unreadGroups.length > 0 ? ` · ${unreadGroups.length}` : ""}
             </SegmentedControlItem>
             <SegmentedControlItem value="following">
               Following{followingUnread > 0 ? ` · ${followingUnread}` : ""}
@@ -131,13 +147,35 @@ export function AwardWatchDrawer({
             </div>
           ) : (
             <>
-              {unread.length > 0 && (
-                <AlertList title="New" alerts={unread} unread onOpenBook={onOpenBook} />
+              {unreadGroups.length > 0 && (
+                <AlertList title="New" groups={unreadGroups} unread onOpenBook={onOpenBook} />
               )}
-              {earlier.length > 0 && (
-                <AlertList title="Earlier" alerts={earlier} onOpenBook={onOpenBook} />
+              {earlierGroups.length > 0 && (
+                <AlertList title="Earlier" groups={earlierGroups} onOpenBook={onOpenBook} />
               )}
             </>
+          )}
+
+          {upcomingSeason.length > 0 && (
+            <section className="space-y-1.5 pt-1">
+              <h3 className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
+                <CalendarClockIcon className="size-3.5" />
+                <span>Upcoming Award Season</span>
+              </h3>
+              <ul className="space-y-1">
+                {upcomingSeason.map((entry) => (
+                  <li
+                    key={entry.key}
+                    className="flex items-center justify-between gap-2 rounded-md border border-neutral-200/80 px-2.5 py-1.5 text-xs dark:border-neutral-800/80"
+                  >
+                    <span className="truncate font-medium">{entry.label}</span>
+                    <span className="shrink-0 font-mono text-[10px] text-neutral-500">
+                      {entry.events.map((e) => `${e.kind} ${e.month}`).join(" · ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </div>
 
@@ -165,56 +203,62 @@ export function AwardWatchDrawer({
 
 function AlertList({
   title,
-  alerts,
+  groups,
   unread = false,
   onOpenBook,
 }: {
   title: string
-  alerts: HonorAlert[]
+  groups: BookHonorAlertGroup[]
   unread?: boolean
-  onOpenBook: (bookId: string, key: string) => void
+  onOpenBook: (bookId: string, keys: string[]) => void
 }) {
   return (
     <section className="space-y-1.5">
       <h3 className="font-mono text-[11px] uppercase tracking-wider text-neutral-500">
-        {title} · {alerts.length}
+        {title} · {groups.length}
       </h3>
       <ul className="space-y-1.5">
-        {alerts.map((a, i) => {
-          const won = isWin(a.honor)
+        {groups.map((g, i) => {
           return (
-            <li key={a.key} style={{ "--i": Math.min(i, 10) } as React.CSSProperties}>
+            <li key={g.book.id} style={{ "--i": Math.min(i, 10) } as React.CSSProperties}>
               <button
                 type="button"
-                onClick={() => onOpenBook(a.book.id, a.key)}
+                onClick={() => onOpenBook(g.book.id, g.keys)}
                 data-unread={unread || undefined}
                 className="alert-row flex w-full items-start gap-3 rounded-lg border border-neutral-200 px-3 py-2.5 text-left transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:hover:bg-neutral-900/60"
               >
                 <HonorGlyph
-                  won={won}
-                  className={`mt-0.5 size-4 ${won ? "text-[var(--honor-won)]" : "text-[var(--honor-nom)]"}`}
+                  won={g.hasWin}
+                  className={`mt-0.5 size-4 ${g.hasWin ? "text-[var(--honor-won)]" : "text-[var(--honor-nom)]"}`}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{a.book.title}</span>
-                  <span className="block truncate text-xs text-neutral-500">{a.book.author}</span>
-                  <span className="mt-1 block text-xs">
-                    <span
-                      className={
-                        won
-                          ? "font-medium text-amber-700 dark:text-amber-300"
-                          : "font-medium text-[var(--honor-nom)]"
-                      }
-                    >
-                      {won ? "Won" : honorStageLabel(a.honor)}
-                    </span>{" "}
-                    {awardInfo(a.honor.award).label}
-                    {a.honor.category && ` · ${a.honor.category}`}
-                    {a.honor.year && ` · ${a.honor.year}`}
+                  <span className="block truncate text-sm font-medium">{g.book.title}</span>
+                  <span className="block truncate text-xs text-neutral-500">{g.book.author}</span>
+                  <span className="mt-1.5 flex flex-col gap-0.5">
+                    {g.alerts.map((a) => {
+                      const won = isWin(a.honor)
+                      return (
+                        <span key={a.key} className="block text-xs">
+                          <span
+                            className={
+                              won
+                                ? "font-medium text-amber-700 dark:text-amber-300"
+                                : "font-medium text-[var(--honor-nom)]"
+                            }
+                          >
+                            {won ? "Won" : honorStageLabel(a.honor)}
+                          </span>{" "}
+                          {awardInfo(a.honor.award).label}
+                          {a.honor.category && ` · ${a.honor.category}`}
+                          {a.honor.year && ` · ${a.honor.year}`}
+                        </span>
+                      )
+                    })}
                   </span>
                 </span>
-                {a.date && (
+                {g.date && (
                   <span className="shrink-0 font-mono text-[10px] text-neutral-400">
-                    {a.date.slice(5)}
+                    {g.date.slice(5)}
                   </span>
                 )}
               </button>

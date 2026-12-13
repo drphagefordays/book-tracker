@@ -28,6 +28,8 @@ import {
   BookmarkPlusIcon,
   CheckIcon,
   ChevronDownIcon,
+  CloudIcon,
+  CloudOffIcon,
   CompassIcon,
   CopyIcon,
   DownloadIcon,
@@ -35,13 +37,18 @@ import {
   FolderOpenIcon,
   GlobeIcon,
   HardDriveIcon,
+  KeyRoundIcon,
+  Link2Icon,
   Link2OffIcon,
   Loader2Icon,
+  LockIcon,
+  OrbitIcon,
   PlusIcon,
   RefreshCwIcon,
   SparklesIcon,
   StarIcon,
   Trash2Icon,
+  TrophyIcon,
   UploadIcon,
   UserCheckIcon,
   XIcon,
@@ -62,6 +69,12 @@ import {
   mapSubjectsToTags,
   searchAuthorsLive,
 } from "@/lib/live-catalog"
+import { type CloudSyncState, buildMagicSyncLink, isValidSyncKey } from "@/lib/cloud-sync"
+import {
+  ORBITAL_RANKS,
+  type ProgressionSummary,
+  loadProgressionRecord,
+} from "@/lib/progression"
 import { TasteRadar } from "./taste-radar"
 import { ThemeCandidates, type ThemeOption } from "./theme-candidates"
 
@@ -1207,7 +1220,16 @@ interface ProfileDrawerProps {
   onOpenChange: (open: boolean) => void
   profiles: SoftProfileMeta[]
   activeProfileId: string
+  progression?: ProgressionSummary
+  onOpenRankDrawer?: () => void
   preferredLanguage?: EditionLanguage
+  cloudSyncKey?: string
+  cloudSyncStatus?: CloudSyncState
+  cloudSyncVersion?: number
+  cloudSyncLastAt?: string | null
+  cloudSyncError?: string | null
+  onSyncCloudNow?: () => void
+  onLinkCloudKey?: (rawKey: string) => Promise<boolean>
   linkedFileName?: string | null
   linkedFileNeedsReconnect?: boolean
   supportsDiskMemory?: boolean
@@ -1231,7 +1253,16 @@ export function ProfileDrawer({
   onOpenChange,
   profiles,
   activeProfileId,
+  progression,
+  onOpenRankDrawer,
   preferredLanguage = DEFAULT_EDITION_LANGUAGE,
+  cloudSyncKey = "",
+  cloudSyncStatus = "idle",
+  cloudSyncVersion = 0,
+  cloudSyncLastAt = null,
+  cloudSyncError = null,
+  onSyncCloudNow,
+  onLinkCloudKey,
   linkedFileName = null,
   linkedFileNeedsReconnect = false,
   supportsDiskMemory = false,
@@ -1252,8 +1283,38 @@ export function ProfileDrawer({
   const [name, setName] = React.useState("")
   const [mode, setMode] = React.useState<"starter" | "blank">("starter")
   const [newPatchId, setNewPatchId] = React.useState<string>("patch-2")
+  const [copiedCloud, setCopiedCloud] = React.useState<"key" | "link" | null>(null)
+  const [cloudKeyInput, setCloudKeyInput] = React.useState("")
+  const [linkingCloud, setLinkingCloud] = React.useState(false)
+  const [cloudInputErr, setCloudInputErr] = React.useState<string | null>(null)
   const fileRef = React.useRef<HTMLInputElement>(null)
   const activeProfile = profiles.find((p) => p.id === activeProfileId) ?? profiles[0]
+
+  const copyCloudValue = (text: string, which: "key" | "link") => {
+    if (!text) return
+    void navigator.clipboard?.writeText(text).then(() => {
+      setCopiedCloud(which)
+      window.setTimeout(() => setCopiedCloud((cur) => (cur === which ? null : cur)), 1800)
+    })
+  }
+
+  const handleLinkCloudSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!onLinkCloudKey) return
+    if (!isValidSyncKey(cloudKeyInput)) {
+      setCloudInputErr("Paste a valid Sync Key or Magic Sync Link.")
+      return
+    }
+    setLinkingCloud(true)
+    setCloudInputErr(null)
+    const ok = await onLinkCloudKey(cloudKeyInput)
+    setLinkingCloud(false)
+    if (ok) {
+      setCloudKeyInput("")
+    } else {
+      setCloudInputErr("Could not unlock vault with that key.")
+    }
+  }
 
   const handleCreate = (e: React.FormEvent) => {
     e.preventDefault()
@@ -1273,7 +1334,8 @@ export function ProfileDrawer({
             </DrawerTitle>
             <DrawerDescription className="text-xs text-neutral-500">
               Switch or create a local profile with its own authors, reading
-              list, star ratings, and Taste Radar. No password required.
+              list, star ratings, Orbital Rank &amp; Telemetry, and Taste Radar.
+              Saved together in Cloud Sync.
             </DrawerDescription>
           </div>
           <DrawerClose data-variant="ghost" className="h-8 px-2 text-xs">
@@ -1289,6 +1351,13 @@ export function ProfileDrawer({
             <div className="space-y-1.5">
               {profiles.map((p) => {
                 const isActive = p.id === activeProfileId
+                const savedProg = !isActive && open ? loadProgressionRecord(p.id) : null
+                const profileRank = isActive && progression
+                  ? progression.rank
+                  : savedProg
+                    ? ORBITAL_RANKS[Math.min(savedProg.rank_index, ORBITAL_RANKS.length - 1)] ?? ORBITAL_RANKS[0]
+                    : null
+                const profilePoints = isActive && progression ? progression.points : savedProg?.points ?? null
                 return (
                   <div
                     key={p.id}
@@ -1321,8 +1390,20 @@ export function ProfileDrawer({
                             </span>
                           )}
                         </div>
-                        <div className="font-mono text-[10px] text-neutral-500">
-                          {isActive ? "Active session" : "Click to switch"}
+                        <div className="flex items-center gap-1.5 font-mono text-[10px] text-neutral-500">
+                          {profileRank && profilePoints !== null ? (
+                            <>
+                              <span
+                                className="inline-block size-1.5 rounded-full"
+                                style={{ backgroundColor: profileRank.accentHex }}
+                              />
+                              <span className="truncate text-neutral-600 dark:text-neutral-300">
+                                {profileRank.shortTitle} · {profilePoints.toLocaleString()} TP
+                              </span>
+                            </>
+                          ) : (
+                            <span>{isActive ? "Active session" : "Click to switch"}</span>
+                          )}
                         </div>
                       </div>
                     </button>
@@ -1344,6 +1425,64 @@ export function ProfileDrawer({
               })}
             </div>
           </div>
+
+          {progression && (
+            <div
+              className="space-y-2.5 rounded-lg border p-3"
+              style={{
+                borderColor: `${progression.rank.accentHex}44`,
+                background: `linear-gradient(135deg, ${progression.rank.accentHex}14, transparent 70%)`,
+              }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-neutral-500 dark:text-neutral-400">
+                  <OrbitIcon className="size-3.5" style={{ color: progression.rank.accentHex }} />
+                  <span>Profile Standing ({activeProfile?.name ?? "Active"})</span>
+                </div>
+                <span
+                  className="font-mono text-[10.5px] font-semibold"
+                  style={{ color: progression.rank.accentHex }}
+                >
+                  {progression.points.toLocaleString()} TP
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-semibold">
+                    Rank {progression.rank.index + 1} · {progression.rank.title}
+                  </div>
+                  <div className="text-[11px] text-neutral-500">
+                    {progression.nextRank
+                      ? `${progression.pointsToNextRank.toLocaleString()} TP to ${progression.nextRank.title}`
+                      : "Maximum orbital rank attained"}
+                  </div>
+                </div>
+                {onOpenRankDrawer && (
+                  <Button
+                    type="button"
+                    data-variant="outline"
+                    className="h-7 shrink-0 gap-1 px-2 text-[11px]"
+                    onClick={() => {
+                      onOpenChange(false)
+                      onOpenRankDrawer()
+                    }}
+                  >
+                    <TrophyIcon className="size-3" />
+                    <span>Rank Ledger</span>
+                  </Button>
+                )}
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+                <div
+                  className="h-full rounded-full transition-all duration-500"
+                  style={{
+                    width: `${progression.progressPct}%`,
+                    backgroundColor: progression.rank.accentHex,
+                  }}
+                />
+              </div>
+            </div>
+          )}
 
           {activeProfile && onUpdateProfilePatch && (
             <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50/70 p-3 dark:border-neutral-800 dark:bg-neutral-900/40">
@@ -1497,10 +1636,121 @@ export function ProfileDrawer({
             </Button>
           </form>
 
+          {cloudSyncKey && (
+            <div className="space-y-3 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase text-neutral-500">
+                  <LockIcon className="size-3 text-emerald-500" />
+                  <span>Encrypted Cloud Sync</span>
+                </div>
+                <span className="inline-flex items-center gap-1 rounded bg-emerald-500/10 px-1.5 py-0.5 font-mono text-[9.5px] text-emerald-600 dark:text-emerald-300">
+                  {cloudSyncStatus === "syncing" ? (
+                    <Loader2Icon className="size-2.5 animate-spin" />
+                  ) : cloudSyncStatus === "offline" || cloudSyncStatus === "error" ? (
+                    <CloudOffIcon className="size-2.5 text-amber-500" />
+                  ) : (
+                    <CloudIcon className="size-2.5" />
+                  )}
+                  {cloudSyncStatus === "syncing"
+                    ? "Syncing…"
+                    : cloudSyncStatus === "offline"
+                      ? "Offline"
+                      : cloudSyncVersion > 0
+                        ? `Synced v${cloudSyncVersion}`
+                        : "Ready"}
+                </span>
+              </div>
+
+              <div className="space-y-2.5 rounded-lg border border-emerald-500/25 bg-emerald-950/10 p-3 dark:bg-emerald-950/20">
+                <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                  Your profile—including authors, ratings, reviews, and Orbital Rank &amp; Telemetry—auto-saves
+                  end-to-end encrypted to Cloudflare Workers—no account or file needed. Copy your Sync Key or Magic
+                  Link to sync another device
+                  {cloudSyncLastAt
+                    ? ` (last synced ${new Date(cloudSyncLastAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })})`
+                    : ""}
+                  .
+                </p>
+                {cloudSyncError && (
+                  <p className="text-[10.5px] text-amber-600 dark:text-amber-300">{cloudSyncError}</p>
+                )}
+
+                <div className="flex items-center justify-between gap-1.5 rounded border border-neutral-200 bg-white px-2.5 py-1.5 dark:border-neutral-800 dark:bg-neutral-950">
+                  <code className="truncate font-mono text-[10.5px] tracking-wider select-all">
+                    {cloudSyncKey}
+                  </code>
+                  <Button
+                    type="button"
+                    data-variant="ghost"
+                    className="h-6 shrink-0 gap-1 px-1.5 text-[10px]"
+                    onClick={() => copyCloudValue(cloudSyncKey, "key")}
+                  >
+                    {copiedCloud === "key" ? <CheckIcon className="size-3 text-emerald-500" /> : <CopyIcon className="size-3" />}
+                    {copiedCloud === "key" ? "Copied" : "Copy"}
+                  </Button>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  <Button
+                    type="button"
+                    data-variant="outline"
+                    className="h-7 flex-1 justify-center gap-1.5 text-xs"
+                    onClick={() => copyCloudValue(buildMagicSyncLink(cloudSyncKey), "link")}
+                  >
+                    {copiedCloud === "link" ? <CheckIcon className="size-3 text-emerald-500" /> : <Link2Icon className="size-3" />}
+                    {copiedCloud === "link" ? "Link Copied" : "Copy Magic Sync Link"}
+                  </Button>
+                  {onSyncCloudNow && (
+                    <Button
+                      type="button"
+                      data-variant="outline"
+                      disabled={cloudSyncStatus === "syncing"}
+                      className="h-7 gap-1 px-2.5 text-xs"
+                      onClick={onSyncCloudNow}
+                    >
+                      <RefreshCwIcon className={`size-3 ${cloudSyncStatus === "syncing" ? "animate-spin" : ""}`} />
+                      Sync Now
+                    </Button>
+                  )}
+                </div>
+
+                {onLinkCloudKey && (
+                  <form onSubmit={handleLinkCloudSubmit} className="space-y-1.5 border-t border-neutral-200/70 pt-2.5 dark:border-neutral-800">
+                    <div className="flex items-center gap-1 font-mono text-[9.5px] uppercase text-neutral-500">
+                      <KeyRoundIcon className="size-3" />
+                      <span>Restore From Another Device</span>
+                    </div>
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={cloudKeyInput}
+                        onChange={(e) => {
+                          setCloudKeyInput(e.target.value)
+                          setCloudInputErr(null)
+                        }}
+                        placeholder="Paste Sync Key or Magic Link"
+                        className="h-8 min-w-0 flex-1 rounded-md border border-neutral-200 bg-white px-2.5 font-mono text-[11px] outline-none focus:border-neutral-500 dark:border-neutral-800 dark:bg-neutral-950"
+                      />
+                      <Button
+                        type="submit"
+                        data-variant="solid"
+                        disabled={linkingCloud || !cloudKeyInput.trim()}
+                        className="h-8 shrink-0 px-3 text-xs"
+                      >
+                        {linkingCloud ? "Loading…" : "Restore"}
+                      </Button>
+                    </div>
+                    {cloudInputErr && <p className="text-[10.5px] text-rose-500">{cloudInputErr}</p>}
+                  </form>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="space-y-3 border-t border-neutral-200 pt-4 dark:border-neutral-800">
             <div className="flex items-center justify-between gap-2">
               <div className="font-mono text-[10px] uppercase text-neutral-500">
-                Local Memory File &amp; Safe Updates
+                Offline File Backup &amp; Safe Updates
               </div>
               {linkedFileName && (
                 <span className="inline-flex items-center gap-1 rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[9.5px] text-neutral-700 dark:bg-neutral-900 dark:text-neutral-300">

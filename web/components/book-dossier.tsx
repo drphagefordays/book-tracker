@@ -45,6 +45,7 @@ interface BookDossierProps {
   onDismiss: (bookId: string) => void
   onSetReadingStatus: (bookId: string, status: ReadingStatus) => void
   onRateBook: (bookId: string, rating: number) => void
+  onSaveNote?: (bookId: string, note: string) => void
   onSetPages?: (bookId: string, pages: number | undefined) => void
   /** Calendar days to finish at your pace (reading-stats estimateFinish). */
   finish?: FinishEstimate | null
@@ -65,6 +66,7 @@ export function BookDossier({
   onDismiss,
   onSetReadingStatus,
   onRateBook,
+  onSaveNote,
   onSetPages,
   finish,
   follow,
@@ -398,14 +400,21 @@ export function BookDossier({
           </div>
         </div>
 
-        {book.user_note && (
+        {onSaveNote ? (
+          <FieldReviewBox
+            key={`note-${book.id}`}
+            bookTitle={book.title}
+            initialNote={book.user_note ?? ""}
+            onSave={(note) => onSaveNote(book.id, note)}
+          />
+        ) : book.user_note ? (
           <blockquote className="dossier-note">
             <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-400">
               Your log entry
             </span>
             <p className="mt-1">{book.user_note}</p>
           </blockquote>
-        )}
+        ) : null}
 
         {/* Honors: the book's own wins and nominations, then author pedigree */}
         {(honors.length > 0 || (book.awards?.length ?? 0) > 0) && (
@@ -568,6 +577,77 @@ export function BookDossier({
         )}
       </div>
     </article>
+  )
+}
+
+function FieldReviewBox({
+  bookTitle,
+  initialNote,
+  onSave,
+}: {
+  bookTitle: string
+  initialNote: string
+  onSave: (note: string) => void
+}) {
+  const [draft, setDraft] = React.useState(initialNote)
+  const trimmed = draft.trim()
+  const savedTrimmed = initialNote.trim()
+  const dirty = trimmed !== savedTrimmed
+  const earnsBase = trimmed.length >= 12
+  const earnsDepth = trimmed.length >= 120
+
+  return (
+    <div className="rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-3 dark:border-neutral-800 dark:bg-neutral-900/50">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label
+          htmlFor="dossier-field-review"
+          className="font-mono text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400"
+        >
+          Field Review &amp; Notes
+        </label>
+        <span className="font-mono text-[10px] text-cyan-600 dark:text-cyan-300">
+          {earnsDepth
+            ? "+50 TP (Depth review)"
+            : earnsBase
+              ? "+35 TP · +15 TP at 120+ chars"
+              : "12+ chars earns +35 TP"}
+        </span>
+      </div>
+      <textarea
+        id="dossier-field-review"
+        rows={2}
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        placeholder={`Log your review, impressions, or favorite concepts from "${bookTitle}"…`}
+        className="mt-2 w-full resize-y rounded-lg border border-neutral-200 bg-white px-2.5 py-2 text-xs text-neutral-900 outline-none placeholder:text-neutral-400 focus:border-cyan-500/60 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100"
+      />
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <span className="font-mono text-[10px] text-neutral-400">
+          {trimmed.length > 0 ? `${trimmed.length} chars` : "Saved with your profile & Cloud Sync"}
+        </span>
+        <div className="flex items-center gap-1.5">
+          {dirty && (
+            <Button
+              type="button"
+              data-variant="ghost"
+              className="h-7 px-2 text-[11px] text-neutral-400"
+              onClick={() => setDraft(initialNote)}
+            >
+              Reset
+            </Button>
+          )}
+          <Button
+            type="button"
+            data-variant={dirty ? "solid" : "outline"}
+            disabled={!dirty}
+            className="h-7 px-2.5 text-[11px]"
+            onClick={() => onSave(trimmed)}
+          >
+            {savedTrimmed ? "Update Review" : "Save Review"}
+          </Button>
+        </div>
+      </div>
+    </div>
   )
 }
 

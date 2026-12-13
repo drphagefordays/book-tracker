@@ -7,6 +7,7 @@ import {
   awardInfo,
   awardSeason,
   collectHonorAlerts,
+  groupHonorAlertsByBook,
   honorAlertAliases,
   honorAlertKey,
   honorKey,
@@ -223,5 +224,30 @@ describe("honor alerts (H9)", () => {
       book("kept", [h]),
     ])
     expect(alerts.map((a) => a.book.id)).toEqual(["kept"])
+  })
+
+  it("deduplicates identical honors, suppresses superseded nominations, and groups per book", () => {
+    const b1 = book("wolves", [
+      { award: "clarke", year: 2026, result: "nominated", stage: "shortlist", detected: "2026-06-01" },
+      { award: "clarke", year: 2026, result: "won", detected: "2026-12-08" },
+      { award: "clarke", year: 2026, result: "won", detected: "2026-12-08" },
+      { award: "bsfa", category: "Best Novel", year: 2026, result: "won", detected: "2026-12-08" },
+      { award: "booker", year: 2026, result: "nominated", stage: "longlist", detected: "2026-07-01" },
+      { award: "booker", year: 2026, result: "nominated", stage: "shortlist", detected: "2026-09-01" },
+    ])
+    const alerts = collectHonorAlerts([b1, b1])
+    expect(alerts.map((a) => `${a.honor.award}:${a.honor.result}:${a.honor.stage ?? ""}`).sort()).toEqual([
+      "booker:nominated:shortlist",
+      "bsfa:won:",
+      "clarke:won:",
+    ])
+
+    const groups = groupHonorAlertsByBook(alerts)
+    expect(groups).toHaveLength(1)
+    expect(groups[0].book.id).toBe("wolves")
+    expect(groups[0].hasWin).toBe(true)
+    expect(groups[0].alerts).toHaveLength(3)
+    expect(groups[0].keys).toHaveLength(3)
+    expect(groups[0].alerts[0].honor.result).toBe("won")
   })
 })

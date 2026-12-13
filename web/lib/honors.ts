@@ -160,33 +160,102 @@ export interface HonorAlert {
   date: string
 }
 
+export interface BookHonorAlertGroup {
+  book: BookRecord
+  alerts: HonorAlert[]
+  keys: string[]
+  /** Most recent detection/announcement date across this book's honors. */
+  date: string
+  hasWin: boolean
+}
+
 /**
- * Every honor of every book as an alert, newest first, wins first on ties.
- * Muted books and dismissed books are skipped, like the Python ledger
- * (build_feeds.update_honor_alerts).
+ * Every distinct honor of every book as an alert, newest first, wins first on ties.
+ * Deduplicates identical alert keys and suppresses superseded nominations when a win
+ * (or shortlist over longlist) already exists for the same book + award + year.
+ * Muted books, dismissed books, and backlist books are skipped, matching the Python ledger.
  */
 export function collectHonorAlerts(books: BookRecord[]): HonorAlert[] {
-  const out: HonorAlert[] = []
+  const byKey = new Map<string, HonorAlert>()
+  const seenBooks = new Set<string>()
   for (const book of books) {
+    if (seenBooks.has(book.id)) continue
+    seenBooks.add(book.id)
     if (book.tier === "muted" || book.user_signal === "dismissed") continue
     // Backlist books (plan B7) carry the ballots they came from; those are
     // old news, not alerts (Python mirror: build_feeds.update_honor_alerts).
     if (isBacklist(book)) continue
-    for (const honor of book.honors ?? []) {
-      out.push({
-        key: honorAlertKey(book.id, honor),
-        aliases: honorAlertAliases(book.id, honor),
-        book,
-        honor,
-        date: honor.detected ?? honor.announced ?? "",
-      })
+    const honors = book.honors ?? []
+    if (honors.length === 0) continue
+
+    const wonSlots = new Set<string>()
+    const shortlistSlots = new Set<string>()
+    for (const h of honors) {
+      const slot = `${h.award}|${h.year ?? ""}`
+      if (isWin(h)) wonSlots.add(slot)
+      else if (!isLonglist(h)) shortlistSlots.add(slot)
+    }
+
+    for (const honor of honors) {
+      const slot = `${honor.award}|${honor.year ?? ""}`
+      // If the book already won this award/year, suppress the earlier nomination alert.
+      if (!isWin(honor) && wonSlots.has(slot)) continue
+      // If the book reached shortlist/finalist for this award/year, suppress the longlist alert.
+      if (isLonglist(honor) && shortlistSlots.has(slot)) continue
+
+      const key = honorAlertKey(book.id, honor)
+      const date = honor.detected ?? honor.announced ?? ""
+      const existing = byKey.get(key)
+      if (!existing || date > existing.date) {
+        byKey.set(key, {
+          key,
+          aliases: honorAlertAliases(book.id, honor),
+          book,
+          honor,
+          date,
+        })
+      }
     }
   }
-  return out.sort(
+  return [...byKey.values()].sort(
     (a, b) =>
       b.date.localeCompare(a.date) ||
       Number(isWin(b.honor)) - Number(isWin(a.honor))
   )
+}
+
+/**
+ * Group multiple honors for the same book into one display row so a book with
+ * two prizes (e.g. Clarke + BSFA) never appears as duplicate stacked alerts.
+ */
+export function groupHonorAlertsByBook(alerts: HonorAlert[]): BookHonorAlertGroup[] {
+  const byBook = new Map<string, BookHonorAlertGroup>()
+  for (const a of alerts) {
+    const existing = byBook.get(a.book.id)
+    if (!existing) {
+      byBook.set(a.book.id, {
+        book: a.book,
+        alerts: [a],
+        keys: [a.key],
+        date: a.date,
+        hasWin: isWin(a.honor),
+      })
+    } else {
+      existing.alerts.push(a)
+      if (!existing.keys.includes(a.key)) existing.keys.push(a.key)
+      if (a.date > existing.date) existing.date = a.date
+      if (isWin(a.honor)) existing.hasWin = true
+    }
+  }
+  return [...byBook.values()].map((g) => ({
+    ...g,
+    alerts: [...g.alerts].sort(
+      (a, b) =>
+        Number(isWin(b.honor)) - Number(isWin(a.honor)) ||
+        b.date.localeCompare(a.date) ||
+        (b.honor.year ?? 0) - (a.honor.year ?? 0)
+    ),
+  }))
 }
 
 /** Alerts none of whose aliases is in `seen` (Award Watch's unread list). */
