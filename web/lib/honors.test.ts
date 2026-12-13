@@ -7,8 +7,12 @@ import {
   awardInfo,
   awardSeason,
   collectHonorAlerts,
+  honorAlertAliases,
+  honorAlertKey,
   honorKey,
   honorScore,
+  seenAlertKeys,
+  unseenHonorAlerts,
 } from "./honors"
 import { buildFeatureSpace, featureVector, wordMatch } from "./model/features"
 import type { BookHonor, BookRecord, TasteData } from "./types"
@@ -160,5 +164,64 @@ describe("honors as preference-model features", () => {
     expect(x[space.index["honor:nominated"]]).toBeCloseTo(0.5)
     expect(x[space.index["pedigree"]]).toBeCloseTo(8 / 12)
     expect(wordMatch("Locusts Prize", "Locus")).toBe(false)
+  })
+})
+
+/* Same table as ALERT_KEY_GOLDEN in scripts/tests/test_honor_alerts.py (TS/Python parity). */
+const ALERT_KEY_GOLDEN: [BookHonor, string, string[]][] = [
+  [
+    { award: "hugo", category: "Best Novel", year: 2027, result: "nominated", stage: "finalist" },
+    "b1|hugo|Best Novel|2027|nominated",
+    ["b1|hugo|Best Novel|2027|nominated", "b1|hugo|Best Novel||nominated"],
+  ],
+  [
+    { award: "booker", year: 2027, result: "nominated", stage: "longlist" },
+    "b1|booker||2027|nominated|longlist",
+    [
+      "b1|booker||2027|nominated|longlist",
+      "b1|booker||2027|nominated",
+      "b1|booker|||nominated|longlist",
+      "b1|booker|||nominated",
+    ],
+  ],
+  [{ award: "hugo", result: "won" }, "b1|hugo|||won", ["b1|hugo|||won"]],
+]
+
+describe("honor alerts (H9)", () => {
+  it("alert keys and aliases match the Python golden table", () => {
+    for (const [h, key, aliases] of ALERT_KEY_GOLDEN) {
+      expect(honorAlertKey("b1", h)).toBe(key)
+      expect(honorAlertAliases("b1", h)).toEqual(aliases)
+    }
+  })
+
+  it("longlist → shortlist is a new unread alert; seen longlist stays seen", () => {
+    const longlist: BookHonor = { award: "booker", year: 2027, result: "nominated", stage: "longlist" }
+    const seen = new Set(collectHonorAlerts([book("b1", [longlist])]).map((a) => a.key))
+    const upgraded = collectHonorAlerts([book("b1", [{ ...longlist, stage: "shortlist" }])])
+    expect(unseenHonorAlerts(upgraded, seen).map((a) => a.key)).toEqual(["b1|booker||2027|nominated"])
+    expect(unseenHonorAlerts(collectHonorAlerts([book("b1", [longlist])]), seen)).toEqual([])
+  })
+
+  it("legacy and year-less seen keys still count as seen", () => {
+    const longlist: BookHonor = { award: "booker", year: 2027, result: "nominated", stage: "longlist" }
+    const legacy = new Set(["b1|booker||2027|nominated"]) // pre-H9 key of that longlist
+    const alerts = collectHonorAlerts([book("b1", [longlist])])
+    expect(unseenHonorAlerts(alerts, legacy)).toEqual([])
+    expect(seenAlertKeys(alerts, legacy).has(alerts[0].key)).toBe(true)
+
+    const dated: BookHonor = { award: "locus", year: 2027, result: "nominated", stage: "finalist" }
+    const yearlessSeen = new Set(["b1|locus|||nominated"]) // seen before the year was filled in
+    expect(unseenHonorAlerts(collectHonorAlerts([book("b1", [dated])]), yearlessSeen)).toEqual([])
+  })
+
+  it("skips muted and dismissed books, like the Python ledger", () => {
+    const h: BookHonor = { award: "hugo", result: "won" }
+    const alerts = collectHonorAlerts([
+      book("muted", [h], { tier: "muted" } as Partial<BookRecord>),
+      book("dismissed", [h], { user_signal: "dismissed" } as Partial<BookRecord>),
+      book("kept", [h]),
+    ])
+    expect(alerts.map((a) => a.book.id)).toEqual(["kept"])
   })
 })

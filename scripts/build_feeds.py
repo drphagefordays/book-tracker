@@ -24,7 +24,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from award_catalog import BY_KEY as AWARD_BY_KEY
-from award_catalog import honor_key, honor_title, stage_label
+from award_catalog import honor_alert_aliases, honor_alert_key, honor_title, stage_label
 from perihelion import feeds, scan_brief, schema
 from perihelion.feeds import (
     apply_feedback_command,
@@ -68,20 +68,29 @@ def update_honor_alerts(
     ledger: dict[str, Any],
     today: dt.date,
 ) -> list[dict[str, Any]]:
-    """Add an alert for every honor (at its current result) not yet in the ledger.
+    """Add an alert for every honor (at its current step) not yet in the ledger.
 
-    Muted authors and dismissed books are skipped. A nominee that later wins
-    gets a second alert, since the key includes the result. Returns the alerts
-    added this run.
+    Muted authors and dismissed books are skipped. Keys are
+    award_catalog.honor_alert_key: a nominee that later wins, or a longlisted
+    book that reaches the shortlist, gets a second alert. An honor counts as
+    alerted if any of honor_alert_aliases is in the ledger (e.g. the year-less
+    key, when the year was filled in later). Mirrors collectHonorAlerts +
+    unseenHonorAlerts in web/lib/honors.ts. Returns the alerts added this run.
     """
-    known = {a["key"] for a in ledger.setdefault("alerts", [])}
+    alerts = ledger.setdefault("alerts", [])
+    # Ledgers written before honor_alert_key stored longlist alerts under the
+    # stage-less key; rename them so that key is free for the shortlist alert.
+    for a in alerts:
+        if a.get("result") == "nominated" and a.get("stage") == "longlist" and not a.get("key", "").endswith("|longlist"):
+            a["key"] = a.get("key", "") + "|longlist"
+    known = {a["key"] for a in alerts}
     added: list[dict[str, Any]] = []
     for b in books:
         if b.get("tier") == "muted" or b.get("user_signal") == "dismissed":
             continue
         for h in b.get("honors") or []:
-            key = honor_key(b["id"], h)
-            if key in known:
+            key = honor_alert_key(b["id"], h)
+            if any(k in known for k in honor_alert_aliases(b["id"], h)):
                 continue
             alert = {
                 "key": key,

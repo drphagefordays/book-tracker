@@ -94,14 +94,14 @@ export function summarizeHonors(honors: BookHonor[] | undefined): HonorSummary {
 }
 
 /**
- * LEGACY score only (lib/scoring.ts and build_feeds.py score_book). The
- * preference model does not use this: there, honors are the features
- * honor:won / honor:nominated / pedigree (boost/12, whole-word wordMatch, see
+ * LEGACY score only (lib/scoring.ts legacyScoreBook). The preference model
+ * does not use this: there, honors are the features honor:won /
+ * honor:nominated / pedigree (boost/12, whole-word wordMatch, see
  * lib/model/features.ts) with learned weights. Remove once the legacy score is.
  *
  * A book's own honors outrank its author's pedigree: a win scores 1.5× the
  * award's boost, a finalist/shortlist nomination 1×, a longlist 0.5×.
- * Mirrors honor_score() in scripts/build_feeds.py.
+ * No Python twin: the weekly scan scores only through the model.
  * @deprecated Legacy match score only; use the model's honor features.
  */
 export function honorScore(honors: BookHonor[] | undefined, taste: TasteData): number {
@@ -114,25 +114,64 @@ export function honorScore(honors: BookHonor[] | undefined, taste: TasteData): n
   return best
 }
 
-/** Stable id for one honor at one result, so nominee → winner alerts again. */
+/** Identity of one honor at one result (display keys). Same as honor_key() in scripts/award_catalog.py. */
 export function honorKey(bookId: string, h: BookHonor): string {
   return [bookId, h.award, h.category ?? "", h.year ?? "", h.result].join("|")
 }
 
+const isLonglist = (h: BookHonor) => h.result !== "won" && h.stage === "longlist"
+
+/**
+ * Award Watch / alert-ledger key: one alert per honor per step it reaches.
+ * honorKey plus "|longlist" while on a longlist, so longlist → shortlist (the
+ * only stage upgrade merge_honor makes) alerts again, as nominee → winner does
+ * through the result. Wins and non-longlist nominations keep honorKey, so
+ * seen-lists stored before this change still match. Mirrors honor_alert_key().
+ */
+export function honorAlertKey(bookId: string, h: BookHonor): string {
+  const key = honorKey(bookId, h)
+  return isLonglist(h) ? `${key}|longlist` : key
+}
+
+/**
+ * Keys whose presence in a seen-list / ledger means this alert was already
+ * raised: the alert key; the same key with the year blank (raised before the
+ * year was known, then filled in); for a longlist, the pre-stage honorKey
+ * (stages never go down, so on a still-longlisted honor it can only mean this
+ * longlist). Mirrors honor_alert_aliases() in scripts/award_catalog.py.
+ */
+export function honorAlertAliases(bookId: string, h: BookHonor): string[] {
+  const keys = [honorAlertKey(bookId, h)]
+  if (isLonglist(h)) keys.push(honorKey(bookId, h))
+  if (h.year) {
+    for (const k of honorAlertAliases(bookId, { ...h, year: undefined })) if (!keys.includes(k)) keys.push(k)
+  }
+  return keys
+}
+
 export interface HonorAlert {
   key: string
+  /** Keys that mean "already seen" (see honorAlertAliases); includes key. */
+  aliases: string[]
   book: BookRecord
   honor: BookHonor
   /** When the radar first saw it (falls back to the announcement date). */
   date: string
 }
 
+/**
+ * Every honor of every book as an alert, newest first, wins first on ties.
+ * Muted books and dismissed books are skipped, like the Python ledger
+ * (build_feeds.update_honor_alerts).
+ */
 export function collectHonorAlerts(books: BookRecord[]): HonorAlert[] {
   const out: HonorAlert[] = []
   for (const book of books) {
+    if (book.tier === "muted" || book.user_signal === "dismissed") continue
     for (const honor of book.honors ?? []) {
       out.push({
-        key: honorKey(book.id, honor),
+        key: honorAlertKey(book.id, honor),
+        aliases: honorAlertAliases(book.id, honor),
         book,
         honor,
         date: honor.detected ?? honor.announced ?? "",
@@ -144,6 +183,22 @@ export function collectHonorAlerts(books: BookRecord[]): HonorAlert[] {
       b.date.localeCompare(a.date) ||
       Number(isWin(b.honor)) - Number(isWin(a.honor))
   )
+}
+
+/** Alerts none of whose aliases is in `seen` (Award Watch's unread list). */
+export function unseenHonorAlerts(alerts: HonorAlert[], seen: ReadonlySet<string>): HonorAlert[] {
+  return alerts.filter((a) => !a.aliases.some((k) => seen.has(k)))
+}
+
+/**
+ * `seen` plus the key of every alert seen through an alias, for views that
+ * test `seen.has(alert.key)` (components/award-watch.tsx). Pure; never
+ * written back, so the stored seen-list keeps exactly what the reader opened.
+ */
+export function seenAlertKeys(alerts: HonorAlert[], seen: ReadonlySet<string>): Set<string> {
+  const out = new Set(seen)
+  for (const a of alerts) if (a.aliases.some((k) => seen.has(k))) out.add(a.key)
+  return out
 }
 
 /* ------------------------------------------------------------------------ *
