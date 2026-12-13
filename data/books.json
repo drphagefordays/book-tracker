@@ -797,6 +797,267 @@
       "synopsis": "Collection of 37 short stories spanning science fiction, fantasy and weird fiction, with a foreword by John Scalzi and the author's commentary (UK trade edition; Subterranean Press limited edition 2026).",
       "url": "https://archwaybookshop.co.uk/products/9781035930241",
       "last_reported": "2026-12-13"
+    },
+    {
+      "id": "jeff-vandermeer-from-an-antique-land",
+      "author": "Jeff VanderMeer",
+      "author_id": "jeff-vandermeer",
+      "title": "From an Antique Land",
+      "tier": "discovered",
+      "release_date": "2026-11-18",
+      "status": "Frontier Stretch · Just Released",
+      "tags": [
+        "weird-slipstream",
+        "biopunk-ecology"
+      ],
+      "theme_probs": {
+        "fungal-ecosystems": 0.88
+      },
+      "awards": [
+        "World Fantasy",
+        "Nebula"
+      ],
+      "imprint": "Tordotcom",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/6a/57/93/6a5793c0-a390-f30c-7f89-28b58ecd77c2/9781250456250.jpg/600x600bb.jpg",
+      "source_name": "Tor / Apple Books",
+      "synopsis": "A traveler on a desert quest encounters an uncanny, shifting outpost where ruined monuments and ecological anomalies refuse to stay buried.",
+      "url": "https://books.apple.com/us/book/from-an-antique-land/id6829802007?uo=4",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "fonda-lee-the-last-contract-of-isako",
+      "author": "Fonda Lee",
+      "author_id": "fonda-lee",
+      "title": "The Last Contract of Isako",
+      "tier": "discovered",
+      "release_date": "2026-05-05",
+      "status": "Frontier Stretch · 2026",
+      "tags": [
+        "cyberpunk-noir",
+        "near-future-tech"
+      ],
+      "theme_probs": {
+        "orbital-heist-noir": 0.9,
+        "memory-forensics": 0.68
+      },
+      "awards": [
+        "World Fantasy"
+      ],
+      "imprint": "Orbit",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f4/38/d2/f438d273-5207-8ae5-93c7-5db659b62f9c/dj.fyoimxtq.jpg/600x600bb.jpg",
+      "source_name": "Orbit / Apple Books",
+      "synopsis": "An aging cybernetic samurai-assassin on a frost-bound corporate world takes one final impossible contract that pulls her into a ruthless corporate succession war.",
+      "url": "https://books.apple.com/us/book/the-last-contract-of-isako/id6751793805?uo=4",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "emily-st-john-mandel-exit-party",
+      "author": "Emily St. John Mandel",
+      "author_id": "emily-st-john-mandel",
+      "title": "Exit Party",
+      "tier": "discovered",
+      "release_date": "2026-09-15",
+      "status": "Frontier Stretch · Recently Released",
+      "tags": [
+        "temporal-paradox",
+        "speculative-history"
+      ],
+      "theme_probs": {
+        "chronal-espionage": 0.76
+      },
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Knopf",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/22/4a/27/224a2741-7c05-53f2-3b13-aecf4d23eea1/9780593321478.d.jpg/600x600bb.jpg",
+      "source_name": "Knopf / Apple Books",
+      "synopsis": "Interwoven across eras and fragile realities, Emily St. John Mandel traces disappearing lives, parallel worlds, and quiet collisions with time.",
+      "url": "https://books.apple.com/us/book/exit-party/id6756596166?uo=4",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "vajra-chandrasekera-hero-come-home",
+      "author": "Vajra Chandrasekera",
+      "author_id": "vajra-chandrasekera",
+      "title": "Hero Come Home",
+      "tier": "discovered",
+      "release_date": "2027-07-27",
+      "status": "Frontier Stretch · Forthcoming",
+      "tags": [
+        "weird-slipstream",
+        "science-fantasy"
+      ],
+      "theme_probs": {
+        "dying-earth-mythic": 0.85
+      },
+      "awards": [
+        "Nebula",
+        "Le Guin"
+      ],
+      "imprint": "Tordotcom",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/7d/e4/92/7de49207-dbf2-1e99-ef74-26b3bedf5dca/9781250847720.jpg/600x600bb.jpg",
+      "source_name": "Tor / Apple Books",
+      "synopsis": "Struck by lightning while repairing a telephone line, an unwilling cable worker's mind floods with mythic glyphs and broken gods in a razor-sharp New Weird odyssey.",
+      "url": "https://books.apple.com/us/book/hero-come-home/id6804717679?uo=4",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "sue-burke-usurpation",
+      "author": "Sue Burke",
+      "author_id": "sue-burke",
+      "title": "Usurpation",
+      "series": "Semiosis",
+      "series_number": 3,
+      "tier": "discovered",
+      "release_date": "2024-10-29",
+      "status": "Frontier Stretch · Acclaimed",
+      "tags": [
+        "biopunk-ecology",
+        "alien-biology-uplift"
+      ],
+      "theme_probs": {
+        "fungal-ecosystems": 0.94,
+        "xenolinguistic-riddles": 0.82
+      },
+      "awards": [],
+      "imprint": "Tor",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/32/b0/67/32b067eb-6888-866b-4080-7844a6b734e8/9781250809186.jpg/600x600bb.jpg",
+      "source_name": "Tor / Apple Books",
+      "synopsis": "On a colonized alien planet dominated by intelligent, manipulative botanical networks, an expedition from Earth sparks a botanical-human tug-of-war for survival.",
+      "url": "https://books.apple.com/us/book/usurpation/id6474972313?uo=4",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "ruthanna-emrys-a-half-built-garden",
+      "author": "Ruthanna Emrys",
+      "author_id": "ruthanna-emrys",
+      "title": "A Half-Built Garden",
+      "tier": "discovered",
+      "release_date": "2022-07-26",
+      "status": "Frontier Stretch · Solarpunk Landmark",
+      "tags": [
+        "solarpunk-futures",
+        "climate-sf",
+        "first-contact"
+      ],
+      "theme_probs": {
+        "solarpunk-commons": 0.96,
+        "xenolinguistic-riddles": 0.72
+      },
+      "awards": [],
+      "imprint": "Tor",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/e9/6c/e0/e96ce02c-0e79-96cb-d9e4-e4334cd1f3c4/9781250210975.jpg/600x600bb.jpg",
+      "source_name": "Tor / Apple Books",
+      "synopsis": "When aliens arrive on a healing Earth governed by watershed networks to rescue humanity from itself, one mother negotiates first contact between ecological commons, corporate states, and visitors from the stars.",
+      "url": "https://books.apple.com/us/book/a-half-built-garden/id1581429832?uo=4",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "kaliane-bradley-the-ministry-of-time",
+      "author": "Kaliane Bradley",
+      "author_id": "kaliane-bradley",
+      "title": "The Ministry of Time",
+      "tier": "discovered",
+      "release_date": "2024-05-07",
+      "status": "Frontier Stretch · Acclaimed",
+      "tags": [
+        "temporal-paradox",
+        "near-future-tech",
+        "speculative-history"
+      ],
+      "theme_probs": {
+        "chronal-espionage": 0.95
+      },
+      "awards": [
+        "Locus"
+      ],
+      "imprint": "Avid Reader Press",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/82/59/82/8259828c-172c-f031-e742-d681263197f2/9781668045169.jpg/600x600bb.jpg",
+      "source_name": "Simon & Schuster / Apple Books",
+      "synopsis": "A British civil servant assigned as bridge to an 1847 Arctic explorer plucked from history uncovers a covert conspiracy behind the government's secret time-travel ministry.",
+      "url": "https://books.apple.com/us/book/the-ministry-of-time/id6469519289?uo=4",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "hannu-rajaniemi-the-quantum-thief",
+      "author": "Hannu Rajaniemi",
+      "author_id": "hannu-rajaniemi",
+      "title": "The Quantum Thief",
+      "series": "Jean le Flambeur",
+      "series_number": 1,
+      "tier": "discovered",
+      "release_date": "2011-05-10",
+      "status": "Frontier Stretch · Essential Heist",
+      "tags": [
+        "cyberpunk-noir",
+        "post-human-ai"
+      ],
+      "theme_probs": {
+        "orbital-heist-noir": 0.95,
+        "memory-forensics": 0.92
+      },
+      "awards": [],
+      "imprint": "Tor",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/b9/2f/ac/b92fac64-91b3-f38c-aab0-0fe80438d20c/1059224582.jpg/600x600bb.jpg",
+      "source_name": "Tor / Apple Books",
+      "synopsis": "Sprung from a quantum dilemma prison, master thief Jean le Flambeur must steal back his own locked memories from the walking, privacy-trading Martian city of the Oubliette.",
+      "url": "https://books.apple.com/us/book/the-quantum-thief/id6670452215?uo=4",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "tamsyn-muir-gideon-the-ninth",
+      "author": "Tamsyn Muir",
+      "author_id": "tamsyn-muir",
+      "title": "Gideon the Ninth",
+      "series": "The Locked Tomb",
+      "series_number": 1,
+      "tier": "discovered",
+      "release_date": "2019-09-10",
+      "status": "Frontier Stretch · Cult Classic",
+      "tags": [
+        "science-fantasy",
+        "weird-slipstream"
+      ],
+      "theme_probs": {
+        "dying-earth-mythic": 0.92
+      },
+      "awards": [
+        "Locus"
+      ],
+      "imprint": "Tordotcom",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/43/3c/51/433c51b8-ecc0-5254-a72a-36ababbffb2a/9781250313171.jpg/600x600bb.jpg",
+      "source_name": "Tor / Apple Books",
+      "synopsis": "A sword-wielding indentured cavalier and her bitter necromancer rival are summoned to a crumbling planetary palace to solve ancient locked-room trials for an undying emperor.",
+      "url": "https://books.apple.com/us/book/gideon-the-ninth/id1437160599?uo=4",
+      "last_reported": "2026-12-13"
+    },
+    {
+      "id": "tade-thompson-rosewater",
+      "author": "Tade Thompson",
+      "author_id": "tade-thompson",
+      "title": "Rosewater",
+      "series": "Wormwood Trilogy",
+      "series_number": 1,
+      "tier": "discovered",
+      "release_date": "2017-12-05",
+      "status": "Frontier Stretch · Clarke Winner",
+      "tags": [
+        "biopunk-ecology",
+        "weird-slipstream"
+      ],
+      "theme_probs": {
+        "fungal-ecosystems": 0.92,
+        "xenolinguistic-riddles": 0.78
+      },
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Orbit",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/dd/5d/bc/dd5dbc0d-f4ff-f32a-3c0d-71833e637475/9780316449038.jpg/600x600bb.jpg",
+      "source_name": "Orbit / Apple Books",
+      "synopsis": "In 2066 Nigeria, a town springs up around a mysterious alien biodome whose annual openings heal the sick and leak psychic fungal networks through the air.",
+      "url": "https://books.apple.com/us/book/rosewater/id1315533442?uo=4",
+      "last_reported": "2026-12-13"
     }
   ]
 }

@@ -62,6 +62,36 @@
       "label": "Speculative History & Ideas",
       "weight": 0.85,
       "description": "Big-idea philosophical fiction, alternate tech histories"
+    },
+    "biopunk-ecology": {
+      "label": "Biopunk & Bio-Architecture",
+      "weight": 1.12,
+      "description": "Living technology, mutagenic biospheres, sentient ecosystems, and biological frontiers"
+    },
+    "cyberpunk-noir": {
+      "label": "Cyberpunk & Orbital Noir",
+      "weight": 1.12,
+      "description": "Post-corporate espionage, memory forensics, high-altitude capers, and neon-edged thrillers"
+    },
+    "temporal-paradox": {
+      "label": "Time-Slip & Temporal Paradox",
+      "weight": 1.15,
+      "description": "Recursive timelines, chronal ministries, archival time-travel mysteries, and temporal drift"
+    },
+    "weird-slipstream": {
+      "label": "New Weird & Slipstream",
+      "weight": 1.12,
+      "description": "Boundary-crossing speculative fiction, uncanny physics, surreal ecologies, and impossible cities"
+    },
+    "solarpunk-futures": {
+      "label": "Solarpunk & Regenerative SF",
+      "weight": 1.12,
+      "description": "Hopeful ecological engineering, watershed governance, and post-scarcity civic design"
+    },
+    "science-fantasy": {
+      "label": "Science Fantasy & Mythic SF",
+      "weight": 1.1,
+      "description": "Far-future worlds and dying-earth empires where deep technology feels indistinguishable from myth"
     }
   },
   "award_boosts": {

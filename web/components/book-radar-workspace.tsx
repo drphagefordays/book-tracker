@@ -120,7 +120,9 @@ import {
   mergeFetchedBooks,
   normalizeEditionLanguage,
   pruneUntouchedLiveBooks,
+  searchBooksLiveByQuery,
 } from "@/lib/live-catalog"
+import { normalize, stripSeriesSuffix } from "@/lib/covers"
 import {
   type BookAuthorEngagementReason,
   expandAuthorFromBook,
@@ -175,7 +177,14 @@ import {
   type SoftProfileMeta,
 } from "./drawers"
 import { firstSubgenreEmblem, patchSrcById, spritePath } from "@/lib/assets"
-import { buildDynamicThemes, slugifyTheme, themeDistribution } from "@/lib/themes"
+import {
+  FRONTIER_MATCH_CUTOFF,
+  buildDynamicThemes,
+  pickHorizonNudges,
+  slugifyTheme,
+  themeDistribution,
+  themeSearchQuery,
+} from "@/lib/themes"
 import { SpriteAnimation } from "./sprite-animation"
 import { DecodedText } from "./decoded-text"
 import { OrbitalBridge } from "./orbital-bridge"
@@ -337,6 +346,8 @@ export function BookRadarWorkspace({
   const [manifestOpen, setManifestOpen] = React.useState(false)
   const [lens, setLens] = React.useState<"trajectory" | "galaxy">("trajectory")
   const [activeThemeKey, setActiveThemeKey] = React.useState<string | null>(null)
+  const [frontierOnly, setFrontierOnly] = React.useState(false)
+  const [scoutingThemeKey, setScoutingThemeKey] = React.useState<string | null>(null)
   const [addingTheme, setAddingTheme] = React.useState(false)
   const [newThemeName, setNewThemeName] = React.useState("")
   const [brandDecodeKey, setBrandDecodeKey] = React.useState(0)
@@ -2639,8 +2650,74 @@ export function BookRadarWorkspace({
   }
 
   const dynamicThemes = React.useMemo(
-    () => buildDynamicThemes(learnedTaste, allScoredBooks),
-    [learnedTaste, allScoredBooks]
+    () => buildDynamicThemes(learnedTaste, allScoredBooks, authorsData.authors),
+    [learnedTaste, allScoredBooks, authorsData.authors]
+  )
+  const coreThemes = React.useMemo(
+    () => dynamicThemes.filter((t) => t.horizonKind === "core"),
+    [dynamicThemes]
+  )
+  const frontierThemes = React.useMemo(
+    () => dynamicThemes.filter((t) => t.horizonKind !== "core"),
+    [dynamicThemes]
+  )
+  const frontierStageCount = React.useMemo(
+    () => stageBooks.filter((b) => b.match_score < FRONTIER_MATCH_CUTOFF).length,
+    [stageBooks]
+  )
+  const horizonNudges = React.useMemo(
+    () => pickHorizonNudges(allScoredBooks, authorsData.authors, learnedTaste, 6),
+    [allScoredBooks, authorsData.authors, learnedTaste]
+  )
+
+  const handleScoutThemeLive = React.useCallback(
+    async (themeKey: string, label: string) => {
+      if (scoutingThemeKey) return
+      setScoutingThemeKey(themeKey)
+      try {
+        const curSnap = latestRef.current
+        const curBooks = curSnap.booksData.books
+        const excludeIds = new Set(curBooks.map((b) => b.id))
+        const excludeNormTitles = new Set(curBooks.map((b) => normalize(stripSeriesSuffix(b.title))))
+        const queryStr = themeSearchQuery(themeKey, label)
+        const found = await searchBooksLiveByQuery(queryStr, {
+          knownTagKeys: Object.keys(curSnap.tasteData.tag_weights ?? {}),
+          fallbackTags: [themeKey],
+          excludeIds,
+          excludeNormTitles,
+          limit: 5,
+          todayIso: todayIso ?? localIsoDate(),
+          language: preferredLanguageRef.current,
+        })
+        if (found.length === 0) {
+          toaster(`No fresh titles found right now for ${label}`, {
+            description: "Try scouting again shortly or adding a custom theme query.",
+          })
+          return
+        }
+        const latestSnap = latestRef.current
+        const { books: merged, addedCount } = mergeFetchedBooks(latestSnap.booksData.books, found)
+        if (addedCount > 0) {
+          const nextBooksData: BooksData = {
+            ...latestSnap.booksData,
+            updated_at: new Date().toISOString(),
+            books: merged,
+          }
+          latestRef.current = { ...latestSnap, booksData: nextBooksData }
+          setBooksData(nextBooksData)
+          persistLocal(latestSnap.authorsData, latestSnap.tasteData, nextBooksData)
+          setActiveThemeKey(themeKey)
+          toaster(`Scouted ${addedCount} fresh ${addedCount === 1 ? "book" : "books"} for ${label}`, {
+            description: "Added to <75% Deep Radar — elect any title to automatically add its author.",
+          })
+        } else {
+          toaster(`All top matches for ${label} are already on your radar`)
+        }
+      } finally {
+        setScoutingThemeKey(null)
+      }
+    },
+    [scoutingThemeKey, persistLocal, todayIso, toaster]
   )
 
   const handleAddCustomTheme = (e: React.FormEvent) => {
@@ -2712,6 +2789,8 @@ export function BookRadarWorkspace({
             selectedBookId={selectedBook?.id ?? null}
             dossierOpen={dossierOpen}
             activeThemeKey={activeThemeKey}
+            frontierOnly={frontierOnly}
+            scoutingThemeKey={scoutingThemeKey}
             todayIso={todayIso}
             fallbackIso={booksData.updated_at || "2026-12-09"}
             boostWave={boostWave}
@@ -2721,6 +2800,11 @@ export function BookRadarWorkspace({
               setCalOpen(false)
             }}
             onDismissDossier={() => setDossierOpen(false)}
+            onScoutTheme={(k, lbl) => void handleScoutThemeLive(k, lbl)}
+            onClearFilter={() => {
+              setActiveThemeKey(null)
+              setFrontierOnly(false)
+            }}
           />
         ) : (
           <OrbitalBridge
@@ -2996,15 +3080,31 @@ export function BookRadarWorkspace({
         <div className="theme-ribbon-scroll flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1">
           <button
             type="button"
-            data-active={activeThemeKey === null || undefined}
-            onClick={() => setActiveThemeKey(null)}
+            data-active={activeThemeKey === null && !frontierOnly ? true : undefined}
+            onClick={() => {
+              setActiveThemeKey(null)
+              setFrontierOnly(false)
+            }}
             className="theme-pill pl-2.5"
           >
             <span>All Themes</span>
             <span className="font-mono text-[9.5px] opacity-70">{visibleBooks.length}</span>
           </button>
 
-          {dynamicThemes.map((t) => {
+          <button
+            type="button"
+            data-active={frontierOnly || undefined}
+            style={{ "--pill-hex": "#e879f9" } as React.CSSProperties}
+            onClick={() => setFrontierOnly((v) => !v)}
+            title="Spotlight <75% Deep Radar stretch books, adjacent genres, and untracked authors"
+            className="theme-pill border-fuchsia-500/35 pl-2.5 text-fuchsia-200 hover:border-fuchsia-400/70"
+          >
+            <span className="size-1.5 shrink-0 rounded-full bg-fuchsia-400 shadow-[0_0_8px_#e879f9]" />
+            <span>&lt;75% Horizon</span>
+            <span className="font-mono text-[9.5px] opacity-80">{frontierStageCount}</span>
+          </button>
+
+          {coreThemes.map((t) => {
             const active = activeThemeKey === t.key
             const ThemeIcon = t.style.icon
             return (
@@ -3014,7 +3114,7 @@ export function BookRadarWorkspace({
                 data-active={active || undefined}
                 style={{ "--pill-hex": t.hex } as React.CSSProperties}
                 onClick={() => setActiveThemeKey(active ? null : t.key)}
-                title={`${t.label} · taste weight ${t.weight.toFixed(2)}× · ${t.count} releases`}
+                title={`${t.label} · taste weight ${t.weight.toFixed(2)}× · ${t.count} releases (${t.frontierCount} <75%)`}
                 className="theme-pill"
               >
                 <span className="neuro-socket inline-flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full">
@@ -3030,6 +3130,38 @@ export function BookRadarWorkspace({
               </button>
             )
           })}
+
+          {frontierThemes.length > 0 && (
+            <>
+              <span
+                aria-hidden="true"
+                className="mx-1 shrink-0 rounded border border-fuchsia-500/30 bg-fuchsia-500/10 px-1.5 py-0.5 font-mono text-[8.5px] font-semibold tracking-[0.14em] text-fuchsia-300 uppercase"
+              >
+                Frontier
+              </span>
+              {frontierThemes.map((t) => {
+                const active = activeThemeKey === t.key
+                const ThemeIcon = t.style.icon
+                return (
+                  <button
+                    key={t.key}
+                    type="button"
+                    data-active={active || undefined}
+                    style={{ "--pill-hex": t.hex } as React.CSSProperties}
+                    onClick={() => setActiveThemeKey(active ? null : t.key)}
+                    title={`${t.label} · Adjacent frontier genre · ${t.count} releases (${t.newAuthorCount} new voices)`}
+                    className="theme-pill border-dashed border-fuchsia-400/30"
+                  >
+                    <span className="neuro-socket inline-flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-full">
+                      <ThemeIcon className="size-3" style={{ color: t.hex }} />
+                    </span>
+                    <span>{t.label}</span>
+                    <span className="font-mono text-[9.5px] opacity-70">{t.count}</span>
+                  </button>
+                )
+              })}
+            </>
+          )}
 
           {addingTheme ? (
             <form onSubmit={handleAddCustomTheme} className="inline-flex shrink-0 items-center gap-1">
@@ -3853,7 +3985,20 @@ export function BookRadarWorkspace({
         axes={themeAxes}
         themeCandidates={themeCandidates}
         themeTargets={themeTargets}
+        dynamicThemes={dynamicThemes}
+        horizonNudges={horizonNudges}
+        scoutingThemeKey={scoutingThemeKey}
         onThemeDecision={handleThemeDecision}
+        onScoutTheme={(k, lbl) => void handleScoutThemeLive(k, lbl)}
+        onSelectTheme={(k) => {
+          setActiveThemeKey(k)
+          setTasteOpen(false)
+        }}
+        onOpenBook={(book) => {
+          setTasteOpen(false)
+          handleOpenDossier(book)
+        }}
+        onWatchAuthor={(name, tags) => handleAddAuthor(name, "watchlist", tags)}
         onChangeThreshold={(val) => {
           const nextTaste = { ...tasteData, email_threshold: val }
           setTasteData(nextTaste)

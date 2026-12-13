@@ -186,8 +186,14 @@ const TAG_KEYWORDS: [string, RegExp][] = [
   ["alien-biology-uplift", /\b(alien\s*biology|uplift|evolution|genetics|biotechnology|biopunk|xenobiology|octopus|non-?human)\b/i],
   ["climate-sf", /\b(climate\s*fiction|cli-fi|ecological|ecology|terraforming|global\s*warming|environmental|post-apocalyptic)\b/i],
   ["cosmology", /\b(cosmology|deep\s*time|far\s*future|megastructure|multiverse|time\s*travel|singularity|astrophysics)\b/i],
-  ["cozy-humanist-sf", /\b(cozy\s*science\s*fiction|solarpunk|found\s*family|humanist|hopepunk|slice\s*of\s*life|utopia)\b/i],
+  ["cozy-humanist-sf", /\b(cozy\s*science\s*fiction|found\s*family|humanist|hopepunk|slice\s*of\s*life|utopia)\b/i],
   ["speculative-history", /\b(alternate\s*history|speculative\s*history|philosophical|parallel\s*universe|historical\s*science\s*fiction)\b/i],
+  ["biopunk-ecology", /\b(biopunk|bio-?architecture|fungal|botanical|mycolog|mutagen|genetics|biotechnology|plague|pandemic|biosphere)\b/i],
+  ["cyberpunk-noir", /\b(cyberpunk|orbital\s*noir|memory\s*forensic|corporate\s*espionage|assassin|hackers?|neon|heist|noir)\b/i],
+  ["temporal-paradox", /\b(time\s*travel|time-?slip|temporal|chronal|timeline|multiverse|alternate\s*universe|paradox)\b/i],
+  ["weird-slipstream", /\b(weird\s*fiction|new\s*weird|slipstream|surreal|uncanny|cosmic\s*horror|labyrinth)\b/i],
+  ["solarpunk-futures", /\b(solarpunk|regenerative|watershed|ecological\s*engineering|eco-?utopia|sustainable\s*future|commons)\b/i],
+  ["science-fantasy", /\b(science\s*fantasy|dying\s*earth|necromanc|mythic\s*science|sword\s*and\s*planet|space\s*fantasy)\b/i],
   ["cyberpunk", /\b(cyberpunk|artificial\s*intelligence|hackers?|virtual\s*reality|transhuman)\b/i],
   ["military-sf", /\b(military\s*science\s*fiction|space\s*marines?|warfare)\b/i],
   ["literary-sf", /\b(literary\s*science\s*fiction|speculative\s*fiction|dystopia|utopia|science\s*fiction|sci-fi)\b/i],
@@ -997,6 +1003,12 @@ const TAG_TO_OPEN_LIBRARY_SUBJECT: Record<string, string> = {
   cosmology: "far future science fiction",
   "cozy-humanist-sf": "solarpunk science fiction",
   "speculative-history": "alternate history science fiction",
+  "biopunk-ecology": "biopunk ecological science fiction",
+  "cyberpunk-noir": "cyberpunk noir science fiction",
+  "temporal-paradox": "time travel science fiction",
+  "weird-slipstream": "new weird speculative fiction",
+  "solarpunk-futures": "solarpunk climate fiction",
+  "science-fantasy": "science fantasy dying earth",
   // Emberglass Fantasy / Mystery tags
   "dark-romantasy": "romantic fantasy",
   "dragons-mythic-beasts": "dragons fantasy",
@@ -1010,6 +1022,12 @@ const TAG_TO_OPEN_LIBRARY_SUBJECT: Record<string, string> = {
   "gaslamp-manners": "gaslamp steampunk fantasy",
   "historical-mystery": "historical mystery",
   "atmospheric-noir": "gothic dark fantasy",
+  "mythic-retelling": "mythology retelling fantasy",
+  "epic-political-fantasy": "political epic fantasy",
+  "arcane-heist-noir": "fantasy heist thieves",
+  "historical-speculative": "dark academia historical fantasy",
+  "weird-surreal": "new weird surreal fantasy",
+  "folk-horror-haunting": "folk horror gothic manor",
 }
 
 /**
@@ -1085,4 +1103,199 @@ export async function fetchExpansionAuthorsLive(opts: {
   )
 
   return [...seen.values()].slice(0, limit)
+}
+
+/**
+ * Free, zero-API-key live book discovery by theme/subgenre query (Apple Books +
+ * Open Library) used to populate fresh <75% Deep Radar stretch picks & different authors.
+ */
+export async function searchBooksLiveByQuery(
+  query: string,
+  opts: {
+    knownTagKeys: string[]
+    fallbackTags?: string[]
+    excludeIds?: Set<string>
+    excludeNormTitles?: Set<string>
+    limit?: number
+    todayIso?: string
+    language?: EditionLanguage
+    signal?: AbortSignal
+  }
+): Promise<BookRecord[]> {
+  const cleanQuery = query.trim()
+  if (cleanQuery.length < 2) return []
+  const todayIso = opts.todayIso ?? localIsoDate()
+  const limit = opts.limit ?? 6
+  const currentYear = Number(todayIso.slice(0, 4))
+  const language = normalizeEditionLanguage(opts.language)
+  const langCfg = getEditionLanguageOption(language)
+
+  const fetchApple = async (): Promise<RawCandidate[]> => {
+    try {
+      const url = `https://itunes.apple.com/search?media=ebook&entity=ebook&limit=18&country=${langCfg.appleCountry}&lang=${langCfg.appleLang}&term=${encodeURIComponent(cleanQuery)}`
+      const res = await fetch(url, { signal: opts.signal })
+      if (!res.ok) return []
+      const json = (await res.json()) as {
+        results?: {
+          trackName?: string
+          artistName?: string
+          releaseDate?: string
+          genres?: string[]
+          artworkUrl100?: string
+          description?: string
+          trackViewUrl?: string
+        }[]
+      }
+      const out: RawCandidate[] = []
+      for (const r of json.results ?? []) {
+        const title = r.trackName?.trim()
+        const artist = r.artistName?.trim()
+        if (!title || !artist) continue
+        if (JUNK_TITLE_RE.test(title)) continue
+        const synopsis = cleanSynopsis(r.description)
+        if (language === "eng" && isLikelyNonEnglishEdition(title, synopsis)) continue
+        const cleanTitle = stripEditionSuffix(title)
+        const isoDate = r.releaseDate && r.releaseDate.length >= 10 ? r.releaseDate.slice(0, 10) : ""
+        const year = isoDate ? Number(isoDate.slice(0, 4)) : null
+        const coverUrl = r.artworkUrl100
+          ? r.artworkUrl100.replace(/100x100bb/i, "600x600bb")
+          : undefined
+        out.push({
+          title: cleanTitle,
+          cleanTitle,
+          normTitle: canonicalWorkTitle(cleanTitle),
+          author: artist,
+          releaseDate: isoDate,
+          releaseYear: Number.isFinite(year) ? year : null,
+          coverUrl,
+          synopsis,
+          url: r.trackViewUrl,
+          subjects: (r.genres ?? []).filter((g) => g && g.toLowerCase() !== "books"),
+          source: "apple",
+        })
+      }
+      return out
+    } catch {
+      return []
+    }
+  }
+
+  const fetchOl = async (): Promise<RawCandidate[]> => {
+    try {
+      const fields =
+        "key,title,author_name,first_publish_year,cover_i,isbn,subject,number_of_pages_median,publisher,language"
+      const langParam = langCfg.olQueryCode ? `&language=${encodeURIComponent(langCfg.olQueryCode)}` : ""
+      const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(cleanQuery)}&limit=14${langParam}&fields=${fields}`
+      const res = await fetch(url, { signal: opts.signal })
+      if (!res.ok) return []
+      const json = (await res.json()) as {
+        docs?: {
+          key?: string
+          title?: string
+          author_name?: string[]
+          first_publish_year?: number
+          cover_i?: number
+          isbn?: string[]
+          subject?: string[]
+          number_of_pages_median?: number
+          publisher?: string[]
+          language?: string[]
+        }[]
+      }
+      const out: RawCandidate[] = []
+      for (const d of json.docs ?? []) {
+        const title = d.title?.trim()
+        const author = d.author_name?.[0]?.trim()
+        if (!title || !author) continue
+        if (JUNK_TITLE_RE.test(title)) continue
+        if (!olLanguageMatches(d.language, language)) continue
+        if (language === "eng" && isLikelyNonEnglishEdition(title)) continue
+        const cleanTitle = stripEditionSuffix(title)
+        const year = typeof d.first_publish_year === "number" ? d.first_publish_year : null
+        const isbn13 = (d.isbn ?? []).map((x) => toIsbn13(x)).find((x): x is string => Boolean(x))
+        const coverUrl = d.cover_i
+          ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg`
+          : undefined
+        out.push({
+          title: cleanTitle,
+          cleanTitle,
+          normTitle: canonicalWorkTitle(cleanTitle),
+          author,
+          releaseDate: year ? `${year}` : "",
+          releaseYear: year,
+          coverUrl,
+          pages: typeof d.number_of_pages_median === "number" ? d.number_of_pages_median : undefined,
+          isbn13,
+          imprint: d.publisher?.[0]?.trim(),
+          olWork: d.key?.replace(/^\/works\//, ""),
+          url: d.key ? `https://openlibrary.org${d.key}` : undefined,
+          subjects: (d.subject ?? []).slice(0, 10),
+          source: "openlibrary",
+        })
+      }
+      return out
+    } catch {
+      return []
+    }
+  }
+
+  const [appleHits, olHits] = await Promise.all([fetchApple(), fetchOl()])
+  const excludedCanon = new Set<string>()
+  for (const t of opts.excludeNormTitles ?? []) {
+    excludedCanon.add(t)
+    excludedCanon.add(canonicalWorkTitle(t))
+  }
+  const collapsed = collapseRawCandidates([...appleHits, ...olHits]).filter(
+    (c) => !excludedCanon.has(c.normTitle) && !excludedCanon.has(normalize(c.cleanTitle))
+  )
+
+  const ranked = collapsed
+    .map((c) => {
+      let score = 0
+      if (c.coverUrl) score += 26
+      if (c.synopsis) score += 18
+      if (c.releaseYear && c.releaseYear >= currentYear - 4) score += 16
+      else if (c.releaseYear && c.releaseYear >= 2015) score += 8
+      if (c.source === "apple") score += 6
+      return { c, score }
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+
+  const out: BookRecord[] = []
+  for (const { c } of ranked) {
+    const authorId = canonicalAuthorId(c.author)
+    const id = `${authorId}-${slugify(c.cleanTitle)}`
+    if (opts.excludeIds?.has(id)) continue
+    const mappedTags = mapSubjectsToTags(c.subjects, opts.knownTagKeys)
+    const primaryFallback = opts.fallbackTags?.[0]
+    const mergedTags = primaryFallback
+      ? [...new Set([primaryFallback, ...mappedTags, ...(opts.fallbackTags ?? [])])].slice(0, 3)
+      : mappedTags.length > 0
+        ? mappedTags
+        : []
+    const isUpcoming = Boolean(c.releaseDate && c.releaseDate.length >= 10 && c.releaseDate >= todayIso)
+    out.push({
+      id,
+      author: c.author,
+      author_id: authorId,
+      title: c.cleanTitle,
+      release_date: c.releaseDate,
+      status: isUpcoming ? "Frontier Scout · Upcoming" : "Frontier Scout · <75% Horizon",
+      tags: mergedTags,
+      imprint: c.imprint,
+      pages: c.pages,
+      isbn13: c.isbn13,
+      ol_work: c.olWork,
+      synopsis:
+        c.synopsis ??
+        `Scouted via live theme search for "${cleanQuery}" by ${c.author}${c.releaseYear ? ` (${c.releaseYear})` : ""}.`,
+      url: c.url,
+      cover_url: c.coverUrl,
+      tier: "discovered",
+      source_name: c.source === "apple" ? "Apple Books Live" : "Open Library Live",
+      last_reported: todayIso,
+    })
+  }
+  return out
 }

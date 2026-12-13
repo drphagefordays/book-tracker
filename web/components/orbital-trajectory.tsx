@@ -1,11 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { ArrowLeftIcon, CrosshairIcon, StarIcon } from "lucide-react"
+import { ArrowLeftIcon, CompassIcon, CrosshairIcon, Loader2Icon, SparklesIcon, StarIcon } from "lucide-react"
 import type { Author, ScoredBook } from "@/lib/types"
 import { formatPrediction } from "@/lib/scoring"
-import type { DynamicTheme } from "@/lib/themes"
-import { primaryThemeForBook } from "@/lib/themes"
+import { FRONTIER_MATCH_CUTOFF, type DynamicTheme, primaryThemeForBook } from "@/lib/themes"
 import { nearestNeighbours } from "@/lib/similarity"
 import { spritePath } from "@/lib/assets"
 import { cachedCoverUrls, COVER_CACHE_KEY, coverChain, looksLikeCover } from "@/lib/covers"
@@ -29,6 +28,7 @@ interface MonthColSpec {
   isNow: boolean
   isPast: boolean
   isTba: boolean
+  isHorizon?: boolean
 }
 
 interface PlacedCard {
@@ -56,11 +56,15 @@ interface OrbitalTrajectoryProps {
   selectedBookId: string | null
   dossierOpen: boolean
   activeThemeKey: string | null
+  frontierOnly?: boolean
+  scoutingThemeKey?: string | null
   todayIso: string | null
   fallbackIso: string
   boostWave: { bookId: string; seq: number } | null
   onSelectBook: (bookId: string) => void
   onDismissDossier: () => void
+  onScoutTheme?: (themeKey: string, label: string) => void
+  onClearFilter?: () => void
 }
 
 function buildMonthSpecs(referenceIso: string, books: ScoredBook[]): MonthColSpec[] {
@@ -71,6 +75,7 @@ function buildMonthSpecs(referenceIso: string, books: ScoredBook[]): MonthColSpe
   let minTotal = nowTotal - 3
   let maxTotal = nowTotal + 10
   let hasTba = false
+  let hasHorizonBacklist = false
 
   for (const b of books) {
     if (!b.release_date || b.release_date.length < 7) {
@@ -84,11 +89,26 @@ function buildMonthSpecs(referenceIso: string, books: ScoredBook[]): MonthColSpe
       continue
     }
     const t = y * 12 + m
-    if (t >= nowTotal - 6 && t < minTotal) minTotal = t
+    if (t < nowTotal - 6) {
+      hasHorizonBacklist = true
+    } else if (t < minTotal) {
+      minTotal = t
+    }
     if (t <= nowTotal + 24 && t > maxTotal) maxTotal = t
   }
 
   const specs: MonthColSpec[] = []
+  if (hasHorizonBacklist) {
+    specs.push({
+      key: "horizon",
+      label: "HORIZON",
+      year: "STRETCH",
+      isNow: false,
+      isPast: true,
+      isTba: false,
+      isHorizon: true,
+    })
+  }
   for (let t = minTotal; t <= maxTotal; t++) {
     const y = Math.floor(t / 12)
     const m = t % 12
@@ -142,11 +162,15 @@ export function OrbitalTrajectory({
   selectedBookId,
   dossierOpen,
   activeThemeKey,
+  frontierOnly = false,
+  scoutingThemeKey = null,
   todayIso,
   fallbackIso,
   boostWave,
   onSelectBook,
   onDismissDossier,
+  onScoutTheme,
+  onClearFilter,
 }: OrbitalTrajectoryProps) {
   const scrollerRef = React.useRef<HTMLDivElement>(null)
   const minimapRef = React.useRef<HTMLDivElement>(null)
@@ -197,12 +221,12 @@ export function OrbitalTrajectory({
 
   const referenceIso = todayIso ?? fallbackIso
 
-  // Band vertical geometry computed cleanly from stage height
+  // Band vertical geometry computed cleanly from stage height — balanced so <75% Deep Radar shines
   const bands = React.useMemo(() => {
-    const usableH = Math.max(420, stageSize.h - HEADER_H - 18)
-    const h0 = Math.round(usableH * 0.44)
+    const usableH = Math.max(440, stageSize.h - HEADER_H - 18)
+    const h0 = Math.round(usableH * 0.34)
     const h1 = Math.round(usableH * 0.31)
-    const h2 = Math.max(104, usableH - h0 - h1)
+    const h2 = Math.max(132, usableH - h0 - h1)
     return [
       {
         id: 0 as const,
@@ -224,9 +248,9 @@ export function OrbitalTrajectory({
         id: 2 as const,
         top: HEADER_H + h0 + h1,
         height: h2,
-        label: "DEEP RADAR · P(4★+) < 75%",
+        label: "DEEP RADAR · < 75% HORIZON",
         accent: "#e879f9",
-        railStroke: "rgba(217, 70, 239, 0.28)",
+        railStroke: "rgba(217, 70, 239, 0.32)",
       },
     ]
   }, [stageSize.h])
@@ -238,13 +262,15 @@ export function OrbitalTrajectory({
     const byMonth = new Map<string, ScoredBook[]>()
     for (const s of specs) byMonth.set(s.key, [])
 
+    const firstMonthSpec = specs.find((s) => !s.isHorizon && !s.isTba) ?? specs[0]
     for (const b of books) {
       const ym = b.release_date && b.release_date.length >= 7 ? b.release_date.slice(0, 7) : "tba"
       if (validKeys.has(ym)) {
         byMonth.get(ym)!.push(b)
-      } else if (ym !== "tba" && ym < specs[0].key) {
-        // Older cataloged reads go cleanly into the earliest archive column
-        byMonth.get(specs[0].key)!.push(b)
+      } else if (ym !== "tba" && firstMonthSpec && ym < firstMonthSpec.key) {
+        // Essential <75% horizon stretch & archive picks land in the dedicated HORIZON column
+        if (validKeys.has("horizon")) byMonth.get("horizon")!.push(b)
+        else byMonth.get(firstMonthSpec.key)!.push(b)
       } else if (validKeys.has("tba")) {
         byMonth.get("tba")!.push(b)
       } else {
@@ -477,6 +503,11 @@ export function OrbitalTrajectory({
     el.scrollTo({ left: 0, behavior: "smooth" })
   }
 
+  const frontierCount = React.useMemo(
+    () => books.filter((b) => b.match_score < FRONTIER_MATCH_CUTOFF).length,
+    [books]
+  )
+
   const bracketLeftPct = Math.min(100, (scrollLeft / Math.max(1, layout.totalW)) * 100)
   const bracketWidthPct = Math.min(100 - bracketLeftPct, (stageSize.w / Math.max(1, layout.totalW)) * 100)
   const nowPct = (layout.nowX / Math.max(1, layout.totalW)) * 100
@@ -577,16 +608,18 @@ export function OrbitalTrajectory({
                     className={`font-display text-xs font-bold tracking-[0.14em] uppercase ${
                       col.isNow
                         ? "text-amber-300"
-                        : col.isPast
-                          ? "text-slate-500"
-                          : col.isTba
-                            ? "text-cyan-300/80"
-                            : "text-slate-200"
+                        : col.isHorizon
+                          ? "text-fuchsia-300"
+                          : col.isPast
+                            ? "text-slate-500"
+                            : col.isTba
+                              ? "text-cyan-300/80"
+                              : "text-slate-200"
                     }`}
                   >
                     {col.isNow ? "NOW" : col.label}
                   </span>
-                  {(col.label === "JAN" || col.isNow || col.isTba || col.count > 0) && (
+                  {(col.label === "JAN" || col.isNow || col.isTba || col.isHorizon || col.count > 0) && (
                     <span className="font-mono text-[9px] text-slate-500">
                       {col.isTba ? "" : col.year}
                     </span>
@@ -696,12 +729,15 @@ export function OrbitalTrajectory({
             const isConnected = connectedIds.has(c.book.id)
             const matchesTheme =
               !themeTrajectory.matchedIds || themeTrajectory.matchedIds.has(c.book.id)
+            const matchesFrontier = !frontierOnly || c.book.match_score < FRONTIER_MATCH_CUTOFF
             const dimmed =
               !matchesTheme ||
+              !matchesFrontier ||
               (Boolean(focusBookId) && !isConnected && !isSelected && !isHovered)
             const isBoosted = c.book.user_signal === "liked"
             const isRead = c.book.reading_status === "read"
             const isReading = c.book.reading_status === "reading"
+            const isNewVoice = c.book.tier === "discovered" && c.band === 2
             const hasHonor = (c.book.honors?.length ?? 0) > 0
             const coverIdx = coverStep[c.book.id] ?? 0
             const coverSrc = coverChain(c.book.cover_url, cachedCovers[c.book.id] ?? [])[coverIdx] ?? null
@@ -810,6 +846,11 @@ export function OrbitalTrajectory({
                       </span>
 
                       <span className="flex items-center gap-1">
+                        {isNewVoice && !isRead && !isReading && (
+                          <span className="rounded border border-fuchsia-400/45 bg-fuchsia-500/15 px-1 py-px text-[8px] font-semibold tracking-wider text-fuchsia-200 uppercase">
+                            NEW
+                          </span>
+                        )}
                         {isRead && <span className="text-[8.5px] text-emerald-400">READ</span>}
                         {isReading && <span className="text-[8.5px] text-cyan-300">NOW</span>}
                         {isBoosted && !isRead && !isReading && (
@@ -841,20 +882,21 @@ export function OrbitalTrajectory({
         </div>
       </div>
 
-      {/* Quick Jump Micro-Controls (Past 90d / NOW) */}
+      {/* Quick Jump Micro-Controls (Horizon / NOW) */}
       <div className="fixed bottom-[70px] left-4 z-32 hidden items-center gap-1.5 sm:flex">
         <button
           type="button"
           onClick={jumpToPast}
-          className="inline-flex h-[30px] items-center gap-1 rounded border border-slate-700/80 bg-[#080d18]/90 px-2.5 font-mono text-[10px] tracking-wider text-slate-300 uppercase backdrop-blur-md hover:border-cyan-400/60 hover:text-cyan-200"
+          className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded border border-fuchsia-400/45 bg-[#120918]/90 px-2.5 font-mono text-[10px] tracking-wider text-fuchsia-200 uppercase backdrop-blur-md hover:border-fuchsia-300 hover:bg-fuchsia-500/20"
+          title="Jump to <75% Horizon Stretch & Past 90d column"
         >
           <ArrowLeftIcon className="size-3" />
-          <span>Past 90d</span>
+          <span>Horizon · {frontierCount}</span>
         </button>
         <button
           type="button"
           onClick={jumpToNow}
-          className="inline-flex h-[30px] items-center gap-1 rounded border border-amber-400/45 bg-[#120e10]/90 px-2.5 font-mono text-[10px] font-semibold tracking-wider text-amber-300 uppercase backdrop-blur-md hover:border-amber-400 hover:bg-amber-500/20"
+          className="inline-flex h-[30px] cursor-pointer items-center gap-1 rounded border border-amber-400/45 bg-[#120e10]/90 px-2.5 font-mono text-[10px] font-semibold tracking-wider text-amber-300 uppercase backdrop-blur-md hover:border-amber-400 hover:bg-amber-500/20"
         >
           <CrosshairIcon className="size-3" />
           <span>NOW</span>
@@ -918,22 +960,55 @@ export function OrbitalTrajectory({
         />
       </div>
 
-      {/* Active Theme Trajectory Signal-Lock Banner */}
-      {activeThemeObj && (
+      {/* Active Theme / <75% Horizon Signal-Lock Bar (with one-click Live Scouting) */}
+      {(activeThemeObj || frontierOnly) && (
         <div
-          className="pointer-events-none fixed top-[116px] left-1/2 z-25 -translate-x-1/2 rounded border px-3 py-1 font-mono text-[10px] tracking-[0.16em] uppercase backdrop-blur-md"
+          className="pointer-events-auto fixed top-[112px] left-1/2 z-25 flex max-w-[92vw] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[10px] backdrop-blur-md"
           style={{
-            borderColor: activeThemeObj.border,
-            background: "rgba(6, 9, 18, 0.88)",
-            color: activeThemeObj.hex,
-            boxShadow: `0 0 22px -6px ${activeThemeObj.hex}`,
+            borderColor: activeThemeObj ? activeThemeObj.border : "rgba(232, 121, 249, 0.45)",
+            background: "rgba(6, 9, 18, 0.92)",
+            color: activeThemeObj ? activeThemeObj.hex : "#f0abfc",
+            boxShadow: `0 0 24px -6px ${activeThemeObj ? activeThemeObj.hex : "#e879f9"}`,
           }}
         >
-          <DecodedText
-            text={`TRAJECTORY LOCK // ${activeThemeObj.label.toUpperCase()} · ${themeTrajectory.matchedIds?.size ?? 0} SIGNALS`}
-            durationMs={380}
-            triggerKey={activeThemeObj.key}
-          />
+          <span className="inline-flex items-center gap-1.5 tracking-[0.14em] uppercase">
+            <CompassIcon className="size-3 shrink-0" />
+            <DecodedText
+              text={
+                activeThemeObj
+                  ? `${activeThemeObj.horizonKind === "frontier" ? "FRONTIER LOCK" : "TRAJECTORY LOCK"} // ${activeThemeObj.label.toUpperCase()} · ${themeTrajectory.matchedIds?.size ?? 0} SIGNALS${activeThemeObj.frontierCount > 0 ? ` (${activeThemeObj.frontierCount} <75%)` : ""}`
+                  : `DEEP RADAR // <75% HORIZON · ${frontierCount} STRETCH SIGNALS`
+              }
+              durationMs={360}
+              triggerKey={activeThemeObj ? activeThemeObj.key : "frontier-only"}
+            />
+          </span>
+          {activeThemeObj && onScoutTheme && (
+            <button
+              type="button"
+              disabled={scoutingThemeKey !== null}
+              onClick={() => onScoutTheme(activeThemeObj.key, activeThemeObj.label)}
+              className="inline-flex cursor-pointer items-center gap-1 rounded border border-cyan-400/50 bg-cyan-500/15 px-2 py-0.5 text-[9.5px] font-semibold tracking-wider text-cyan-200 uppercase transition-colors hover:border-cyan-300 hover:bg-cyan-500/25 disabled:opacity-50"
+            >
+              {scoutingThemeKey === activeThemeObj.key ? (
+                <Loader2Icon className="size-2.5 animate-spin" />
+              ) : (
+                <SparklesIcon className="size-2.5" />
+              )}
+              <span>
+                {scoutingThemeKey === activeThemeObj.key ? "Scouting…" : "Scout Fresh Books & Authors"}
+              </span>
+            </button>
+          )}
+          {onClearFilter && (
+            <button
+              type="button"
+              onClick={onClearFilter}
+              className="cursor-pointer rounded border border-slate-700/80 px-1.5 py-0.5 text-[9.5px] text-slate-300 hover:border-slate-500 hover:text-white"
+            >
+              Clear
+            </button>
+          )}
         </div>
       )}
 

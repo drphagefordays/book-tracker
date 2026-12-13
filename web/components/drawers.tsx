@@ -54,7 +54,7 @@ import {
   XIcon,
 } from "lucide-react"
 import { Rating, RatingItem } from "@ui-sdk/react/rating"
-import type { Author, AuthorTier, BookRecord, ReadingStatus, TasteData } from "@/lib/types"
+import type { Author, AuthorTier, BookRecord, ReadingStatus, ScoredBook, TasteData } from "@/lib/types"
 import {
   AUTHOR_GOAL_MIN,
   type AuthorExpansionSuggestion,
@@ -64,7 +64,7 @@ import { type FollowState, sameAuthor } from "@/lib/follows"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { REBEL_PATCHES, patchSrcById } from "@/lib/assets"
 import type { ResolvedTheme, ThemeDecisionArgs } from "@/lib/model"
-import type { ThemeAxis } from "@/lib/themes"
+import { FRONTIER_THEME_KEYS, type DynamicTheme, type HorizonNudge, type ThemeAxis } from "@/lib/themes"
 import {
   DEFAULT_EDITION_LANGUAGE,
   EDITION_LANGUAGES,
@@ -728,7 +728,14 @@ interface TasteDrawerProps {
   themeCandidates?: ResolvedTheme[]
   /** Merge targets for a candidate: active themes and subgenres. */
   themeTargets?: ThemeOption[]
+  dynamicThemes?: DynamicTheme[]
+  horizonNudges?: HorizonNudge[]
+  scoutingThemeKey?: string | null
   onThemeDecision?: (args: ThemeDecisionArgs) => void
+  onScoutTheme?: (themeKey: string, label: string) => void
+  onSelectTheme?: (themeKey: string) => void
+  onOpenBook?: (book: ScoredBook) => void
+  onWatchAuthor?: (name: string, tags: string[]) => void
 }
 
 export function TasteDrawer({
@@ -740,8 +747,23 @@ export function TasteDrawer({
   axes,
   themeCandidates = [],
   themeTargets = [],
+  dynamicThemes = [],
+  horizonNudges = [],
+  scoutingThemeKey = null,
   onThemeDecision,
+  onScoutTheme,
+  onSelectTheme,
+  onOpenBook,
+  onWatchAuthor,
 }: TasteDrawerProps) {
+  const themeByKey = React.useMemo(
+    () => new Map(dynamicThemes.map((t) => [t.key, t])),
+    [dynamicThemes]
+  )
+  const tagEntries = Object.entries(taste.tag_weights ?? {})
+  const coreEntries = tagEntries.filter(([k]) => !FRONTIER_THEME_KEYS.has(k))
+  const frontierEntries = tagEntries.filter(([k]) => FRONTIER_THEME_KEYS.has(k))
+
   return (
     <Drawer open={open} onOpenChange={onOpenChange} side="right">
       <DrawerBackdrop className="bg-black/30" />
@@ -800,9 +822,75 @@ export function TasteDrawer({
             </Slider>
           </div>
 
+          {horizonNudges.length > 0 && (
+            <div className="rounded-lg border border-fuchsia-500/30 bg-fuchsia-950/10 p-3.5 dark:border-fuchsia-500/30 dark:bg-fuchsia-950/15">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold tracking-wider text-fuchsia-700 uppercase dark:text-fuchsia-300">
+                  <CompassIcon className="size-3.5" />
+                  &lt;75% Horizon Nudges
+                </span>
+                <span className="font-mono text-[10px] text-neutral-500">
+                  New genres &amp; voices
+                </span>
+              </div>
+              <p className="mb-2.5 text-[11px] leading-snug text-neutral-500">
+                Gentle stretches outside your comfort orbit. Electing any book automatically adds its author to your
+                roster.
+              </p>
+              <div className="space-y-2">
+                {horizonNudges.slice(0, 4).map((n) => (
+                  <div
+                    key={n.book.id}
+                    className="rounded-md border border-neutral-200/80 bg-white/70 p-2.5 dark:border-neutral-800 dark:bg-neutral-950/60"
+                    style={{ borderLeftWidth: 2, borderLeftColor: n.themeHex }}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-semibold">{n.book.title}</div>
+                        <div className="truncate text-[11px] text-neutral-500">{n.book.author}</div>
+                      </div>
+                      <span
+                        className="shrink-0 rounded border px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase"
+                        style={{ borderColor: `${n.themeHex}55`, color: n.themeHex }}
+                      >
+                        {n.badge}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[10.5px] leading-snug text-neutral-500">{n.reason}</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {onOpenBook && (
+                        <Button
+                          data-variant="outline"
+                          className="h-6 px-2 text-[10.5px]"
+                          onClick={() => onOpenBook(n.book)}
+                        >
+                          Inspect
+                        </Button>
+                      )}
+                      {onWatchAuthor && n.isNewAuthor && (
+                        <Button
+                          data-variant="ghost"
+                          className="h-6 gap-1 px-2 text-[10.5px]"
+                          onClick={() => onWatchAuthor(n.book.author, n.book.tags ?? [])}
+                        >
+                          <PlusIcon className="size-3" />
+                          Watch {n.book.author.split(" ").slice(-1)[0]}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           <div className="space-y-4">
-            {Object.entries(taste.tag_weights).map(([key, item]) => {
+            <div className="font-mono text-[10.5px] font-semibold tracking-wider text-neutral-500 uppercase">
+              Core Subgenres ({coreEntries.length})
+            </div>
+            {coreEntries.map(([key, item]) => {
               const st = getSubgenreStyle(key)
+              const meta = themeByKey.get(key)
               return (
                 <div key={key} className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
@@ -812,6 +900,9 @@ export function TasteDrawer({
                         style={{ backgroundColor: st.hex }}
                       />
                       {item.label}
+                      {meta && meta.count > 0 && (
+                        <span className="font-mono text-[10px] text-neutral-400">({meta.count})</span>
+                      )}
                     </span>
                     <span className="font-mono text-neutral-500">
                       {Number(item.weight).toFixed(2)}×
@@ -837,6 +928,87 @@ export function TasteDrawer({
               )
             })}
           </div>
+
+          {frontierEntries.length > 0 && (
+            <div className="space-y-4 border-t border-neutral-200 pt-4 dark:border-neutral-800">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-mono text-[10.5px] font-semibold tracking-wider text-fuchsia-600 uppercase dark:text-fuchsia-300">
+                  Frontier &amp; Adjacent Genres ({frontierEntries.length})
+                </span>
+                <span className="font-mono text-[9.5px] text-neutral-500">&lt;75% Nudges</span>
+              </div>
+              {frontierEntries.map(([key, item]) => {
+                const st = getSubgenreStyle(key)
+                const meta = themeByKey.get(key)
+                return (
+                  <div key={key} className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
+                        <span
+                          className="size-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: st.hex }}
+                        />
+                        <span className="truncate">{item.label}</span>
+                        {meta && (
+                          <span className="shrink-0 font-mono text-[10px] text-neutral-400">
+                            {meta.frontierCount} &lt;75%
+                          </span>
+                        )}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        {onSelectTheme && (
+                          <button
+                            type="button"
+                            onClick={() => onSelectTheme(key)}
+                            className="cursor-pointer rounded border border-neutral-300 px-1.5 py-0.5 font-mono text-[9px] text-neutral-600 uppercase hover:border-cyan-400 hover:text-cyan-400 dark:border-neutral-700 dark:text-neutral-300"
+                          >
+                            View
+                          </button>
+                        )}
+                        {onScoutTheme && (
+                          <button
+                            type="button"
+                            disabled={scoutingThemeKey !== null}
+                            onClick={() => onScoutTheme(key, item.label)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded border border-fuchsia-400/40 bg-fuchsia-500/10 px-1.5 py-0.5 font-mono text-[9px] text-fuchsia-600 uppercase hover:border-fuchsia-400 dark:text-fuchsia-300 disabled:opacity-50"
+                          >
+                            {scoutingThemeKey === key ? (
+                              <Loader2Icon className="size-2.5 animate-spin" />
+                            ) : (
+                              <SparklesIcon className="size-2.5" />
+                            )}
+                            Scout
+                          </button>
+                        )}
+                        <span className="font-mono text-neutral-500">
+                          {Number(item.weight).toFixed(2)}×
+                        </span>
+                      </div>
+                    </div>
+                    {item.description && (
+                      <p className="text-[10.5px] leading-snug text-neutral-500">{item.description}</p>
+                    )}
+                    <Slider
+                      min={0.2}
+                      max={2.0}
+                      step={0.05}
+                      value={item.weight}
+                      onValueChange={(v) =>
+                        onChangeWeight(key, Array.isArray(v) ? v[0] : v)
+                      }
+                    >
+                      <SliderControl>
+                        <SliderTrack>
+                          <SliderIndicator />
+                          <SliderThumb aria-label={item.label} />
+                        </SliderTrack>
+                      </SliderControl>
+                    </Slider>
+                  </div>
+                )
+              })}
+            </div>
+          )}
 
           {taste.feedback_history.length > 0 && (
             <div className="border-t border-neutral-200 pt-4 dark:border-neutral-800">

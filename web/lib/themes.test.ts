@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest"
-import type { BookRecord, TasteData, ThemesData } from "./types"
+import type { Author, BookRecord, ScoredBook, TasteData, ThemesData } from "./types"
 import { awardInfo } from "./honors"
 import { buildModel } from "./model"
-import { themeDistribution, CHILDREN_PER_PARENT } from "./themes"
+import {
+  buildDynamicThemes,
+  CHILDREN_PER_PARENT,
+  FRONTIER_MATCH_CUTOFF,
+  pickHorizonNudges,
+  themeDistribution,
+  themeSearchQuery,
+} from "./themes"
 
 const boostOf = (k: string) => awardInfo(k).boost
 const tw = (label: string, weight: number) => ({ label, weight })
@@ -82,5 +89,52 @@ describe("themeDistribution (F6 data)", () => {
     const solar = climate.children.find((c) => c.key === "solarpunk")!
     expect(solar.rated).toBe(1)
     expect(solar.weight).toBeGreaterThan(climate.weight)
+  })
+})
+
+describe("Theme Horizons & <75% nudges", () => {
+  const mkScored = (id: string, author: string, tags: string[], matchScore: number, tier: "core" | "watchlist" | "discovered" = "discovered"): ScoredBook => ({
+    id,
+    title: id,
+    author,
+    release_date: "2027-01-01",
+    tags,
+    tier,
+    match_score: matchScore,
+    matched_tags: tags,
+    days_until_release: 10,
+    triggers_email: false,
+    breakdown: { tierBase: 40, affinityBonus: 0, tagScore: 10, awardScore: 5, imprintScore: 0, launchBonus: 0, feedbackBonus: 0 },
+  })
+
+  it("classifies frontier themes, counts <75% stretch & new authors, and diversifies nudges", () => {
+    const authors: Author[] = [{ id: "core-a", name: "Core Author", tier: "core", affinity: 5, tags: ["hard-sf"] }]
+    const testTaste: TasteData = {
+      ...taste,
+      tag_weights: {
+        ...taste.tag_weights,
+        "biopunk-ecology": tw("Biopunk & Bio-Architecture", 1.12),
+        "weird-slipstream": tw("New Weird & Slipstream", 1.12),
+      },
+    }
+    const pool: ScoredBook[] = [
+      mkScored("high-core", "Core Author", ["hard-sf"], 84, "core"),
+      mkScored("bio-1", "Jeff VanderMeer", ["biopunk-ecology"], 58, "discovered"),
+      mkScored("bio-2", "Sue Burke", ["biopunk-ecology"], 54, "discovered"),
+      mkScored("weird-1", "Vajra Chandrasekera", ["weird-slipstream"], 57, "discovered"),
+    ]
+    const dynamic = buildDynamicThemes(testTaste, pool, authors)
+    const bio = dynamic.find((t) => t.key === "biopunk-ecology")!
+    expect(bio.horizonKind).toBe("frontier")
+    expect(bio.frontierCount).toBe(2)
+    expect(bio.newAuthorCount).toBe(2)
+
+    const nudges = pickHorizonNudges(pool, authors, testTaste, 4)
+    expect(nudges.every((n) => n.book.match_score < FRONTIER_MATCH_CUTOFF)).toBe(true)
+    expect(nudges.map((n) => n.book.id)).not.toContain("high-core")
+    // First two picks should diversify across biopunk-ecology & weird-slipstream
+    expect(new Set(nudges.slice(0, 2).map((n) => n.themeKey)).size).toBe(2)
+    expect(nudges[0].isNewAuthor).toBe(true)
+    expect(themeSearchQuery("biopunk-ecology", "Biopunk")).toContain("biopunk")
   })
 })
