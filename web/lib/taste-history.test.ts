@@ -4,6 +4,9 @@ import path from "node:path"
 import type { AuthorsData, BookRecord, BooksData, FeedbackEntry, TasteData } from "./types"
 import { awardInfo } from "./honors"
 import { buildModel, tagWeightView, type ModelInputs } from "./model"
+import { LEGACY_PAIRS } from "./model/archetypes"
+import { sliderTasteAt } from "./model/asof"
+import { themeDistribution } from "./themes"
 import { type DriftFrame, biggestMovers, driftFrames, recordTune } from "./taste-history"
 
 // Fixed dates: nothing here depends on the real clock.
@@ -194,12 +197,87 @@ describe("driftFrames", () => {
   })
 })
 
+describe("driftFrames (H7)", () => {
+  it("resolves winner-only A/B entries against LEGACY_PAIRS by default, like buildModel", () => {
+    const p = LEGACY_PAIRS[0]
+    const taste = withTaste({
+      feedback_history: [{ date: "2026-12-01", action: "matchup", target: p.a.title }],
+    })
+    const inp = inputs(books, taste)
+    expect(inp.legacyPairs).toBeUndefined()
+    const frames = driftFrames(inp, TODAY)
+    const last = frames[frames.length - 1]
+    expectFrameEquals(last, viewOf(inp, undefined, TODAY))
+    // The pick is evidence on the timeline: counted, and it moves the winner's first tag.
+    expect(frames.reduce((s, f) => s + f.events, 0)).toBe(1)
+    const tag = p.a.tags[0]
+    expect(last.weights[tag]).not.toBe(frames[0].weights[tag])
+    // Passing [] still resolves none, on both sides.
+    const none = driftFrames({ ...inp, legacyPairs: [] }, TODAY)
+    expect(none.reduce((s, f) => s + f.events, 0)).toBe(0)
+  })
+
+  it("rebuilds the past prior with the same rounding as asof.ts sliderTasteAt", () => {
+    // 30 tiny tunes (0.0004 each): 3-dp rounding per step would cancel every one;
+    // 6 dp (sliderTasteAt) keeps the 0.012 total.
+    const start = 20_000 // 2024-10-04
+    const feedback: FeedbackEntry[] = Array.from({ length: 30 }, (_, i) => ({
+      date: new Date((start + i) * 86_400_000).toISOString().slice(0, 10),
+      action: "tune",
+      target: "hard-sf",
+      deltas: { "hard-sf": 0.0004 },
+    }))
+    const t0 = setWeight(withTaste({ feedback_history: feedback }), "hard-sf", 1)
+    const frames = driftFrames(t0, "2024-11-02")
+    const d = frames[0].date
+    const prior = sliderTasteAt(t0, d)
+    expect(prior.tag_weights["hard-sf"].weight).toBeCloseTo(0.988, 6)
+    const view = tagWeightView(
+      buildModel({ books: [], authors: [], taste: prior, awardBoostOf: boostOf, until: d, today: d }).post,
+      prior
+    )
+    expectFrameEquals(frames[0], view)
+    expect(frames[0].weights["hard-sf"]).toBe(0.99)
+    expect(frames[frames.length - 1].weights["hard-sf"]).toBe(1)
+  })
+
+  it("carries every themeDistribution axis, child themes included", () => {
+    const parent = books[0].tags[0]
+    const themed = books.map((b, i) =>
+      i === 0
+        ? { ...b, theme_probs: { "test-child": 0.9 }, rating: 5, reading_status: "read" as const, read_date: "2026-11-20" }
+        : i === 1
+          ? { ...b, theme_probs: { "test-child": 0.8 } }
+          : b
+    )
+    const themes = {
+      schema_version: 2,
+      updated_at: TODAY,
+      themes: [{ key: "test-child", label: "Test child", parent, status: "active" as const, added: "2026-11-01" }],
+    }
+    const inp: ModelInputs = { ...inputs(themed, baseTaste), themes }
+    const frames = driftFrames(inp, TODAY)
+    const last = frames[frames.length - 1]
+    const m = buildModel({ ...inp, today: TODAY })
+    const dist = themeDistribution(m, m.themes ?? [], Infinity, { taste: baseTaste, childrenPerParent: Infinity })
+    const flat = dist.flatMap((a) => [a, ...a.children])
+    expect(flat.some((a) => a.key === "test-child")).toBe(true)
+    for (const a of flat) {
+      expect(last.axes[a.key], a.key).toEqual({ weight: a.weight, sd: a.sd })
+    }
+    // Tag axes agree with weights/sd; before any evidence a child sits at its parent.
+    for (const f of frames) for (const [tag, w] of Object.entries(f.weights)) expect(f.axes[tag]?.weight ?? w).toBe(w)
+    expect(frames[0].axes["test-child"].weight).toBe(frames[0].axes[parent].weight)
+  })
+})
+
 describe("biggestMovers", () => {
   const frame = (weights: Record<string, number>, sd: Record<string, number>): DriftFrame => ({
     date: TODAY,
     label: "",
     weights,
     sd,
+    axes: {},
     events: 0,
   })
 
