@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import type { Author, BookRecord } from "./types"
 import {
   EMPTY_FOLLOWS,
@@ -10,12 +10,15 @@ import {
   dateTrials,
   fitSlipPrior,
   isFollowed,
+  loadFollows,
   makeAuthorResolver,
   markAlertsSeen,
   nameTokens,
+  normalizeFollows,
   sameAuthor,
   seriesIndex,
   seriesOf,
+  snapshotFor,
   toggleAuthor,
   toggleSeries,
   type FollowState,
@@ -136,8 +139,11 @@ describe("collectFollowAlerts", () => {
     }),
   ]
 
+  // Followed on `today`, when the scanner still had grave on 2026-11-01; the
+  // 2026-12-08 run moved it (that's what its release_history records).
+  const beforeMove = base.map((b) => (b.id === "grave" ? { ...b, release_date: "2026-11-01", release_history: [] } : b))
   function followed(): FollowState {
-    return toggleAuthor(EMPTY_FOLLOWS, "adrian-tchaikovsky", base, today)
+    return toggleAuthor(EMPTY_FOLLOWS, "adrian-tchaikovsky", beforeMove, today)
   }
 
   it("alert keys are stable", () => {
@@ -376,5 +382,131 @@ describe("date reliability", () => {
     expect(r).toEqual(dateReliability(b, data))
     expect(r.resolved).toBe(true)
     expect(r.pHold).toBe(1)
+  })
+})
+
+describe("date alerts: one net alert per book (H2)", () => {
+  const since = "2026-11-01"
+  const followedAt = (date: string): FollowState => ({
+    ...EMPTY_FOLLOWS,
+    authors: { "adrian-tchaikovsky": since },
+    known: ["moved"],
+    dates: { moved: date },
+  })
+  const moved = (release_date: string, release_history: { date: string; changed_on: string }[]) =>
+    book({ id: "moved", author_id: "adrian-tchaikovsky", release_date, release_history })
+
+  it("A→B→C gives only A>C, dated by the last change", () => {
+    const b = moved("2027-06-01", [
+      { date: "2027-03-01", changed_on: "2026-11-10" },
+      { date: "2027-04-01", changed_on: "2026-12-01" },
+    ])
+    const alerts = collectFollowAlerts([b], followedAt("2027-03-01"))
+    expect(alerts.map((a) => [a.key, a.kind, a.shiftDays, a.date])).toEqual([
+      ["date:moved:2027-03-01>2027-06-01", "slipped", 92, "2026-12-01"],
+    ])
+  })
+
+  it("a date moved and moved back is not news", () => {
+    const b = moved("2027-03-01", [
+      { date: "2027-03-01", changed_on: "2026-11-10" },
+      { date: "2027-05-01", changed_on: "2026-12-01" },
+    ])
+    expect(collectFollowAlerts([b], followedAt("2027-03-01"))).toEqual([])
+  })
+
+  it("after marking seen, a further move compares against the new acknowledged date", () => {
+    let f = followedAt("2027-03-01")
+    const b1 = moved("2027-04-01", [{ date: "2027-03-01", changed_on: "2026-11-10" }])
+    f = markAlertsSeen(f, collectFollowAlerts([b1], f))
+    expect(f.dates.moved).toBe("2027-04-01")
+    const b2 = moved("2027-02-15", [
+      { date: "2027-03-01", changed_on: "2026-11-10" },
+      { date: "2027-04-01", changed_on: "2026-12-05" },
+    ])
+    expect(collectFollowAlerts([b2], f).map((a) => [a.key, a.kind])).toEqual([
+      ["date:moved:2027-04-01>2027-02-15", "moved-up"],
+    ])
+  })
+
+  it("without an acknowledged date, the first change since the follow is the origin", () => {
+    const f = { ...followedAt("x"), dates: {} }
+    const b = moved("2027-06-01", [
+      { date: "2027-01-01", changed_on: "2026-10-01" }, // before the follow: ignored
+      { date: "2027-03-01", changed_on: "2026-11-10" },
+      { date: "2027-04-01", changed_on: "2026-12-01" },
+    ])
+    expect(collectFollowAlerts([b], f).map((a) => a.key)).toEqual(["date:moved:2027-03-01>2027-06-01"])
+  })
+
+  it("a same-day change (time suffix) is not labelled moved-up", () => {
+    const b = moved("2027-03-01T09:00", [{ date: "2027-03-01", changed_on: "2026-11-10" }])
+    expect(collectFollowAlerts([b], followedAt("2027-03-01"))).toEqual([])
+  })
+
+  it("a partial date refined is 'dated'", () => {
+    const b = moved("2027-05-04", [{ date: "2027", changed_on: "2026-11-10" }])
+    expect(collectFollowAlerts([b], followedAt("2027")).map((a) => a.kind)).toEqual(["dated"])
+  })
+})
+
+describe("series known only from 'sequel to <title>' (H3)", () => {
+  const today = "2026-12-01"
+  const first = book({ id: "pol", title: "Polostan", author: "Neal Stephenson", series: "Bomb Light", series_number: 1 })
+  const sequel = book({
+    id: "pol2",
+    title: "Polostan II",
+    author: "Neal Stephenson",
+    synopsis: "The sequel to Polostan, set in 1950s Los Alamos.",
+  })
+  const books = [first, sequel]
+
+  it("isFollowed resolves the series when given the catalogue", () => {
+    const f = toggleSeries(EMPTY_FOLLOWS, "Bomb Light", [], today)
+    expect(isFollowed(sequel, f, undefined, books)).toBe(true)
+    expect(isFollowed(sequel, f)).toBe(false) // no catalogue: the sequel cue can't resolve
+  })
+
+  it("following the series snapshots the sequel and alerts on it", () => {
+    const f = toggleSeries(EMPTY_FOLLOWS, "Bomb Light", [first], today)
+    expect(collectFollowAlerts(books, f).map((a) => [a.key, a.via])).toEqual([["announced:pol2", "Bomb Light"]])
+    const snap = snapshotFor(books, f)
+    expect(snap.known.sort()).toEqual(["pol", "pol2"])
+    expect(snap.dates.pol2).toBe("2027-03-01")
+  })
+})
+
+describe("loadFollows validates shape", () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const stub = (value: string | null) =>
+    vi.stubGlobal("localStorage", { getItem: () => value, setItem: () => undefined })
+
+  it("drops wrongly shaped fields instead of throwing later", () => {
+    stub(
+      JSON.stringify({
+        authors: { a: "2026-01-01", bad: 3 },
+        series: { luna: { name: "Luna", followed: "2026-02-01" }, junk: "x" },
+        known: "oops",
+        dates: [],
+        seen: ["k1", 2],
+      }),
+    )
+    const f = loadFollows("p")
+    expect(f).toEqual({
+      authors: { a: "2026-01-01" },
+      series: { luna: { name: "Luna", followed: "2026-02-01" } },
+      known: [],
+      dates: {},
+      seen: ["k1"],
+    })
+    expect(() => collectFollowAlerts([book({ id: "x" })], f)).not.toThrow()
+  })
+
+  it("non-objects and bad JSON give the empty state", () => {
+    for (const v of ["[1,2]", "42", "{not json", null]) {
+      stub(v)
+      expect(loadFollows("p")).toEqual(EMPTY_FOLLOWS)
+    }
+    expect(normalizeFollows(undefined)).toEqual(EMPTY_FOLLOWS)
   })
 })

@@ -156,8 +156,8 @@ fixed, and there are many closely related but distinct themes. Design:
 | id | item | owner | status |
 |---|---|---|---|
 | H1 | `buildList` with `exploreK ≥ k`: `explorePositions` never uses position 0 and repeats the last slot, giving an item with no book. Clamp exploreK to k−1 and test. | discovery | done (pending merge): explore + frontier ≤ k−1, `explorePositions` returns min(e, n−1) distinct positions in [1, n−1]; also `buildList({hints})` pass-through and MMR redundancy floored at 0 |
-| H2 | Follow alerts duplicate when a date moves A→B→C (A>B, B>C and A>C). Compare against the acknowledged date only. | series-follows | todo |
-| H3 | `isFollowed`/`followedSince`/`snapshotFor`, dossier and following panel call `seriesOf(book)` without `books`, so "sequel to <title>" series can't be followed. | series-follows + integrator | todo |
+| H2 | Follow alerts duplicate when a date moves A→B→C (A>B, B>C and A>C). Compare against the acknowledged date only. | series-follows | done (pending merge) |
+| H3 | `isFollowed`/`followedSince`/`snapshotFor`, dossier and following panel call `seriesOf(book)` without `books`, so "sequel to <title>" series can't be followed. | series-follows + integrator | done (pending merge) |
 | H4 | `scan_brief.series_watch` ignores finale/planned size ("look for #4" after a finished trilogy) and groups only explicit series; no pytest for `track_release_dates`/`recent_release_changes`. | scanner-feeds | todo |
 | H5 | `ratingCI95` clamps to [1, 5]; ratings go to 0.5★. | reading-stats | todo |
 | H6 | DNF without `dnf_date` puts all pages on `started_date`; filled-in start dates ignore page count. | reading-stats | todo |
