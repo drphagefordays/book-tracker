@@ -9,25 +9,25 @@ Ranked by one posterior draw seeded by the ISO week (Thompson sampling): likely 
 P(like) = P(≥3.75★); ± = sd of the predicted utility (★); bits = expected information from one triage answer on such a book.
 
 Subgenres:
-- **Grand Space Opera** (`space-opera`) — P(like) 0.58, ±0.39★, 0.076 bits, 20 tracked books
-- **Hard Science Fiction** (`hard-sf`) — P(like) 0.59, ±0.39★, 0.076 bits, 20 tracked books
-- **First Contact** (`first-contact`) — P(like) 0.54, ±0.39★, 0.076 bits, 12 tracked books
-- **Climate & Ecological SF** (`climate-sf`) — P(like) 0.50, ±0.39★, 0.076 bits, 7 tracked books
-- **Near-Future Tech & Society** (`near-future-tech`) — P(like) 0.52, ±0.39★, 0.076 bits, 9 tracked books
-- **Alien Biology & Uplift** (`alien-biology-uplift`) — P(like) 0.51, ±0.39★, 0.076 bits, 10 tracked books
-- **Speculative History & Ideas** (`speculative-history`) — P(like) 0.47, ±0.39★, 0.075 bits, 7 tracked books
-- **Post-Human & AI Minds** (`post-human-ai`) — P(like) 0.52, ±0.39★, 0.076 bits, 9 tracked books
+- **Grand Space Opera** (`space-opera`) — P(like) 0.58, ±0.39★, 0.076 bits, 23 tracked books
+- **Hard Science Fiction** (`hard-sf`) — P(like) 0.59, ±0.39★, 0.076 bits, 23 tracked books
+- **First Contact** (`first-contact`) — P(like) 0.54, ±0.39★, 0.076 bits, 15 tracked books
+- **Climate & Ecological SF** (`climate-sf`) — P(like) 0.50, ±0.39★, 0.076 bits, 9 tracked books
+- **Near-Future Tech & Society** (`near-future-tech`) — P(like) 0.52, ±0.39★, 0.076 bits, 10 tracked books
+- **Alien Biology & Uplift** (`alien-biology-uplift`) — P(like) 0.51, ±0.39★, 0.076 bits, 13 tracked books
+- **Speculative History & Ideas** (`speculative-history`) — P(like) 0.47, ±0.39★, 0.075 bits, 8 tracked books
+- **Post-Human & AI Minds** (`post-human-ai`) — P(like) 0.52, ±0.39★, 0.076 bits, 11 tracked books
 - **Humanist & Cozy SF** (`cozy-humanist-sf`) — P(like) 0.49, ±0.39★, 0.076 bits, 3 tracked books
 - **Deep-Time Cosmology** (`cosmology`) — P(like) 0.50, ±0.39★, 0.076 bits, 7 tracked books
-- **Political & Imperial SF** (`political-imperial-sf`) — P(like) 0.53, ±0.39★, 0.076 bits, 11 tracked books
+- **Political & Imperial SF** (`political-imperial-sf`) — P(like) 0.53, ±0.39★, 0.076 bits, 12 tracked books
 
 Authors:
-- **Adrian Tchaikovsky** (core) — P(like) 0.79, ±0.70★, 0.179 bits, 5 tracked books
+- **Adrian Tchaikovsky** (core) — P(like) 0.79, ±0.70★, 0.179 bits, 7 tracked books
 - **James S. A. Corey** (core) — P(like) 0.81, ±0.70★, 0.172 bits, 1 tracked books
 - **Stephen Baxter** (core) — P(like) 0.79, ±0.70★, 0.178 bits, 1 tracked books
 - **Neal Stephenson** (core) — P(like) 0.71, ±0.70★, 0.192 bits, 1 tracked books
 - **Andy Weir** (core) — P(like) 0.78, ±0.66★, 0.167 bits, 0 tracked books
-- **Peter F. Hamilton** (core) — P(like) 0.80, ±0.66★, 0.164 bits, 1 tracked books
+- **Peter F. Hamilton** (core) — P(like) 0.80, ±0.66★, 0.164 bits, 2 tracked books
 - **Derek Künsken** (watchlist) — P(like) 0.73, ±0.66★, 0.175 bits, 1 tracked books
 - **Ted Chiang** (watchlist) — P(like) 0.66, ±0.66★, 0.182 bits, 0 tracked books
 
@@ -72,10 +72,10 @@ Untracked authors the candidate graph reaches (data/candidates.json); look for t
 - **Luna** (Ian McDonald) — next: Once Upon a Time on the Moon (2027-06-17) — confirm the date
 - **Merlin** (Alastair Reynolds) — next: Merlin's Way (2027-02-16) — confirm the date
 - **Terrible Worlds** (Adrian Tchaikovsky) — next: Reynard Triumphant (2027-08-05) — confirm the date
+- **The Archimedes Engine** (Peter F. Hamilton) — next: Exodus: The Helium Sea (2027-04-15, the finale) — confirm the date
 - **Doomsong Saga** (Christopher Ruocchio) — next: The Smoke of Sacrifice (2027) — confirm the date
 - **Sun Eater** (Christopher Ruocchio) — next: Sins of the Sun Eater (2027-08-17) — confirm the date
-- **Tyrant Philosophers** (Adrian Tchaikovsky) — next: The Grave of Perfection (2027-02-09, the finale) — confirm the date
-- …and 2 more (api/scan-brief.json)
+- …and 3 more (api/scan-brief.json)
 
 ## Award season (next 6 weeks)
 
@@ -93,7 +93,7 @@ Untracked authors the candidate graph reaches (data/candidates.json); look for t
 
 ## Data gaps
 
-Counts: pages 19, isbn 17, synopsis 0, tags 0, cover 10, author_aliases 28, author_wikidata 28
+Counts: pages 19, isbn 15, synopsis 0, tags 0, cover 14, author_aliases 28, author_wikidata 28
 
 Books (highest match first):
 - Odysseus Rising — Adrian Tchaikovsky: pages, isbn, cover
@@ -102,11 +102,11 @@ Books (highest match first):
 - Heavy Light — Peter F. Hamilton: pages, isbn, cover
 - Reynard Triumphant — Adrian Tchaikovsky: pages
 - As You Wake, Break the Shell — Becky Chambers: pages, isbn
+- Exodus: The Helium Sea — Peter F. Hamilton: cover
 - The Last Song of Ash — Adrian Tchaikovsky: pages, isbn
 - The Best Journey in the World: An Antarctic Story — Kim Stanley Robinson: pages, isbn
-- Sins of the Sun Eater — Christopher Ruocchio: pages, isbn
 - Songs of the Sun Eater — Christopher Ruocchio: pages, isbn
-- …and 14 more (api/scan-brief.json)
+- …and 16 more (api/scan-brief.json)
 
 Authors:
 - Adrian Tchaikovsky (core): aliases, wikidata

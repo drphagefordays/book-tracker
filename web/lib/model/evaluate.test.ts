@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest"
 import type { BookRecord, TasteData } from "../types"
 import { fnv1a, gaussian, mulberry32 } from "./math"
 import { buildModel, predict, replayModel } from "./posterior"
-import { bootstrap, constantBaseline, ndcgAt, prequential } from "./evaluate"
+import {
+  bootstrap,
+  constantBaseline,
+  expectedCalibrationError,
+  formatReliability,
+  ndcgAt,
+  prequential,
+  reliabilityTable,
+  wilsonInterval,
+} from "./evaluate"
 
 const TAGS = ["hard-sf", "space-opera", "first-contact", "cozy-humanist-sf", "climate-sf", "post-human-ai"]
 /** The planted taste, in stars per unit tag value. */
@@ -127,5 +136,54 @@ describe("metric helpers", () => {
     const seen: number[] = []
     replayModel(inputs(syntheticBooks(5, "v")), (_o, _p, k) => seen.push(k))
     expect(seen).toEqual([0, 1, 2, 3, 4])
+  })
+})
+
+describe("reliability table (A8e)", () => {
+  it("Wilson interval matches the closed form and stays in [0, 1]", () => {
+    // 7/10 at z = 1.96: centre 0.6619, half-width 0.2615 (Brown, Cai & DasGupta 2001, Table)
+    const iv = wilsonInterval(7, 10)
+    expect(iv.lo).toBeCloseTo(0.3968, 3)
+    expect(iv.hi).toBeCloseTo(0.8922, 3)
+    const zero = wilsonInterval(0, 5)
+    expect(zero.lo).toBe(0)
+    expect(zero.hi).toBeGreaterThan(0.4)
+    expect(wilsonInterval(5, 5).hi).toBe(1)
+    expect(wilsonInterval(0, 0)).toEqual({ lo: 0, hi: 1 })
+  })
+
+  it("bins predictions, counts likes and reports empty bins as NaN", () => {
+    const ps = [0.05, 0.1, 0.5, 0.55, 0.9, 1]
+    const ys = [false, false, true, false, true, true]
+    const t = reliabilityTable(ps, ys, 5)
+    expect(t.map((b) => b.n)).toEqual([2, 0, 2, 0, 2])
+    expect(t[0].observed).toBe(0)
+    expect(t[0].predicted).toBeCloseTo(0.075, 10)
+    expect(t[2].observed).toBe(0.5)
+    expect(t[4].observed).toBe(1)
+    expect(Number.isNaN(t[1].predicted)).toBe(true)
+    expect(expectedCalibrationError(t)).toBeCloseTo((2 * 0.075 + 2 * 0.025 + 2 * 0.05) / 6, 10)
+    expect(formatReliability(t)).toContain("0.0–0.2")
+  })
+
+  it("a calibrated forecaster lands inside its Wilson intervals; an overconfident one does not", () => {
+    const rand = mulberry32(fnv1a("reliability"))
+    const ps = Array.from({ length: 2000 }, () => rand())
+    const ys = ps.map((p) => rand() < p)
+    const good = reliabilityTable(ps, ys)
+    expect(good.filter((b) => b.predicted >= b.lo && b.predicted <= b.hi).length).toBeGreaterThanOrEqual(4)
+    expect(expectedCalibrationError(good)).toBeLessThan(0.03)
+    // Push every forecast towards 0 or 1: the extreme bins fall outside.
+    const sharp = ps.map((p) => (p > 0.5 ? Math.min(1, p + 0.3) : Math.max(0, p - 0.3)))
+    const bad = reliabilityTable(sharp, ys)
+    expect(bad[0].predicted).toBeLessThan(bad[0].lo)
+    expect(bad[4].predicted).toBeGreaterThan(bad[4].hi)
+  })
+
+  it("prequential reports carry the model's table over every scored rating", () => {
+    const books = syntheticBooks(30)
+    const r = prequential(inputs(books), { resamples: 50, baseline: constantBaseline() })
+    expect(r.reliability.reduce((s, b) => s + b.n, 0)).toBe(r.n)
+    expect(r.baselineReliability?.reduce((s, b) => s + b.n, 0)).toBe(r.n)
   })
 })

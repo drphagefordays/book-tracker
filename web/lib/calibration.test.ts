@@ -132,7 +132,8 @@ describe("triage rounds", () => {
           : i === 2 ? { ...b, rating: 4, reading_status: "read" as const }
             : i === 3 ? { ...b, is_cataloged: true } : b
     )
-    const ids = pickTriageRound(model(bs), bs, 30).map((p) => p.item.id)
+    // Ask for every book so the count does not depend on how large data/books.json grows.
+    const ids = pickTriageRound(model(bs), bs, bs.length).map((p) => p.item.id)
     expect(ids).not.toContain(bs[0].id)
     expect(ids).not.toContain(bs[1].id)
     expect(ids).not.toContain(bs[2].id)

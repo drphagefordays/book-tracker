@@ -3,9 +3,9 @@
   "today": "2026-12-13",
   "latest_run": {
     "date": "2026-12-13",
-    "updates_found": 3,
+    "updates_found": 10,
     "email_sent": false,
-    "notes": "Weekly radar scan (2026-W50): quiet week for Core/Watchlist releases; filled verified pages/ISBN gaps on 5 Core 2027 books (Merlin's Way, The Grave of Perfection, The Eighth Face, Once Upon a Time on the Moon, By a Whisker) and added 3 discovered 2027 sci-fi releases aligned with scan-brief Thompson draw (R.J. Barker's Beasts of the Wild Black, M.R. Carey's Orpheus, Jo Walton's Sunlit Uplands)."
+    "notes": "Weekly cloud run (web search), after the external scanner's run the same day. Added 4: Exodus: The Helium Sea (Hamilton, 2027-04-15, panmacmillan.com), Green City Wars (Tchaikovsky, 2027-06-03, panmacmillan.com), The Best of Adrian Tchaikovsky (2026-12-03, Head of Zeus listing), Palaces of the Crow (Nayler, 2027-03-18, hachette.co.uk). Updated 6: Downdraft date 2027-10-01 -> 2027-10 (publisher announcement gives only October 2027); Merlin's Way synopsis/source, Sins of the Sun Eater, Silence, The Disintegration Loops, Galaxy Engines confirmed with publisher sources. Not added: paperback reissues (Children of Strife, Radiant Star), Hearthspace (June 2026, outside window), Old Man's War #8 and Prescribed Burn (no title/date from a reliable source)."
   },
   "email_honor_alerts": true,
   "honor_alerts": [
@@ -43,6 +43,17 @@
     }
   ],
   "release_changes": [
+    {
+      "book_id": "gareth-l-powell-downdraft",
+      "title": "Downdraft",
+      "author": "Gareth L. Powell",
+      "series": null,
+      "from": "2027-10-01",
+      "to": "2027-10",
+      "slip_days": null,
+      "changed_on": "2026-12-13",
+      "url": "https://www.starsandsabers.com/?p=4226"
+    },
     {
       "book_id": "peter-watts-gremlin",
       "title": "Gremlin",
@@ -119,8 +130,8 @@
       "imprint": "Orbit",
       "source_name": "Hachette Book Group / Orbit",
       "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
-      "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
-      "last_reported": "2026-12-08",
+      "url": "https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/9780316575331/",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg",
       "match_score": 84,
       "tier": "core",
@@ -244,7 +255,7 @@
       "source_name": "Gollancz / Orion Catalog",
       "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
       "url": "https://www.stephen-baxter.com/",
-      "last_reported": "2026-12-08",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg",
       "match_score": 83,
       "tier": "core",
@@ -486,10 +497,10 @@
       ],
       "awards": [],
       "imprint": "Gollancz",
-      "source_name": "Publisher / SFF Catalog",
-      "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
-      "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
-      "last_reported": "2026-12-07",
+      "source_name": "Hachette Book Group / Orbit",
+      "synopsis": "A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds's Merlin stories (Minla's Flowers, Merlin's Gun).",
+      "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
       "match_score": 80,
       "tier": "core",

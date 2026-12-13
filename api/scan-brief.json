@@ -72,6 +72,15 @@
         ]
       },
       {
+        "id": "peter-f-hamilton-exodus-the-helium-sea",
+        "title": "Exodus: The Helium Sea",
+        "author": "Peter F. Hamilton",
+        "match_score": 79,
+        "missing": [
+          "cover"
+        ]
+      },
+      {
         "id": "adrian-tchaikovsky-the-last-song-of-ash",
         "title": "The Last Song of Ash",
         "author": "Adrian Tchaikovsky",
@@ -86,16 +95,6 @@
         "title": "The Best Journey in the World: An Antarctic Story",
         "author": "Kim Stanley Robinson",
         "match_score": 78,
-        "missing": [
-          "pages",
-          "isbn"
-        ]
-      },
-      {
-        "id": "christopher-ruocchio-sins-of-the-sun-eater",
-        "title": "Sins of the Sun Eater",
-        "author": "Christopher Ruocchio",
-        "match_score": 76,
         "missing": [
           "pages",
           "isbn"
@@ -133,6 +132,15 @@
         ]
       },
       {
+        "id": "adrian-tchaikovsky-green-city-wars",
+        "title": "Green City Wars",
+        "author": "Adrian Tchaikovsky",
+        "match_score": 74,
+        "missing": [
+          "cover"
+        ]
+      },
+      {
         "id": "derek-kunsken-the-quantum-dawn",
         "title": "The Quantum Dawn",
         "author": "Derek Künsken",
@@ -140,6 +148,15 @@
         "missing": [
           "pages",
           "isbn"
+        ]
+      },
+      {
+        "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
+        "title": "The Best of Adrian Tchaikovsky",
+        "author": "Adrian Tchaikovsky",
+        "match_score": 73,
+        "missing": [
+          "cover"
         ]
       },
       {
@@ -232,20 +249,21 @@
         ]
       },
       {
-        "id": "ray-nayler-the-disintegration-loops",
-        "title": "The Disintegration Loops",
-        "author": "Ray Nayler",
-        "match_score": 62,
-        "missing": [
-          "isbn"
-        ]
-      },
-      {
         "id": "rj-barker-beasts-of-the-wild-black",
         "title": "Beasts of the Wild Black",
         "author": "R.J. Barker",
         "match_score": 60,
         "missing": [
+          "cover"
+        ]
+      },
+      {
+        "id": "ray-nayler-palaces-of-the-crow",
+        "title": "Palaces of the Crow",
+        "author": "Ray Nayler",
+        "match_score": 56,
+        "missing": [
+          "pages",
           "cover"
         ]
       }
@@ -506,10 +524,10 @@
     ],
     "counts": {
       "pages": 19,
-      "isbn": 17,
+      "isbn": 15,
       "synopsis": 0,
       "tags": 0,
-      "cover": 10,
+      "cover": 14,
       "author_aliases": 28,
       "author_wikidata": 28
     }
@@ -528,7 +546,7 @@
         "utility": 0.1227,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 20
+        "catalogue_books": 23
       },
       {
         "tag": "hard-sf",
@@ -538,7 +556,7 @@
         "utility": 0.1477,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 20
+        "catalogue_books": 23
       },
       {
         "tag": "first-contact",
@@ -548,7 +566,7 @@
         "utility": 0.0477,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 12
+        "catalogue_books": 15
       },
       {
         "tag": "climate-sf",
@@ -558,7 +576,7 @@
         "utility": -0.0523,
         "utility_sd": 0.3905,
         "bits": 0.0758,
-        "catalogue_books": 7
+        "catalogue_books": 9
       },
       {
         "tag": "near-future-tech",
@@ -568,7 +586,7 @@
         "utility": -0.0023,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 9
+        "catalogue_books": 10
       },
       {
         "tag": "alien-biology-uplift",
@@ -578,7 +596,7 @@
         "utility": -0.0273,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 10
+        "catalogue_books": 13
       },
       {
         "tag": "speculative-history",
@@ -588,7 +606,7 @@
         "utility": -0.1273,
         "utility_sd": 0.3905,
         "bits": 0.0754,
-        "catalogue_books": 7
+        "catalogue_books": 8
       },
       {
         "tag": "post-human-ai",
@@ -598,7 +616,7 @@
         "utility": -0.0023,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 9
+        "catalogue_books": 11
       },
       {
         "tag": "cozy-humanist-sf",
@@ -628,7 +646,7 @@
         "utility": 0.0227,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 11
+        "catalogue_books": 12
       }
     ],
     "authors": [
@@ -641,7 +659,7 @@
         "utility": 0.7917,
         "utility_sd": 0.6959,
         "bits": 0.1788,
-        "tracked_books": 5
+        "tracked_books": 7
       },
       {
         "id": "james-s-a-corey",
@@ -696,7 +714,7 @@
         "utility": 0.8093,
         "utility_sd": 0.6617,
         "bits": 0.1639,
-        "tracked_books": 1
+        "tracked_books": 2
       },
       {
         "id": "derek-kunsken",
@@ -1111,6 +1129,32 @@
         "number": 10,
         "release_date": "2027-08-05",
         "final": false
+      }
+    },
+    {
+      "key": "the-archimedes-engine",
+      "name": "The Archimedes Engine",
+      "source": "explicit",
+      "confidence": 1,
+      "author": "Peter F. Hamilton",
+      "books": [
+        "peter-f-hamilton-exodus-the-helium-sea"
+      ],
+      "latest_number": 2,
+      "size": 2,
+      "finished": 0,
+      "rated": 0,
+      "engaged": false,
+      "core_author": true,
+      "best_match": 79,
+      "missing_numbers": [],
+      "state": "next-announced",
+      "next": {
+        "id": "peter-f-hamilton-exodus-the-helium-sea",
+        "title": "Exodus: The Helium Sea",
+        "number": 2,
+        "release_date": "2027-04-15",
+        "final": true
       }
     },
     {

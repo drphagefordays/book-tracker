@@ -271,3 +271,24 @@ def test_cli_with_today(tmp_path):
     first = (tmp_path / "api" / "scan-brief.json").read_text()
     SB.main(["--today", TODAY, "--root", str(tmp_path)])
     assert (tmp_path / "api" / "scan-brief.json").read_text() == first
+
+
+def test_new_authors_use_candidate_names_i7():
+    """Plan I7: the brief shows the byline enrichment stored, not a de-slugged id."""
+    b, a, t = catalogue()
+    candidates = {
+        "authors": [
+            {"id": "jk-le-guin", "name": "J. K. Le Guin", "rank": 1, "tracked": False,
+             "provenance": [{"via": "author:mx-o-brien", "edge": "similar_to", "share": 1.0}]},
+            {"id": "mx-o-brien", "name": "Mx O'Brien", "rank": 2, "tracked": False, "provenance": []},
+            {"id": "no-name-yet", "name": None, "rank": 3, "tracked": False, "provenance": []},
+            {"id": "ann-core", "name": "Someone Else", "rank": 4, "tracked": False, "provenance": []},
+        ]
+    }
+    out = SB.build_brief(b, a, t, TODAY, extras={"candidates": candidates})
+    rows = {r["id"]: r for r in out["new_authors"]}
+    assert rows["jk-le-guin"]["name"] == "J. K. Le Guin"
+    assert rows["mx-o-brien"]["name"] == "Mx O'Brien"
+    assert rows["jk-le-guin"]["provenance"][0]["label"] == "Mx O'Brien"
+    assert rows["no-name-yet"]["name"] == "No Name Yet"  # fallback when enrichment found no byline
+    assert "ann-core" not in rows  # tracked in authors.json wins over a stale tracked flag
