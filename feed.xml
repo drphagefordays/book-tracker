@@ -2,7 +2,7 @@
 <rss version="2.0">
   <channel>
     <title>Perihelion — Upcoming Sci-Fi Book Radar</title>
-    <link>https://drphagefordays.github.io/book-tracker/</link>
+    <link>https://perihelion.davidparker.se/</link>
     <description>Dynamic upcoming sci-fi book releases scored against your personal taste profile.</description>
     <lastBuildDate>Sun, 13 Dec 2026 00:00:00 +0000</lastBuildDate>
     <item>
@@ -139,6 +139,13 @@
       <description>Predicted: 4.5★ ± 1.0 | Tier: core | Status: New Announcement — Opening volume of the Doomsong Saga, a Mediterranean-inspired epic following the conclusion of the Sun Eater universe.</description>
     </item>
     <item>
+      <title>Beasts of the Wild Black — R.J. Barker (2027-01-05)</title>
+      <link>https://www.fantasticfiction.com/b/r-j-barker/</link>
+      <guid isPermaLink="false">rj-barker-beasts-of-the-wild-black</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Predicted: 4.0★ ± 0.9 | Tier: discovered | Status: New Announcement — Collected edition of three deep-space opera novellas following strike crews, a galactic conspiracy, and augmented sapient animals stranded on hostile alien worlds.</description>
+    </item>
+    <item>
       <title>The Grave of Perfection — Adrian Tchaikovsky (2027-02-09)</title>
       <link>https://www.fantasticfiction.com/t/adrian-tchaikovsky/</link>
       <guid isPermaLink="false">adrian-tchaikovsky-the-grave-of-perfection</guid>
@@ -151,6 +158,13 @@
       <guid isPermaLink="false">alastair-reynolds-merlins-way</guid>
       <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
       <description>Predicted: 4.6★ ± 1.0 | Tier: core | Status: New Announcement — A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds&#x27;s Merlin stories (Minla&#x27;s Flowers, Merlin&#x27;s Gun).</description>
+    </item>
+    <item>
+      <title>Orpheus — M.R. Carey (2027-02-16)</title>
+      <link>https://www.hachettebookgroup.com/</link>
+      <guid isPermaLink="false">mr-carey-orpheus</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Predicted: 3.9★ ± 0.9 | Tier: discovered | Status: New Announcement — On the tidally locked colony world of Tessix—split between blistering noon and frozen, monster-haunted dark—a young colonist ventures into the Nightside to uncover what happened to his missing mother.</description>
     </item>
     <item>
       <title>Odysseus Rising — Adrian Tchaikovsky (2027-02-25)</title>
@@ -270,6 +284,13 @@
       <guid isPermaLink="false">christopher-ruocchio-sins-of-the-sun-eater</guid>
       <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
       <description>Predicted: 4.5★ ± 1.0 | Tier: core | Status: New Announcement — Eighteen tales from the Sun Eater universe collected for the first time, plus a new novelette set during Kingdoms of Death: a gladiator in the criminal underworld, a starship captain&#x27;s last stand, a detective in deep space.</description>
+    </item>
+    <item>
+      <title>Sunlit Uplands — Jo Walton (2027-08-24)</title>
+      <link>https://www.jowaltonbooks.com/</link>
+      <guid isPermaLink="false">jo-walton-sunlit-uplands</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 +0000</pubDate>
+      <description>Predicted: 3.9★ ± 1.0 | Tier: discovered | Status: New Announcement — A multiverse political road-trip novel from Hugo and Nebula winner Jo Walton: when a worldwalking mother disappears, her teenager—uniquely unable to cross realities—must navigate the fallout across timelines.</description>
     </item>
     <item>
       <title>By a Whisker — Ann Leckie (2027-09-14)</title>

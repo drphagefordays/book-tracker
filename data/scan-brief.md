@@ -9,17 +9,17 @@ Ranked by one posterior draw seeded by the ISO week (Thompson sampling): likely 
 P(like) = P(≥3.75★); ± = sd of the predicted utility (★); bits = expected information from one triage answer on such a book.
 
 Subgenres:
-- **Grand Space Opera** (`space-opera`) — P(like) 0.58, ±0.39★, 0.076 bits, 22 tracked books
-- **Hard Science Fiction** (`hard-sf`) — P(like) 0.59, ±0.39★, 0.076 bits, 20 tracked books
+- **Grand Space Opera** (`space-opera`) — P(like) 0.58, ±0.39★, 0.076 bits, 23 tracked books
+- **Hard Science Fiction** (`hard-sf`) — P(like) 0.59, ±0.39★, 0.076 bits, 23 tracked books
 - **First Contact** (`first-contact`) — P(like) 0.54, ±0.39★, 0.076 bits, 15 tracked books
-- **Climate & Ecological SF** (`climate-sf`) — P(like) 0.50, ±0.39★, 0.076 bits, 8 tracked books
+- **Climate & Ecological SF** (`climate-sf`) — P(like) 0.50, ±0.39★, 0.076 bits, 9 tracked books
 - **Near-Future Tech & Society** (`near-future-tech`) — P(like) 0.52, ±0.39★, 0.076 bits, 10 tracked books
-- **Alien Biology & Uplift** (`alien-biology-uplift`) — P(like) 0.51, ±0.39★, 0.076 bits, 11 tracked books
-- **Speculative History & Ideas** (`speculative-history`) — P(like) 0.47, ±0.39★, 0.075 bits, 7 tracked books
+- **Alien Biology & Uplift** (`alien-biology-uplift`) — P(like) 0.51, ±0.39★, 0.076 bits, 13 tracked books
+- **Speculative History & Ideas** (`speculative-history`) — P(like) 0.47, ±0.39★, 0.075 bits, 8 tracked books
 - **Post-Human & AI Minds** (`post-human-ai`) — P(like) 0.52, ±0.39★, 0.076 bits, 11 tracked books
-- **Humanist & Cozy SF** (`cozy-humanist-sf`) — P(like) 0.49, ±0.39★, 0.076 bits, 2 tracked books
+- **Humanist & Cozy SF** (`cozy-humanist-sf`) — P(like) 0.49, ±0.39★, 0.076 bits, 3 tracked books
 - **Deep-Time Cosmology** (`cosmology`) — P(like) 0.50, ±0.39★, 0.076 bits, 7 tracked books
-- **Political & Imperial SF** (`political-imperial-sf`) — P(like) 0.53, ±0.39★, 0.076 bits, 11 tracked books
+- **Political & Imperial SF** (`political-imperial-sf`) — P(like) 0.53, ±0.39★, 0.076 bits, 12 tracked books
 
 Authors:
 - **Adrian Tchaikovsky** (core) — P(like) 0.79, ±0.70★, 0.179 bits, 7 tracked books
@@ -87,23 +87,26 @@ Untracked authors the candidate graph reaches (data/candidates.json); look for t
 
 - Heavy Light — Peter F. Hamilton (2027): only a partial release date (2027)
 - The Smoke of Sacrifice — Christopher Ruocchio (2027): only a partial release date (2027)
+- Beasts of the Wild Black — R.J. Barker (2027-01-05): never re-reported
+- Orpheus — M.R. Carey (2027-02-16): never re-reported
+- Sunlit Uplands — Jo Walton (2027-08-24): never re-reported
 
 ## Data gaps
 
-Counts: pages 22, isbn 19, synopsis 0, tags 0, cover 13, author_aliases 28, author_wikidata 28
+Counts: pages 19, isbn 15, synopsis 0, tags 0, cover 14, author_aliases 28, author_wikidata 28
 
 Books (highest match first):
-- The Eighth Face — Adrian Tchaikovsky: pages, isbn
 - Odysseus Rising — Adrian Tchaikovsky: pages, isbn, cover
-- Once Upon a Time on the Moon — Ian McDonald: pages, isbn, cover
-- By a Whisker — Ann Leckie: pages, isbn, cover
+- Once Upon a Time on the Moon — Ian McDonald: cover
+- By a Whisker — Ann Leckie: pages, cover
 - Heavy Light — Peter F. Hamilton: pages, isbn, cover
 - Reynard Triumphant — Adrian Tchaikovsky: pages
 - As You Wake, Break the Shell — Becky Chambers: pages, isbn
 - Exodus: The Helium Sea — Peter F. Hamilton: cover
 - The Last Song of Ash — Adrian Tchaikovsky: pages, isbn
 - The Best Journey in the World: An Antarctic Story — Kim Stanley Robinson: pages, isbn
-- …and 17 more (api/scan-brief.json)
+- Songs of the Sun Eater — Christopher Ruocchio: pages, isbn
+- …and 16 more (api/scan-brief.json)
 
 Authors:
 - Adrian Tchaikovsky (core): aliases, wikidata

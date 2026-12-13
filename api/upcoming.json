@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-12-13T00:00:00+00:00",
   "today": "2026-12-13",
-  "count": 32,
+  "count": 35,
   "backlist_count": 0,
   "email_threshold": 73,
   "model": {
@@ -626,6 +626,59 @@
       "honor_alert": false
     },
     {
+      "id": "rj-barker-beasts-of-the-wild-black",
+      "author": "R.J. Barker",
+      "title": "Beasts of the Wild Black",
+      "tier": "discovered",
+      "release_date": "2027-01-05",
+      "status": "New Announcement",
+      "pages": 384,
+      "isbn": "9798347031146",
+      "tags": [
+        "space-opera",
+        "alien-biology-uplift",
+        "hard-sf"
+      ],
+      "awards": [],
+      "imprint": "Podium Publishing",
+      "source_name": "Blackwell's / Podium Publishing",
+      "synopsis": "Collected edition of three deep-space opera novellas following strike crews, a galactic conspiracy, and augmented sapient animals stranded on hostile alien worlds.",
+      "url": "https://www.fantasticfiction.com/b/r-j-barker/",
+      "match_score": 60,
+      "days_until_release": 23,
+      "triggers_email": false,
+      "matched_tags": [
+        "space-opera",
+        "alien-biology-uplift",
+        "hard-sf"
+      ],
+      "breakdown": {
+        "tierBase": 52,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 0,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 3.995,
+        "sd": 0.926,
+        "pLike": 0.604,
+        "utility": 0.195,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.195,
+          "tier": 0.0,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.0,
+          "series": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
       "id": "adrian-tchaikovsky-the-grave-of-perfection",
       "author": "Adrian Tchaikovsky",
       "author_id": "adrian-tchaikovsky",
@@ -634,6 +687,8 @@
       "series_number": 5,
       "release_date": "2027-02-09",
       "status": "Date Updated",
+      "pages": 496,
+      "isbn": "9781035915040",
       "tags": [
         "political-imperial-sf",
         "speculative-history"
@@ -699,6 +754,8 @@
       "series": "Merlin",
       "release_date": "2027-02-16",
       "status": "New Announcement",
+      "pages": 624,
+      "isbn": "9781399611817",
       "tags": [
         "hard-sf",
         "space-opera",
@@ -711,8 +768,6 @@
       "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
-      "pages": 496,
-      "isbn": "9780316607124",
       "match_score": 80,
       "tier": "core",
       "days_until_release": 65,
@@ -741,6 +796,60 @@
           "bias": 0.0,
           "tag": 0.288,
           "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.05,
+          "series": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "mr-carey-orpheus",
+      "author": "M.R. Carey",
+      "title": "Orpheus",
+      "tier": "discovered",
+      "release_date": "2027-02-16",
+      "status": "New Announcement",
+      "pages": 432,
+      "isbn": "9780316595513",
+      "tags": [
+        "hard-sf",
+        "climate-sf",
+        "alien-biology-uplift"
+      ],
+      "awards": [],
+      "imprint": "Orbit",
+      "source_name": "Orbit / Hachette",
+      "synopsis": "On the tidally locked colony world of Tessix—split between blistering noon and frozen, monster-haunted dark—a young colonist ventures into the Nightside to uncover what happened to his missing mother.",
+      "url": "https://www.hachettebookgroup.com/",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/03/fa/ee/03faeedf-4648-3bb9-e45b-92911da01b0f/9780316595520.jpg/600x600bb.jpg",
+      "match_score": 58,
+      "days_until_release": 65,
+      "triggers_email": false,
+      "matched_tags": [
+        "hard-sf",
+        "climate-sf",
+        "alien-biology-uplift"
+      ],
+      "breakdown": {
+        "tierBase": 52,
+        "affinityBonus": 0,
+        "tagScore": 4,
+        "awardScore": 0,
+        "imprintScore": 2,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 3.938,
+        "sd": 0.932,
+        "pLike": 0.58,
+        "utility": 0.138,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.088,
+          "tier": 0.0,
           "honor": 0.0,
           "pedigree": 0.0,
           "imprint": 0.05,
@@ -813,6 +922,8 @@
       "title": "The Eighth Face",
       "release_date": "2027-03-16",
       "status": "New Announcement",
+      "pages": 512,
+      "isbn": "9780316586764",
       "tags": [
         "alien-biology-uplift",
         "hard-sf",
@@ -1404,6 +1515,8 @@
       "series_number": 5,
       "release_date": "2027-06-17",
       "status": "Date Updated",
+      "pages": 368,
+      "isbn": "9781399611510",
       "tags": [
         "hard-sf",
         "near-future-tech",
@@ -1774,12 +1887,73 @@
       "honor_alert": false
     },
     {
+      "id": "jo-walton-sunlit-uplands",
+      "author": "Jo Walton",
+      "title": "Sunlit Uplands",
+      "tier": "discovered",
+      "release_date": "2027-08-24",
+      "status": "New Announcement",
+      "pages": 336,
+      "isbn": "9781250314253",
+      "tags": [
+        "speculative-history",
+        "political-imperial-sf",
+        "cozy-humanist-sf",
+        "hard-sf"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula",
+        "World Fantasy"
+      ],
+      "imprint": "Tor",
+      "source_name": "Tor Books / Jo Walton",
+      "synopsis": "A multiverse political road-trip novel from Hugo and Nebula winner Jo Walton: when a worldwalking mother disappears, her teenager—uniquely unable to cross realities—must navigate the fallout across timelines.",
+      "url": "https://www.jowaltonbooks.com/",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/14/11/53/1411534d-0aa2-4416-6a46-06341322f151/9781250314246.jpg/600x600bb.jpg",
+      "match_score": 57,
+      "days_until_release": 254,
+      "triggers_email": false,
+      "matched_tags": [
+        "speculative-history",
+        "political-imperial-sf",
+        "cozy-humanist-sf",
+        "hard-sf"
+      ],
+      "breakdown": {
+        "tierBase": 52,
+        "affinityBonus": 0,
+        "tagScore": -3,
+        "awardScore": 6,
+        "imprintScore": 2,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 3.917,
+        "sd": 0.952,
+        "pLike": 0.57,
+        "utility": 0.117,
+        "contributions": {
+          "bias": 0.0,
+          "tag": -0.083,
+          "tier": 0.0,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.05,
+          "series": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
       "id": "ann-leckie-by-a-whisker",
       "author": "Ann Leckie",
       "author_id": "ann-leckie",
       "title": "By a Whisker",
       "release_date": "2027-09-14",
       "status": "New Announcement",
+      "isbn": "9780356532516",
       "tags": [
         "space-opera",
         "post-human-ai",

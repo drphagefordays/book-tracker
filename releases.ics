@@ -87,6 +87,15 @@ DESCRIPTION:Predicted: 4.4★ ± 1.0 (CORE)\nCollection of 37 short stories span
 URL:https://archwaybookshop.co.uk/products/9781035930241
 END:VEVENT
 BEGIN:VEVENT
+UID:r-j-barker-beasts-of-the-wild-black@perihelion.local
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:Book Release: Beasts of the Wild Black — R.J. Barker
+DESCRIPTION:Predicted: 4.0★ ± 0.9 (DISCOVERED)\nCollected edition of three deep-space opera novellas following strike crews\, a galactic conspiracy\, and augmented sapient animals stranded on hostile alien worlds.\nMore info: https://www.fantasticfiction.com/b/r-j-barker/
+URL:https://www.fantasticfiction.com/b/r-j-barker/
+END:VEVENT
+BEGIN:VEVENT
 UID:adrian-tchaikovsky-the-grave-of-perfection@perihelion.local
 DTSTAMP:20261213T000000Z
 DTSTART;VALUE=DATE:20270209
@@ -103,6 +112,15 @@ DTEND;VALUE=DATE:20270217
 SUMMARY:Book Release: Merlin's Way — Alastair Reynolds
 DESCRIPTION:Predicted: 4.6★ ± 1.0 (CORE)\nA standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures\, expanding Reynolds's Merlin stories (Minla's Flowers\, Merlin's Gun).\nMore info: https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/
 URL:https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/
+END:VEVENT
+BEGIN:VEVENT
+UID:m-r-carey-orpheus@perihelion.local
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20270216
+DTEND;VALUE=DATE:20270217
+SUMMARY:Book Release: Orpheus — M.R. Carey
+DESCRIPTION:Predicted: 3.9★ ± 0.9 (DISCOVERED)\nOn the tidally locked colony world of Tessix—split between blistering noon and frozen\, monster-haunted dark—a young colonist ventures into the Nightside to uncover what happened to his missing mother.\nMore info: https://www.hachettebookgroup.com/
+URL:https://www.hachettebookgroup.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:adrian-tchaikovsky-odysseus-rising@perihelion.local
@@ -256,6 +274,15 @@ DTEND;VALUE=DATE:20270818
 SUMMARY:Book Release: Sins of the Sun Eater — Christopher Ruocchio
 DESCRIPTION:Predicted: 4.5★ ± 1.0 (CORE)\nEighteen tales from the Sun Eater universe collected for the first time\, plus a new novelette set during Kingdoms of Death: a gladiator in the criminal underworld\, a starship captain's last stand\, a detective in deep space.\nMore info: https://www.penguinrandomhouse.com/books/862215/sins-of-the-sun-eater-by-christopher-ruocchio/
 URL:https://www.penguinrandomhouse.com/books/862215/sins-of-the-sun-eater-by-christopher-ruocchio/
+END:VEVENT
+BEGIN:VEVENT
+UID:jo-walton-sunlit-uplands@perihelion.local
+DTSTAMP:20261213T000000Z
+DTSTART;VALUE=DATE:20270824
+DTEND;VALUE=DATE:20270825
+SUMMARY:Book Release: Sunlit Uplands — Jo Walton
+DESCRIPTION:Predicted: 3.9★ ± 1.0 (DISCOVERED)\nA multiverse political road-trip novel from Hugo and Nebula winner Jo Walton: when a worldwalking mother disappears\, her teenager—uniquely unable to cross realities—must navigate the fallout across timelines.\nMore info: https://www.jowaltonbooks.com/
+URL:https://www.jowaltonbooks.com/
 END:VEVENT
 BEGIN:VEVENT
 UID:ann-leckie-by-a-whisker@perihelion.local

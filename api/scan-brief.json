@@ -12,16 +12,6 @@
   "data_gaps": {
     "books": [
       {
-        "id": "adrian-tchaikovsky-the-eighth-face",
-        "title": "The Eighth Face",
-        "author": "Adrian Tchaikovsky",
-        "match_score": 83,
-        "missing": [
-          "pages",
-          "isbn"
-        ]
-      },
-      {
         "id": "adrian-tchaikovsky-odysseus-rising",
         "title": "Odysseus Rising",
         "author": "Adrian Tchaikovsky",
@@ -38,8 +28,6 @@
         "author": "Ian McDonald",
         "match_score": 82,
         "missing": [
-          "pages",
-          "isbn",
           "cover"
         ]
       },
@@ -50,7 +38,6 @@
         "match_score": 81,
         "missing": [
           "pages",
-          "isbn",
           "cover"
         ]
       },
@@ -108,16 +95,6 @@
         "title": "The Best Journey in the World: An Antarctic Story",
         "author": "Kim Stanley Robinson",
         "match_score": 78,
-        "missing": [
-          "pages",
-          "isbn"
-        ]
-      },
-      {
-        "id": "adrian-tchaikovsky-the-grave-of-perfection",
-        "title": "The Grave of Perfection",
-        "author": "Adrian Tchaikovsky",
-        "match_score": 76,
         "missing": [
           "pages",
           "isbn"
@@ -269,6 +246,15 @@
         "missing": [
           "pages",
           "isbn"
+        ]
+      },
+      {
+        "id": "rj-barker-beasts-of-the-wild-black",
+        "title": "Beasts of the Wild Black",
+        "author": "R.J. Barker",
+        "match_score": 60,
+        "missing": [
+          "cover"
         ]
       },
       {
@@ -537,11 +523,11 @@
       }
     ],
     "counts": {
-      "pages": 22,
-      "isbn": 19,
+      "pages": 19,
+      "isbn": 15,
       "synopsis": 0,
       "tags": 0,
-      "cover": 13,
+      "cover": 14,
       "author_aliases": 28,
       "author_wikidata": 28
     }
@@ -560,7 +546,7 @@
         "utility": 0.1227,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 22
+        "catalogue_books": 23
       },
       {
         "tag": "hard-sf",
@@ -570,7 +556,7 @@
         "utility": 0.1477,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 20
+        "catalogue_books": 23
       },
       {
         "tag": "first-contact",
@@ -590,7 +576,7 @@
         "utility": -0.0523,
         "utility_sd": 0.3905,
         "bits": 0.0758,
-        "catalogue_books": 8
+        "catalogue_books": 9
       },
       {
         "tag": "near-future-tech",
@@ -610,7 +596,7 @@
         "utility": -0.0273,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 11
+        "catalogue_books": 13
       },
       {
         "tag": "speculative-history",
@@ -620,7 +606,7 @@
         "utility": -0.1273,
         "utility_sd": 0.3905,
         "bits": 0.0754,
-        "catalogue_books": 7
+        "catalogue_books": 8
       },
       {
         "tag": "post-human-ai",
@@ -640,7 +626,7 @@
         "utility": -0.0773,
         "utility_sd": 0.3905,
         "bits": 0.0757,
-        "catalogue_books": 2
+        "catalogue_books": 3
       },
       {
         "tag": "cosmology",
@@ -660,7 +646,7 @@
         "utility": 0.0227,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 11
+        "catalogue_books": 12
       }
     ],
     "authors": [
@@ -935,6 +921,36 @@
       "match_score": 76,
       "reasons": [
         "only a partial release date (2027)"
+      ]
+    },
+    {
+      "id": "rj-barker-beasts-of-the-wild-black",
+      "title": "Beasts of the Wild Black",
+      "author": "R.J. Barker",
+      "release_date": "2027-01-05",
+      "match_score": 60,
+      "reasons": [
+        "never re-reported"
+      ]
+    },
+    {
+      "id": "mr-carey-orpheus",
+      "title": "Orpheus",
+      "author": "M.R. Carey",
+      "release_date": "2027-02-16",
+      "match_score": 58,
+      "reasons": [
+        "never re-reported"
+      ]
+    },
+    {
+      "id": "jo-walton-sunlit-uplands",
+      "title": "Sunlit Uplands",
+      "author": "Jo Walton",
+      "release_date": "2027-08-24",
+      "match_score": 57,
+      "reasons": [
+        "never re-reported"
       ]
     }
   ],
