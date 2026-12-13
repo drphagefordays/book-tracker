@@ -189,6 +189,7 @@ import { SpriteAnimation } from "./sprite-animation"
 import { DecodedText } from "./decoded-text"
 import { OrbitalBridge } from "./orbital-bridge"
 import { OrbitalTrajectory } from "./orbital-trajectory"
+import { isoWeek } from "@/lib/similarity"
 import { HonorPip } from "./honor-badge"
 import { AwardWatchDrawer, type AlertTab } from "./award-watch"
 import { FollowingPanel } from "./following-panel"
@@ -2669,8 +2670,15 @@ export function BookRadarWorkspace({
     [stageBooks]
   )
   const horizonNudges = React.useMemo(
-    () => pickHorizonNudges(allScoredBooks, authorsData.authors, learnedTaste, 6),
-    [allScoredBooks, authorsData.authors, learnedTaste]
+    () =>
+      todayIso
+        ? pickHorizonNudges(allScoredBooks, authorsData.authors, learnedTaste, 6, horizonCutoff(allScoredBooks), {
+            model,
+            week: isoWeek(todayIso),
+            themes: model.themes,
+          })
+        : [],
+    [allScoredBooks, authorsData.authors, learnedTaste, model, todayIso]
   )
 
   const handleScoutThemeLive = React.useCallback(

@@ -236,6 +236,8 @@ export interface RankOptions {
   by?: "rating" | "pLike"
   /** Keep only isCandidate books (default true). Pass false to sort any list. */
   candidatesOnly?: boolean
+  /** Further restricts the pool (e.g. the stretch lane); evidence still comes from every book. */
+  eligible?: (book: BookRecord) => boolean
   limit?: number
   /**
    * Weekly-enrichment tie-breakers (candidates.json rank, taste-query
@@ -273,7 +275,8 @@ export function rankForYou<B extends BookRecord>(
   books: B[],
   opts: RankOptions
 ): RankedBook<B>[] {
-  const pool = opts.candidatesOnly === false ? books : books.filter((b) => isCandidate(b, opts.authors))
+  const base = opts.candidatesOnly === false ? books : books.filter((b) => isCandidate(b, opts.authors))
+  const pool = opts.eligible ? base.filter(opts.eligible) : base
   const items = pool.map((b) => ranked(model, b, opts.taste, opts.themes))
   const key = (r: RankedBook<B>) => (opts.by === "pLike" ? r.prediction.pLike : r.prediction.utility)
   const hinted = opts.hints ? compareByHints(opts.hints) : () => 0
@@ -302,6 +305,8 @@ export interface ExploreOptions {
   themes?: ResolvedTheme[]
   /** Ids already shown (the exploit list); never picked. */
   exclude?: Iterable<string>
+  /** Further restricts the pool (see RankOptions.eligible). */
+  eligible?: (book: BookRecord) => boolean
 }
 
 /** Seed for a week's exploration draws. */
@@ -372,7 +377,7 @@ export function exploreSlots<B extends BookRecord>(
   const authors = opts.authors ?? []
   const excluded = new Set(opts.exclude ?? [])
   const pool = books
-    .filter((b) => !excluded.has(b.id) && isCandidate(b, authors))
+    .filter((b) => !excluded.has(b.id) && isCandidate(b, authors) && (!opts.eligible || opts.eligible(b)))
     .sort((a, b) => a.id.localeCompare(b.id))
   if (k <= 0 || pool.length === 0) return []
   const xs = pool.map((b) => vectorOf(model, b))
@@ -434,6 +439,10 @@ export interface ListOptions {
   frontierK?: number
   /** Theme vocabulary (model.themes): frontier themes and explanations. */
   themes?: ResolvedTheme[]
+  /** Restricts which books may be listed (all three slot kinds); evidence still uses every book. */
+  eligible?: (book: BookRecord) => boolean
+  /** Frontier slots also count base subgenres (tags) with little evidence (see FrontierOptions.genres). */
+  frontierGenres?: boolean
   /**
    * Weekly-enrichment tie-breakers, passed to rankForYou. MMR keeps the
    * earlier-ranked book on an exact score tie, so hints order model ties in
@@ -556,6 +565,7 @@ export function buildList<B extends BookRecord>(
     taste: opts.taste,
     themes: opts.themes,
     hints: opts.hints,
+    eligible: opts.eligible,
   })
   if (k === 0 || cands.length === 0) return []
 
@@ -571,6 +581,7 @@ export function buildList<B extends BookRecord>(
           taste: opts.taste,
           themes: opts.themes,
           exclude: exploit.map((i) => cands[i].book.id),
+          eligible: opts.eligible,
         })
       : []
   const frontier =
@@ -580,6 +591,8 @@ export function buildList<B extends BookRecord>(
           taste: opts.taste,
           themes: opts.themes,
           exclude: [...exploit.map((i) => cands[i].book.id), ...explore.map((e) => e.book.id)],
+          eligible: opts.eligible,
+          genres: opts.frontierGenres,
         })
       : []
   const index = new Map(cands.map((c, i) => [c.book.id, i]))
@@ -626,7 +639,8 @@ export function buildList<B extends BookRecord>(
 // ---- Frontier: nudge new authors and themes (plan F5) ------------------------------------
 
 export interface FrontierElement {
-  kind: "theme" | "author"
+  /** theme = an active child theme; genre = a base subgenre (tag) feature; author. */
+  kind: "theme" | "genre" | "author"
   key: string
   label: string
   /** Rated books carrying this theme / by this author. */
@@ -647,6 +661,16 @@ export interface FrontierOptions {
   taste?: TasteData
   themes?: ResolvedTheme[]
   exclude?: Iterable<string>
+  /** Further restricts the pool (see RankOptions.eligible). */
+  eligible?: (book: BookRecord) => boolean
+  /**
+   * Also count base subgenres (`tag:<key>` features) with fewer than
+   * FRONTIER_MAX_RATED rated books as frontier elements (plan J2). This is
+   * what replaces a hand-picked list of "frontier genres": a genre is
+   * frontier for as long as the reader has rated too few books in it for
+   * its weight to be learned, and stops being one by itself.
+   */
+  genres?: boolean
 }
 
 /** Seed for a week's frontier draws (separate stream from exploreSeed, so the two slots differ). */
@@ -691,6 +715,19 @@ export function frontierElements(
     })
   }
   out.sort((a, b) => a.rated - b.rated || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+  if (opts.genres) {
+    const genres: FrontierElement[] = []
+    for (const name of model.post.space.names) {
+      if (!name.startsWith("tag:")) continue
+      const i = idx[name]
+      if ((x[i] ?? 0) < FRONTIER_PRESENT) continue
+      const n = rated.filter((b) => (vectorOf(model, b)[i] ?? 0) >= FRONTIER_PRESENT).length
+      if (n >= FRONTIER_MAX_RATED) continue
+      genres.push({ kind: "genre", key: name.slice(4), label: tagLabel(name.slice(4), opts.taste), rated: n })
+    }
+    genres.sort((a, b) => a.rated - b.rated || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    out.push(...genres)
+  }
   const ak = authorKey(book, authors)
   const n = rated.filter((b) => authorKey(b, authors) === ak).length
   if (n < FRONTIER_MAX_RATED) out.push({ kind: "author", key: ak, label: findAuthor(book, authors)?.name ?? book.author, rated: n })
@@ -701,6 +738,9 @@ export function frontierElements(
 function frontierText(model: DiscoveryModel, e: FrontierElement): string {
   if (e.kind === "author") {
     return e.rated === 0 ? `new author for you: ${e.label}` : `${e.label}: only ${e.rated} rated so far`
+  }
+  if (e.kind === "genre") {
+    return e.rated === 0 ? `new genre for you: ${e.label}` : `${e.label}: only ${e.rated} rated so far`
   }
   const head = `new theme for you: ${e.label}`
   if (!e.parent) return head
@@ -737,7 +777,7 @@ export function frontierSlots<B extends BookRecord>(
   const authors = opts.authors ?? []
   const excluded = new Set(opts.exclude ?? [])
   const pool = books
-    .filter((b) => !excluded.has(b.id) && isCandidate(b, authors))
+    .filter((b) => !excluded.has(b.id) && isCandidate(b, authors) && (!opts.eligible || opts.eligible(b)))
     .map((b) => ({ b, el: frontierElements(model, books, b, opts) }))
     .filter((p) => p.el.length > 0)
     .sort((a, b) => (a.b.id < b.b.id ? -1 : a.b.id > b.b.id ? 1 : 0))
@@ -771,12 +811,76 @@ export function frontierSlots<B extends BookRecord>(
     const text = frontierText(model, el)
     out.push({
       ...r,
-      reasons: [{ feature: el.kind === "theme" ? `theme:${el.key}` : "author", stars: 0, text }, ...r.reasons],
+      reasons: [
+        { feature: el.kind === "theme" ? `theme:${el.key}` : el.kind === "genre" ? `tag:${el.key}` : "author", stars: 0, text },
+        ...r.reasons,
+      ],
       explanation: [text, ...r.reasons.map((x) => x.text)].join(" · "),
       sampledUtility: bestU,
       uncertainty: uncertaintyText(model, xs[best], opts.taste),
       frontier: el,
     })
+  }
+  return out
+}
+
+// ---- The stretch lane: nudges toward new genres and authors (plan J1) ----------------
+
+export interface StretchOptions extends Omit<ListOptions, "eligible" | "frontierGenres"> {
+  /**
+   * The lane's match_score cut-off (lib/themes horizonCutoff): a book is in
+   * the lane when round(100·P(≥4★)) is below it.
+   */
+  cutoff: number
+  /** At most this many books per author (default 1): a nudge list should widen authors, not deepen one. */
+  maxPerAuthor?: number
+}
+
+/**
+ * The stretch ("Horizon") list: buildList restricted to the lane, so the same
+ * three slot kinds apply to the books the reader is least sure to enjoy:
+ * exploit picks by expected stars with MMR diversity (Carbonell & Goldstein
+ * 1998), Thompson explore slots (Agrawal & Goyal 2013), and a frontier slot
+ * that now also counts under-rated base genres (J2). Elected (liked) books
+ * are left out: they are already chosen. Evidence for the frontier (rated
+ * books per genre/author) comes from every book, not only the lane.
+ *
+ * This replaces a hand-weighted priority (30·new genre + 24·new author +
+ * 0.45·score + 6·award) whose constants had no likelihood behind them and
+ * ignored the posterior's uncertainty; here every choice is a posterior
+ * quantity, so ratings move it and the replay test can judge it.
+ *
+ * Per-author cap: buildList is asked for twice the list and the first
+ * maxPerAuthor books of each author are kept in list order, so slot
+ * positions are preserved as far as the cap allows.
+ */
+export function stretchList<B extends BookRecord>(
+  model: DiscoveryModel,
+  books: B[],
+  opts: StretchOptions
+): ListItem<B>[] {
+  const k = Math.max(0, Math.floor(opts.k ?? 10))
+  const cap = Math.max(1, Math.floor(opts.maxPerAuthor ?? 1))
+  const inLane = (b: BookRecord) =>
+    b.user_signal !== "liked" && Math.round(100 * predict(model.post, vectorOf(model, b)).pLike) < opts.cutoff
+  const k2 = 2 * k
+  const list = buildList(model, books, {
+    ...opts,
+    k: k2,
+    exploreK: opts.exploreK ?? Math.round(k2 * EXPLORE_SHARE),
+    frontierK: opts.frontierK ?? (k >= 3 ? 2 * FRONTIER_SLOTS : 0),
+    eligible: inLane,
+    frontierGenres: true,
+  })
+  const perAuthor = new Map<string, number>()
+  const out: ListItem<B>[] = []
+  for (const item of list) {
+    if (out.length >= k) break
+    const a = authorKey(item.book, opts.authors)
+    const n = perAuthor.get(a) ?? 0
+    if (n >= cap) continue
+    perAuthor.set(a, n + 1)
+    out.push(item)
   }
   return out
 }

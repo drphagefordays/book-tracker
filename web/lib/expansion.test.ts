@@ -101,6 +101,35 @@ describe("expansion engine & roster prior seeding", () => {
     expect(bridge.reason).toContain("Anchor Alpha")
   })
 
+  it("scores suggestions by the model (Bayes-UCB): a genre you've rated down ranks below one you've rated up (plan J4)", () => {
+    const baseTaste = readTaste()
+    const [up, down] = Object.keys(baseTaste.tag_weights)
+    const rated = (id: string, tag: string, rating: number) => ({
+      id,
+      title: id,
+      author: `Rated ${id}`,
+      release_date: "2026-01-01",
+      tags: [tag],
+      reading_status: "read" as const,
+      rating,
+    })
+    const books = [rated("u1", up, 5), rated("u2", up, 5), rated("d1", down, 1.5), rated("d2", down, 1.5)]
+    const model = buildModel({ books, authors: [], taste: baseTaste, awardBoostOf: () => "", today: "2026-12-13" })
+    const out = suggestExpansionAuthors({
+      model,
+      authors: [],
+      books,
+      taste: baseTaste,
+      candidatePool: [
+        { id: "likes-down", name: "Down Genre", tags: [down] },
+        { id: "likes-up", name: "Up Genre", tags: [up] },
+      ],
+      limit: 2,
+    })
+    const score = (id: string) => out.find((s) => s.id === id)!.score
+    expect(score("likes-up")).toBeGreaterThan(score("likes-down"))
+  })
+
   it("expandAuthorFromBook auto-adds new authors when electing books, promotes watchlist->core on 4.5★ or 2nd read, and respects muted authors", () => {
     const taste = readTaste()
     const baseState = {
