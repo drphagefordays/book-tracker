@@ -15,7 +15,7 @@
  */
 import type { Author, BookRecord, TasteData } from "./types"
 import type { FollowState } from "./follows"
-import { AUTHOR_GOAL_MIN } from "./expansion"
+import { AUTHOR_GOAL_MIN, computeAuthorEngagement } from "./expansion"
 
 export const PROGRESSION_SCALE_VERSION = 2
 
@@ -433,6 +433,15 @@ export function computePerihelionProgression(input: {
     Object.keys(input.follows?.series ?? {}).length
   const followPoints = Math.min(followedCount, 40) * 2 + Math.max(0, followedCount - 40)
 
+  const engagementByAuthor = computeAuthorEngagement(activeAuthors, input.books)
+  let engagedAuthorsCount = 0
+  let devotedAuthorsCount = 0
+  for (const st of engagementByAuthor.values()) {
+    if (st.engaged) engagedAuthorsCount++
+    if (st.devoted) devotedAuthorsCount++
+  }
+  const authorDepthPoints = engagedAuthorsCount * 10 + devotedAuthorsCount * 25
+
   const commendations: MissionCommendation[] = [
     {
       id: "comm-first-signal",
@@ -542,6 +551,24 @@ export function computePerihelionProgression(input: {
       unlocked: masteredSectors >= 3,
       tier: "master",
     },
+    {
+      id: "comm-engaged-voices-5",
+      patchId: "patch-4",
+      label: "Active Roster",
+      criteria: "Read, rate, or queue books across 5+ different authors",
+      bonusPoints: 45,
+      unlocked: engagedAuthorsCount >= 5,
+      tier: "veteran",
+    },
+    {
+      id: "comm-devoted-patron-3",
+      patchId: "patch-1",
+      label: "Devoted Patron",
+      criteria: "Finish or highly rate 2+ books each from 3+ authors",
+      bonusPoints: 90,
+      unlocked: devotedAuthorsCount >= 3,
+      tier: "master",
+    },
   ]
 
   // Endless repeating milestones so long-term readers keep unlocking honors forever
@@ -646,6 +673,16 @@ export function computePerihelionProgression(input: {
       hint: rosterGoalMet
         ? "+4/+3/+2 TP per author · +25 TP 20-author goal earned"
         : `+4 TP per author · +25 TP bonus at ${AUTHOR_GOAL_MIN} authors`,
+    },
+    {
+      id: "author-depth",
+      label: "Author Engagement & Patronage",
+      count: engagedAuthorsCount,
+      points: authorDepthPoints,
+      hint:
+        devotedAuthorsCount > 0
+          ? `+10 TP per engaged author · +25 TP each for ${devotedAuthorsCount} devoted (2+ books)`
+          : "+10 TP per author whose books you read/queue · +25 TP at 2+ books",
     },
     {
       id: "sectors",

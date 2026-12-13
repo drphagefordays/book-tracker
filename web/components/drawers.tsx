@@ -55,7 +55,11 @@ import {
 } from "lucide-react"
 import { Rating, RatingItem } from "@ui-sdk/react/rating"
 import type { Author, AuthorTier, BookRecord, ReadingStatus, TasteData } from "@/lib/types"
-import type { AuthorExpansionSuggestion } from "@/lib/expansion"
+import {
+  AUTHOR_GOAL_MIN,
+  type AuthorExpansionSuggestion,
+  computeAuthorEngagement,
+} from "@/lib/expansion"
 import { type FollowState, sameAuthor } from "@/lib/follows"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { REBEL_PATCHES, patchSrcById } from "@/lib/assets"
@@ -178,28 +182,57 @@ export function AuthorsDrawer({
     isQueryActive &&
     (isSearching || shownLiveHits.length > 0 || Boolean(shownSearchError) || searchedQuery === trimmedNewName)
 
-  const bookCountByAuthor = React.useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const a of authors) {
-      let n = 0
-      for (const b of books) {
-        if (b.author_id === a.id || sameAuthor(b.author, a, authors)) n++
-      }
-      counts.set(a.id, n)
+  const engagementByAuthor = React.useMemo(
+    () => computeAuthorEngagement(authors, books),
+    [authors, books]
+  )
+
+  const rosterEngagementSummary = React.useMemo(() => {
+    const active = authors.filter((a) => a.tier !== "muted")
+    let engaged = 0
+    let devoted = 0
+    for (const a of active) {
+      const st = engagementByAuthor.get(a.id)
+      if (st?.engaged) engaged++
+      if (st?.devoted) devoted++
     }
-    return counts
-  }, [authors, books])
+    const nextGoal =
+      active.length < AUTHOR_GOAL_MIN
+        ? AUTHOR_GOAL_MIN
+        : active.length < 40
+          ? 40
+          : Math.floor((active.length - 50) / 25) * 25 + 75
+    return { activeCount: active.length, engaged, devoted, nextGoal }
+  }, [authors, engagementByAuthor])
 
   const filtered = React.useMemo(() => {
     const order: Record<string, number> = { core: 0, watchlist: 1, muted: 2 }
+    const bondOrder: Record<string, number> = {
+      patron: 0,
+      devoted: 1,
+      explored: 2,
+      queued: 3,
+      unexplored: 4,
+    }
     return authors
-      .filter((a) => tierFilter === "all" || a.tier === tierFilter)
-      .sort(
-        (a, b) =>
-          (order[a.tier] ?? 9) - (order[b.tier] ?? 9) ||
-          a.name.localeCompare(b.name)
-      )
-  }, [authors, tierFilter])
+      .filter((a) => {
+        if (tierFilter === "all") return true
+        if (tierFilter === "engaged") return a.tier !== "muted" && Boolean(engagementByAuthor.get(a.id)?.engaged)
+        return a.tier === tierFilter
+      })
+      .sort((a, b) => {
+        if (tierFilter === "engaged") {
+          const ea = engagementByAuthor.get(a.id)
+          const eb = engagementByAuthor.get(b.id)
+          return (
+            (bondOrder[ea?.bond ?? "unexplored"] ?? 9) - (bondOrder[eb?.bond ?? "unexplored"] ?? 9) ||
+            (eb?.readCount ?? 0) - (ea?.readCount ?? 0) ||
+            a.name.localeCompare(b.name)
+          )
+        }
+        return (order[a.tier] ?? 9) - (order[b.tier] ?? 9) || a.name.localeCompare(b.name)
+      })
+  }, [authors, tierFilter, engagementByAuthor])
 
   const pickHit = (hit: LiveAuthorHit) => {
     const mapped = mapSubjectsToTags(hit.subjects, knownTagKeys)
@@ -264,6 +297,21 @@ export function AuthorsDrawer({
           <DrawerClose data-variant="ghost" className="h-8 px-2 text-xs">
             Done
           </DrawerClose>
+        </div>
+
+        <div className="rounded-lg border border-cyan-500/20 bg-cyan-950/15 px-3 py-2.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+            <span className="font-semibold text-cyan-300 uppercase">
+              {rosterEngagementSummary.engaged} Engaged · {rosterEngagementSummary.devoted} Devoted
+            </span>
+            <span className="text-neutral-400">
+              {rosterEngagementSummary.activeCount}/{rosterEngagementSummary.nextGoal} next roster milestone
+            </span>
+          </div>
+          <p className="mt-1 text-[11px] leading-snug text-neutral-500 dark:text-neutral-400">
+            Electing any new author&apos;s book to read auto-tracks them here (+10 TP per engaged author, +25 TP at 2+
+            books).
+          </p>
         </div>
 
         <div className="space-y-2">
@@ -399,6 +447,7 @@ export function AuthorsDrawer({
           >
             <SegmentedControlIndicator />
             <SegmentedControlItem value="all">All</SegmentedControlItem>
+            <SegmentedControlItem value="engaged">Engaged</SegmentedControlItem>
             <SegmentedControlItem value="core">Core</SegmentedControlItem>
             <SegmentedControlItem value="watchlist">Watch</SegmentedControlItem>
             <SegmentedControlItem value="muted">Muted</SegmentedControlItem>
@@ -439,7 +488,24 @@ export function AuthorsDrawer({
           <div className="space-y-2">
             {filtered.map((author) => {
               const followed = Boolean(follows?.authors[author.id])
-              const count = bookCountByAuthor.get(author.id) ?? 0
+              const stats = engagementByAuthor.get(author.id)
+              const count = stats?.totalBooks ?? 0
+              const engageBits: string[] = []
+              if (stats?.readCount) engageBits.push(`${stats.readCount} read`)
+              if (stats?.readingCount) engageBits.push(`${stats.readingCount} reading`)
+              if (stats?.queuedCount) engageBits.push(`${stats.queuedCount} queued`)
+              if (stats?.avgRating) engageBits.push(`${stats.avgRating.toFixed(1)}★ avg`)
+              if (stats?.reviewCount) engageBits.push(`${stats.reviewCount} rev`)
+              const bondTone =
+                stats?.bond === "patron"
+                  ? "border-amber-400/50 bg-amber-500/15 text-amber-300"
+                  : stats?.bond === "devoted"
+                    ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-300"
+                    : stats?.bond === "explored"
+                      ? "border-cyan-400/45 bg-cyan-500/15 text-cyan-300"
+                      : stats?.bond === "queued"
+                        ? "border-indigo-400/40 bg-indigo-500/10 text-indigo-300"
+                        : ""
               return (
                 <div
                   key={author.id}
@@ -447,10 +513,23 @@ export function AuthorsDrawer({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{author.name}</span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="block truncate text-sm font-medium">{author.name}</span>
+                        {stats && stats.bond !== "unexplored" && (
+                          <span
+                            className={`shrink-0 rounded border px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase ${bondTone}`}
+                          >
+                            {stats.bondLabel}
+                          </span>
+                        )}
+                      </div>
                       <span className="font-mono text-[10px] text-neutral-500">
                         {count} {count === 1 ? "book" : "books"} on radar
-                        {author.notable_works?.[0] ? ` · ${author.notable_works[0]}` : ""}
+                        {engageBits.length > 0
+                          ? ` · ${engageBits.join(" · ")}`
+                          : author.notable_works?.[0]
+                            ? ` · ${author.notable_works[0]}`
+                            : ""}
                       </span>
                     </div>
                     <span className="shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">

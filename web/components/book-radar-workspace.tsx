@@ -122,6 +122,8 @@ import {
   pruneUntouchedLiveBooks,
 } from "@/lib/live-catalog"
 import {
+  type BookAuthorEngagementReason,
+  expandAuthorFromBook,
   pickExpansionTargetTags,
   seedTasteFromRoster,
   suggestExpansionAuthors,
@@ -1767,16 +1769,103 @@ export function BookRadarWorkspace({
     persistLocal(prev.authorsData, prev.tasteData, prev.booksData)
   }
 
+  /**
+   * Automatically expand or promote the active author roster whenever a reader
+   * elects a book to read (Want, Reading, Read, Boost, Log, or Rate >= 3.5★).
+   * Respects explicit Muted authors and quietly pulls additional books in the
+   * background for brand-new voices.
+   */
+  const maybeExpandAuthorForBook = React.useCallback(
+    (
+      book: BookRecord,
+      reason: BookAuthorEngagementReason,
+      opts?: { rating?: number; baseState?: SignalState }
+    ): { action: "none" | "added" | "promoted"; authorName?: string; tier?: AuthorTier } => {
+      const today = localIsoDate()
+      const base = opts?.baseState ?? latestRef.current
+      const res = expandAuthorFromBook(base, {
+        book,
+        reason,
+        todayIso: today,
+        catalogAuthors: initialAuthors.authors,
+        rating: opts?.rating,
+      })
+      if (res.action === "none" || !res.author) {
+        return { action: "none" }
+      }
+      const author = res.author
+      latestRef.current = {
+        authorsData: res.state.authorsData,
+        tasteData: res.state.tasteData,
+        booksData: res.state.booksData,
+      }
+      setAuthorsData(res.state.authorsData)
+      setBooksData(res.state.booksData)
+      setTasteData(res.state.tasteData)
+
+      if (res.action === "added") {
+        const nextFollows = followAuthor(
+          followsRef.current,
+          author.id,
+          res.state.booksData.books,
+          today,
+          res.state.authorsData.authors
+        )
+        followsRef.current = nextFollows
+        setFollows(nextFollows)
+        saveFollows(activeProfileIdRef.current, nextFollows)
+      }
+      persistLocal(res.state.authorsData, res.state.tasteData, res.state.booksData)
+
+      // Quietly fetch additional notable & upcoming titles for newly discovered authors
+      if (res.action === "added") {
+        const knownTags = Object.keys(res.state.tasteData.tag_weights ?? {})
+        void fetchBooksForAuthor(author.name, {
+          knownTagKeys: knownTags,
+          authorId: author.id,
+          aliases: author.aliases,
+          tier: author.tier,
+          fallbackTags: author.tags,
+          maxBooks: 3,
+          todayIso: today,
+          language: preferredLanguageRef.current,
+        }).then((fetched) => {
+          const cur = latestRef.current
+          const { books: merged, addedCount } = mergeFetchedBooks(cur.booksData.books, fetched)
+          if (addedCount > 0) {
+            const nextBooksData = { ...cur.booksData, updated_at: new Date().toISOString(), books: merged }
+            const snap = snapshotFor(merged, followsRef.current, cur.authorsData.authors)
+            const syncedFollows = { ...followsRef.current, ...snap }
+            followsRef.current = syncedFollows
+            setFollows(syncedFollows)
+            saveFollows(activeProfileIdRef.current, syncedFollows)
+            setBooksData(nextBooksData)
+            persistLocal(cur.authorsData, cur.tasteData, nextBooksData)
+          }
+        })
+      }
+
+      return { action: res.action, authorName: author.name, tier: author.tier }
+    },
+    [initialAuthors.authors, persistLocal]
+  )
+
   const handleBoost = (bookId: string) => {
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target) return
     const turningOn = target.user_signal !== "liked"
-    if (!applySignal(recordBoost(signalState(), { bookId }, localIsoDate()))) return
+    const res = recordBoost(signalState(), { bookId }, localIsoDate())
+    if (!applySignal(res)) return
+    let authorNote: string | undefined
     if (turningOn) {
       setBoostWave({ bookId, seq: Date.now() })
+      const exp = maybeExpandAuthorForBook(target, "save", { baseState: res.state })
+      if (exp.action === "added" && exp.authorName) {
+        authorNote = `Added ${exp.authorName} to your roster & fetching their releases`
+      }
     }
     toaster(turningOn ? `Boosted "${target.title}"` : `Removed boost`, {
-      description: turningOn ? "Counted as a like: similar books move up" : undefined,
+      description: turningOn ? authorNote ?? "Counted as a like: similar books move up" : undefined,
     })
   }
 
@@ -1797,16 +1886,40 @@ export function BookRadarWorkspace({
 
   const handleCalTriage = (book: ScoredBook, choice: "pass" | "radar" | "must") => {
     freezeCalRound()
-    applySignal(recordTriage(signalState(), { bookId: book.id, choice }, localIsoDate()))
+    const res = recordTriage(signalState(), { bookId: book.id, choice }, localIsoDate())
+    applySignal(res)
+    if (choice === "must") {
+      const exp = maybeExpandAuthorForBook(book, "save", { baseState: res.state })
+      if (exp.action === "added" && exp.authorName) {
+        toaster(`Added ${exp.authorName} to Watchlist`, {
+          description: `Auto-tracked from "${book.title}"`,
+        })
+      }
+    }
     setCalIndex((i) => i + 1)
   }
 
   const handleCalAlreadyRead = (book: ScoredBook) => {
     freezeCalRound()
-    applySignal(recordAlreadyRead(signalState(), { bookId: book.id }, localIsoDate()))
+    const res = recordAlreadyRead(signalState(), { bookId: book.id }, localIsoDate())
+    applySignal(res)
+    const exp = maybeExpandAuthorForBook(book, "read", { baseState: res.state })
     setCalIndex((i) => i + 1)
-    if (!book.rating) setRatePromptId(book.id)
-    else toaster(`Marked "${book.title}" as Read`)
+    if (!book.rating) {
+      setRatePromptId(book.id)
+      if (exp.action === "added" && exp.authorName) {
+        toaster(`Added ${exp.authorName} to Watchlist`)
+      }
+    } else {
+      toaster(`Marked "${book.title}" as Read`, {
+        description:
+          exp.action === "added" && exp.authorName
+            ? `Added ${exp.authorName} to your roster`
+            : exp.action === "promoted" && exp.authorName
+              ? `Promoted ${exp.authorName} to Core Authors`
+              : undefined,
+      })
+    }
   }
 
   const handleOpenDossier = (book: ScoredBook) => {
@@ -1888,14 +2001,29 @@ export function BookRadarWorkspace({
     }
     setBooksData(nextBooks)
     persistLocal(authorsData, tasteData, nextBooks)
+    const exp =
+      status === "want" || status === "reading" || status === "read"
+        ? maybeExpandAuthorForBook(target, status, {
+            baseState: { authorsData, tasteData, booksData: nextBooks },
+          })
+        : { action: "none" as const }
+    const authorDesc =
+      exp.action === "added" && exp.authorName
+        ? `Added ${exp.authorName} to ${exp.tier === "core" ? "Core" : "Watchlist"} & checking their releases`
+        : exp.action === "promoted" && exp.authorName
+          ? `Promoted ${exp.authorName} to Core Authors`
+          : undefined
     // Finishing a book asks for a rating straight away.
     if (status === "read" && !target.rating) {
+      if (authorDesc) toaster(authorDesc)
       setRatePromptId(bookId)
       return
     }
     const label =
       status === "read" ? "Read" : status === "reading" ? "Reading" : "Want to Read"
-    toaster(`Marked "${target.title}" as ${label}`)
+    toaster(`Marked "${target.title}" as ${label}`, {
+      description: authorDesc,
+    })
   }
 
   const handleReorderQueue = (orderedIds: string[]) => {
@@ -1921,9 +2049,20 @@ export function BookRadarWorkspace({
   const handleRateBook = (bookId: string, rating: number) => {
     const target = booksData.books.find((b) => b.id === bookId)
     if (!target) return
-    applySignal(recordRating(signalState(), { bookId, rating }, localIsoDate()))
+    const res = recordRating(signalState(), { bookId, rating }, localIsoDate())
+    applySignal(res)
+    const exp =
+      rating >= 3.5
+        ? maybeExpandAuthorForBook(target, "rate", { rating, baseState: res.state })
+        : { action: "none" as const }
+    const authorNote =
+      exp.action === "added" && exp.authorName
+        ? `Added ${exp.authorName} to ${exp.tier === "core" ? "Core" : "Watchlist"}`
+        : exp.action === "promoted" && exp.authorName
+          ? `Promoted ${exp.authorName} to Core Authors`
+          : "Your taste model learned from it"
     toaster(`Rated "${target.title}" ${rating.toFixed(1)} ★`, {
-      description: "Your taste model learned from it",
+      description: authorNote,
     })
   }
 
@@ -1955,11 +2094,27 @@ export function BookRadarWorkspace({
   const handleLogBook = (input: LogBookInput) => {
     const r = recordLog(signalState(), input, localIsoDate())
     applySignal(r)
+    const loggedBook = r.entry?.book_id
+      ? r.state.booksData.books.find((b) => b.id === r.entry?.book_id)
+      : undefined
+    const exp = loggedBook
+      ? maybeExpandAuthorForBook(loggedBook, "log", {
+          rating: input.rating,
+          baseState: r.state,
+        })
+      : { action: "none" as const }
     if (r.entry?.book_id) setSelectedBookId(r.entry.book_id)
     if (input.reading_status === "read") setTierFilter("read")
     else if (input.reading_status === "reading") setTierFilter("reading")
     else setTierFilter("all")
-    toaster(`Cataloged "${input.title}" (${input.rating.toFixed(1)} ★)`)
+    toaster(`Cataloged "${input.title}" (${input.rating.toFixed(1)} ★)`, {
+      description:
+        exp.action === "added" && exp.authorName
+          ? `Added ${exp.authorName} to ${exp.tier === "core" ? "Core" : "Watchlist"} & fetching live releases`
+          : exp.action === "promoted" && exp.authorName
+            ? `Promoted ${exp.authorName} to Core Authors`
+            : undefined,
+    })
   }
 
   const [fetchingReleases, setFetchingReleases] = React.useState(false)

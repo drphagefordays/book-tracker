@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
-import type { Author, TasteData } from "./types"
+import type { Author, BookRecord, TasteData } from "./types"
 import { buildModel } from "./model"
 import {
   AUTHOR_GOAL_MIN,
+  bookEngagementPrompt,
+  computeAuthorEngagement,
+  expandAuthorFromBook,
   pickExpansionTargetTags,
   seedTasteFromRoster,
   suggestExpansionAuthors,
@@ -96,5 +99,137 @@ describe("expansion engine & roster prior seeding", () => {
     const bridge = suggestions.find((s) => s.id === "bridge-one")!
     expect(bridge.kind).toBe("bridge")
     expect(bridge.reason).toContain("Anchor Alpha")
+  })
+
+  it("expandAuthorFromBook auto-adds new authors when electing books, promotes watchlist->core on 4.5★ or 2nd read, and respects muted authors", () => {
+    const taste = readTaste()
+    const baseState = {
+      authorsData: {
+        schema_version: 1,
+        updated_at: "2026-12-13T00:00:00.000Z",
+        authors: [
+          { id: "muted-author", name: "Muted Writer", tier: "muted" as const, affinity: 1, tags: [] },
+        ],
+      },
+      booksData: {
+        schema_version: 1,
+        updated_at: "2026-12-13T00:00:00.000Z",
+        books: [] as BookRecord[],
+      },
+      tasteData: taste,
+    }
+
+    const book1: BookRecord = {
+      id: "new-book-1",
+      title: "Orbital Gardens",
+      author: "Susanna Clarke",
+      author_id: "susanna-clarke",
+      release_date: "2026-06-01",
+      tags: [Object.keys(taste.tag_weights)[0]],
+      reading_status: "want",
+    }
+
+    // 1. Electing a new author's book -> Want to Read adds them to Watchlist
+    const r1 = expandAuthorFromBook(
+      { ...baseState, booksData: { ...baseState.booksData, books: [book1] } },
+      { book: book1, reason: "want", todayIso: "2026-12-13" }
+    )
+    expect(r1.action).toBe("added")
+    expect(r1.author?.name).toBe("Susanna Clarke")
+    expect(r1.author?.tier).toBe("watchlist")
+
+    // 2. Rating >= 4.5★ promotes Watchlist -> Core automatically
+    const r2 = expandAuthorFromBook(r1.state, {
+      book: { ...book1, rating: 5, reading_status: "read" },
+      reason: "rate",
+      rating: 5,
+      todayIso: "2026-12-13",
+    })
+    expect(r2.action).toBe("promoted")
+    expect(r2.author?.tier).toBe("core")
+
+    // 3. Low rating (< 3.5★) for an unknown author does NOT auto-add them
+    const lowBook: BookRecord = {
+      id: "low-book",
+      title: "Dull Nebula",
+      author: "Forgettable Writer",
+      release_date: "2026-01-01",
+      tags: [],
+      rating: 2,
+    }
+    const rLow = expandAuthorFromBook(r2.state, {
+      book: lowBook,
+      reason: "rate",
+      rating: 2,
+      todayIso: "2026-12-13",
+    })
+    expect(rLow.action).toBe("none")
+
+    // 4. Explicitly muted author is never auto-unmuted
+    const mutedBook: BookRecord = {
+      id: "muted-book",
+      title: "Silent Orbit",
+      author: "Muted Writer",
+      author_id: "muted-author",
+      release_date: "2026-01-01",
+      tags: [],
+    }
+    const rMuted = expandAuthorFromBook(r2.state, {
+      book: mutedBook,
+      reason: "want",
+      todayIso: "2026-12-13",
+    })
+    expect(rMuted.action).toBe("none")
+    expect(rMuted.state.authorsData.authors.find((a) => a.id === "muted-author")?.tier).toBe("muted")
+  })
+
+  it("computeAuthorEngagement and bookEngagementPrompt track bond depth and next engagement steps", () => {
+    const authors: Author[] = [
+      { id: "a1", name: "Patron Author", tier: "core", affinity: 5, tags: [] },
+      { id: "a2", name: "Fresh Voice", tier: "watchlist", affinity: 4, tags: [] },
+    ]
+    const books: BookRecord[] = [
+      {
+        id: "b1",
+        title: "Book One",
+        author: "Patron Author",
+        author_id: "a1",
+        release_date: "2025-01-01",
+        tags: [],
+        reading_status: "read",
+        rating: 5,
+        user_note: "Remarkable worldbuilding and deeply moving character study.",
+      },
+      {
+        id: "b2",
+        title: "Book Two",
+        author: "Patron Author",
+        author_id: "a1",
+        release_date: "2026-01-01",
+        tags: [],
+        reading_status: "read",
+        rating: 4.5,
+      },
+      {
+        id: "b3",
+        title: "Book Three",
+        author: "Fresh Voice",
+        author_id: "a2",
+        release_date: "2026-08-01",
+        tags: [],
+        reading_status: "want",
+      },
+    ]
+
+    const map = computeAuthorEngagement(authors, books)
+    expect(map.get("a1")?.bond).toBe("patron")
+    expect(map.get("a1")?.devoted).toBe(true)
+    expect(map.get("a1")?.avgRating).toBe(4.8)
+    expect(map.get("a2")?.bond).toBe("queued")
+    expect(map.get("a2")?.engaged).toBe(true)
+
+    expect(bookEngagementPrompt(books[0], undefined, "TP").kind).toBe("complete")
+    expect(bookEngagementPrompt(books[1], undefined, "TP").kind).toBe("review")
+    expect(bookEngagementPrompt(books[2], undefined, "TP").kind).toBe("start")
   })
 })

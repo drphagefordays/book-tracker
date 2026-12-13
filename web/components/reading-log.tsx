@@ -37,6 +37,7 @@ import {
 } from "@/lib/reading-stats"
 import { getSubgenreStyle } from "@/lib/subgenres"
 import { formatRelativeDate } from "@/lib/scoring"
+import { bookEngagementPrompt } from "@/lib/expansion"
 
 type Tab = "queue" | "pace" | "recap"
 
@@ -145,6 +146,10 @@ function QueueView({
 }) {
   const reading = books.filter((b) => b.reading_status === "reading")
   const queue = toReadQueue(books, (b) => b.match_score)
+  const finished = books
+    .filter((b) => b.reading_status === "read")
+    .sort((a, b) => (b.read_date ?? "").localeCompare(a.read_date ?? ""))
+    .slice(0, 8)
   const move = (index: number, by: -1 | 1) => {
     const ids = queue.map((b) => b.id)
     const j = index + by
@@ -252,6 +257,48 @@ function QueueView({
           </ol>
         )}
       </section>
+
+      {finished.length > 0 && (
+        <section className="space-y-2" aria-labelledby="recent-finished">
+          <h3 id="recent-finished" className="font-mono text-[11px] uppercase tracking-wider text-neutral-500">
+            Finished · Engagement Checklist ({finished.length})
+          </h3>
+          <ul className="space-y-1.5">
+            {finished.map((b) => {
+              const chip = bookEngagementPrompt(b, undefined, "TP")
+              return (
+                <li
+                  key={b.id}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-neutral-200 px-2.5 py-2 dark:border-neutral-800"
+                >
+                  <button
+                    type="button"
+                    onClick={() => onOpenBook(b.id)}
+                    className="min-w-0 flex-1 text-left"
+                  >
+                    <span className="block truncate text-sm font-medium">{b.title}</span>
+                    <span className="block truncate text-xs text-neutral-500">
+                      {b.author}
+                      {b.rating ? ` · ${b.rating.toFixed(1)}★` : ""}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenBook(b.id)}
+                    className={`shrink-0 cursor-pointer rounded border px-2 py-0.5 font-mono text-[10px] ${
+                      chip.kind === "complete"
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-400"
+                        : "border-cyan-500/40 bg-cyan-500/10 text-cyan-300 hover:border-cyan-400"
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
     </div>
   )
 }

@@ -138,6 +138,7 @@ describe("Perihelion expansive progression engine (v2)", () => {
 
     // Breakdown verification:
     // Authors: 20*4 + 25 = 105
+    // Author Engagement: 1 engaged (+10) + 1 devoted (+25) = 35
     // Ratings: 3*20 = 60
     // Reviews: 2*30 + 1*20 (depth) + 1*25 (essay) = 105
     // Reading: 3*35 + 1*8 + 1*3 = 116
@@ -146,8 +147,8 @@ describe("Perihelion expansive progression engine (v2)", () => {
     // Sectors: 4 distinct * 15 = 60
     // Follows: 0
     // Commendations: first-signal(25) + first-log(25) + calibration(25) + fleet-20(35) + explorer-4(50) = 160
-    // Total = 645 TP -> Rank 3 (Signal Scout, >= 400, < 750) — far below Fleet Navigator (3,800)!
-    expect(summary.points).toBe(645)
+    // Total = 680 TP -> Rank 3 (Signal Scout, >= 400, < 750) — far below Fleet Navigator (3,800)!
+    expect(summary.points).toBe(680)
     expect(summary.rank.id).toBe("signal-scout")
     expect(summary.rank.index).toBe(2)
     expect(summary.nextRank.id).toBe("trajectory-plotter")
@@ -208,15 +209,15 @@ describe("Perihelion expansive progression engine (v2)", () => {
 
     expect(detectProgressionEvents(startSummary.points, startSummary, baseline)).toBeNull()
 
-    // Rate 1 book -> +20 rating + 15 sector + 25 first-signal = +60 TP -> 229 TP (Rank 1 Telemetry Ensign!)
+    // Rate 1 book -> +20 rating + 15 sector + 10 engaged author + 25 first-signal = +70 TP -> 239 TP (Rank 1 Telemetry Ensign!)
     const nextSummary = computePerihelionProgression({
       authors: makeAuthors(28),
       books: [makeBook({ rating: 4.5, tags: ["space-opera"] })],
       taste: makeTaste(),
     })
-    expect(nextSummary.points).toBe(229)
+    expect(nextSummary.points).toBe(239)
     const ev = detectProgressionEvents(startSummary.points, nextSummary, baseline)
-    expect(ev?.pointDelta).toBe(60)
+    expect(ev?.pointDelta).toBe(70)
     expect(ev?.rankUp?.id).toBe("telemetry-ensign")
     expect(ev?.hundredStepCrossed).toBe(200)
 
@@ -241,7 +242,7 @@ describe("Perihelion expansive progression engine (v2)", () => {
 
     const mergedV2OverV1 = mergeProgressionRecords(synced, legacyV1)!
     expect(mergedV2OverV1.scale_version).toBe(PROGRESSION_SCALE_VERSION)
-    expect(mergedV2OverV1.points).toBe(229)
+    expect(mergedV2OverV1.points).toBe(239)
   })
 
   it("merges v2 progression records monotonically and keeps all named ranks strictly ascending", () => {

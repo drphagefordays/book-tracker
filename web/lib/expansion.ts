@@ -9,10 +9,11 @@
  *   - Expansion suggestions surface adjacent ("bridge") and under-explored ("frontier")
  *     authors alongside release updates — always opt-in, never forced.
  */
-import type { Author, BookRecord, TasteData } from "./types"
+import type { Author, AuthorTier, BookRecord, TasteData } from "./types"
 import type { Model } from "./model"
 import { sameAuthor } from "./follows"
-import { canonicalAuthorId } from "./live-catalog"
+import { canonicalAuthorId, findCanonicalAuthor } from "./live-catalog"
+import { type SignalState, recordAddAuthor, recordMoveAuthor } from "./signals"
 
 /** Recommended starting goal minimum (never a hard cap). */
 export const AUTHOR_GOAL_MIN = 20
@@ -326,4 +327,269 @@ export function suggestExpansionAuthors(opts: {
   }
 
   return out
+}
+
+// ---------------------------------------------------------------------------
+// Book-to-Author Auto-Expansion & Living Engagement Metrics
+// ---------------------------------------------------------------------------
+
+export type BookAuthorEngagementReason =
+  | "want"
+  | "reading"
+  | "read"
+  | "save"
+  | "rate"
+  | "log"
+  | "discover"
+
+export interface BookAuthorExpansionResult {
+  state: SignalState
+  action: "none" | "added" | "promoted"
+  author?: Author
+  previousTier?: AuthorTier
+}
+
+const IGNORED_AUTHOR_NAMES = new Set(["unknown", "unknown author", "various", "various authors", "anonymous", "n/a"])
+
+/**
+ * Automatically grow and refine the author roster when a reader elects a book
+ * to read (Want, Reading, Read, Boost/Save, Log Book, Discovery, or Rate >= 3.5★):
+ *  - New author -> added to Watchlist (or Core if rated >= 4.5★), carrying over
+ *    canonical metadata & the book's matched subgenre tags.
+ *  - Existing Watchlist author -> promoted to Core upon rating >= 4.5★ or
+ *    finishing a 2nd book by that author.
+ *  - Explicitly Muted author -> never auto-unmuted (respects explicit user intent).
+ */
+export function expandAuthorFromBook(
+  state: SignalState,
+  opts: {
+    book: BookRecord
+    reason: BookAuthorEngagementReason
+    todayIso: string
+    catalogAuthors?: readonly Author[]
+    rating?: number
+  }
+): BookAuthorExpansionResult {
+  const rawName = (opts.book.author ?? "").trim()
+  if (!rawName || IGNORED_AUTHOR_NAMES.has(rawName.toLowerCase())) {
+    return { state, action: "none" }
+  }
+
+  const effectiveRating = opts.rating ?? opts.book.rating ?? 0
+  if (opts.reason === "rate" && effectiveRating < 3.5) {
+    return { state, action: "none" }
+  }
+
+  const existing = state.authorsData.authors.find(
+    (a) =>
+      (opts.book.author_id && a.id === opts.book.author_id) ||
+      sameAuthor({ id: opts.book.author_id, name: rawName }, a, state.authorsData.authors)
+  )
+
+  if (existing) {
+    if (existing.tier === "muted") {
+      return { state, action: "none", author: existing }
+    }
+    if (existing.tier === "watchlist") {
+      const readCount = state.booksData.books.filter(
+        (b) =>
+          b.reading_status === "read" &&
+          (b.author_id === existing.id || sameAuthor(b.author, existing, state.authorsData.authors))
+      ).length
+      const shouldPromote =
+        (opts.reason === "rate" && effectiveRating >= 4.5) ||
+        (opts.reason === "read" && readCount >= 2) ||
+        (opts.reason === "log" && (effectiveRating >= 4.5 || readCount >= 2))
+      if (shouldPromote) {
+        const moved = recordMoveAuthor(state, { authorId: existing.id, tier: "core" }, opts.todayIso)
+        if (moved.entry) {
+          const promoted = moved.state.authorsData.authors.find((a) => a.id === existing.id) ?? {
+            ...existing,
+            tier: "core" as AuthorTier,
+          }
+          return {
+            state: moved.state,
+            action: "promoted",
+            author: promoted,
+            previousTier: "watchlist",
+          }
+        }
+      }
+    }
+    return { state, action: "none", author: existing }
+  }
+
+  // Brand-new author -> resolve against catalog pool if available and inscribe
+  const knownPool = [...state.authorsData.authors, ...(opts.catalogAuthors ?? [])]
+  const canonical = findCanonicalAuthor(rawName, knownPool)
+  const authorId = canonical?.id ?? (opts.book.author_id?.trim() || canonicalAuthorId(rawName))
+  const authorName = canonical?.name ?? rawName
+  const knownTagSet = new Set(Object.keys(state.tasteData.tag_weights ?? {}))
+  const bookTags = (opts.book.tags ?? []).filter((t) => knownTagSet.size === 0 || knownTagSet.has(t))
+  const mergedTags = [...new Set([...(canonical?.tags ?? []), ...bookTags])]
+  const notableWorks = [...new Set([opts.book.title, ...(canonical?.notable_works ?? [])].filter(Boolean))].slice(0, 6)
+  const aliases = [
+    ...new Set([
+      ...(canonical?.aliases ?? []),
+      ...(canonical && canonical.name.toLowerCase() !== rawName.toLowerCase() ? [rawName] : []),
+    ]),
+  ]
+  const initialTier: AuthorTier =
+    (opts.reason === "rate" || opts.reason === "log") && effectiveRating >= 4.5 ? "core" : "watchlist"
+
+  const added = recordAddAuthor(
+    state,
+    {
+      id: authorId,
+      name: authorName,
+      tier: initialTier,
+      tags: mergedTags,
+      notable_works: notableWorks,
+      similar_to: canonical?.similar_to,
+      aliases: aliases.length > 0 ? aliases : undefined,
+    },
+    opts.todayIso
+  )
+  if (!added.entry) {
+    return { state, action: "none" }
+  }
+
+  // Ensure the triggering book's author_id points cleanly at the newly added author
+  const alignedBooks = added.state.booksData.books.map((b) =>
+    b.id === opts.book.id && b.author_id !== authorId ? { ...b, author_id: authorId } : b
+  )
+  const nextState: SignalState = {
+    ...added.state,
+    booksData: { ...added.state.booksData, books: alignedBooks },
+  }
+  const createdAuthor = nextState.authorsData.authors.find((a) => a.id === authorId)
+  return {
+    state: nextState,
+    action: "added",
+    author: createdAuthor,
+  }
+}
+
+export type AuthorBondLevel = "unexplored" | "queued" | "explored" | "devoted" | "patron"
+
+export interface AuthorEngagementStats {
+  authorId: string
+  totalBooks: number
+  readCount: number
+  readingCount: number
+  queuedCount: number
+  ratedCount: number
+  avgRating: number | null
+  reviewCount: number
+  engaged: boolean
+  devoted: boolean
+  bond: AuthorBondLevel
+  bondLabel: string
+}
+
+const BOND_LABELS: Record<AuthorBondLevel, string> = {
+  unexplored: "Unexplored",
+  queued: "On Deck",
+  explored: "Explored",
+  devoted: "Devoted",
+  patron: "Patron",
+}
+
+/**
+ * Compute per-author engagement depth from the reader's live books & notes so
+ * both the Authors list and progression engine treat author-book relationships
+ * as rich engagement milestones rather than passive lists.
+ */
+export function computeAuthorEngagement(
+  authors: readonly Author[],
+  books: readonly BookRecord[],
+  marginalia?: Record<string, string>
+): Map<string, AuthorEngagementStats> {
+  const out = new Map<string, AuthorEngagementStats>()
+  const authorsList: Author[] = [...authors]
+  for (const a of authorsList) {
+    let totalBooks = 0
+    let readCount = 0
+    let readingCount = 0
+    let queuedCount = 0
+    let ratedCount = 0
+    let ratingSum = 0
+    let reviewCount = 0
+
+    for (const b of books) {
+      if (b.author_id !== a.id && !sameAuthor(b.author, a, authorsList)) continue
+      totalBooks++
+      if (b.reading_status === "read") readCount++
+      else if (b.reading_status === "reading") readingCount++
+      else if (b.reading_status === "want" || b.user_signal === "liked") queuedCount++
+
+      if ((b.rating ?? 0) > 0) {
+        ratedCount++
+        ratingSum += b.rating!
+      }
+      const noteLen = Math.max(
+        (b.user_note ?? "").trim().length,
+        (marginalia?.[b.id] ?? "").trim().length
+      )
+      if (noteLen >= 20) reviewCount++
+    }
+
+    const avgRating = ratedCount > 0 ? Math.round((ratingSum / ratedCount) * 10) / 10 : null
+    const engaged = readCount + readingCount + queuedCount + ratedCount + reviewCount > 0
+    const devoted = readCount >= 2 || (ratedCount >= 2 && (avgRating ?? 0) >= 4)
+
+    let bond: AuthorBondLevel = "unexplored"
+    if (readCount >= 3 || (readCount >= 2 && (avgRating ?? 0) >= 4.5)) {
+      bond = "patron"
+    } else if (devoted) {
+      bond = "devoted"
+    } else if (readCount >= 1 || ratedCount >= 1 || reviewCount >= 1) {
+      bond = "explored"
+    } else if (readingCount >= 1 || queuedCount >= 1) {
+      bond = "queued"
+    }
+
+    out.set(a.id, {
+      authorId: a.id,
+      totalBooks,
+      readCount,
+      readingCount,
+      queuedCount,
+      ratedCount,
+      avgRating,
+      reviewCount,
+      engaged,
+      devoted,
+      bond,
+      bondLabel: BOND_LABELS[bond],
+    })
+  }
+  return out
+}
+
+export interface BookEngagementChip {
+  kind: "complete" | "review" | "rate" | "finish" | "start"
+  label: string
+  rewardHint?: string
+}
+
+/** Determine the next crisp engagement step for a book card in reading lists. */
+export function bookEngagementPrompt(
+  book: Pick<BookRecord, "reading_status" | "rating" | "user_note">,
+  marginaliaNote?: string,
+  unit: "TP" | "ER" = "TP"
+): BookEngagementChip {
+  const noteLen = Math.max((book.user_note ?? "").trim().length, (marginaliaNote ?? "").trim().length)
+  const hasReview = noteLen >= 20
+  const hasRating = (book.rating ?? 0) > 0
+
+  if (book.reading_status === "read") {
+    if (!hasRating) return { kind: "rate", label: `Rate (+20 ${unit})` }
+    if (!hasReview) return { kind: "review", label: `Review (+30 ${unit})` }
+    return { kind: "complete", label: unit === "TP" ? "Full Telemetry" : "Illuminated" }
+  }
+  if (book.reading_status === "reading") {
+    return { kind: "finish", label: `Finish (+35 ${unit})` }
+  }
+  return { kind: "start", label: `Start (+8 ${unit})` }
 }
