@@ -149,7 +149,12 @@ describe("triage rounds", () => {
     const m2 = model(bs)
     const round = pickTriageRound(m2, bs, 3)
     const ids = round.map((p) => p.item.id)
-    expect(ids.includes(first.item.id) && ids.includes(twin.id)).toBe(false)
+    // The twin can still make the round: under the correlated tag prior (J14)
+    // the first answer also drains its neighbours. What must hold is that the
+    // twin's fantasised value falls well below what the first pick was worth.
+    expect(ids[0] === first.item.id || ids[0] === twin.id).toBe(true)
+    const second = round.find((p, i) => i > 0 && (p.item.id === first.item.id || p.item.id === twin.id))
+    if (second) expect(second.bits).toBeLessThan(0.85 * round[0].bits)
   })
 
   it("ties break by tiebreak, then id", () => {

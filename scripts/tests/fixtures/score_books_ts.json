@@ -536,7 +536,7 @@
    "scored": [
     {
      "id": "orbit-down",
-     "match_score": 80,
+     "match_score": 79,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -547,24 +547,24 @@
      "breakdown": {
       "tierBase": 65,
       "affinityBonus": 0,
-      "tagScore": 13,
+      "tagScore": 12,
       "awardScore": 0,
       "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.569,
-      "sd": 0.991,
-      "pLike": 0.796,
-      "utility": 0.889,
+      "rating": 4.547,
+      "sd": 0.994,
+      "pLike": 0.789,
+      "utility": 0.867,
       "contributions": {
-       "bias": -0.044,
-       "tag": 0.363,
-       "tier": 0.5,
+       "bias": -0.038,
+       "tag": 0.331,
+       "tier": 0.504,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.07,
+       "imprint": 0.071,
        "series": 0,
        "emb": 0
       }
@@ -591,18 +591,18 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.444,
-      "sd": 1.028,
-      "pLike": 0.75,
-      "utility": 0.764,
+      "rating": 4.442,
+      "sd": 1.032,
+      "pLike": 0.749,
+      "utility": 0.762,
       "contributions": {
-       "bias": -0.044,
-       "tag": 0.118,
-       "tier": 0.5,
+       "bias": -0.038,
+       "tag": 0.108,
+       "tier": 0.504,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0.19,
+       "series": 0.189,
        "emb": 0
       }
      }
@@ -628,14 +628,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.095,
-      "sd": 0.961,
+      "rating": 3.094,
+      "sd": 0.963,
       "pLike": 0.248,
-      "utility": -0.585,
+      "utility": -0.586,
       "contributions": {
-       "bias": -0.044,
-       "tag": -0.571,
-       "tier": 0.03,
+       "bias": -0.038,
+       "tag": -0.581,
+       "tier": 0.033,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -665,15 +665,15 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.903,
+      "rating": 4.887,
       "sd": 1.021,
-      "pLike": 0.871,
-      "utility": 1.223,
+      "pLike": 0.867,
+      "utility": 1.207,
       "contributions": {
-       "bias": -0.044,
-       "tag": 0.305,
-       "tier": 0.5,
-       "honor": 0.462,
+       "bias": -0.038,
+       "tag": 0.279,
+       "tier": 0.504,
+       "honor": 0.463,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -683,7 +683,7 @@
     },
     {
      "id": "signal-fires",
-     "match_score": 51,
+     "match_score": 50,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -694,22 +694,22 @@
      "breakdown": {
       "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": 1,
+      "tagScore": 0,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.767,
-      "sd": 0.971,
-      "pLike": 0.507,
-      "utility": 0.087,
+      "rating": 3.744,
+      "sd": 0.97,
+      "pLike": 0.497,
+      "utility": 0.064,
       "contributions": {
-       "bias": -0.044,
-       "tag": 0.027,
-       "tier": 0.03,
-       "honor": 0.073,
+       "bias": -0.038,
+       "tag": -0.004,
+       "tier": 0.033,
+       "honor": 0.074,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -719,7 +719,7 @@
     },
     {
      "id": "tea-and-moss",
-     "match_score": 28,
+     "match_score": 29,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -727,7 +727,7 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
       "tagScore": -18,
       "awardScore": 0,
@@ -736,14 +736,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.201,
-      "sd": 0.952,
-      "pLike": 0.282,
-      "utility": -0.479,
+      "rating": 3.213,
+      "sd": 0.949,
+      "pLike": 0.286,
+      "utility": -0.467,
       "contributions": {
-       "bias": -0.044,
-       "tag": -0.465,
-       "tier": 0.03,
+       "bias": -0.038,
+       "tag": -0.461,
+       "tier": 0.033,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -763,22 +763,22 @@
       "hard-sf"
      ],
      "breakdown": {
-      "tierBase": 45,
+      "tierBase": 46,
       "affinityBonus": 0,
       "tagScore": -4,
-      "awardScore": 6,
+      "awardScore": 5,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.675,
-      "sd": 0.968,
-      "pLike": 0.469,
-      "utility": -0.005,
+      "rating": 3.678,
+      "sd": 0.973,
+      "pLike": 0.47,
+      "utility": -0.002,
       "contributions": {
-       "bias": -0.044,
-       "tag": -0.094,
+       "bias": -0.038,
+       "tag": -0.097,
        "tier": 0,
        "honor": 0,
        "pedigree": 0.133,
@@ -790,7 +790,7 @@
     },
     {
      "id": "middle-ground",
-     "match_score": 40,
+     "match_score": 39,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -801,24 +801,24 @@
      "breakdown": {
       "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -10,
+      "tagScore": -11,
       "awardScore": 0,
       "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.495,
-      "sd": 0.968,
-      "pLike": 0.396,
-      "utility": -0.185,
+      "rating": 3.477,
+      "sd": 0.971,
+      "pLike": 0.389,
+      "utility": -0.203,
       "contributions": {
-       "bias": -0.044,
-       "tag": -0.241,
-       "tier": 0.03,
+       "bias": -0.038,
+       "tag": -0.268,
+       "tier": 0.033,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.07,
+       "imprint": 0.071,
        "series": 0,
        "emb": 0
       }
@@ -843,13 +843,13 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.425,
+      "rating": 3.424,
       "sd": 0.888,
       "pLike": 0.357,
-      "utility": -0.255,
+      "utility": -0.256,
       "contributions": {
-       "bias": -0.044,
-       "tag": -0.212,
+       "bias": -0.038,
+       "tag": -0.219,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
@@ -879,14 +879,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.325,
-      "sd": 0.967,
-      "pLike": 0.33,
-      "utility": -0.355,
+      "rating": 3.313,
+      "sd": 0.97,
+      "pLike": 0.326,
+      "utility": -0.367,
       "contributions": {
-       "bias": -0.044,
-       "tag": -0.341,
-       "tier": 0.03,
+       "bias": -0.038,
+       "tag": -0.361,
+       "tier": 0.033,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -906,23 +906,23 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -12,
+      "tagScore": -13,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.367,
-      "sd": 0.958,
-      "pLike": 0.345,
-      "utility": -0.313,
+      "rating": 3.364,
+      "sd": 0.957,
+      "pLike": 0.343,
+      "utility": -0.316,
       "contributions": {
-       "bias": -0.044,
-       "tag": -0.295,
-       "tier": 0.03,
+       "bias": -0.038,
+       "tag": -0.307,
+       "tier": 0.033,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -933,7 +933,7 @@
     },
     {
      "id": "new-sky",
-     "match_score": 53,
+     "match_score": 52,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -944,24 +944,24 @@
      "breakdown": {
       "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 4,
       "awardScore": 0,
       "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.807,
-      "sd": 0.877,
-      "pLike": 0.526,
-      "utility": 0.127,
+      "rating": 3.787,
+      "sd": 0.875,
+      "pLike": 0.517,
+      "utility": 0.107,
       "contributions": {
-       "bias": -0.044,
-       "tag": 0.119,
+       "bias": -0.038,
+       "tag": 0.092,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.052,
+       "imprint": 0.053,
        "series": 0,
        "emb": 0
       }
@@ -1458,7 +1458,7 @@
    "scored": [
     {
      "id": "orbit-down",
-     "match_score": 80,
+     "match_score": 79,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -1469,24 +1469,24 @@
      "breakdown": {
       "tierBase": 65,
       "affinityBonus": 0,
-      "tagScore": 13,
+      "tagScore": 12,
       "awardScore": 0,
       "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.57,
-      "sd": 0.991,
-      "pLike": 0.796,
-      "utility": 0.89,
+      "rating": 4.548,
+      "sd": 0.994,
+      "pLike": 0.789,
+      "utility": 0.868,
       "contributions": {
-       "bias": -0.054,
-       "tag": 0.366,
-       "tier": 0.509,
+       "bias": -0.048,
+       "tag": 0.333,
+       "tier": 0.512,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.069,
+       "imprint": 0.07,
        "series": 0,
        "emb": 0
       }
@@ -1513,18 +1513,18 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.451,
-      "sd": 1.028,
-      "pLike": 0.752,
-      "utility": 0.771,
+      "rating": 4.449,
+      "sd": 1.032,
+      "pLike": 0.751,
+      "utility": 0.769,
       "contributions": {
-       "bias": -0.054,
-       "tag": 0.118,
-       "tier": 0.509,
+       "bias": -0.048,
+       "tag": 0.107,
+       "tier": 0.512,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0.198,
+       "series": 0.197,
        "emb": 0
       }
      }
@@ -1550,14 +1550,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.082,
-      "sd": 0.961,
+      "rating": 3.081,
+      "sd": 0.963,
       "pLike": 0.243,
-      "utility": -0.598,
+      "utility": -0.599,
       "contributions": {
-       "bias": -0.054,
-       "tag": -0.573,
-       "tier": 0.029,
+       "bias": -0.048,
+       "tag": -0.583,
+       "tier": 0.031,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -1568,7 +1568,7 @@
     },
     {
      "id": "deep-lattice",
-     "match_score": 87,
+     "match_score": 86,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": true,
@@ -1581,21 +1581,21 @@
       "tierBase": 65,
       "affinityBonus": 0,
       "tagScore": 10,
-      "awardScore": 12,
+      "awardScore": 11,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.887,
-      "sd": 1.02,
-      "pLike": 0.868,
-      "utility": 1.207,
+      "rating": 4.871,
+      "sd": 1.021,
+      "pLike": 0.864,
+      "utility": 1.191,
       "contributions": {
-       "bias": -0.054,
-       "tag": 0.306,
-       "tier": 0.509,
-       "honor": 0.446,
+       "bias": -0.048,
+       "tag": 0.279,
+       "tier": 0.512,
+       "honor": 0.447,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -1605,7 +1605,7 @@
     },
     {
      "id": "signal-fires",
-     "match_score": 50,
+     "match_score": 49,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1616,21 +1616,21 @@
      "breakdown": {
       "tierBase": 46,
       "affinityBonus": 0,
-      "tagScore": 1,
+      "tagScore": 0,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.758,
-      "sd": 0.97,
-      "pLike": 0.503,
-      "utility": 0.078,
+      "rating": 3.735,
+      "sd": 0.969,
+      "pLike": 0.494,
+      "utility": 0.055,
       "contributions": {
-       "bias": -0.054,
-       "tag": 0.023,
-       "tier": 0.029,
+       "bias": -0.048,
+       "tag": -0.009,
+       "tier": 0.031,
        "honor": 0.08,
        "pedigree": 0,
        "imprint": 0,
@@ -1658,14 +1658,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.193,
-      "sd": 0.952,
-      "pLike": 0.279,
-      "utility": -0.487,
+      "rating": 3.205,
+      "sd": 0.949,
+      "pLike": 0.283,
+      "utility": -0.475,
       "contributions": {
-       "bias": -0.054,
-       "tag": -0.462,
-       "tier": 0.029,
+       "bias": -0.048,
+       "tag": -0.459,
+       "tier": 0.031,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -1694,13 +1694,13 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.898,
-      "sd": 0.984,
-      "pLike": 0.56,
-      "utility": 0.218,
+      "rating": 3.901,
+      "sd": 0.988,
+      "pLike": 0.561,
+      "utility": 0.221,
       "contributions": {
-       "bias": -0.054,
-       "tag": -0.098,
+       "bias": -0.048,
+       "tag": -0.101,
        "tier": 0,
        "honor": 0.239,
        "pedigree": 0.131,
@@ -1723,24 +1723,24 @@
      "breakdown": {
       "tierBase": 46,
       "affinityBonus": 0,
-      "tagScore": -9,
+      "tagScore": -10,
       "awardScore": 0,
-      "imprintScore": 2,
+      "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.485,
-      "sd": 0.968,
-      "pLike": 0.392,
-      "utility": -0.195,
+      "rating": 3.468,
+      "sd": 0.971,
+      "pLike": 0.386,
+      "utility": -0.212,
       "contributions": {
-       "bias": -0.054,
-       "tag": -0.239,
-       "tier": 0.029,
+       "bias": -0.048,
+       "tag": -0.265,
+       "tier": 0.031,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.069,
+       "imprint": 0.07,
        "series": 0,
        "emb": 0
       }
@@ -1756,22 +1756,22 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 44,
+      "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": -9,
+      "tagScore": -10,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.413,
-      "sd": 0.887,
+      "rating": 3.412,
+      "sd": 0.888,
       "pLike": 0.352,
-      "utility": -0.267,
+      "utility": -0.268,
       "contributions": {
-       "bias": -0.054,
-       "tag": -0.214,
+       "bias": -0.048,
+       "tag": -0.222,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
@@ -1783,7 +1783,7 @@
     },
     {
      "id": "slow-drift",
-     "match_score": 33,
+     "match_score": 32,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1794,21 +1794,21 @@
      "breakdown": {
       "tierBase": 46,
       "affinityBonus": 0,
-      "tagScore": -13,
+      "tagScore": -14,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.317,
-      "sd": 0.967,
-      "pLike": 0.327,
-      "utility": -0.363,
+      "rating": 3.305,
+      "sd": 0.97,
+      "pLike": 0.323,
+      "utility": -0.375,
       "contributions": {
-       "bias": -0.054,
-       "tag": -0.338,
-       "tier": 0.029,
+       "bias": -0.048,
+       "tag": -0.358,
+       "tier": 0.031,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -1837,15 +1837,15 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.543,
+      "rating": 3.541,
       "sd": 0.981,
-      "pLike": 0.417,
-      "utility": -0.137,
+      "pLike": 0.416,
+      "utility": -0.139,
       "contributions": {
-       "bias": -0.054,
-       "tag": -0.299,
-       "tier": 0.029,
-       "honor": 0.191,
+       "bias": -0.048,
+       "tag": -0.311,
+       "tier": 0.031,
+       "honor": 0.192,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -1855,7 +1855,7 @@
     },
     {
      "id": "new-sky",
-     "match_score": 59,
+     "match_score": 58,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -1866,22 +1866,22 @@
      "breakdown": {
       "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 4,
       "awardScore": 7,
       "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.955,
-      "sd": 0.895,
-      "pLike": 0.591,
-      "utility": 0.275,
+      "rating": 3.936,
+      "sd": 0.894,
+      "pLike": 0.583,
+      "utility": 0.256,
       "contributions": {
-       "bias": -0.054,
-       "tag": 0.117,
+       "bias": -0.048,
+       "tag": 0.091,
        "tier": 0,
-       "honor": 0.159,
+       "honor": 0.16,
        "pedigree": 0,
        "imprint": 0.052,
        "series": 0,
@@ -1903,6 +1903,8 @@
      "series": "Merlin",
      "release_date": "2027-02-16",
      "status": "New Announcement",
+     "pages": 624,
+     "isbn": "9781399611817",
      "tags": [
       "hard-sf",
       "space-opera",
@@ -1910,10 +1912,10 @@
      ],
      "awards": [],
      "imprint": "Gollancz",
-     "source_name": "Publisher / SFF Catalog",
-     "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
-     "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
-     "last_reported": "2026-12-07",
+     "source_name": "Hachette Book Group / Orbit",
+     "synopsis": "A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds's Merlin stories (Minla's Flowers, Merlin's Gun).",
+     "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
+     "last_reported": "2026-12-13",
      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg"
     },
     {
@@ -1925,6 +1927,8 @@
      "series_number": 5,
      "release_date": "2027-02-09",
      "status": "Date Updated",
+     "pages": 496,
+     "isbn": "9781035915040",
      "tags": [
       "political-imperial-sf",
       "speculative-history"
@@ -1952,6 +1956,8 @@
      "title": "The Eighth Face",
      "release_date": "2027-03-16",
      "status": "New Announcement",
+     "pages": 512,
+     "isbn": "9780316586764",
      "tags": [
       "alien-biology-uplift",
       "hard-sf",
@@ -2001,6 +2007,8 @@
      "series_number": 5,
      "release_date": "2027-06-17",
      "status": "Date Updated",
+     "pages": 368,
+     "isbn": "9781399611510",
      "tags": [
       "hard-sf",
       "near-future-tech",
@@ -2048,6 +2056,7 @@
      "title": "By a Whisker",
      "release_date": "2027-09-14",
      "status": "New Announcement",
+     "isbn": "9780356532516",
      "tags": [
       "space-opera",
       "post-human-ai",
@@ -2313,7 +2322,7 @@
      "author": "Gareth L. Powell",
      "author_id": "gareth-l-powell",
      "title": "Downdraft",
-     "release_date": "2027-10-01",
+     "release_date": "2027-10",
      "status": "New Announcement",
      "tags": [
       "space-opera",
@@ -2324,9 +2333,15 @@
      ],
      "imprint": "Stars and Sabers Publishing",
      "source_name": "Stars and Sabers Publishing",
-     "synopsis": "Forthcoming science fiction thriller novella from BSFA Award winner Gareth L. Powell, centering on an amnesiac whose forgotten memories hold the key to averting catastrophe.",
-     "url": "https://www.garethlpowell.com/",
-     "last_reported": "2026-12-08"
+     "synopsis": "Novella: an amnesiac wakes trapped in a flooded coffin and must recover his memories, tracing two outcast teenagers in a Welsh border town, or about 14,000 people will die.",
+     "url": "https://www.starsandsabers.com/?p=4226",
+     "last_reported": "2026-12-13",
+     "release_history": [
+      {
+       "date": "2027-10-01",
+       "changed_on": "2026-12-13"
+      }
+     ]
     },
     {
      "id": "adrian-tchaikovsky-odysseus-rising",
@@ -2372,8 +2387,8 @@
      "imprint": "Orbit",
      "source_name": "Hachette Book Group / Orbit",
      "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
-     "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
-     "last_reported": "2026-12-08",
+     "url": "https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/9780316575331/",
+     "last_reported": "2026-12-13",
      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg"
     },
     {
@@ -2393,11 +2408,12 @@
       "Locus"
      ],
      "imprint": "Orion",
-     "source_name": "W&N / FSG Catalog",
+     "source_name": "Hachette UK",
      "synopsis": "Alternate 1956 Cold War sci-fi thriller where an OSS operative rides reverse-engineered alien 'Loops' to relive the memories of the dead amid a superpower tech race.",
-     "url": "https://www.raynayler.net/",
-     "last_reported": "2026-12-08",
-     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg"
+     "url": "https://www.hachette.co.uk/titles/ray-nayler/the-disintegration-loops/9781399647250/",
+     "last_reported": "2026-12-13",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg",
+     "isbn": "9781399647250"
     },
     {
      "id": "stephen-baxter-galaxy-engines",
@@ -2424,7 +2440,7 @@
      "source_name": "Gollancz / Orion Catalog",
      "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
      "url": "https://www.stephen-baxter.com/",
-     "last_reported": "2026-12-08",
+     "last_reported": "2026-12-13",
      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg"
     },
     {
@@ -2468,10 +2484,12 @@
      "awards": [],
      "imprint": "DAW",
      "source_name": "Penguin Random House / DAW",
-     "synopsis": "Second traditional-publishing short-fiction omnibus in the Sun Eater universe from DAW Books, following November 2026's Songs of the Sun Eater.",
-     "url": "https://www.sollanempire.com/",
-     "last_reported": "2026-12-08",
-     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg"
+     "synopsis": "Eighteen tales from the Sun Eater universe collected for the first time, plus a new novelette set during Kingdoms of Death: a gladiator in the criminal underworld, a starship captain's last stand, a detective in deep space.",
+     "url": "https://www.penguinrandomhouse.com/books/862215/sins-of-the-sun-eater-by-christopher-ruocchio/",
+     "last_reported": "2026-12-13",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg",
+     "pages": 304,
+     "isbn": "9780756421618"
     },
     {
      "id": "robert-charles-wilson-forty-million-summers",
@@ -2565,6 +2583,374 @@
       }
      ],
      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "rj-barker-beasts-of-the-wild-black",
+     "author": "R.J. Barker",
+     "title": "Beasts of the Wild Black",
+     "tier": "discovered",
+     "release_date": "2027-01-05",
+     "status": "New Announcement",
+     "pages": 384,
+     "isbn": "9798347031146",
+     "tags": [
+      "space-opera",
+      "alien-biology-uplift",
+      "hard-sf"
+     ],
+     "awards": [],
+     "imprint": "Podium Publishing",
+     "source_name": "Blackwell's / Podium Publishing",
+     "synopsis": "Collected edition of three deep-space opera novellas following strike crews, a galactic conspiracy, and augmented sapient animals stranded on hostile alien worlds.",
+     "url": "https://www.fantasticfiction.com/b/r-j-barker/"
+    },
+    {
+     "id": "mr-carey-orpheus",
+     "author": "M.R. Carey",
+     "title": "Orpheus",
+     "tier": "discovered",
+     "release_date": "2027-02-16",
+     "status": "New Announcement",
+     "pages": 432,
+     "isbn": "9780316595513",
+     "tags": [
+      "hard-sf",
+      "climate-sf",
+      "alien-biology-uplift"
+     ],
+     "awards": [],
+     "imprint": "Orbit",
+     "source_name": "Orbit / Hachette",
+     "synopsis": "On the tidally locked colony world of Tessix—split between blistering noon and frozen, monster-haunted dark—a young colonist ventures into the Nightside to uncover what happened to his missing mother.",
+     "url": "https://www.hachettebookgroup.com/",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/03/fa/ee/03faeedf-4648-3bb9-e45b-92911da01b0f/9780316595520.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "jo-walton-sunlit-uplands",
+     "author": "Jo Walton",
+     "title": "Sunlit Uplands",
+     "tier": "discovered",
+     "release_date": "2027-08-24",
+     "status": "New Announcement",
+     "pages": 336,
+     "isbn": "9781250314253",
+     "tags": [
+      "speculative-history",
+      "political-imperial-sf",
+      "cozy-humanist-sf",
+      "hard-sf"
+     ],
+     "awards": [
+      "Hugo",
+      "Nebula",
+      "World Fantasy"
+     ],
+     "imprint": "Tor",
+     "source_name": "Tor Books / Jo Walton",
+     "synopsis": "A multiverse political road-trip novel from Hugo and Nebula winner Jo Walton: when a worldwalking mother disappears, her teenager—uniquely unable to cross realities—must navigate the fallout across timelines.",
+     "url": "https://www.jowaltonbooks.com/",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/14/11/53/1411534d-0aa2-4416-6a46-06341322f151/9781250314246.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "adrian-tchaikovsky-green-city-wars",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "Green City Wars",
+     "release_date": "2027-06-03",
+     "status": "New Announcement",
+     "pages": 368,
+     "isbn": "9781035045747",
+     "tags": [
+      "alien-biology-uplift",
+      "climate-sf"
+     ],
+     "awards": [],
+     "imprint": "Tor",
+     "source_name": "Pan Macmillan",
+     "synopsis": "In a solar-powered city where animals secretly keep human luxury running, raccoon investigator Skotch hunts a fugitive mouse scientist past rat gangsters and a weasel assassin before he breaks the animals' core rule.",
+     "url": "https://www.panmacmillan.com/authors/adrian-tchaikovsky/green-city-wars/9781035045747",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "The Best of Adrian Tchaikovsky",
+     "release_date": "2026-12-03",
+     "status": "Just Released",
+     "pages": 608,
+     "isbn": "9781035930241",
+     "tags": [
+      "alien-biology-uplift",
+      "post-human-ai"
+     ],
+     "awards": [],
+     "imprint": "Head of Zeus",
+     "source_name": "Archway Bookshop listing / adriantchaikovsky.com",
+     "synopsis": "Collection of 37 short stories spanning science fiction, fantasy and weird fiction, with a foreword by John Scalzi and the author's commentary (UK trade edition; Subterranean Press limited edition 2026).",
+     "url": "https://archwaybookshop.co.uk/products/9781035930241",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "jeff-vandermeer-from-an-antique-land",
+     "author": "Jeff VanderMeer",
+     "author_id": "jeff-vandermeer",
+     "title": "From an Antique Land",
+     "tier": "discovered",
+     "release_date": "2026-11-18",
+     "status": "Frontier Stretch · Just Released",
+     "tags": [
+      "weird-slipstream",
+      "biopunk-ecology"
+     ],
+     "theme_probs": {
+      "fungal-ecosystems": 0.88
+     },
+     "awards": [
+      "World Fantasy",
+      "Nebula"
+     ],
+     "imprint": "Tordotcom",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/6a/57/93/6a5793c0-a390-f30c-7f89-28b58ecd77c2/9781250456250.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "A traveler on a desert quest encounters an uncanny, shifting outpost where ruined monuments and ecological anomalies refuse to stay buried.",
+     "url": "https://books.apple.com/us/book/from-an-antique-land/id6829802007?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "fonda-lee-the-last-contract-of-isako",
+     "author": "Fonda Lee",
+     "author_id": "fonda-lee",
+     "title": "The Last Contract of Isako",
+     "tier": "discovered",
+     "release_date": "2026-05-05",
+     "status": "Frontier Stretch · 2026",
+     "tags": [
+      "cyberpunk-noir",
+      "near-future-tech"
+     ],
+     "theme_probs": {
+      "orbital-heist-noir": 0.9,
+      "memory-forensics": 0.68
+     },
+     "awards": [
+      "World Fantasy"
+     ],
+     "imprint": "Orbit",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f4/38/d2/f438d273-5207-8ae5-93c7-5db659b62f9c/dj.fyoimxtq.jpg/600x600bb.jpg",
+     "source_name": "Orbit / Apple Books",
+     "synopsis": "An aging cybernetic samurai-assassin on a frost-bound corporate world takes one final impossible contract that pulls her into a ruthless corporate succession war.",
+     "url": "https://books.apple.com/us/book/the-last-contract-of-isako/id6751793805?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "emily-st-john-mandel-exit-party",
+     "author": "Emily St. John Mandel",
+     "author_id": "emily-st-john-mandel",
+     "title": "Exit Party",
+     "tier": "discovered",
+     "release_date": "2026-09-15",
+     "status": "Frontier Stretch · Recently Released",
+     "tags": [
+      "temporal-paradox",
+      "speculative-history"
+     ],
+     "theme_probs": {
+      "chronal-espionage": 0.76
+     },
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Knopf",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/22/4a/27/224a2741-7c05-53f2-3b13-aecf4d23eea1/9780593321478.d.jpg/600x600bb.jpg",
+     "source_name": "Knopf / Apple Books",
+     "synopsis": "Interwoven across eras and fragile realities, Emily St. John Mandel traces disappearing lives, parallel worlds, and quiet collisions with time.",
+     "url": "https://books.apple.com/us/book/exit-party/id6756596166?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "vajra-chandrasekera-hero-come-home",
+     "author": "Vajra Chandrasekera",
+     "author_id": "vajra-chandrasekera",
+     "title": "Hero Come Home",
+     "tier": "discovered",
+     "release_date": "2027-07-27",
+     "status": "Frontier Stretch · Forthcoming",
+     "tags": [
+      "weird-slipstream",
+      "science-fantasy"
+     ],
+     "theme_probs": {
+      "dying-earth-mythic": 0.85
+     },
+     "awards": [
+      "Nebula",
+      "Le Guin"
+     ],
+     "imprint": "Tordotcom",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/7d/e4/92/7de49207-dbf2-1e99-ef74-26b3bedf5dca/9781250847720.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "Struck by lightning while repairing a telephone line, an unwilling cable worker's mind floods with mythic glyphs and broken gods in a razor-sharp New Weird odyssey.",
+     "url": "https://books.apple.com/us/book/hero-come-home/id6804717679?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "sue-burke-usurpation",
+     "author": "Sue Burke",
+     "author_id": "sue-burke",
+     "title": "Usurpation",
+     "series": "Semiosis",
+     "series_number": 3,
+     "tier": "discovered",
+     "release_date": "2024-10-29",
+     "status": "Frontier Stretch · Acclaimed",
+     "tags": [
+      "biopunk-ecology",
+      "alien-biology-uplift"
+     ],
+     "theme_probs": {
+      "fungal-ecosystems": 0.94,
+      "xenolinguistic-riddles": 0.82
+     },
+     "awards": [],
+     "imprint": "Tor",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/32/b0/67/32b067eb-6888-866b-4080-7844a6b734e8/9781250809186.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "On a colonized alien planet dominated by intelligent, manipulative botanical networks, an expedition from Earth sparks a botanical-human tug-of-war for survival.",
+     "url": "https://books.apple.com/us/book/usurpation/id6474972313?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "ruthanna-emrys-a-half-built-garden",
+     "author": "Ruthanna Emrys",
+     "author_id": "ruthanna-emrys",
+     "title": "A Half-Built Garden",
+     "tier": "discovered",
+     "release_date": "2022-07-26",
+     "status": "Frontier Stretch · Solarpunk Landmark",
+     "tags": [
+      "solarpunk-futures",
+      "climate-sf",
+      "first-contact"
+     ],
+     "theme_probs": {
+      "solarpunk-commons": 0.96,
+      "xenolinguistic-riddles": 0.72
+     },
+     "awards": [],
+     "imprint": "Tor",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/e9/6c/e0/e96ce02c-0e79-96cb-d9e4-e4334cd1f3c4/9781250210975.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "When aliens arrive on a healing Earth governed by watershed networks to rescue humanity from itself, one mother negotiates first contact between ecological commons, corporate states, and visitors from the stars.",
+     "url": "https://books.apple.com/us/book/a-half-built-garden/id1581429832?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "kaliane-bradley-the-ministry-of-time",
+     "author": "Kaliane Bradley",
+     "author_id": "kaliane-bradley",
+     "title": "The Ministry of Time",
+     "tier": "discovered",
+     "release_date": "2024-05-07",
+     "status": "Frontier Stretch · Acclaimed",
+     "tags": [
+      "temporal-paradox",
+      "near-future-tech",
+      "speculative-history"
+     ],
+     "theme_probs": {
+      "chronal-espionage": 0.95
+     },
+     "awards": [
+      "Locus"
+     ],
+     "imprint": "Avid Reader Press",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/82/59/82/8259828c-172c-f031-e742-d681263197f2/9781668045169.jpg/600x600bb.jpg",
+     "source_name": "Simon & Schuster / Apple Books",
+     "synopsis": "A British civil servant assigned as bridge to an 1847 Arctic explorer plucked from history uncovers a covert conspiracy behind the government's secret time-travel ministry.",
+     "url": "https://books.apple.com/us/book/the-ministry-of-time/id6469519289?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "hannu-rajaniemi-the-quantum-thief",
+     "author": "Hannu Rajaniemi",
+     "author_id": "hannu-rajaniemi",
+     "title": "The Quantum Thief",
+     "series": "Jean le Flambeur",
+     "series_number": 1,
+     "tier": "discovered",
+     "release_date": "2011-05-10",
+     "status": "Frontier Stretch · Essential Heist",
+     "tags": [
+      "cyberpunk-noir",
+      "post-human-ai"
+     ],
+     "theme_probs": {
+      "orbital-heist-noir": 0.95,
+      "memory-forensics": 0.92
+     },
+     "awards": [],
+     "imprint": "Tor",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/b9/2f/ac/b92fac64-91b3-f38c-aab0-0fe80438d20c/1059224582.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "Sprung from a quantum dilemma prison, master thief Jean le Flambeur must steal back his own locked memories from the walking, privacy-trading Martian city of the Oubliette.",
+     "url": "https://books.apple.com/us/book/the-quantum-thief/id6670452215?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "tamsyn-muir-gideon-the-ninth",
+     "author": "Tamsyn Muir",
+     "author_id": "tamsyn-muir",
+     "title": "Gideon the Ninth",
+     "series": "The Locked Tomb",
+     "series_number": 1,
+     "tier": "discovered",
+     "release_date": "2019-09-10",
+     "status": "Frontier Stretch · Cult Classic",
+     "tags": [
+      "science-fantasy",
+      "weird-slipstream"
+     ],
+     "theme_probs": {
+      "dying-earth-mythic": 0.92
+     },
+     "awards": [
+      "Locus"
+     ],
+     "imprint": "Tordotcom",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/43/3c/51/433c51b8-ecc0-5254-a72a-36ababbffb2a/9781250313171.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "A sword-wielding indentured cavalier and her bitter necromancer rival are summoned to a crumbling planetary palace to solve ancient locked-room trials for an undying emperor.",
+     "url": "https://books.apple.com/us/book/gideon-the-ninth/id1437160599?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "tade-thompson-rosewater",
+     "author": "Tade Thompson",
+     "author_id": "tade-thompson",
+     "title": "Rosewater",
+     "series": "Wormwood Trilogy",
+     "series_number": 1,
+     "tier": "discovered",
+     "release_date": "2017-12-05",
+     "status": "Frontier Stretch · Clarke Winner",
+     "tags": [
+      "biopunk-ecology",
+      "weird-slipstream"
+     ],
+     "theme_probs": {
+      "fungal-ecosystems": 0.92,
+      "xenolinguistic-riddles": 0.78
+     },
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Orbit",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/dd/5d/bc/dd5dbc0d-f4ff-f32a-3c0d-71833e637475/9780316449038.jpg/600x600bb.jpg",
+     "source_name": "Orbit / Apple Books",
+     "synopsis": "In 2066 Nigeria, a town springs up around a mysterious alien biodome whose annual openings heal the sick and leak psychic fungal networks through the air.",
+     "url": "https://books.apple.com/us/book/rosewater/id1315533442?uo=4",
+     "last_reported": "2026-12-13"
     }
    ],
    "authors": [
@@ -3214,6 +3600,36 @@
       "label": "Speculative History & Ideas",
       "weight": 0.85,
       "description": "Big-idea philosophical fiction, alternate tech histories"
+     },
+     "biopunk-ecology": {
+      "label": "Biopunk & Bio-Architecture",
+      "weight": 1.12,
+      "description": "Living technology, mutagenic biospheres, sentient ecosystems, and biological frontiers"
+     },
+     "cyberpunk-noir": {
+      "label": "Cyberpunk & Orbital Noir",
+      "weight": 1.12,
+      "description": "Post-corporate espionage, memory forensics, high-altitude capers, and neon-edged thrillers"
+     },
+     "temporal-paradox": {
+      "label": "Time-Slip & Temporal Paradox",
+      "weight": 1.15,
+      "description": "Recursive timelines, chronal ministries, archival time-travel mysteries, and temporal drift"
+     },
+     "weird-slipstream": {
+      "label": "New Weird & Slipstream",
+      "weight": 1.12,
+      "description": "Boundary-crossing speculative fiction, uncanny physics, surreal ecologies, and impossible cities"
+     },
+     "solarpunk-futures": {
+      "label": "Solarpunk & Regenerative SF",
+      "weight": 1.12,
+      "description": "Hopeful ecological engineering, watershed governance, and post-scarcity civic design"
+     },
+     "science-fantasy": {
+      "label": "Science Fantasy & Mythic SF",
+      "weight": 1.1,
+      "description": "Far-future worlds and dying-earth empires where deep technology feels indistinguishable from myth"
      }
     },
     "award_boosts": {
@@ -3261,7 +3677,7 @@
    "scored": [
     {
      "id": "alastair-reynolds-merlins-way",
-     "match_score": 80,
+     "match_score": 79,
      "tier": "core",
      "days_until_release": 66,
      "triggers_email": true,
@@ -3272,7 +3688,7 @@
       "post-human-ai"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 9,
       "awardScore": 0,
@@ -3282,8 +3698,8 @@
      },
      "prediction": {
       "rating": 4.638,
-      "sd": 1.047,
-      "pLike": 0.802,
+      "sd": 1.106,
+      "pLike": 0.789,
       "utility": 0.838,
       "contributions": {
        "bias": 0,
@@ -3298,7 +3714,7 @@
     },
     {
      "id": "adrian-tchaikovsky-the-grave-of-perfection",
-     "match_score": 76,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": 59,
      "triggers_email": true,
@@ -3313,7 +3729,7 @@
      "breakdown": {
       "tierBase": 71,
       "affinityBonus": 0,
-      "tagScore": 1,
+      "tagScore": 0,
       "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -3321,8 +3737,8 @@
      },
      "prediction": {
       "rating": 4.448,
-      "sd": 0.984,
-      "pLike": 0.761,
+      "sd": 1.012,
+      "pLike": 0.755,
       "utility": 0.648,
       "contributions": {
        "bias": 0,
@@ -3337,7 +3753,7 @@
     },
     {
      "id": "adrian-tchaikovsky-the-eighth-face",
-     "match_score": 83,
+     "match_score": 81,
      "tier": "core",
      "days_until_release": 94,
      "triggers_email": true,
@@ -3348,18 +3764,18 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 8,
-      "awardScore": 4,
+      "awardScore": 3,
       "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.746,
-      "sd": 1.054,
-      "pLike": 0.828,
+      "sd": 1.113,
+      "pLike": 0.815,
       "utility": 0.946,
       "contributions": {
        "bias": 0,
@@ -3384,9 +3800,9 @@
       "speculative-history"
      ],
      "breakdown": {
-      "tierBase": 71,
+      "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": -1,
+      "tagScore": 0,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -3394,8 +3810,8 @@
      },
      "prediction": {
       "rating": 4.279,
-      "sd": 1.012,
-      "pLike": 0.699,
+      "sd": 1.03,
+      "pLike": 0.696,
       "utility": 0.479,
       "contributions": {
        "bias": 0,
@@ -3410,7 +3826,7 @@
     },
     {
      "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
-     "match_score": 82,
+     "match_score": 81,
      "tier": "core",
      "days_until_release": 187,
      "triggers_email": true,
@@ -3422,18 +3838,18 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 8,
-      "awardScore": 3,
-      "imprintScore": 1,
+      "awardScore": 2,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.705,
-      "sd": 1.049,
-      "pLike": 0.819,
+      "sd": 1.106,
+      "pLike": 0.806,
       "utility": 0.905,
       "contributions": {
        "bias": 0,
@@ -3461,16 +3877,16 @@
      "breakdown": {
       "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": 7,
+      "tagScore": 6,
       "awardScore": 0,
-      "imprintScore": 1,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.553,
-      "sd": 1.021,
-      "pLike": 0.784,
+      "sd": 1.058,
+      "pLike": 0.776,
       "utility": 0.753,
       "contributions": {
        "bias": 0,
@@ -3485,7 +3901,7 @@
     },
     {
      "id": "ann-leckie-by-a-whisker",
-     "match_score": 81,
+     "match_score": 80,
      "tier": "core",
      "days_until_release": 276,
      "triggers_email": true,
@@ -3495,7 +3911,7 @@
       "political-imperial-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 6,
       "awardScore": 4,
@@ -3505,8 +3921,8 @@
      },
      "prediction": {
       "rating": 4.686,
-      "sd": 1.054,
-      "pLike": 0.813,
+      "sd": 1.092,
+      "pLike": 0.804,
       "utility": 0.886,
       "contributions": {
        "bias": 0,
@@ -3521,7 +3937,7 @@
     },
     {
      "id": "peter-f-hamilton-heavy-light",
-     "match_score": 80,
+     "match_score": 79,
      "tier": "core",
      "days_until_release": null,
      "triggers_email": true,
@@ -3532,7 +3948,7 @@
       "near-future-tech"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 10,
       "awardScore": 0,
@@ -3542,8 +3958,8 @@
      },
      "prediction": {
       "rating": 4.637,
-      "sd": 1.046,
-      "pLike": 0.802,
+      "sd": 1.106,
+      "pLike": 0.789,
       "utility": 0.837,
       "contributions": {
        "bias": 0,
@@ -3558,7 +3974,7 @@
     },
     {
      "id": "christopher-ruocchio-the-smoke-of-sacrifice",
-     "match_score": 76,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": null,
      "triggers_email": true,
@@ -3568,7 +3984,7 @@
       "cosmology"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 5,
       "awardScore": 0,
@@ -3578,8 +3994,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.041,
-      "pLike": 0.758,
+      "sd": 1.093,
+      "pLike": 0.747,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -3594,10 +4010,10 @@
     },
     {
      "id": "peter-watts-gremlin",
-     "match_score": 73,
+     "match_score": 72,
      "tier": "watchlist",
      "days_until_release": 185,
-     "triggers_email": true,
+     "triggers_email": false,
      "matched_tags": [
       "hard-sf",
       "post-human-ai",
@@ -3605,7 +4021,7 @@
       "alien-biology-uplift"
      ],
      "breakdown": {
-      "tierBase": 61,
+      "tierBase": 60,
       "affinityBonus": 0,
       "tagScore": 8,
       "awardScore": 4,
@@ -3615,8 +4031,8 @@
      },
      "prediction": {
       "rating": 4.421,
-      "sd": 1.071,
-      "pLike": 0.734,
+      "sd": 1.145,
+      "pLike": 0.721,
       "utility": 0.621,
       "contributions": {
        "bias": 0,
@@ -3631,7 +4047,7 @@
     },
     {
      "id": "kim-stanley-robinson-the-best-journey-in-the-world",
-     "match_score": 78,
+     "match_score": 77,
      "tier": "core",
      "days_until_release": -11,
      "triggers_email": true,
@@ -3642,18 +4058,18 @@
       "political-imperial-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 3,
-      "awardScore": 5,
+      "tagScore": 4,
+      "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.555,
-      "sd": 1.053,
-      "pLike": 0.778,
+      "sd": 1.094,
+      "pLike": 0.769,
       "utility": 0.755,
       "contributions": {
        "bias": 0,
@@ -3668,7 +4084,7 @@
     },
     {
      "id": "peter-watts-fold-catastrophes",
-     "match_score": 75,
+     "match_score": 73,
      "tier": "watchlist",
      "days_until_release": -88,
      "triggers_email": true,
@@ -3679,18 +4095,18 @@
       "alien-biology-uplift"
      ],
      "breakdown": {
-      "tierBase": 61,
+      "tierBase": 60,
       "affinityBonus": 0,
       "tagScore": 8,
-      "awardScore": 5,
+      "awardScore": 4,
       "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.466,
-      "sd": 1.073,
-      "pLike": 0.748,
+      "sd": 1.148,
+      "pLike": 0.734,
       "utility": 0.666,
       "contributions": {
        "bias": 0,
@@ -3705,7 +4121,7 @@
     },
     {
      "id": "neal-stephenson-d-heavy-water",
-     "match_score": 71,
+     "match_score": 70,
      "tier": "core",
      "days_until_release": -60,
      "triggers_email": true,
@@ -3716,7 +4132,7 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 1,
       "awardScore": 0,
@@ -3726,8 +4142,8 @@
      },
      "prediction": {
       "rating": 4.333,
-      "sd": 1.042,
-      "pLike": 0.712,
+      "sd": 1.084,
+      "pLike": 0.705,
       "utility": 0.533,
       "contributions": {
        "bias": 0,
@@ -3742,7 +4158,7 @@
     },
     {
      "id": "becky-chambers-as-you-wake-break-the-shell",
-     "match_score": 79,
+     "match_score": 78,
      "tier": "core",
      "days_until_release": -60,
      "triggers_email": true,
@@ -3752,18 +4168,18 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 3,
-      "awardScore": 4,
-      "imprintScore": 2,
+      "awardScore": 5,
+      "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.584,
-      "sd": 1.054,
-      "pLike": 0.786,
+      "sd": 1.08,
+      "pLike": 0.78,
       "utility": 0.784,
       "contributions": {
        "bias": 0,
@@ -3787,18 +4203,18 @@
       "political-imperial-sf"
      ],
      "breakdown": {
-      "tierBase": 62,
+      "tierBase": 61,
       "affinityBonus": 0,
       "tagScore": 7,
-      "awardScore": 3,
+      "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.342,
-      "sd": 1.013,
-      "pLike": 0.72,
+      "sd": 1.037,
+      "pLike": 0.716,
       "utility": 0.542,
       "contributions": {
        "bias": 0,
@@ -3825,16 +4241,16 @@
      "breakdown": {
       "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": 1,
+      "tagScore": 0,
       "awardScore": 0,
-      "imprintScore": 1,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.365,
-      "sd": 1.043,
-      "pLike": 0.722,
+      "sd": 1.064,
+      "pLike": 0.718,
       "utility": 0.565,
       "contributions": {
        "bias": 0,
@@ -3849,7 +4265,7 @@
     },
     {
      "id": "derek-kunsken-the-quantum-dawn",
-     "match_score": 74,
+     "match_score": 73,
      "tier": "watchlist",
      "days_until_release": -39,
      "triggers_email": true,
@@ -3861,7 +4277,7 @@
      "breakdown": {
       "tierBase": 61,
       "affinityBonus": 0,
-      "tagScore": 12,
+      "tagScore": 11,
       "awardScore": 0,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -3869,8 +4285,8 @@
      },
      "prediction": {
       "rating": 4.426,
-      "sd": 1.041,
-      "pLike": 0.742,
+      "sd": 1.091,
+      "pLike": 0.732,
       "utility": 0.626,
       "contributions": {
        "bias": 0,
@@ -3885,7 +4301,7 @@
     },
     {
      "id": "christopher-ruocchio-songs-of-the-sun-eater",
-     "match_score": 76,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": -18,
      "triggers_email": true,
@@ -3895,7 +4311,7 @@
       "cosmology"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 5,
       "awardScore": 0,
@@ -3905,8 +4321,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.041,
-      "pLike": 0.758,
+      "sd": 1.093,
+      "pLike": 0.747,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -3923,25 +4339,25 @@
      "id": "gareth-l-powell-downdraft",
      "match_score": 71,
      "tier": "watchlist",
-     "days_until_release": 293,
+     "days_until_release": null,
      "triggers_email": false,
      "matched_tags": [
       "space-opera",
       "post-human-ai"
      ],
      "breakdown": {
-      "tierBase": 62,
+      "tierBase": 61,
       "affinityBonus": 0,
       "tagScore": 6,
-      "awardScore": 3,
+      "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.313,
-      "sd": 1.013,
-      "pLike": 0.711,
+      "sd": 1.03,
+      "pLike": 0.708,
       "utility": 0.513,
       "contributions": {
        "bias": 0,
@@ -3956,7 +4372,7 @@
     },
     {
      "id": "adrian-tchaikovsky-odysseus-rising",
-     "match_score": 82,
+     "match_score": 81,
      "tier": "core",
      "days_until_release": 75,
      "triggers_email": true,
@@ -3968,7 +4384,7 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 9,
       "awardScore": 3,
@@ -3978,8 +4394,8 @@
      },
      "prediction": {
       "rating": 4.702,
-      "sd": 1.033,
-      "pLike": 0.822,
+      "sd": 1.092,
+      "pLike": 0.808,
       "utility": 0.902,
       "contributions": {
        "bias": 0,
@@ -3994,7 +4410,7 @@
     },
     {
      "id": "james-s-a-corey-silence",
-     "match_score": 84,
+     "match_score": 83,
      "tier": "core",
      "days_until_release": 157,
      "triggers_email": true,
@@ -4005,18 +4421,18 @@
       "hard-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 9,
-      "awardScore": 4,
-      "imprintScore": 1,
+      "awardScore": 3,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.791,
-      "sd": 1.057,
-      "pLike": 0.838,
+      "sd": 1.107,
+      "pLike": 0.826,
       "utility": 0.991,
       "contributions": {
        "bias": 0,
@@ -4053,8 +4469,8 @@
      },
      "prediction": {
       "rating": 4.065,
-      "sd": 1.03,
-      "pLike": 0.62,
+      "sd": 1.065,
+      "pLike": 0.616,
       "utility": 0.265,
       "contributions": {
        "bias": 0,
@@ -4069,7 +4485,7 @@
     },
     {
      "id": "stephen-baxter-galaxy-engines",
-     "match_score": 83,
+     "match_score": 81,
      "tier": "core",
      "days_until_release": 194,
      "triggers_email": true,
@@ -4081,9 +4497,9 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 9,
+      "tagScore": 8,
       "awardScore": 3,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -4091,8 +4507,8 @@
      },
      "prediction": {
       "rating": 4.754,
-      "sd": 1.059,
-      "pLike": 0.828,
+      "sd": 1.134,
+      "pLike": 0.812,
       "utility": 0.954,
       "contributions": {
        "bias": 0,
@@ -4107,7 +4523,7 @@
     },
     {
      "id": "adrian-tchaikovsky-reynard-triumphant",
-     "match_score": 79,
+     "match_score": 78,
      "tier": "core",
      "days_until_release": 236,
      "triggers_email": true,
@@ -4121,16 +4537,16 @@
      "breakdown": {
       "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": 4,
-      "awardScore": 3,
-      "imprintScore": 2,
+      "tagScore": 3,
+      "awardScore": 4,
+      "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.568,
-      "sd": 1.035,
-      "pLike": 0.785,
+      "sd": 1.077,
+      "pLike": 0.776,
       "utility": 0.768,
       "contributions": {
        "bias": 0,
@@ -4145,7 +4561,7 @@
     },
     {
      "id": "christopher-ruocchio-sins-of-the-sun-eater",
-     "match_score": 76,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": 248,
      "triggers_email": true,
@@ -4155,7 +4571,7 @@
       "cosmology"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 5,
       "awardScore": 0,
@@ -4165,8 +4581,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.041,
-      "pLike": 0.758,
+      "sd": 1.093,
+      "pLike": 0.747,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -4202,8 +4618,8 @@
      },
      "prediction": {
       "rating": 4.076,
-      "sd": 0.947,
-      "pLike": 0.635,
+      "sd": 0.974,
+      "pLike": 0.631,
       "utility": 0.276,
       "contributions": {
        "bias": 0,
@@ -4238,8 +4654,8 @@
      },
      "prediction": {
       "rating": 4.04,
-      "sd": 0.938,
-      "pLike": 0.622,
+      "sd": 0.955,
+      "pLike": 0.619,
       "utility": 0.24,
       "contributions": {
        "bias": 0,
@@ -4274,14 +4690,551 @@
      },
      "prediction": {
       "rating": 4.089,
-      "sd": 0.955,
-      "pLike": 0.639,
+      "sd": 0.973,
+      "pLike": 0.636,
       "utility": 0.289,
       "contributions": {
        "bias": 0,
        "tag": -0.136,
        "tier": 0,
        "honor": 0.25,
+       "pedigree": 0.125,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "rj-barker-beasts-of-the-wild-black",
+     "match_score": 60,
+     "tier": "discovered",
+     "days_until_release": 24,
+     "triggers_email": false,
+     "matched_tags": [
+      "space-opera",
+      "alien-biology-uplift",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.995,
+      "sd": 0.951,
+      "pLike": 0.602,
+      "utility": 0.195,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.195,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "mr-carey-orpheus",
+     "match_score": 58,
+     "tier": "discovered",
+     "days_until_release": 66,
+     "triggers_email": false,
+     "matched_tags": [
+      "hard-sf",
+      "climate-sf",
+      "alien-biology-uplift"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 4,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.938,
+      "sd": 0.951,
+      "pLike": 0.579,
+      "utility": 0.138,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.088,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "jo-walton-sunlit-uplands",
+     "match_score": 57,
+     "tier": "discovered",
+     "days_until_release": 255,
+     "triggers_email": false,
+     "matched_tags": [
+      "speculative-history",
+      "political-imperial-sf",
+      "cozy-humanist-sf",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": -3,
+      "awardScore": 6,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.917,
+      "sd": 0.966,
+      "pLike": 0.569,
+      "utility": 0.117,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.083,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-green-city-wars",
+     "match_score": 73,
+     "tier": "core",
+     "days_until_release": 173,
+     "triggers_email": true,
+     "matched_tags": [
+      "alien-biology-uplift",
+      "climate-sf",
+      "space-opera",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.383,
+      "sd": 1.035,
+      "pLike": 0.73,
+      "utility": 0.583,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.033,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
+     "match_score": 73,
+     "tier": "core",
+     "days_until_release": -9,
+     "triggers_email": true,
+     "matched_tags": [
+      "alien-biology-uplift",
+      "post-human-ai",
+      "space-opera",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 3,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.373,
+      "sd": 1.037,
+      "pLike": 0.726,
+      "utility": 0.573,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.073,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "jeff-vandermeer-from-an-antique-land",
+     "match_score": 58,
+     "tier": "discovered",
+     "days_until_release": -24,
+     "triggers_email": false,
+     "matched_tags": [
+      "weird-slipstream",
+      "biopunk-ecology"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 5,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.939,
+      "sd": 0.93,
+      "pLike": 0.581,
+      "utility": 0.139,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.014,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "fonda-lee-the-last-contract-of-isako",
+     "match_score": 58,
+     "tier": "discovered",
+     "days_until_release": -221,
+     "triggers_email": false,
+     "matched_tags": [
+      "cyberpunk-noir",
+      "near-future-tech"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 4,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.943,
+      "sd": 0.925,
+      "pLike": 0.583,
+      "utility": 0.143,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.006,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.088,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "emily-st-john-mandel-exit-party",
+     "match_score": 54,
+     "tier": "discovered",
+     "days_until_release": -88,
+     "triggers_email": false,
+     "matched_tags": [
+      "temporal-paradox",
+      "speculative-history"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": -3,
+      "awardScore": 5,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.846,
+      "sd": 0.928,
+      "pLike": 0.541,
+      "utility": 0.046,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.079,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "vajra-chandrasekera-hero-come-home",
+     "match_score": 58,
+     "tier": "discovered",
+     "days_until_release": 227,
+     "triggers_email": false,
+     "matched_tags": [
+      "weird-slipstream",
+      "science-fantasy"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 6,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.931,
+      "sd": 0.931,
+      "pLike": 0.577,
+      "utility": 0.131,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.006,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "sue-burke-usurpation",
+     "match_score": 54,
+     "tier": "discovered",
+     "days_until_release": -774,
+     "triggers_email": false,
+     "matched_tags": [
+      "biopunk-ecology",
+      "alien-biology-uplift"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.836,
+      "sd": 0.921,
+      "pLike": 0.537,
+      "utility": 0.036,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.014,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ruthanna-emrys-a-half-built-garden",
+     "match_score": 54,
+     "tier": "discovered",
+     "days_until_release": -1600,
+     "triggers_email": false,
+     "matched_tags": [
+      "solarpunk-futures",
+      "climate-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.846,
+      "sd": 0.942,
+      "pLike": 0.541,
+      "utility": 0.046,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.004,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "kaliane-bradley-the-ministry-of-time",
+     "match_score": 54,
+     "tier": "discovered",
+     "days_until_release": -949,
+     "triggers_email": false,
+     "matched_tags": [
+      "temporal-paradox",
+      "near-future-tech",
+      "speculative-history"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": -2,
+      "awardScore": 4,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.839,
+      "sd": 0.946,
+      "pLike": 0.538,
+      "utility": 0.039,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.061,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "hannu-rajaniemi-the-quantum-thief",
+     "match_score": 55,
+     "tier": "discovered",
+     "days_until_release": -5695,
+     "triggers_email": false,
+     "matched_tags": [
+      "cyberpunk-noir",
+      "post-human-ai"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 0,
+      "imprintScore": 3,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.856,
+      "sd": 0.921,
+      "pLike": 0.546,
+      "utility": 0.056,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.006,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "tamsyn-muir-gideon-the-ninth",
+     "match_score": 57,
+     "tier": "discovered",
+     "days_until_release": -2650,
+     "triggers_email": false,
+     "matched_tags": [
+      "science-fantasy",
+      "weird-slipstream"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 5,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.904,
+      "sd": 0.928,
+      "pLike": 0.566,
+      "utility": 0.104,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.004,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "tade-thompson-rosewater",
+     "match_score": 60,
+     "tier": "discovered",
+     "days_until_release": -3294,
+     "triggers_email": false,
+     "matched_tags": [
+      "biopunk-ecology",
+      "weird-slipstream"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 5,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.989,
+      "sd": 0.935,
+      "pLike": 0.601,
+      "utility": 0.189,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.014,
+       "tier": 0,
+       "honor": 0,
        "pedigree": 0.125,
        "imprint": 0.05,
        "series": 0
@@ -4302,6 +5255,8 @@
      "series": "Merlin",
      "release_date": "2027-02-16",
      "status": "New Announcement",
+     "pages": 624,
+     "isbn": "9781399611817",
      "tags": [
       "hard-sf",
       "space-opera",
@@ -4309,10 +5264,10 @@
      ],
      "awards": [],
      "imprint": "Gollancz",
-     "source_name": "Publisher / SFF Catalog",
-     "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
-     "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
-     "last_reported": "2026-12-07",
+     "source_name": "Hachette Book Group / Orbit",
+     "synopsis": "A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds's Merlin stories (Minla's Flowers, Merlin's Gun).",
+     "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
+     "last_reported": "2026-12-13",
      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg"
     },
     {
@@ -4324,6 +5279,8 @@
      "series_number": 5,
      "release_date": "2027-02-09",
      "status": "Date Updated",
+     "pages": 496,
+     "isbn": "9781035915040",
      "tags": [
       "political-imperial-sf",
       "speculative-history"
@@ -4351,6 +5308,8 @@
      "title": "The Eighth Face",
      "release_date": "2027-03-16",
      "status": "New Announcement",
+     "pages": 512,
+     "isbn": "9780316586764",
      "tags": [
       "alien-biology-uplift",
       "hard-sf",
@@ -4400,6 +5359,8 @@
      "series_number": 5,
      "release_date": "2027-06-17",
      "status": "Date Updated",
+     "pages": 368,
+     "isbn": "9781399611510",
      "tags": [
       "hard-sf",
       "near-future-tech",
@@ -4447,6 +5408,7 @@
      "title": "By a Whisker",
      "release_date": "2027-09-14",
      "status": "New Announcement",
+     "isbn": "9780356532516",
      "tags": [
       "space-opera",
       "post-human-ai",
@@ -4712,7 +5674,7 @@
      "author": "Gareth L. Powell",
      "author_id": "gareth-l-powell",
      "title": "Downdraft",
-     "release_date": "2027-10-01",
+     "release_date": "2027-10",
      "status": "New Announcement",
      "tags": [
       "space-opera",
@@ -4723,9 +5685,15 @@
      ],
      "imprint": "Stars and Sabers Publishing",
      "source_name": "Stars and Sabers Publishing",
-     "synopsis": "Forthcoming science fiction thriller novella from BSFA Award winner Gareth L. Powell, centering on an amnesiac whose forgotten memories hold the key to averting catastrophe.",
-     "url": "https://www.garethlpowell.com/",
-     "last_reported": "2026-12-08"
+     "synopsis": "Novella: an amnesiac wakes trapped in a flooded coffin and must recover his memories, tracing two outcast teenagers in a Welsh border town, or about 14,000 people will die.",
+     "url": "https://www.starsandsabers.com/?p=4226",
+     "last_reported": "2026-12-13",
+     "release_history": [
+      {
+       "date": "2027-10-01",
+       "changed_on": "2026-12-13"
+      }
+     ]
     },
     {
      "id": "adrian-tchaikovsky-odysseus-rising",
@@ -4771,8 +5739,8 @@
      "imprint": "Orbit",
      "source_name": "Hachette Book Group / Orbit",
      "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
-     "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
-     "last_reported": "2026-12-08",
+     "url": "https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/9780316575331/",
+     "last_reported": "2026-12-13",
      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg"
     },
     {
@@ -4792,11 +5760,12 @@
       "Locus"
      ],
      "imprint": "Orion",
-     "source_name": "W&N / FSG Catalog",
+     "source_name": "Hachette UK",
      "synopsis": "Alternate 1956 Cold War sci-fi thriller where an OSS operative rides reverse-engineered alien 'Loops' to relive the memories of the dead amid a superpower tech race.",
-     "url": "https://www.raynayler.net/",
-     "last_reported": "2026-12-08",
-     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg"
+     "url": "https://www.hachette.co.uk/titles/ray-nayler/the-disintegration-loops/9781399647250/",
+     "last_reported": "2026-12-13",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg",
+     "isbn": "9781399647250"
     },
     {
      "id": "stephen-baxter-galaxy-engines",
@@ -4823,7 +5792,7 @@
      "source_name": "Gollancz / Orion Catalog",
      "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
      "url": "https://www.stephen-baxter.com/",
-     "last_reported": "2026-12-08",
+     "last_reported": "2026-12-13",
      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg"
     },
     {
@@ -4867,10 +5836,12 @@
      "awards": [],
      "imprint": "DAW",
      "source_name": "Penguin Random House / DAW",
-     "synopsis": "Second traditional-publishing short-fiction omnibus in the Sun Eater universe from DAW Books, following November 2026's Songs of the Sun Eater.",
-     "url": "https://www.sollanempire.com/",
-     "last_reported": "2026-12-08",
-     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg"
+     "synopsis": "Eighteen tales from the Sun Eater universe collected for the first time, plus a new novelette set during Kingdoms of Death: a gladiator in the criminal underworld, a starship captain's last stand, a detective in deep space.",
+     "url": "https://www.penguinrandomhouse.com/books/862215/sins-of-the-sun-eater-by-christopher-ruocchio/",
+     "last_reported": "2026-12-13",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg",
+     "pages": 304,
+     "isbn": "9780756421618"
     },
     {
      "id": "robert-charles-wilson-forty-million-summers",
@@ -4964,6 +5935,374 @@
       }
      ],
      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "rj-barker-beasts-of-the-wild-black",
+     "author": "R.J. Barker",
+     "title": "Beasts of the Wild Black",
+     "tier": "discovered",
+     "release_date": "2027-01-05",
+     "status": "New Announcement",
+     "pages": 384,
+     "isbn": "9798347031146",
+     "tags": [
+      "space-opera",
+      "alien-biology-uplift",
+      "hard-sf"
+     ],
+     "awards": [],
+     "imprint": "Podium Publishing",
+     "source_name": "Blackwell's / Podium Publishing",
+     "synopsis": "Collected edition of three deep-space opera novellas following strike crews, a galactic conspiracy, and augmented sapient animals stranded on hostile alien worlds.",
+     "url": "https://www.fantasticfiction.com/b/r-j-barker/"
+    },
+    {
+     "id": "mr-carey-orpheus",
+     "author": "M.R. Carey",
+     "title": "Orpheus",
+     "tier": "discovered",
+     "release_date": "2027-02-16",
+     "status": "New Announcement",
+     "pages": 432,
+     "isbn": "9780316595513",
+     "tags": [
+      "hard-sf",
+      "climate-sf",
+      "alien-biology-uplift"
+     ],
+     "awards": [],
+     "imprint": "Orbit",
+     "source_name": "Orbit / Hachette",
+     "synopsis": "On the tidally locked colony world of Tessix—split between blistering noon and frozen, monster-haunted dark—a young colonist ventures into the Nightside to uncover what happened to his missing mother.",
+     "url": "https://www.hachettebookgroup.com/",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/03/fa/ee/03faeedf-4648-3bb9-e45b-92911da01b0f/9780316595520.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "jo-walton-sunlit-uplands",
+     "author": "Jo Walton",
+     "title": "Sunlit Uplands",
+     "tier": "discovered",
+     "release_date": "2027-08-24",
+     "status": "New Announcement",
+     "pages": 336,
+     "isbn": "9781250314253",
+     "tags": [
+      "speculative-history",
+      "political-imperial-sf",
+      "cozy-humanist-sf",
+      "hard-sf"
+     ],
+     "awards": [
+      "Hugo",
+      "Nebula",
+      "World Fantasy"
+     ],
+     "imprint": "Tor",
+     "source_name": "Tor Books / Jo Walton",
+     "synopsis": "A multiverse political road-trip novel from Hugo and Nebula winner Jo Walton: when a worldwalking mother disappears, her teenager—uniquely unable to cross realities—must navigate the fallout across timelines.",
+     "url": "https://www.jowaltonbooks.com/",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/14/11/53/1411534d-0aa2-4416-6a46-06341322f151/9781250314246.jpg/600x600bb.jpg"
+    },
+    {
+     "id": "adrian-tchaikovsky-green-city-wars",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "Green City Wars",
+     "release_date": "2027-06-03",
+     "status": "New Announcement",
+     "pages": 368,
+     "isbn": "9781035045747",
+     "tags": [
+      "alien-biology-uplift",
+      "climate-sf"
+     ],
+     "awards": [],
+     "imprint": "Tor",
+     "source_name": "Pan Macmillan",
+     "synopsis": "In a solar-powered city where animals secretly keep human luxury running, raccoon investigator Skotch hunts a fugitive mouse scientist past rat gangsters and a weasel assassin before he breaks the animals' core rule.",
+     "url": "https://www.panmacmillan.com/authors/adrian-tchaikovsky/green-city-wars/9781035045747",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
+     "author": "Adrian Tchaikovsky",
+     "author_id": "adrian-tchaikovsky",
+     "title": "The Best of Adrian Tchaikovsky",
+     "release_date": "2026-12-03",
+     "status": "Just Released",
+     "pages": 608,
+     "isbn": "9781035930241",
+     "tags": [
+      "alien-biology-uplift",
+      "post-human-ai"
+     ],
+     "awards": [],
+     "imprint": "Head of Zeus",
+     "source_name": "Archway Bookshop listing / adriantchaikovsky.com",
+     "synopsis": "Collection of 37 short stories spanning science fiction, fantasy and weird fiction, with a foreword by John Scalzi and the author's commentary (UK trade edition; Subterranean Press limited edition 2026).",
+     "url": "https://archwaybookshop.co.uk/products/9781035930241",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "jeff-vandermeer-from-an-antique-land",
+     "author": "Jeff VanderMeer",
+     "author_id": "jeff-vandermeer",
+     "title": "From an Antique Land",
+     "tier": "discovered",
+     "release_date": "2026-11-18",
+     "status": "Frontier Stretch · Just Released",
+     "tags": [
+      "weird-slipstream",
+      "biopunk-ecology"
+     ],
+     "theme_probs": {
+      "fungal-ecosystems": 0.88
+     },
+     "awards": [
+      "World Fantasy",
+      "Nebula"
+     ],
+     "imprint": "Tordotcom",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/6a/57/93/6a5793c0-a390-f30c-7f89-28b58ecd77c2/9781250456250.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "A traveler on a desert quest encounters an uncanny, shifting outpost where ruined monuments and ecological anomalies refuse to stay buried.",
+     "url": "https://books.apple.com/us/book/from-an-antique-land/id6829802007?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "fonda-lee-the-last-contract-of-isako",
+     "author": "Fonda Lee",
+     "author_id": "fonda-lee",
+     "title": "The Last Contract of Isako",
+     "tier": "discovered",
+     "release_date": "2026-05-05",
+     "status": "Frontier Stretch · 2026",
+     "tags": [
+      "cyberpunk-noir",
+      "near-future-tech"
+     ],
+     "theme_probs": {
+      "orbital-heist-noir": 0.9,
+      "memory-forensics": 0.68
+     },
+     "awards": [
+      "World Fantasy"
+     ],
+     "imprint": "Orbit",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f4/38/d2/f438d273-5207-8ae5-93c7-5db659b62f9c/dj.fyoimxtq.jpg/600x600bb.jpg",
+     "source_name": "Orbit / Apple Books",
+     "synopsis": "An aging cybernetic samurai-assassin on a frost-bound corporate world takes one final impossible contract that pulls her into a ruthless corporate succession war.",
+     "url": "https://books.apple.com/us/book/the-last-contract-of-isako/id6751793805?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "emily-st-john-mandel-exit-party",
+     "author": "Emily St. John Mandel",
+     "author_id": "emily-st-john-mandel",
+     "title": "Exit Party",
+     "tier": "discovered",
+     "release_date": "2026-09-15",
+     "status": "Frontier Stretch · Recently Released",
+     "tags": [
+      "temporal-paradox",
+      "speculative-history"
+     ],
+     "theme_probs": {
+      "chronal-espionage": 0.76
+     },
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Knopf",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/22/4a/27/224a2741-7c05-53f2-3b13-aecf4d23eea1/9780593321478.d.jpg/600x600bb.jpg",
+     "source_name": "Knopf / Apple Books",
+     "synopsis": "Interwoven across eras and fragile realities, Emily St. John Mandel traces disappearing lives, parallel worlds, and quiet collisions with time.",
+     "url": "https://books.apple.com/us/book/exit-party/id6756596166?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "vajra-chandrasekera-hero-come-home",
+     "author": "Vajra Chandrasekera",
+     "author_id": "vajra-chandrasekera",
+     "title": "Hero Come Home",
+     "tier": "discovered",
+     "release_date": "2027-07-27",
+     "status": "Frontier Stretch · Forthcoming",
+     "tags": [
+      "weird-slipstream",
+      "science-fantasy"
+     ],
+     "theme_probs": {
+      "dying-earth-mythic": 0.85
+     },
+     "awards": [
+      "Nebula",
+      "Le Guin"
+     ],
+     "imprint": "Tordotcom",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/7d/e4/92/7de49207-dbf2-1e99-ef74-26b3bedf5dca/9781250847720.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "Struck by lightning while repairing a telephone line, an unwilling cable worker's mind floods with mythic glyphs and broken gods in a razor-sharp New Weird odyssey.",
+     "url": "https://books.apple.com/us/book/hero-come-home/id6804717679?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "sue-burke-usurpation",
+     "author": "Sue Burke",
+     "author_id": "sue-burke",
+     "title": "Usurpation",
+     "series": "Semiosis",
+     "series_number": 3,
+     "tier": "discovered",
+     "release_date": "2024-10-29",
+     "status": "Frontier Stretch · Acclaimed",
+     "tags": [
+      "biopunk-ecology",
+      "alien-biology-uplift"
+     ],
+     "theme_probs": {
+      "fungal-ecosystems": 0.94,
+      "xenolinguistic-riddles": 0.82
+     },
+     "awards": [],
+     "imprint": "Tor",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/32/b0/67/32b067eb-6888-866b-4080-7844a6b734e8/9781250809186.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "On a colonized alien planet dominated by intelligent, manipulative botanical networks, an expedition from Earth sparks a botanical-human tug-of-war for survival.",
+     "url": "https://books.apple.com/us/book/usurpation/id6474972313?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "ruthanna-emrys-a-half-built-garden",
+     "author": "Ruthanna Emrys",
+     "author_id": "ruthanna-emrys",
+     "title": "A Half-Built Garden",
+     "tier": "discovered",
+     "release_date": "2022-07-26",
+     "status": "Frontier Stretch · Solarpunk Landmark",
+     "tags": [
+      "solarpunk-futures",
+      "climate-sf",
+      "first-contact"
+     ],
+     "theme_probs": {
+      "solarpunk-commons": 0.96,
+      "xenolinguistic-riddles": 0.72
+     },
+     "awards": [],
+     "imprint": "Tor",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/e9/6c/e0/e96ce02c-0e79-96cb-d9e4-e4334cd1f3c4/9781250210975.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "When aliens arrive on a healing Earth governed by watershed networks to rescue humanity from itself, one mother negotiates first contact between ecological commons, corporate states, and visitors from the stars.",
+     "url": "https://books.apple.com/us/book/a-half-built-garden/id1581429832?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "kaliane-bradley-the-ministry-of-time",
+     "author": "Kaliane Bradley",
+     "author_id": "kaliane-bradley",
+     "title": "The Ministry of Time",
+     "tier": "discovered",
+     "release_date": "2024-05-07",
+     "status": "Frontier Stretch · Acclaimed",
+     "tags": [
+      "temporal-paradox",
+      "near-future-tech",
+      "speculative-history"
+     ],
+     "theme_probs": {
+      "chronal-espionage": 0.95
+     },
+     "awards": [
+      "Locus"
+     ],
+     "imprint": "Avid Reader Press",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/82/59/82/8259828c-172c-f031-e742-d681263197f2/9781668045169.jpg/600x600bb.jpg",
+     "source_name": "Simon & Schuster / Apple Books",
+     "synopsis": "A British civil servant assigned as bridge to an 1847 Arctic explorer plucked from history uncovers a covert conspiracy behind the government's secret time-travel ministry.",
+     "url": "https://books.apple.com/us/book/the-ministry-of-time/id6469519289?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "hannu-rajaniemi-the-quantum-thief",
+     "author": "Hannu Rajaniemi",
+     "author_id": "hannu-rajaniemi",
+     "title": "The Quantum Thief",
+     "series": "Jean le Flambeur",
+     "series_number": 1,
+     "tier": "discovered",
+     "release_date": "2011-05-10",
+     "status": "Frontier Stretch · Essential Heist",
+     "tags": [
+      "cyberpunk-noir",
+      "post-human-ai"
+     ],
+     "theme_probs": {
+      "orbital-heist-noir": 0.95,
+      "memory-forensics": 0.92
+     },
+     "awards": [],
+     "imprint": "Tor",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/b9/2f/ac/b92fac64-91b3-f38c-aab0-0fe80438d20c/1059224582.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "Sprung from a quantum dilemma prison, master thief Jean le Flambeur must steal back his own locked memories from the walking, privacy-trading Martian city of the Oubliette.",
+     "url": "https://books.apple.com/us/book/the-quantum-thief/id6670452215?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "tamsyn-muir-gideon-the-ninth",
+     "author": "Tamsyn Muir",
+     "author_id": "tamsyn-muir",
+     "title": "Gideon the Ninth",
+     "series": "The Locked Tomb",
+     "series_number": 1,
+     "tier": "discovered",
+     "release_date": "2019-09-10",
+     "status": "Frontier Stretch · Cult Classic",
+     "tags": [
+      "science-fantasy",
+      "weird-slipstream"
+     ],
+     "theme_probs": {
+      "dying-earth-mythic": 0.92
+     },
+     "awards": [
+      "Locus"
+     ],
+     "imprint": "Tordotcom",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication114/v4/43/3c/51/433c51b8-ecc0-5254-a72a-36ababbffb2a/9781250313171.jpg/600x600bb.jpg",
+     "source_name": "Tor / Apple Books",
+     "synopsis": "A sword-wielding indentured cavalier and her bitter necromancer rival are summoned to a crumbling planetary palace to solve ancient locked-room trials for an undying emperor.",
+     "url": "https://books.apple.com/us/book/gideon-the-ninth/id1437160599?uo=4",
+     "last_reported": "2026-12-13"
+    },
+    {
+     "id": "tade-thompson-rosewater",
+     "author": "Tade Thompson",
+     "author_id": "tade-thompson",
+     "title": "Rosewater",
+     "series": "Wormwood Trilogy",
+     "series_number": 1,
+     "tier": "discovered",
+     "release_date": "2017-12-05",
+     "status": "Frontier Stretch · Clarke Winner",
+     "tags": [
+      "biopunk-ecology",
+      "weird-slipstream"
+     ],
+     "theme_probs": {
+      "fungal-ecosystems": 0.92,
+      "xenolinguistic-riddles": 0.78
+     },
+     "awards": [
+      "Arthur C. Clarke"
+     ],
+     "imprint": "Orbit",
+     "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/dd/5d/bc/dd5dbc0d-f4ff-f32a-3c0d-71833e637475/9780316449038.jpg/600x600bb.jpg",
+     "source_name": "Orbit / Apple Books",
+     "synopsis": "In 2066 Nigeria, a town springs up around a mysterious alien biodome whose annual openings heal the sick and leak psychic fungal networks through the air.",
+     "url": "https://books.apple.com/us/book/rosewater/id1315533442?uo=4",
+     "last_reported": "2026-12-13"
     }
    ],
    "authors": [
@@ -5612,6 +6951,36 @@
       "label": "Speculative History & Ideas",
       "weight": 0.85,
       "description": "Big-idea philosophical fiction, alternate tech histories"
+     },
+     "biopunk-ecology": {
+      "label": "Biopunk & Bio-Architecture",
+      "weight": 1.12,
+      "description": "Living technology, mutagenic biospheres, sentient ecosystems, and biological frontiers"
+     },
+     "cyberpunk-noir": {
+      "label": "Cyberpunk & Orbital Noir",
+      "weight": 1.12,
+      "description": "Post-corporate espionage, memory forensics, high-altitude capers, and neon-edged thrillers"
+     },
+     "temporal-paradox": {
+      "label": "Time-Slip & Temporal Paradox",
+      "weight": 1.15,
+      "description": "Recursive timelines, chronal ministries, archival time-travel mysteries, and temporal drift"
+     },
+     "weird-slipstream": {
+      "label": "New Weird & Slipstream",
+      "weight": 1.12,
+      "description": "Boundary-crossing speculative fiction, uncanny physics, surreal ecologies, and impossible cities"
+     },
+     "solarpunk-futures": {
+      "label": "Solarpunk & Regenerative SF",
+      "weight": 1.12,
+      "description": "Hopeful ecological engineering, watershed governance, and post-scarcity civic design"
+     },
+     "science-fantasy": {
+      "label": "Science Fantasy & Mythic SF",
+      "weight": 1.1,
+      "description": "Far-future worlds and dying-earth empires where deep technology feels indistinguishable from myth"
      }
     },
     "award_boosts": {
@@ -5659,7 +7028,7 @@
    "scored": [
     {
      "id": "alastair-reynolds-merlins-way",
-     "match_score": 80,
+     "match_score": 79,
      "tier": "core",
      "days_until_release": 66,
      "triggers_email": true,
@@ -5670,7 +7039,7 @@
       "post-human-ai"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 9,
       "awardScore": 0,
@@ -5680,8 +7049,8 @@
      },
      "prediction": {
       "rating": 4.638,
-      "sd": 1.047,
-      "pLike": 0.802,
+      "sd": 1.106,
+      "pLike": 0.789,
       "utility": 0.838,
       "contributions": {
        "bias": 0,
@@ -5696,7 +7065,7 @@
     },
     {
      "id": "adrian-tchaikovsky-the-grave-of-perfection",
-     "match_score": 76,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": 59,
      "triggers_email": true,
@@ -5711,7 +7080,7 @@
      "breakdown": {
       "tierBase": 71,
       "affinityBonus": 0,
-      "tagScore": 1,
+      "tagScore": 0,
       "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -5719,8 +7088,8 @@
      },
      "prediction": {
       "rating": 4.448,
-      "sd": 0.984,
-      "pLike": 0.761,
+      "sd": 1.012,
+      "pLike": 0.755,
       "utility": 0.648,
       "contributions": {
        "bias": 0,
@@ -5735,7 +7104,7 @@
     },
     {
      "id": "adrian-tchaikovsky-the-eighth-face",
-     "match_score": 83,
+     "match_score": 81,
      "tier": "core",
      "days_until_release": 94,
      "triggers_email": true,
@@ -5746,18 +7115,18 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 8,
-      "awardScore": 4,
+      "awardScore": 3,
       "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.746,
-      "sd": 1.054,
-      "pLike": 0.828,
+      "sd": 1.113,
+      "pLike": 0.815,
       "utility": 0.946,
       "contributions": {
        "bias": 0,
@@ -5782,9 +7151,9 @@
       "speculative-history"
      ],
      "breakdown": {
-      "tierBase": 71,
+      "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": -1,
+      "tagScore": 0,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
@@ -5792,8 +7161,8 @@
      },
      "prediction": {
       "rating": 4.279,
-      "sd": 1.012,
-      "pLike": 0.699,
+      "sd": 1.03,
+      "pLike": 0.696,
       "utility": 0.479,
       "contributions": {
        "bias": 0,
@@ -5808,7 +7177,7 @@
     },
     {
      "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
-     "match_score": 82,
+     "match_score": 81,
      "tier": "core",
      "days_until_release": 187,
      "triggers_email": true,
@@ -5820,18 +7189,18 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 8,
-      "awardScore": 3,
-      "imprintScore": 1,
+      "awardScore": 2,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.705,
-      "sd": 1.049,
-      "pLike": 0.819,
+      "sd": 1.106,
+      "pLike": 0.806,
       "utility": 0.905,
       "contributions": {
        "bias": 0,
@@ -5859,16 +7228,16 @@
      "breakdown": {
       "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": 7,
+      "tagScore": 6,
       "awardScore": 0,
-      "imprintScore": 1,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.553,
-      "sd": 1.021,
-      "pLike": 0.784,
+      "sd": 1.058,
+      "pLike": 0.776,
       "utility": 0.753,
       "contributions": {
        "bias": 0,
@@ -5883,7 +7252,7 @@
     },
     {
      "id": "ann-leckie-by-a-whisker",
-     "match_score": 81,
+     "match_score": 80,
      "tier": "core",
      "days_until_release": 276,
      "triggers_email": true,
@@ -5893,7 +7262,7 @@
       "political-imperial-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 6,
       "awardScore": 4,
@@ -5903,8 +7272,8 @@
      },
      "prediction": {
       "rating": 4.686,
-      "sd": 1.054,
-      "pLike": 0.813,
+      "sd": 1.092,
+      "pLike": 0.804,
       "utility": 0.886,
       "contributions": {
        "bias": 0,
@@ -5919,7 +7288,7 @@
     },
     {
      "id": "peter-f-hamilton-heavy-light",
-     "match_score": 80,
+     "match_score": 79,
      "tier": "core",
      "days_until_release": null,
      "triggers_email": true,
@@ -5930,7 +7299,7 @@
       "near-future-tech"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 10,
       "awardScore": 0,
@@ -5940,8 +7309,8 @@
      },
      "prediction": {
       "rating": 4.637,
-      "sd": 1.046,
-      "pLike": 0.802,
+      "sd": 1.106,
+      "pLike": 0.789,
       "utility": 0.837,
       "contributions": {
        "bias": 0,
@@ -5956,7 +7325,7 @@
     },
     {
      "id": "christopher-ruocchio-the-smoke-of-sacrifice",
-     "match_score": 76,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": null,
      "triggers_email": true,
@@ -5966,7 +7335,7 @@
       "cosmology"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 5,
       "awardScore": 0,
@@ -5976,8 +7345,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.041,
-      "pLike": 0.758,
+      "sd": 1.093,
+      "pLike": 0.747,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -5992,10 +7361,10 @@
     },
     {
      "id": "peter-watts-gremlin",
-     "match_score": 73,
+     "match_score": 72,
      "tier": "watchlist",
      "days_until_release": 185,
-     "triggers_email": true,
+     "triggers_email": false,
      "matched_tags": [
       "hard-sf",
       "post-human-ai",
@@ -6003,7 +7372,7 @@
       "alien-biology-uplift"
      ],
      "breakdown": {
-      "tierBase": 61,
+      "tierBase": 60,
       "affinityBonus": 0,
       "tagScore": 8,
       "awardScore": 4,
@@ -6013,8 +7382,8 @@
      },
      "prediction": {
       "rating": 4.421,
-      "sd": 1.071,
-      "pLike": 0.734,
+      "sd": 1.145,
+      "pLike": 0.721,
       "utility": 0.621,
       "contributions": {
        "bias": 0,
@@ -6029,7 +7398,7 @@
     },
     {
      "id": "kim-stanley-robinson-the-best-journey-in-the-world",
-     "match_score": 78,
+     "match_score": 77,
      "tier": "core",
      "days_until_release": -11,
      "triggers_email": true,
@@ -6040,18 +7409,18 @@
       "political-imperial-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 3,
-      "awardScore": 5,
+      "tagScore": 4,
+      "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.555,
-      "sd": 1.053,
-      "pLike": 0.778,
+      "sd": 1.094,
+      "pLike": 0.769,
       "utility": 0.755,
       "contributions": {
        "bias": 0,
@@ -6066,7 +7435,7 @@
     },
     {
      "id": "peter-watts-fold-catastrophes",
-     "match_score": 75,
+     "match_score": 73,
      "tier": "watchlist",
      "days_until_release": -88,
      "triggers_email": true,
@@ -6077,18 +7446,18 @@
       "alien-biology-uplift"
      ],
      "breakdown": {
-      "tierBase": 61,
+      "tierBase": 60,
       "affinityBonus": 0,
       "tagScore": 8,
-      "awardScore": 5,
+      "awardScore": 4,
       "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.466,
-      "sd": 1.073,
-      "pLike": 0.748,
+      "sd": 1.148,
+      "pLike": 0.734,
       "utility": 0.666,
       "contributions": {
        "bias": 0,
@@ -6103,7 +7472,7 @@
     },
     {
      "id": "neal-stephenson-d-heavy-water",
-     "match_score": 71,
+     "match_score": 70,
      "tier": "core",
      "days_until_release": -60,
      "triggers_email": true,
@@ -6114,7 +7483,7 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 1,
       "awardScore": 0,
@@ -6124,8 +7493,8 @@
      },
      "prediction": {
       "rating": 4.333,
-      "sd": 1.042,
-      "pLike": 0.712,
+      "sd": 1.084,
+      "pLike": 0.705,
       "utility": 0.533,
       "contributions": {
        "bias": 0,
@@ -6140,7 +7509,7 @@
     },
     {
      "id": "becky-chambers-as-you-wake-break-the-shell",
-     "match_score": 79,
+     "match_score": 78,
      "tier": "core",
      "days_until_release": -60,
      "triggers_email": true,
@@ -6150,18 +7519,18 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 3,
-      "awardScore": 4,
-      "imprintScore": 2,
+      "awardScore": 5,
+      "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.584,
-      "sd": 1.054,
-      "pLike": 0.786,
+      "sd": 1.08,
+      "pLike": 0.78,
       "utility": 0.784,
       "contributions": {
        "bias": 0,
@@ -6185,18 +7554,18 @@
       "political-imperial-sf"
      ],
      "breakdown": {
-      "tierBase": 62,
+      "tierBase": 61,
       "affinityBonus": 0,
       "tagScore": 7,
-      "awardScore": 3,
+      "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.342,
-      "sd": 1.013,
-      "pLike": 0.72,
+      "sd": 1.037,
+      "pLike": 0.716,
       "utility": 0.542,
       "contributions": {
        "bias": 0,
@@ -6223,16 +7592,16 @@
      "breakdown": {
       "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": 1,
+      "tagScore": 0,
       "awardScore": 0,
-      "imprintScore": 1,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.365,
-      "sd": 1.043,
-      "pLike": 0.722,
+      "sd": 1.064,
+      "pLike": 0.718,
       "utility": 0.565,
       "contributions": {
        "bias": 0,
@@ -6247,7 +7616,7 @@
     },
     {
      "id": "derek-kunsken-the-quantum-dawn",
-     "match_score": 74,
+     "match_score": 73,
      "tier": "watchlist",
      "days_until_release": -39,
      "triggers_email": true,
@@ -6259,7 +7628,7 @@
      "breakdown": {
       "tierBase": 61,
       "affinityBonus": 0,
-      "tagScore": 12,
+      "tagScore": 11,
       "awardScore": 0,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -6267,8 +7636,8 @@
      },
      "prediction": {
       "rating": 4.426,
-      "sd": 1.041,
-      "pLike": 0.742,
+      "sd": 1.091,
+      "pLike": 0.732,
       "utility": 0.626,
       "contributions": {
        "bias": 0,
@@ -6283,7 +7652,7 @@
     },
     {
      "id": "christopher-ruocchio-songs-of-the-sun-eater",
-     "match_score": 76,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": -18,
      "triggers_email": true,
@@ -6293,7 +7662,7 @@
       "cosmology"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 5,
       "awardScore": 0,
@@ -6303,8 +7672,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.041,
-      "pLike": 0.758,
+      "sd": 1.093,
+      "pLike": 0.747,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -6321,25 +7690,25 @@
      "id": "gareth-l-powell-downdraft",
      "match_score": 71,
      "tier": "watchlist",
-     "days_until_release": 293,
+     "days_until_release": null,
      "triggers_email": false,
      "matched_tags": [
       "space-opera",
       "post-human-ai"
      ],
      "breakdown": {
-      "tierBase": 62,
+      "tierBase": 61,
       "affinityBonus": 0,
       "tagScore": 6,
-      "awardScore": 3,
+      "awardScore": 4,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.313,
-      "sd": 1.013,
-      "pLike": 0.711,
+      "sd": 1.03,
+      "pLike": 0.708,
       "utility": 0.513,
       "contributions": {
        "bias": 0,
@@ -6354,7 +7723,7 @@
     },
     {
      "id": "adrian-tchaikovsky-odysseus-rising",
-     "match_score": 82,
+     "match_score": 81,
      "tier": "core",
      "days_until_release": 75,
      "triggers_email": true,
@@ -6366,7 +7735,7 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 9,
       "awardScore": 3,
@@ -6376,8 +7745,8 @@
      },
      "prediction": {
       "rating": 4.702,
-      "sd": 1.033,
-      "pLike": 0.822,
+      "sd": 1.092,
+      "pLike": 0.808,
       "utility": 0.902,
       "contributions": {
        "bias": 0,
@@ -6392,7 +7761,7 @@
     },
     {
      "id": "james-s-a-corey-silence",
-     "match_score": 84,
+     "match_score": 83,
      "tier": "core",
      "days_until_release": 157,
      "triggers_email": true,
@@ -6403,18 +7772,18 @@
       "hard-sf"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 9,
-      "awardScore": 4,
-      "imprintScore": 1,
+      "awardScore": 3,
+      "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.791,
-      "sd": 1.057,
-      "pLike": 0.838,
+      "sd": 1.107,
+      "pLike": 0.826,
       "utility": 0.991,
       "contributions": {
        "bias": 0,
@@ -6451,8 +7820,8 @@
      },
      "prediction": {
       "rating": 4.065,
-      "sd": 1.03,
-      "pLike": 0.62,
+      "sd": 1.065,
+      "pLike": 0.616,
       "utility": 0.265,
       "contributions": {
        "bias": 0,
@@ -6467,7 +7836,7 @@
     },
     {
      "id": "stephen-baxter-galaxy-engines",
-     "match_score": 83,
+     "match_score": 81,
      "tier": "core",
      "days_until_release": 194,
      "triggers_email": true,
@@ -6479,9 +7848,9 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
-      "tagScore": 9,
+      "tagScore": 8,
       "awardScore": 3,
       "imprintScore": 1,
       "launchBonus": 0,
@@ -6489,8 +7858,8 @@
      },
      "prediction": {
       "rating": 4.754,
-      "sd": 1.059,
-      "pLike": 0.828,
+      "sd": 1.134,
+      "pLike": 0.812,
       "utility": 0.954,
       "contributions": {
        "bias": 0,
@@ -6505,7 +7874,7 @@
     },
     {
      "id": "adrian-tchaikovsky-reynard-triumphant",
-     "match_score": 79,
+     "match_score": 78,
      "tier": "core",
      "days_until_release": 236,
      "triggers_email": true,
@@ -6519,16 +7888,16 @@
      "breakdown": {
       "tierBase": 70,
       "affinityBonus": 0,
-      "tagScore": 4,
-      "awardScore": 3,
-      "imprintScore": 2,
+      "tagScore": 3,
+      "awardScore": 4,
+      "imprintScore": 1,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
       "rating": 4.568,
-      "sd": 1.035,
-      "pLike": 0.785,
+      "sd": 1.077,
+      "pLike": 0.776,
       "utility": 0.768,
       "contributions": {
        "bias": 0,
@@ -6543,7 +7912,7 @@
     },
     {
      "id": "christopher-ruocchio-sins-of-the-sun-eater",
-     "match_score": 76,
+     "match_score": 75,
      "tier": "core",
      "days_until_release": 248,
      "triggers_email": true,
@@ -6553,7 +7922,7 @@
       "cosmology"
      ],
      "breakdown": {
-      "tierBase": 70,
+      "tierBase": 69,
       "affinityBonus": 0,
       "tagScore": 5,
       "awardScore": 0,
@@ -6563,8 +7932,8 @@
      },
      "prediction": {
       "rating": 4.478,
-      "sd": 1.041,
-      "pLike": 0.758,
+      "sd": 1.093,
+      "pLike": 0.747,
       "utility": 0.678,
       "contributions": {
        "bias": 0,
@@ -6600,8 +7969,8 @@
      },
      "prediction": {
       "rating": 4.076,
-      "sd": 0.947,
-      "pLike": 0.635,
+      "sd": 0.974,
+      "pLike": 0.631,
       "utility": 0.276,
       "contributions": {
        "bias": 0,
@@ -6636,8 +8005,8 @@
      },
      "prediction": {
       "rating": 4.04,
-      "sd": 0.938,
-      "pLike": 0.622,
+      "sd": 0.955,
+      "pLike": 0.619,
       "utility": 0.24,
       "contributions": {
        "bias": 0,
@@ -6672,14 +8041,551 @@
      },
      "prediction": {
       "rating": 4.089,
-      "sd": 0.955,
-      "pLike": 0.639,
+      "sd": 0.973,
+      "pLike": 0.636,
       "utility": 0.289,
       "contributions": {
        "bias": 0,
        "tag": -0.136,
        "tier": 0,
        "honor": 0.25,
+       "pedigree": 0.125,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "rj-barker-beasts-of-the-wild-black",
+     "match_score": 60,
+     "tier": "discovered",
+     "days_until_release": 24,
+     "triggers_email": false,
+     "matched_tags": [
+      "space-opera",
+      "alien-biology-uplift",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 8,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.995,
+      "sd": 0.951,
+      "pLike": 0.602,
+      "utility": 0.195,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.195,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "mr-carey-orpheus",
+     "match_score": 58,
+     "tier": "discovered",
+     "days_until_release": 66,
+     "triggers_email": false,
+     "matched_tags": [
+      "hard-sf",
+      "climate-sf",
+      "alien-biology-uplift"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 4,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.938,
+      "sd": 0.951,
+      "pLike": 0.579,
+      "utility": 0.138,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.088,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "jo-walton-sunlit-uplands",
+     "match_score": 57,
+     "tier": "discovered",
+     "days_until_release": 255,
+     "triggers_email": false,
+     "matched_tags": [
+      "speculative-history",
+      "political-imperial-sf",
+      "cozy-humanist-sf",
+      "hard-sf"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": -3,
+      "awardScore": 6,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.917,
+      "sd": 0.966,
+      "pLike": 0.569,
+      "utility": 0.117,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.083,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.15,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-green-city-wars",
+     "match_score": 73,
+     "tier": "core",
+     "days_until_release": 173,
+     "triggers_email": true,
+     "matched_tags": [
+      "alien-biology-uplift",
+      "climate-sf",
+      "space-opera",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.383,
+      "sd": 1.035,
+      "pLike": 0.73,
+      "utility": 0.583,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.033,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
+     "match_score": 73,
+     "tier": "core",
+     "days_until_release": -9,
+     "triggers_email": true,
+     "matched_tags": [
+      "alien-biology-uplift",
+      "post-human-ai",
+      "space-opera",
+      "hard-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 70,
+      "affinityBonus": 0,
+      "tagScore": 3,
+      "awardScore": 0,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 4.373,
+      "sd": 1.037,
+      "pLike": 0.726,
+      "utility": 0.573,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.073,
+       "tier": 0.5,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "jeff-vandermeer-from-an-antique-land",
+     "match_score": 58,
+     "tier": "discovered",
+     "days_until_release": -24,
+     "triggers_email": false,
+     "matched_tags": [
+      "weird-slipstream",
+      "biopunk-ecology"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 5,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.939,
+      "sd": 0.93,
+      "pLike": 0.581,
+      "utility": 0.139,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.014,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "fonda-lee-the-last-contract-of-isako",
+     "match_score": 58,
+     "tier": "discovered",
+     "days_until_release": -221,
+     "triggers_email": false,
+     "matched_tags": [
+      "cyberpunk-noir",
+      "near-future-tech"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 4,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.943,
+      "sd": 0.925,
+      "pLike": 0.583,
+      "utility": 0.143,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.006,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.088,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "emily-st-john-mandel-exit-party",
+     "match_score": 54,
+     "tier": "discovered",
+     "days_until_release": -88,
+     "triggers_email": false,
+     "matched_tags": [
+      "temporal-paradox",
+      "speculative-history"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": -3,
+      "awardScore": 5,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.846,
+      "sd": 0.928,
+      "pLike": 0.541,
+      "utility": 0.046,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.079,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "vajra-chandrasekera-hero-come-home",
+     "match_score": 58,
+     "tier": "discovered",
+     "days_until_release": 227,
+     "triggers_email": false,
+     "matched_tags": [
+      "weird-slipstream",
+      "science-fantasy"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 6,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.931,
+      "sd": 0.931,
+      "pLike": 0.577,
+      "utility": 0.131,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.006,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.125,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "sue-burke-usurpation",
+     "match_score": 54,
+     "tier": "discovered",
+     "days_until_release": -774,
+     "triggers_email": false,
+     "matched_tags": [
+      "biopunk-ecology",
+      "alien-biology-uplift"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.836,
+      "sd": 0.921,
+      "pLike": 0.537,
+      "utility": 0.036,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.014,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "ruthanna-emrys-a-half-built-garden",
+     "match_score": 54,
+     "tier": "discovered",
+     "days_until_release": -1600,
+     "triggers_email": false,
+     "matched_tags": [
+      "solarpunk-futures",
+      "climate-sf",
+      "first-contact"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 0,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.846,
+      "sd": 0.942,
+      "pLike": 0.541,
+      "utility": 0.046,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.004,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "kaliane-bradley-the-ministry-of-time",
+     "match_score": 54,
+     "tier": "discovered",
+     "days_until_release": -949,
+     "triggers_email": false,
+     "matched_tags": [
+      "temporal-paradox",
+      "near-future-tech",
+      "speculative-history"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": -2,
+      "awardScore": 4,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.839,
+      "sd": 0.946,
+      "pLike": 0.538,
+      "utility": 0.039,
+      "contributions": {
+       "bias": 0,
+       "tag": -0.061,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "hannu-rajaniemi-the-quantum-thief",
+     "match_score": 55,
+     "tier": "discovered",
+     "days_until_release": -5695,
+     "triggers_email": false,
+     "matched_tags": [
+      "cyberpunk-noir",
+      "post-human-ai"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 0,
+      "imprintScore": 3,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.856,
+      "sd": 0.921,
+      "pLike": 0.546,
+      "utility": 0.056,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.006,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0,
+       "imprint": 0.05,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "tamsyn-muir-gideon-the-ninth",
+     "match_score": 57,
+     "tier": "discovered",
+     "days_until_release": -2650,
+     "triggers_email": false,
+     "matched_tags": [
+      "science-fantasy",
+      "weird-slipstream"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 0,
+      "awardScore": 5,
+      "imprintScore": 0,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.904,
+      "sd": 0.928,
+      "pLike": 0.566,
+      "utility": 0.104,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.004,
+       "tier": 0,
+       "honor": 0,
+       "pedigree": 0.1,
+       "imprint": 0,
+       "series": 0
+      }
+     }
+    },
+    {
+     "id": "tade-thompson-rosewater",
+     "match_score": 60,
+     "tier": "discovered",
+     "days_until_release": -3294,
+     "triggers_email": false,
+     "matched_tags": [
+      "biopunk-ecology",
+      "weird-slipstream"
+     ],
+     "breakdown": {
+      "tierBase": 52,
+      "affinityBonus": 0,
+      "tagScore": 1,
+      "awardScore": 5,
+      "imprintScore": 2,
+      "launchBonus": 0,
+      "feedbackBonus": 0
+     },
+     "prediction": {
+      "rating": 3.989,
+      "sd": 0.935,
+      "pLike": 0.601,
+      "utility": 0.189,
+      "contributions": {
+       "bias": 0,
+       "tag": 0.014,
+       "tier": 0,
+       "honor": 0,
        "pedigree": 0.125,
        "imprint": 0.05,
        "series": 0
@@ -7283,28 +9189,28 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 64,
+      "tierBase": 65,
       "affinityBonus": 7,
-      "tagScore": 11,
+      "tagScore": 10,
       "awardScore": 0,
       "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.743,
-      "sd": 0.99,
-      "pLike": 0.842,
-      "utility": 0.926,
+      "rating": 4.721,
+      "sd": 0.991,
+      "pLike": 0.836,
+      "utility": 0.905,
       "contributions": {
-       "bias": -0.189,
-       "tag": 0.32,
+       "bias": -0.181,
+       "tag": 0.284,
        "theme": 0,
-       "tier": 0.482,
+       "tier": 0.486,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.067,
-       "series": 0.245,
+       "imprint": 0.068,
+       "series": 0.248,
        "emb": 0
       }
      }
@@ -7321,28 +9227,28 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 64,
+      "tierBase": 65,
       "affinityBonus": 8,
-      "tagScore": 4,
+      "tagScore": 3,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.443,
-      "sd": 0.972,
-      "pLike": 0.762,
-      "utility": 0.626,
+      "rating": 4.441,
+      "sd": 0.974,
+      "pLike": 0.761,
+      "utility": 0.624,
       "contributions": {
-       "bias": -0.189,
-       "tag": 0.094,
+       "bias": -0.181,
+       "tag": 0.078,
        "theme": -0.007,
-       "tier": 0.482,
+       "tier": 0.486,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0.245,
+       "series": 0.248,
        "emb": 0
       }
      }
@@ -7359,24 +9265,24 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -22,
+      "tagScore": -23,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.072,
-      "sd": 0.967,
-      "pLike": 0.242,
-      "utility": -0.745,
+      "rating": 3.069,
+      "sd": 0.969,
+      "pLike": 0.241,
+      "utility": -0.747,
       "contributions": {
-       "bias": -0.189,
-       "tag": -0.56,
-       "theme": -0.031,
-       "tier": 0.035,
+       "bias": -0.181,
+       "tag": -0.574,
+       "theme": -0.03,
+       "tier": 0.038,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -7399,23 +9305,23 @@
      "breakdown": {
       "tierBase": 64,
       "affinityBonus": 0,
-      "tagScore": 10,
-      "awardScore": 12,
+      "tagScore": 9,
+      "awardScore": 13,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.852,
+      "rating": 4.833,
       "sd": 1.008,
-      "pLike": 0.863,
-      "utility": 1.036,
+      "pLike": 0.859,
+      "utility": 1.017,
       "contributions": {
-       "bias": -0.189,
-       "tag": 0.278,
+       "bias": -0.181,
+       "tag": 0.247,
        "theme": 0,
-       "tier": 0.482,
-       "honor": 0.464,
+       "tier": 0.486,
+       "honor": 0.465,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -7425,7 +9331,7 @@
     },
     {
      "id": "signal-fires",
-     "match_score": 51,
+     "match_score": 50,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -7434,24 +9340,24 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": 2,
+      "tagScore": 0,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.768,
-      "sd": 0.97,
-      "pLike": 0.507,
-      "utility": -0.049,
+      "rating": 3.744,
+      "sd": 0.969,
+      "pLike": 0.498,
+      "utility": -0.073,
       "contributions": {
-       "bias": -0.189,
-       "tag": 0.032,
+       "bias": -0.181,
+       "tag": -0.003,
        "theme": 0,
-       "tier": 0.035,
+       "tier": 0.038,
        "honor": 0.074,
        "pedigree": 0,
        "imprint": 0,
@@ -7462,7 +9368,7 @@
     },
     {
      "id": "tea-and-moss",
-     "match_score": 28,
+     "match_score": 29,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -7470,7 +9376,7 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
       "tagScore": -18,
       "awardScore": 0,
@@ -7479,15 +9385,15 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.205,
-      "sd": 0.951,
-      "pLike": 0.283,
-      "utility": -0.611,
+      "rating": 3.217,
+      "sd": 0.949,
+      "pLike": 0.287,
+      "utility": -0.599,
       "contributions": {
-       "bias": -0.189,
-       "tag": -0.457,
+       "bias": -0.181,
+       "tag": -0.456,
        "theme": 0,
-       "tier": 0.035,
+       "tier": 0.038,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -7516,13 +9422,13 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.661,
-      "sd": 0.956,
+      "rating": 3.66,
+      "sd": 0.96,
       "pLike": 0.463,
-      "utility": -0.156,
+      "utility": -0.157,
       "contributions": {
-       "bias": -0.189,
-       "tag": -0.1,
+       "bias": -0.181,
+       "tag": -0.109,
        "theme": 0,
        "tier": 0,
        "honor": 0,
@@ -7535,7 +9441,7 @@
     },
     {
      "id": "middle-ground",
-     "match_score": 39,
+     "match_score": 38,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -7544,27 +9450,27 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -10,
+      "tagScore": -12,
       "awardScore": 0,
       "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.472,
-      "sd": 0.973,
-      "pLike": 0.388,
-      "utility": -0.345,
+      "rating": 3.453,
+      "sd": 0.976,
+      "pLike": 0.38,
+      "utility": -0.364,
       "contributions": {
-       "bias": -0.189,
-       "tag": -0.252,
+       "bias": -0.181,
+       "tag": -0.283,
        "theme": -0.005,
-       "tier": 0.035,
+       "tier": 0.038,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.067,
+       "imprint": 0.068,
        "series": 0,
        "emb": 0
       }
@@ -7572,7 +9478,7 @@
     },
     {
      "id": "unlogged-radar",
-     "match_score": 36,
+     "match_score": 35,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -7582,20 +9488,20 @@
      "breakdown": {
       "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": -9,
+      "tagScore": -10,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.422,
+      "rating": 3.42,
       "sd": 0.886,
-      "pLike": 0.356,
-      "utility": -0.395,
+      "pLike": 0.355,
+      "utility": -0.396,
       "contributions": {
-       "bias": -0.189,
-       "tag": -0.207,
+       "bias": -0.181,
+       "tag": -0.216,
        "theme": 0,
        "tier": 0,
        "honor": 0,
@@ -7608,7 +9514,7 @@
     },
     {
      "id": "slow-drift",
-     "match_score": 33,
+     "match_score": 32,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -7617,24 +9523,24 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -13,
+      "tagScore": -15,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.315,
-      "sd": 0.967,
-      "pLike": 0.326,
-      "utility": -0.502,
+      "rating": 3.302,
+      "sd": 0.97,
+      "pLike": 0.322,
+      "utility": -0.515,
       "contributions": {
-       "bias": -0.189,
-       "tag": -0.347,
+       "bias": -0.181,
+       "tag": -0.372,
        "theme": 0,
-       "tier": 0.035,
+       "tier": 0.038,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -7655,24 +9561,24 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -10,
+      "tagScore": -11,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.405,
-      "sd": 0.986,
-      "pLike": 0.363,
-      "utility": -0.411,
+      "rating": 3.389,
+      "sd": 0.991,
+      "pLike": 0.358,
+      "utility": -0.428,
       "contributions": {
-       "bias": -0.189,
-       "tag": -0.23,
+       "bias": -0.181,
+       "tag": -0.258,
        "theme": -0.023,
-       "tier": 0.035,
+       "tier": 0.038,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -7683,7 +9589,7 @@
     },
     {
      "id": "new-sky",
-     "match_score": 52,
+     "match_score": 51,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -7692,27 +9598,27 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 44,
+      "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 3,
       "awardScore": 0,
       "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.786,
-      "sd": 0.877,
-      "pLike": 0.516,
-      "utility": -0.031,
+      "rating": 3.766,
+      "sd": 0.876,
+      "pLike": 0.507,
+      "utility": -0.051,
       "contributions": {
-       "bias": -0.189,
-       "tag": 0.111,
+       "bias": -0.181,
+       "tag": 0.083,
        "theme": -0.003,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
-       "imprint": 0.05,
+       "imprint": 0.051,
        "series": 0,
        "emb": 0
       }
@@ -8196,7 +10102,7 @@
    "scored": [
     {
      "id": "orbit-down",
-     "match_score": 80,
+     "match_score": 79,
      "tier": "core",
      "days_until_release": -345,
      "triggers_email": false,
@@ -8205,23 +10111,23 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 65,
+      "tierBase": 66,
       "affinityBonus": 0,
-      "tagScore": 13,
+      "tagScore": 11,
       "awardScore": 0,
       "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.584,
-      "sd": 0.991,
-      "pLike": 0.8,
-      "utility": 0.904,
+      "rating": 4.564,
+      "sd": 0.994,
+      "pLike": 0.794,
+      "utility": 0.884,
       "contributions": {
-       "bias": -0.047,
-       "tag": 0.372,
-       "tier": 0.511,
+       "bias": -0.041,
+       "tag": 0.341,
+       "tier": 0.514,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.069,
@@ -8251,18 +10157,18 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.484,
-      "sd": 1.029,
-      "pLike": 0.762,
-      "utility": 0.804,
+      "rating": 4.483,
+      "sd": 1.033,
+      "pLike": 0.761,
+      "utility": 0.803,
       "contributions": {
-       "bias": -0.047,
-       "tag": 0.136,
-       "tier": 0.511,
+       "bias": -0.041,
+       "tag": 0.127,
+       "tier": 0.514,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
-       "series": 0.204,
+       "series": 0.203,
        "emb": 0
       }
      }
@@ -8279,23 +10185,23 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -21,
+      "tagScore": -22,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.093,
-      "sd": 0.961,
+      "rating": 3.091,
+      "sd": 0.963,
       "pLike": 0.247,
-      "utility": -0.587,
+      "utility": -0.589,
       "contributions": {
-       "bias": -0.047,
-       "tag": -0.571,
-       "tier": 0.031,
+       "bias": -0.041,
+       "tag": -0.582,
+       "tier": 0.034,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -8318,22 +10224,22 @@
      "breakdown": {
       "tierBase": 65,
       "affinityBonus": 0,
-      "tagScore": 11,
-      "awardScore": 12,
+      "tagScore": 10,
+      "awardScore": 13,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.952,
-      "sd": 1.022,
-      "pLike": 0.88,
-      "utility": 1.272,
+      "rating": 4.938,
+      "sd": 1.023,
+      "pLike": 0.877,
+      "utility": 1.258,
       "contributions": {
-       "bias": -0.047,
-       "tag": 0.312,
-       "tier": 0.511,
-       "honor": 0.496,
+       "bias": -0.041,
+       "tag": 0.287,
+       "tier": 0.514,
+       "honor": 0.497,
        "pedigree": 0,
        "imprint": 0,
        "series": 0,
@@ -8343,7 +10249,7 @@
     },
     {
      "id": "signal-fires",
-     "match_score": 50,
+     "match_score": 49,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -8352,23 +10258,23 @@
       "climate-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": 1,
+      "tagScore": -1,
       "awardScore": 3,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.758,
-      "sd": 0.971,
-      "pLike": 0.503,
-      "utility": 0.078,
+      "rating": 3.736,
+      "sd": 0.97,
+      "pLike": 0.494,
+      "utility": 0.056,
       "contributions": {
-       "bias": -0.047,
-       "tag": 0.02,
-       "tier": 0.031,
+       "bias": -0.041,
+       "tag": -0.011,
+       "tier": 0.034,
        "honor": 0.073,
        "pedigree": 0,
        "imprint": 0,
@@ -8379,7 +10285,7 @@
     },
     {
      "id": "tea-and-moss",
-     "match_score": 28,
+     "match_score": 29,
      "tier": "watchlist",
      "days_until_release": -345,
      "triggers_email": false,
@@ -8387,7 +10293,7 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
       "tagScore": -18,
       "awardScore": 0,
@@ -8396,14 +10302,14 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.2,
-      "sd": 0.952,
-      "pLike": 0.282,
-      "utility": -0.48,
+      "rating": 3.212,
+      "sd": 0.949,
+      "pLike": 0.285,
+      "utility": -0.468,
       "contributions": {
-       "bias": -0.047,
-       "tag": -0.464,
-       "tier": 0.031,
+       "bias": -0.041,
+       "tag": -0.461,
+       "tier": 0.034,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -8432,13 +10338,13 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.689,
-      "sd": 0.968,
-      "pLike": 0.475,
-      "utility": 0.009,
+      "rating": 3.694,
+      "sd": 0.973,
+      "pLike": 0.477,
+      "utility": 0.014,
       "contributions": {
-       "bias": -0.047,
-       "tag": -0.077,
+       "bias": -0.041,
+       "tag": -0.078,
        "tier": 0,
        "honor": 0,
        "pedigree": 0.133,
@@ -8459,23 +10365,23 @@
       "cozy-humanist-sf"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -9,
+      "tagScore": -11,
       "awardScore": 0,
-      "imprintScore": 2,
+      "imprintScore": 3,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.49,
-      "sd": 0.968,
-      "pLike": 0.394,
-      "utility": -0.19,
+      "rating": 3.473,
+      "sd": 0.971,
+      "pLike": 0.388,
+      "utility": -0.207,
       "contributions": {
-       "bias": -0.047,
-       "tag": -0.243,
-       "tier": 0.031,
+       "bias": -0.041,
+       "tag": -0.269,
+       "tier": 0.034,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0.069,
@@ -8503,13 +10409,13 @@
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.422,
+      "rating": 3.421,
       "sd": 0.888,
-      "pLike": 0.356,
-      "utility": -0.258,
+      "pLike": 0.355,
+      "utility": -0.259,
       "contributions": {
-       "bias": -0.047,
-       "tag": -0.212,
+       "bias": -0.041,
+       "tag": -0.22,
        "tier": 0,
        "honor": 0,
        "pedigree": 0,
@@ -8530,23 +10436,23 @@
       "space-opera"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -13,
+      "tagScore": -14,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.322,
-      "sd": 0.967,
-      "pLike": 0.329,
-      "utility": -0.358,
+      "rating": 3.311,
+      "sd": 0.97,
+      "pLike": 0.325,
+      "utility": -0.369,
       "contributions": {
-       "bias": -0.047,
-       "tag": -0.342,
-       "tier": 0.031,
+       "bias": -0.041,
+       "tag": -0.362,
+       "tier": 0.034,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -8566,23 +10472,23 @@
       "first-contact"
      ],
      "breakdown": {
-      "tierBase": 46,
+      "tierBase": 47,
       "affinityBonus": 0,
-      "tagScore": -12,
+      "tagScore": -13,
       "awardScore": 0,
       "imprintScore": 0,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 3.365,
+      "rating": 3.361,
       "sd": 0.958,
-      "pLike": 0.344,
-      "utility": -0.315,
+      "pLike": 0.342,
+      "utility": -0.319,
       "contributions": {
-       "bias": -0.047,
-       "tag": -0.296,
-       "tier": 0.031,
+       "bias": -0.041,
+       "tag": -0.309,
+       "tier": 0.034,
        "honor": 0,
        "pedigree": 0,
        "imprint": 0,
@@ -8593,7 +10499,7 @@
     },
     {
      "id": "new-sky",
-     "match_score": 65,
+     "match_score": 64,
      "tier": "discovered",
      "days_until_release": -345,
      "triggers_email": false,
@@ -8604,24 +10510,24 @@
      "breakdown": {
       "tierBase": 45,
       "affinityBonus": 0,
-      "tagScore": 5,
+      "tagScore": 4,
       "awardScore": 13,
       "imprintScore": 2,
       "launchBonus": 0,
       "feedbackBonus": 0
      },
      "prediction": {
-      "rating": 4.091,
-      "sd": 0.896,
-      "pLike": 0.648,
-      "utility": 0.411,
+      "rating": 4.073,
+      "sd": 0.895,
+      "pLike": 0.641,
+      "utility": 0.393,
       "contributions": {
-       "bias": -0.047,
-       "tag": 0.115,
+       "bias": -0.041,
+       "tag": 0.089,
        "tier": 0,
        "honor": 0.292,
        "pedigree": 0,
-       "imprint": 0.051,
+       "imprint": 0.052,
        "series": 0,
        "emb": 0
       }

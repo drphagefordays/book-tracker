@@ -37,7 +37,7 @@
  * data/fixtures/model_golden.json (UPDATE_GOLDEN=1 npx vitest run lib/model/golden.test.ts).
  */
 import type { Author, BookRecord, FeedbackEntry, PairSide, SavedPosterior, TasteData } from "../types"
-import { type Mat, type Vec, dot, fnv1a, matVec, normCdf, quad, sub, truncatedMoments, zeros } from "./math"
+import { type Mat, type Vec, dot, fnv1a, logDet, matVec, normCdf, quad, sub, truncatedMoments, zeros } from "./math"
 import { LEGACY_PAIRS } from "./archetypes"
 import { type ResolvedTheme, resolveThemes } from "./themes"
 import type { ThemesData } from "../types"
@@ -291,6 +291,69 @@ export function priorFor(space: FeatureSpace, taste: TasteData): { mean: Vec; va
   return { mean, variance }
 }
 
+/**
+ * Plan J14 (David's idea: "something predictive that estimates, from themes,
+ * how a title fits; below it, themes similar to what you've rated but not yet
+ * rated"). The tag weights get a correlated prior instead of independent ones:
+ *
+ *   Cov(w_g, w_h) = σ_g σ_h R_gh,   R = (1 − κ)I + κ(O + D)
+ *
+ * O_gh = Σ_b x_bg x_bh / √((Σ_b x_bg² + m)(Σ_b x_bh² + m)) is the cosine of
+ * the two tags' columns over the catalogue's feature vectors, each column
+ * augmented with √m in a coordinate of its own (m pseudo-books carrying the
+ * tag alone). That makes O a Gram matrix (positive semi-definite) and shrinks
+ * the similarity of rarely seen tags toward 0; D = diag(1 − O_gg) ≥ 0 sets
+ * R's diagonal back to 1, so each tag keeps its prior variance σ². R is a
+ * convex combination of PSD matrices, hence PSD; the posterior stays a proper
+ * Gaussian and every update in this file is unchanged.
+ *
+ * This is a Gaussian-process prior over genres with a co-occurrence kernel
+ * (Rasmussen & Williams 2006, ch. 2; multi-task form: Bonilla, Chai &
+ * Williams 2008, NeurIPS). Effect: a rating on a hard-SF book now moves the
+ * belief about cosmology in proportion to how often the two go together, so
+ * an unrated but adjacent genre gets a borrowed prediction with wide error
+ * bars, which is what the stretch lane and exploration should look at.
+ *
+ * κ = 0.5: two tags that always co-occur share half their prior variance;
+ * the rest stays free, so a genre can still part ways with its neighbour
+ * once rated. m = 2: a pair seen together on one book (and nowhere else)
+ * gets O = 1/3, i.e. ρ = κ/3 ≈ 0.17, a weak link that real co-occurrence
+ * strengthens.
+ */
+export const TAG_KERNEL_WEIGHT = 0.5
+export const TAG_KERNEL_PSEUDO = 2
+
+/** Full prior covariance: diagonal, plus the tag-tag block of the co-occurrence kernel (J14). */
+export function priorCovariance(space: FeatureSpace, variance: Vec, vectors: Iterable<Vec>): number[][] {
+  const cov = variance.map((x, i) => variance.map((_, j) => (i === j ? x : 0)))
+  const tagIdx = space.names.map((name, i) => (groupOf(name) === "tag" ? i : -1)).filter((i) => i >= 0)
+  if (tagIdx.length < 2 || TAG_KERNEL_WEIGHT <= 0) return cov
+  const k = tagIdx.length
+  const cross = Array.from({ length: k }, () => new Array<number>(k).fill(0))
+  for (const x of vectors) {
+    for (let a = 0; a < k; a++) {
+      const xa = x[tagIdx[a]] ?? 0
+      if (xa === 0) continue
+      for (let b = a; b < k; b++) {
+        const xb = x[tagIdx[b]] ?? 0
+        if (xb !== 0) cross[a][b] += xa * xb
+      }
+    }
+  }
+  for (let a = 0; a < k; a++) {
+    for (let b = a + 1; b < k; b++) {
+      if (cross[a][b] === 0) continue
+      const o = cross[a][b] / Math.sqrt((cross[a][a] + TAG_KERNEL_PSEUDO) * (cross[b][b] + TAG_KERNEL_PSEUDO))
+      const i = tagIdx[a]
+      const j = tagIdx[b]
+      const c = TAG_KERNEL_WEIGHT * o * Math.sqrt(variance[i] * variance[j])
+      cov[i][j] = c
+      cov[j][i] = c
+    }
+  }
+  return cov
+}
+
 // ---- Events -------------------------------------------------------------------
 
 export type Observation =
@@ -488,6 +551,18 @@ export interface Posterior {
   events: number
   /** fingerprint() of the inputs this posterior was replayed from (savePosterior writes it). */
   fingerprint?: string
+  /**
+   * log det of the prior covariance's tag block (J14: the tag prior is
+   * correlated, so this is less than Σ log σ²). calibration.certainty
+   * measures shrinkage against it; absent → Σ log priorVariance.
+   */
+  priorTagLogDet?: number
+}
+
+/** log det of the tag block of a covariance matrix (tags in space.tags order). */
+export function tagBlockLogDet(space: FeatureSpace, cov: Mat): number {
+  const idx = space.tags.map((t) => space.index[`tag:${t}`]).filter((i) => i !== undefined)
+  return logDet(idx.map((i) => idx.map((j) => cov[i][j])))
 }
 
 /**
@@ -717,7 +792,7 @@ export function replayModel(inp: ModelInputs, visit?: ReplayVisitor, opts: Repla
   const post: Posterior = {
     space,
     mean: prior.mean.slice(),
-    cov: prior.variance.map((x, i) => prior.variance.map((_, j) => (i === j ? x : 0))),
+    cov: priorCovariance(space, prior.variance, vectors.values()),
     priorVariance: prior.variance,
     ratingMean: RATING_PRIOR_MEAN,
     ratingSum: 0,
@@ -725,6 +800,7 @@ export function replayModel(inp: ModelInputs, visit?: ReplayVisitor, opts: Repla
     asOf: "1970-01-01",
     events: 0,
   }
+  post.priorTagLogDet = tagBlockLogDet(space, post.cov)
 
   const at = opts.featuresAt?.(space)
   const byId = at ? new Map(inp.books.map((b) => [b.id, b])) : undefined

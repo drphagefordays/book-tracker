@@ -218,8 +218,8 @@ export function scoreBooks(
  * shipped data (2026-12, 28 books, no ratings): core 70–84 (they email
  * anyway), watchlist 62–75, discovered 62–64 (rating noise 0.8, triage 1.0).
  * 85 (the old points cut-off) would never fire for a non-core book; 73 fires
- * for the 3 strongest watchlist matches (Watts ×2, Kunsken), 75 for only
- * one, 62 for all 28. A book
+ * for the strongest watchlist matches (Watts, Kunsken; with the J14
+ * correlated tag prior Gremlin's wider sd drops it to 72), 62 for nearly all. A book
  * the model knows nothing about scores 100·Φ(0.05/0.76) ≈ 53.
  * scoring.test.ts pins these numbers. Revisit after ~20 ratings, when the
  * spread widens.

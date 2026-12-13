@@ -282,8 +282,10 @@ describe("book signals: state, entry, undo", () => {
       expect(added.tags).toEqual([])
       expect(r.entry!.note).toBe('Logged "Children of Time"')
       expect(ratingObs(r.state, added.id)).toHaveLength(0)
-      // No observation at all from a to-read/reading log: predictions are unchanged.
-      expect(pLikeOf(r.state, sibling.id)).toBeCloseTo(pLikeOf(s, sibling.id), 12)
+      // No observation at all from a to-read/reading log. Predictions move only
+      // through the catalogue-wide tag kernel (J14 prior), by far less than a
+      // rating would: a hundredth of a percentage point here.
+      expect(Math.abs(pLikeOf(r.state, sibling.id) - pLikeOf(s, sibling.id))).toBeLessThan(1e-3)
     }
   })
 

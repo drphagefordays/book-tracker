@@ -10,7 +10,9 @@ import {
   buildModel,
   deriveObservations,
   drift,
+  priorCovariance,
   priorFor,
+  tagBlockLogDet,
   RATING_PRIOR_MEAN,
   sliderWeights,
   tagWeightView,
@@ -208,7 +210,7 @@ export function driftFrames(
     const post: Posterior = {
       space: base.post.space,
       mean: p.mean.slice(),
-      cov: p.variance.map((x, r) => p.variance.map((_, c) => (r === c ? x : 0))),
+      cov: priorCovariance(base.post.space, p.variance, base.vectors.values()),
       priorVariance: p.variance,
       // Running rating mean, exactly as replayModel does (no look-ahead).
       ratingMean: RATING_PRIOR_MEAN,
@@ -217,6 +219,7 @@ export function driftFrames(
       asOf: NO_DATE,
       events: 0,
     }
+    post.priorTagLogDet = tagBlockLogDet(base.post.space, post.cov)
     const sliders = sliderWeights(prior)
     let k = 0
     for (let f = i; f <= j; f++) {

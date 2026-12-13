@@ -4,7 +4,7 @@ import { subgenreEmblemPath } from "./assets"
 import { sameAuthor } from "./follows"
 import { hash01 } from "./similarity"
 import { BASE_TAGS, NEUTRAL_TAG_WEIGHT, TAG_SCALE, type Model, type ResolvedTheme } from "./model"
-import { FRONTIER_MAX_RATED as FRONTIER_MAX_RATED_TAGS, stretchList } from "./discovery"
+import { FRONTIER_MAX_RATED as FRONTIER_MAX_RATED_TAGS, isConfidentDislikeStored, stretchList } from "./discovery"
 
 /** Match-score threshold separating comfort-zone picks from <75% horizon stretch books. */
 export const FRONTIER_MATCH_CUTOFF = 75
@@ -34,15 +34,20 @@ export const HORIZON_MIN_SHARE = 0.2
 export const HORIZON_MIN_BOOKS = 3
 export const HORIZON_MAX_CUTOFF = 85
 
-type HorizonPoolBook = Pick<ScoredBook, "match_score" | "user_signal" | "reading_status">
+type HorizonPoolBook = Pick<ScoredBook, "match_score" | "user_signal" | "reading_status" | "prediction">
 
-/** Books the lane is drawn from: unread, not dismissed, not already elected. */
+/**
+ * Books the lane is drawn from: unread, not dismissed, not already elected,
+ * and not a confident dislike (plan J15, discovery.isConfidentDislike): low
+ * because the model doesn't know yet, not because it knows you won't like it.
+ */
 export function inHorizonPool(b: HorizonPoolBook): boolean {
   return (
     b.user_signal !== "dismissed" &&
     b.user_signal !== "liked" &&
     b.reading_status !== "read" &&
-    b.reading_status !== "dnf"
+    b.reading_status !== "dnf" &&
+    !(b.prediction && isConfidentDislikeStored(b.prediction))
   )
 }
 
