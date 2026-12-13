@@ -276,6 +276,84 @@ describe("explorePositions", () => {
     expect(explorePositions(2, 1)).toEqual([1])
     expect(explorePositions(3, 2)).toEqual([1, 2])
   })
+
+  it("returns min(e, n−1) distinct positions in [1, n−1] for any n, e (H1)", () => {
+    for (let n = 0; n <= 30; n++) {
+      for (let e = 0; e <= n + 2; e++) {
+        const p = explorePositions(n, e)
+        expect(p.length).toBe(Math.max(0, Math.min(e, n - 1)))
+        expect(new Set(p).size).toBe(p.length)
+        expect(p.every((x) => Number.isInteger(x) && x >= 1 && x <= n - 1)).toBe(true)
+        expect([...p].sort((a, b) => a - b)).toEqual(p)
+      }
+    }
+    // The old code gave (2, 2) → [1, 1].
+    expect(explorePositions(2, 2)).toEqual([1])
+    expect(explorePositions(4, 3)).toEqual([1, 2, 3])
+  })
+})
+
+describe("buildList slot clamping (H1)", () => {
+  // Ten one-feature books with distinct utilities and variance, so exploit,
+  // explore and frontier all have something to pick.
+  const ids = Array.from({ length: 12 }, (_, i) => `b${String(i).padStart(2, "0")}`)
+  const vectors: Record<string, number[]> = Object.fromEntries(ids.map((id, i) => [id, [1, (i % 4) / 3, i % 3 === 0 ? 1 : 0]]))
+  const sm = syntheticModel(["bias", "a", "b"], [0, 0.5, -0.2], [0.09, 0.25, 0.25], vectors)
+  const cat = ids.map((id) => book(id))
+  const wellFormed = (l: ReturnType<typeof buildList>, k: number) => {
+    expect(l.length).toBe(Math.min(k, cat.length))
+    expect(l.every((x) => x.book && typeof x.book.id === "string")).toBe(true)
+    expect(new Set(l.map((x) => x.book.id)).size).toBe(l.length)
+    if (l.length > 0) expect(l[0].slot).toBe("exploit")
+  }
+
+  for (const k of [2, 3, 4, 10]) {
+    it(`k = ${k}, exploreK = k: k − 1 explore slots after one exploit pick`, () => {
+      const l = buildList(sm, cat, { authors: [], k, exploreK: k, frontierK: 0, week: "2026-W50" })
+      wellFormed(l, k)
+      expect(l.filter((x) => x.slot === "explore").length).toBe(k - 1)
+      // The leader is the model's best book.
+      expect(l[0].book.id).toBe(rankForYou(sm, cat, { authors: [] })[0].book.id)
+    })
+
+    it(`k = ${k}, exploreK = k with frontier slots: explore + frontier ≤ k − 1`, () => {
+      for (const frontierK of [1, k, 2 * k]) {
+        const l = buildList(sm, cat, { authors: [], k, exploreK: k, frontierK, week: "2026-W50" })
+        wellFormed(l, k)
+        const special = l.filter((x) => x.slot !== "exploit").length
+        expect(special).toBeLessThanOrEqual(k - 1)
+      }
+      // Frontier alone at k: also leaves position 0 to the model.
+      const f = buildList(sm, cat, { authors: [], k, exploreK: 0, frontierK: k, week: "2026-W50" })
+      wellFormed(f, k)
+      expect(f.filter((x) => x.slot === "frontier").length).toBe(k - 1)
+      expect(f.slice(1).every((x) => x.slot === "frontier")).toBe(true)
+    })
+  }
+
+  it("k = 1 is a single exploit pick", () => {
+    const l = buildList(sm, cat, { authors: [], k: 1, exploreK: 1, frontierK: 1, week: "2026-W50" })
+    wellFormed(l, 1)
+  })
+
+  it("passes hints through: model ties follow the candidate rank", () => {
+    const tie = syntheticModel(["bias"], [0.2], [0.04], { t1: [1], t2: [1], t3: [1] })
+    const tcat = [book("t1"), book("t2"), book("t3")]
+    const base = buildList(tie, tcat, { authors: [], k: 3, exploreK: 0, frontierK: 0, lambda: 1, week: "2026-W50" })
+    expect(base.map((x) => x.book.id)).toEqual(["t1", "t2", "t3"])
+    const hints = { candidateRank: { t3: 1, t1: 2, t2: 3 }, tasteQuery: null }
+    const hinted = buildList(tie, tcat, { authors: [], k: 3, exploreK: 0, frontierK: 0, lambda: 1, week: "2026-W50", hints })
+    expect(hinted.map((x) => x.book.id)).toEqual(["t3", "t1", "t2"])
+  })
+
+  it("MMR does not reward a book for an embedding opposed to the list", () => {
+    // A leads; B is opposed to A (cos −1), C orthogonal (cos 0) and slightly
+    // better than B. Unfloored, B's −(1−λ)·s bonus (+1/6) beat C's 0.1★ edge.
+    const mm = syntheticModel(["bias"], [1], [0.01], { A: [1], B: [0.5], C: [0.6] })
+    const ecat = [book("A", { embedding: [1, 0] }), book("B", { embedding: [-1, 0] }), book("C", { embedding: [0, 1] })]
+    const l = buildList(mm, ecat, { authors: [], k: 2, exploreK: 0, frontierK: 0, week: "2026-W50" })
+    expect(l.map((x) => x.book.id)).toEqual(["A", "C"])
+  })
 })
 
 describe("frontier slot (F5)", () => {

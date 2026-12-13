@@ -434,6 +434,12 @@ export interface ListOptions {
   frontierK?: number
   /** Theme vocabulary (model.themes): frontier themes and explanations. */
   themes?: ResolvedTheme[]
+  /**
+   * Weekly-enrichment tie-breakers, passed to rankForYou. MMR keeps the
+   * earlier-ranked book on an exact score tie, so hints order model ties in
+   * the list too (never anything the model separates).
+   */
+  hints?: DiscoveryHints
 }
 
 /**
@@ -462,14 +468,17 @@ export const EXPLORE_SHARE = 0.2
  * 0-based positions of e explore slots in a list of n: evenly spaced,
  * never first. Fixed positions keep position bias the same for explore and
  * exploit picks, so later feedback on them is comparable.
+ *
+ * Returns c = min(e, n − 1) positions p_i = round(i·n/(c+1)), i = 1..c
+ * (position 0 is always the model's best book, so at most n − 1 slots).
+ * Distinct and in [1, n−1]: the step s = n/(c+1) ≥ 1, so
+ * round(a + s) ≥ round(a + 1) = round(a) + 1; p_1 ≥ round(1) = 1 and
+ * p_c = round(n − s) ≤ n − 1. 10/2 → [3, 7], 5/1 → [3], 3/2 → [1, 2].
  */
 export function explorePositions(n: number, e: number): number[] {
+  const c = Math.max(0, Math.min(Math.floor(e), n - 1))
   const out: number[] = []
-  for (let i = 1; i <= e; i++) {
-    let p = Math.min(n - 1, Math.max(1, Math.round((i * n) / (e + 1))))
-    while (out.includes(p) && p < n - 1) p++
-    out.push(p)
-  }
+  for (let i = 1; i <= c; i++) out.push(Math.round((i * n) / (c + 1)))
   return out
 }
 
@@ -496,7 +505,12 @@ function mmrExtend<B extends BookRecord>(
     let bestScore = -Infinity
     for (let i = 0; i < cands.length; i++) {
       if (inList.has(i) || blocked.has(i)) continue
-      const red = maxSim[i] === -Infinity ? 0 : maxSim[i]
+      // Redundancy floors at 0: an embedding cosine can be negative, and
+      // "opposed to everything listed" is no more novel than "unrelated"
+      // (orthogonal, s = 0). Without the floor such a book would earn a
+      // bonus of (1−λ)/λ·|s| stars. Carbonell & Goldstein's Sim2 is a
+      // non-negative similarity; this keeps that reading.
+      const red = Math.max(0, maxSim[i])
       const score = lambda * rel[i] - (1 - lambda) * red
       if (score > bestScore + 1e-12) {
         bestScore = score
@@ -517,18 +531,32 @@ function mmrExtend<B extends BookRecord>(
  * A "for you" list of up to k candidates: k − exploreK picked by MMR over
  * expected rating, exploreK by this week's Thompson draws (never repeating
  * the exploit picks), placed at fixed positions (explorePositions). If too
- * few books can be explored, MMR fills the rest.
+ * few books can be explored, MMR fills the rest. explore + frontier slots
+ * are clamped to k − 1, so position 0 is always an exploit pick and every
+ * item has a book, whatever exploreK / frontierK the caller passes.
  */
 export function buildList<B extends BookRecord>(
   model: DiscoveryModel,
   books: B[],
   opts: ListOptions
 ): ListItem<B>[] {
-  const k = Math.max(0, opts.k ?? 10)
+  const k = Math.max(0, Math.floor(opts.k ?? 10))
   const lambda = Math.max(0, Math.min(1, opts.lambda ?? LIST_LAMBDA))
-  const exploreK = Math.max(0, Math.min(k, opts.exploreK ?? Math.round(k * EXPLORE_SHARE)))
-  const frontierK = Math.max(0, Math.min(k - exploreK, opts.frontierK ?? (k >= 3 ? FRONTIER_SLOTS : 0)))
-  const cands = rankForYou(model, books, { authors: opts.authors, taste: opts.taste, themes: opts.themes })
+  // At least one exploit pick (position 0, the model's best book) whenever
+  // k ≥ 1: explore + frontier ≤ k − 1. Without this, exploreK = k left
+  // position 0 to an exploit pick that didn't exist (plan H1).
+  const room = Math.max(0, k - 1)
+  const exploreK = Math.max(0, Math.min(room, Math.floor(opts.exploreK ?? Math.round(k * EXPLORE_SHARE))))
+  const frontierK = Math.max(
+    0,
+    Math.min(room - exploreK, Math.floor(opts.frontierK ?? (k >= 3 ? FRONTIER_SLOTS : 0)))
+  )
+  const cands = rankForYou(model, books, {
+    authors: opts.authors,
+    taste: opts.taste,
+    themes: opts.themes,
+    hints: opts.hints,
+  })
   if (k === 0 || cands.length === 0) return []
 
   const profiles = cands.map((c) => similarityProfile(c.book, opts.authors))
