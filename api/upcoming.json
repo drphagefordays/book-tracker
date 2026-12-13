@@ -1,7 +1,7 @@
 {
   "generated_at": "2026-12-13T00:00:00+00:00",
   "today": "2026-12-13",
-  "count": 35,
+  "count": 33,
   "backlist_count": 0,
   "email_threshold": 73,
   "model": {
@@ -968,118 +968,6 @@
           "tier": 0.5,
           "honor": 0.0,
           "pedigree": 0.125,
-          "imprint": 0.05,
-          "series": 0.0
-        }
-      },
-      "honor_alert": false
-    },
-    {
-      "id": "ray-nayler-palaces-of-the-crow",
-      "author": "Ray Nayler",
-      "author_id": "ray-nayler",
-      "title": "Palaces of the Crow",
-      "release_date": "2027-03-18",
-      "status": "New Announcement",
-      "isbn": "9781399637619",
-      "tags": [
-        "speculative-history",
-        "alien-biology-uplift"
-      ],
-      "awards": [],
-      "source_name": "Hachette UK",
-      "synopsis": "June 1941, the German invasion of Eastern Europe: four young people hiding in the Lithuanian woods bond with a flock of crows whose strange intelligence points to something older than they imagined.",
-      "url": "https://www.hachette.co.uk/titles/ray-nayler/palaces-of-the-crow/9781399637619/",
-      "last_reported": "2026-12-13",
-      "match_score": 56,
-      "tier": "watchlist",
-      "days_until_release": 95,
-      "triggers_email": false,
-      "matched_tags": [
-        "speculative-history",
-        "alien-biology-uplift",
-        "first-contact",
-        "near-future-tech",
-        "climate-sf"
-      ],
-      "breakdown": {
-        "tierBase": 62,
-        "affinityBonus": 0,
-        "tagScore": -6,
-        "awardScore": 0,
-        "imprintScore": 0,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 3.889,
-        "sd": 0.994,
-        "pLike": 0.556,
-        "utility": 0.089,
-        "contributions": {
-          "bias": 0.0,
-          "tag": -0.161,
-          "tier": 0.25,
-          "honor": 0.0,
-          "pedigree": 0.0,
-          "imprint": 0.0,
-          "series": 0.0
-        }
-      },
-      "honor_alert": false
-    },
-    {
-      "id": "peter-f-hamilton-exodus-the-helium-sea",
-      "author": "Peter F. Hamilton",
-      "author_id": "peter-f-hamilton",
-      "title": "Exodus: The Helium Sea",
-      "series": "The Archimedes Engine",
-      "series_number": 2,
-      "release_date": "2027-04-15",
-      "status": "New Announcement",
-      "pages": 752,
-      "isbn": "9781529073805",
-      "tags": [
-        "space-opera",
-        "post-human-ai",
-        "political-imperial-sf"
-      ],
-      "awards": [],
-      "imprint": "Tor",
-      "source_name": "Pan Macmillan",
-      "synopsis": "Final book of the Archimedes Engine duology: an exiled faction returns from beyond the Helium Sea after seven thousand years, and Finn and his human allies hunt ancient artifacts to outwit the Celestials who rule the Crown Dominion.",
-      "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/exodus-the-helium-sea/9781529073805",
-      "last_reported": "2026-12-13",
-      "match_score": 79,
-      "tier": "core",
-      "days_until_release": 123,
-      "triggers_email": true,
-      "matched_tags": [
-        "space-opera",
-        "post-human-ai",
-        "political-imperial-sf",
-        "hard-sf"
-      ],
-      "breakdown": {
-        "tierBase": 70,
-        "affinityBonus": 0,
-        "tagScore": 8,
-        "awardScore": 0,
-        "imprintScore": 1,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.579,
-        "sd": 1.029,
-        "pLike": 0.79,
-        "utility": 0.779,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.229,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0
         }

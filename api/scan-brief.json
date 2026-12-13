@@ -72,15 +72,6 @@
         ]
       },
       {
-        "id": "peter-f-hamilton-exodus-the-helium-sea",
-        "title": "Exodus: The Helium Sea",
-        "author": "Peter F. Hamilton",
-        "match_score": 79,
-        "missing": [
-          "cover"
-        ]
-      },
-      {
         "id": "adrian-tchaikovsky-the-last-song-of-ash",
         "title": "The Last Song of Ash",
         "author": "Adrian Tchaikovsky",
@@ -254,16 +245,6 @@
         "author": "R.J. Barker",
         "match_score": 60,
         "missing": [
-          "cover"
-        ]
-      },
-      {
-        "id": "ray-nayler-palaces-of-the-crow",
-        "title": "Palaces of the Crow",
-        "author": "Ray Nayler",
-        "match_score": 56,
-        "missing": [
-          "pages",
           "cover"
         ]
       }
@@ -523,11 +504,11 @@
       }
     ],
     "counts": {
-      "pages": 19,
+      "pages": 18,
       "isbn": 15,
       "synopsis": 0,
       "tags": 0,
-      "cover": 14,
+      "cover": 12,
       "author_aliases": 28,
       "author_wikidata": 28
     }
@@ -546,7 +527,7 @@
         "utility": 0.1227,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 23
+        "catalogue_books": 22
       },
       {
         "tag": "hard-sf",
@@ -556,7 +537,7 @@
         "utility": 0.1477,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 23
+        "catalogue_books": 22
       },
       {
         "tag": "first-contact",
@@ -566,7 +547,7 @@
         "utility": 0.0477,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 15
+        "catalogue_books": 14
       },
       {
         "tag": "climate-sf",
@@ -576,7 +557,7 @@
         "utility": -0.0523,
         "utility_sd": 0.3905,
         "bits": 0.0758,
-        "catalogue_books": 9
+        "catalogue_books": 8
       },
       {
         "tag": "near-future-tech",
@@ -586,7 +567,7 @@
         "utility": -0.0023,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 10
+        "catalogue_books": 9
       },
       {
         "tag": "alien-biology-uplift",
@@ -596,7 +577,7 @@
         "utility": -0.0273,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 13
+        "catalogue_books": 12
       },
       {
         "tag": "speculative-history",
@@ -606,7 +587,7 @@
         "utility": -0.1273,
         "utility_sd": 0.3905,
         "bits": 0.0754,
-        "catalogue_books": 8
+        "catalogue_books": 7
       },
       {
         "tag": "post-human-ai",
@@ -616,7 +597,7 @@
         "utility": -0.0023,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 11
+        "catalogue_books": 10
       },
       {
         "tag": "cozy-humanist-sf",
@@ -646,7 +627,7 @@
         "utility": 0.0227,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 12
+        "catalogue_books": 11
       }
     ],
     "authors": [
@@ -714,7 +695,7 @@
         "utility": 0.8093,
         "utility_sd": 0.6617,
         "bits": 0.1639,
-        "tracked_books": 2
+        "tracked_books": 1
       },
       {
         "id": "derek-kunsken",
@@ -1129,32 +1110,6 @@
         "number": 10,
         "release_date": "2027-08-05",
         "final": false
-      }
-    },
-    {
-      "key": "the-archimedes-engine",
-      "name": "The Archimedes Engine",
-      "source": "explicit",
-      "confidence": 1,
-      "author": "Peter F. Hamilton",
-      "books": [
-        "peter-f-hamilton-exodus-the-helium-sea"
-      ],
-      "latest_number": 2,
-      "size": 2,
-      "finished": 0,
-      "rated": 0,
-      "engaged": false,
-      "core_author": true,
-      "best_match": 79,
-      "missing_numbers": [],
-      "state": "next-announced",
-      "next": {
-        "id": "peter-f-hamilton-exodus-the-helium-sea",
-        "title": "Exodus: The Helium Sea",
-        "number": 2,
-        "release_date": "2027-04-15",
-        "final": true
       }
     },
     {
