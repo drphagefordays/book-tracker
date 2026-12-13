@@ -46,7 +46,7 @@ perihelion-backend/SKILL.md); `.claude/agents/<owner>-polisher.md` is the agent 
 | A8b | Adding a theme shifted every tag's prior. Done (ed49ec9): prior centred on the mean over fixed `BASE_TAGS`. | preference-model | done (#18) |
 | A8c | **Learned triage thresholds** (plan: ordinal probit with 2 learned cut points; today fixed −0.25 / 0.35). Method: treat cuts as extra Gaussian parameters updated by ADF (Chu & Ghahramani 2005, "Gaussian processes for ordinal regression"), or empirical-Bayes refit from triage answers that later got ratings. Mirror in Python, regenerate golden. | preference-model | todo |
 | A8d | **Ordinal rating likelihood** (ratings are half stars in 0.5–5; the Gaussian ignores bounds, so heavy 5★ raters hit a ceiling). Replace with an ordered probit on the half-star scale (McCullagh 1980) via ADF interval updates (`updateLinear` already supports intervals). Only after A7's gate shows the Gaussian model is otherwise sound. | preference-model | todo |
-| A8e | **Calibration of P(≥4★) is untested.** Add a reliability table (binned predicted vs observed, with Wilson intervals) to `evaluate.ts` and the CLI output; record the result here after the first real run. | preference-model | todo |
+| A8e | **Calibration of P(≥4★) is untested.** Add a reliability table (binned predicted vs observed, with Wilson intervals) to `evaluate.ts` and the CLI output; record the result here after the first real run. | preference-model | done (pending merge, weekly run 2026-12-13): `reliabilityTable` (5 equal-width bins, Wilson 95%, DeGroot & Fienberg 1983) for model and baseline in `EvalReport`, CLI text and `--json`; tests. Left: record the table from David's first real run (A7 gate) |
 
 ## B. Finding new upcoming books
 
@@ -148,7 +148,7 @@ fixed, and there are many closely related but distinct themes. Design:
 | I4 | `schema.ts` keeps `model.fingerprint` and feedback `from`/`to`. | done (PR #19) |
 | I5 | Optional: CI smoke test `npm run evaluate -- ../data --json`. | todo |
 | I6 | Saved posterior carries `basis_id` (= data/embedding_basis.json `id`): `savePosterior`/`save_posterior`, `SavedPosterior.basis_id?`, schema keeps it; `scan_model` already checks it when present. | todo |
-| I7 | Brief uses `candidates.json` author `name` (enrichment now writes it) instead of de-slugged ids. | todo |
+| I7 | Brief uses `candidates.json` author `name` (enrichment now writes it) instead of de-slugged ids. | done (pending merge, weekly run 2026-12-13): name, slug fallback for blank/missing, provenance labels resolve candidate names; pytest |
 | I8 | Brief lists `forthcoming.json` `gaps` (tracked books Open Library can fill with `ol_work` / ISBN). | todo |
 | I9 | Feeds stamp `--today` instead of the clock (`generate_ics`/`generate_rss`, `generated_at`) so builds are byte-reproducible. | done (pending merge): `build_stamp`/`stamp_iso` (00:00 UTC of `--today`), `later_stamp` for data `updated_at`; whole-build byte test. Open: `scripts/fetch_awards.py` `updated_at` (awards-honors) still uses the clock |
 | I10 | F6 UI: `taste-radar.tsx` axes from `themeDistribution(model, model.themes ?? [], 8, {taste})` (weight ± sd, children on hover, frontier marker); a candidate-theme panel calling `recordThemeDecision(...)` with undo; optionally `theme_add` creates a child theme with a parent. Pass `themes: model.themes` to `rankForYou`/`exploreSlots`/`buildList` when C11 shows them. | done (pending merge): `TasteRadar axes` from `themeDistribution` (± sd band, children on hover/focus, hollow/dashed frontier axes) in the Taste drawer and the live drift radar (replay keeps the axes, swaps frame weights); `ThemeCandidates` panel in the Taste drawer (accept/reject/rename/merge → `recordThemeDecision`, toast Undo). Open: "add child theme" action; discovery calls get `themes` when C11 shows them |
@@ -169,6 +169,7 @@ fixed, and there are many closely related but distinct themes. Design:
 | H11 | Clustering thresholds for candidate themes (link 0.60 / distinct 0.75; hashed fallback 0.35 / 0.50) are unvalidated: tune after David's first accept/reject decisions. | weekly-enrichment | todo |
 
 ## Log
+- 2026-12-13 (weekly run): scan added Green City Wars (Tchaikovsky) and filled ISBN/pages for 5 books from publisher pages; A8e (reliability table) and I7 (brief candidate names) done (pending merge). Review: model is replay (no saved posterior, 0 events, 0 ratings), so A7/A8e gate still can't run; no parameter changes. Synthetic reliability shows under-confidence by construction (data noise 0.5★ < NOISE.rating 0.8★), not evidence to retune.
 - 2026-12-13: B7 (backlist books from the last year as calibration material) done (pending merge); live fetch pending on David's machine.
 - 2026-12-13: scanner-feeds: H4 (series watch mirrors series.ts detection + status, release-tracking tests) and I9 (stamps from `--today`) done (pending merge).
 - 2026-12-12: UI batch: G1 (stars ± sd everywhere a score shows, app + feeds, shared format fixture) and I10 (theme radar from `themeDistribution`, candidate-theme panel with Undo) done (pending merge).

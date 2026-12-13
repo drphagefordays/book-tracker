@@ -1,7 +1,7 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "updated_at": "2026-12-07T17:30:00+01:00",
-  "email_threshold": 85,
+  "email_threshold": 73,
   "tier_base_scores": {
     "core": 62,
     "watchlist": 46,

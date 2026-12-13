@@ -16,7 +16,7 @@ description: Use when changing how Perihelion scores or ranks a book for the rea
   - `asof.ts`: point-in-time views for evaluation (`sliderTasteAt`, `tasteAsOf`, `authorsAsOf`, `honorsAsOf`,
     `candidateAsOf`, `pointInTimeFeatures`, `unreplayableTierMoves`).
   - `active.ts`: BALD and greedy batches.
-  - `evaluate.ts`: `prequential` (causal by default), `constantBaseline`, `calibratedScoreBaseline`, `formatReport`.
+  - `evaluate.ts`: `prequential` (causal by default), `constantBaseline`, `calibratedScoreBaseline`, `formatReport`, `reliabilityTable` / `wilsonInterval` / `formatReliability` (A8e: 5 equal-width bins of P(≥4★), mean forecast vs observed rate with a Wilson 95% interval; `EvalReport.reliability` and `baselineReliability`, in the CLI text and `--json`). Synthetic check (neutral sliders, true noise 0.5★ vs `NOISE.rating` 0.8★): forecasts are under-confident (0.2–0.4 bin observes ≈0.1, 0.6–0.8 ≈0.83), as expected when the model's noise exceeds the data's; judge on real ratings only.
 - `web/scripts/evaluate-model.ts`: CLI, `cd web && npm run evaluate -- [export.json | data-dir] [--json] [--resamples N] [--seed S] [--non-causal]`.
   It reads an app profile export (`{authorsData, tasteData, booksData}`, validated by `parseSnapshot`) or a
   data dir (default `data/`). It compares the model with `legacyScoreBook` (recalibrated online) and with

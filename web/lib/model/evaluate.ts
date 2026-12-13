@@ -105,6 +105,24 @@ export interface EvalReport {
   baseline?: Metrics
   /** Paired model − baseline (negative is better for losses, positive for nDCG). */
   diff?: Metrics
+  /** Reliability of the model's P(≥4★): binned predicted vs observed (A8e). */
+  reliability: ReliabilityBin[]
+  /** Same for the baseline, when it gives P(≥4★). */
+  baselineReliability?: ReliabilityBin[]
+}
+
+/** One bin of a reliability diagram: forecasts in [lo, hi), the last bin closed. */
+export interface ReliabilityBin {
+  lo: number
+  hi: number
+  n: number
+  /** Mean forecast P(≥4★) in the bin (NaN when empty). */
+  predicted: number
+  /** Observed share of ratings ≥ 3.75★ (NaN when empty). */
+  observed: number
+  /** Wilson score 95% interval for the observed share ([0, 1] when empty). */
+  ciLo: number
+  ciHi: number
 }
 
 export interface EvalOptions {
@@ -178,6 +196,51 @@ export function bootstrap(
     const s = draws[j].sort((a, b) => a - b)
     return { value, lo: quantile(s, 0.025), hi: quantile(s, 0.975) }
   })
+}
+
+/**
+ * Wilson score interval for a binomial proportion k/n (Wilson 1927, JASA
+ * 22:209); unlike the Wald interval it stays inside [0, 1] and keeps near
+ * nominal coverage at small n and extreme p (Brown, Cai & DasGupta 2001,
+ * Stat. Sci. 16:101). z = 1.959964 for 95%. n = 0 gives [0, 1].
+ */
+export function wilsonInterval(k: number, n: number, z = 1.959964): [number, number] {
+  if (n <= 0) return [0, 1]
+  const p = k / n
+  const z2 = z * z
+  const denom = 1 + z2 / n
+  const centre = (p + z2 / (2 * n)) / denom
+  const half = (z * Math.sqrt((p * (1 - p)) / n + z2 / (4 * n * n))) / denom
+  return [Math.max(0, centre - half), Math.min(1, centre + half)]
+}
+
+/**
+ * Reliability table (DeGroot & Fienberg 1983, "The comparison and evaluation
+ * of forecasters"; Murphy & Winkler 1977): forecasts binned into `bins`
+ * equal-width bins on [0, 1]; per bin the mean forecast, the observed rate
+ * and its Wilson 95% interval. A calibrated forecaster's mean forecast lies
+ * inside the interval in (about) 95% of bins. Equal-width bins keep the
+ * table comparable across weeks; with few ratings most bins are empty.
+ */
+export function reliabilityTable(p: number[], y: boolean[], bins = 5): ReliabilityBin[] {
+  const out: ReliabilityBin[] = []
+  for (let b = 0; b < bins; b++) {
+    const lo = b / bins
+    const hi = (b + 1) / bins
+    const idx = p.map((_, i) => i).filter((i) => p[i] >= lo && (b === bins - 1 ? p[i] <= hi : p[i] < hi))
+    const k = idx.filter((i) => y[i]).length
+    const [ciLo, ciHi] = wilsonInterval(k, idx.length)
+    out.push({
+      lo,
+      hi,
+      n: idx.length,
+      predicted: idx.length ? idx.reduce((a, i) => a + p[i], 0) / idx.length : NaN,
+      observed: idx.length ? k / idx.length : NaN,
+      ciLo,
+      ciHi,
+    })
+  }
+  return out
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : NaN)
@@ -310,6 +373,8 @@ export function prequential(inp: ModelInputs, opts: EvalOptions = {}): EvalRepor
     model: pack(modelStats, 0),
     baseline: base ? pack(baseStats, modelStats.length) : undefined,
     diff: base ? pack(paired, modelStats.length + baseStats.length) : undefined,
+    reliability: reliabilityTable(steps.map((s) => s.model.pLike), liked),
+    baselineReliability: hasP ? reliabilityTable(base!.map((b) => b.pLike!), liked) : undefined,
   }
 }
 
@@ -416,6 +481,30 @@ export function formatReport(r: EvalReport, baselineName = "baseline"): string {
     }
     lines.push(
       [m.label.padEnd(18), fmt(r.model[m.key]).padEnd(28), fmt(r.baseline?.[m.key]).padEnd(28), fmt(d) + verdict].join(" ")
+    )
+  }
+  lines.push("", formatReliability(r.reliability, "model"))
+  if (r.baselineReliability) lines.push(formatReliability(r.baselineReliability, baselineName))
+  return lines.join("\n")
+}
+
+/**
+ * Plain-text reliability table. A bin is flagged "miscalibrated" only when
+ * its mean forecast lies outside the Wilson 95% interval of the observed rate.
+ */
+export function formatReliability(bins: ReliabilityBin[], name: string): string {
+  const lines = [`reliability of P(≥4★), ${name} (observed rate with Wilson 95% interval):`]
+  lines.push(["  bin".padEnd(14), "n".padStart(4), "  predicted", "  observed [95% CI]"].join(""))
+  for (const b of bins) {
+    const range = `  ${b.lo.toFixed(1)}–${b.hi.toFixed(1)}`
+    if (!b.n) {
+      lines.push([range.padEnd(14), "0".padStart(4), "  —"].join(""))
+      continue
+    }
+    const off = b.predicted < b.ciLo || b.predicted > b.ciHi ? "  miscalibrated" : ""
+    lines.push(
+      [range.padEnd(14), String(b.n).padStart(4), `  ${b.predicted.toFixed(2)}`.padEnd(11),
+        `  ${b.observed.toFixed(2)} [${b.ciLo.toFixed(2)}, ${b.ciHi.toFixed(2)}]${off}`].join("")
     )
   }
   return lines.join("\n")

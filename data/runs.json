@@ -18,6 +18,12 @@
       "updates_found": 13,
       "email_sent": true,
       "notes": "Weekly radar scan: added 6 Core/Watchlist 2027 announcements (Galaxy Engines, Silence, Odysseus Rising, Reynard Triumphant, Sins of the Sun Eater, The Disintegration Loops), 4 exact-date updates (The Grave of Perfection, Unauthorized Bread, Once Upon a Time on the Moon, Gremlin), and 3 discovered authors (Robert Charles Wilson, Ken Liu, E.J. Swift) with 2026 Clarke & BSFA honors. Sent digest email."
+    },
+    {
+      "date": "2026-12-13",
+      "updates_found": 9,
+      "email_sent": false,
+      "notes": "Weekly run (cloud web scan): added Adrian Tchaikovsky's Green City Wars (Tor UK, 2027-06-03, panmacmillan.com). Confirmed and filled ISBN/pages from publisher pages for Merlin's Way (Orbit US 9780316607124, 496 pp), The Eighth Face (9780316587471, 384 pp), What Birds Have Vanished (Saga 9781668083222, 448 pp), Sins of the Sun Eater (DAW 9780756421618, 304 pp), When There Are Wolves Again (304 pp; note UK edition already out 2025-10-09); reconfirmed Silence (2027-05-18), Forty Million Summers (2027-05-04), Galaxy Engines (2027-06-24). Not added: untitled placeholders (Bomb Light #3, Old Man's War #8, Untitled Bacigalupi 3, no title/date), and books outside the window (Radiant Star 2026-05-12, Children of Strife 2026-03, Palaces of the Crow 2026-05-21, Exodus: The Helium Sea 2026-06-18)."
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T15:33:39+01:00",
+  "updated_at": "2026-12-13",
   "books": [
     {
       "id": "alastair-reynolds-merlins-way",
@@ -20,8 +20,10 @@
       "source_name": "Publisher / SFF Catalog",
       "synopsis": "A major new deep-time space adventure novel expanding on Reynolds's beloved Merlin stories (Minla's Flowers and Merlin's Gun).",
       "url": "https://www.fantasticfiction.com/r/alastair-reynolds/",
-      "last_reported": "2026-12-07",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg"
+      "last_reported": "2026-12-13",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
+      "isbn": "9780316607124",
+      "pages": 496
     },
     {
       "id": "adrian-tchaikovsky-the-grave-of-perfection",
@@ -71,8 +73,10 @@
       "source_name": "Pan Macmillan / Hachette",
       "synopsis": "On an isolated world, a monastic community of seven clone lineages lives by a wrecked Firstcomers starship—until a corpse washes ashore bearing an eighth, unknown face.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
-      "last_reported": "2026-12-07",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg"
+      "last_reported": "2026-12-13",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg",
+      "isbn": "9780316587471",
+      "pages": 384
     },
     {
       "id": "cory-doctorow-unauthorized-bread-gn",
@@ -480,7 +484,7 @@
       "source_name": "Hachette Book Group / Orbit",
       "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
       "url": "https://www.fantasticfiction.com/c/james-s-a-corey/",
-      "last_reported": "2026-12-08",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg"
     },
     {
@@ -531,7 +535,7 @@
       "source_name": "Gollancz / Orion Catalog",
       "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
       "url": "https://www.stephen-baxter.com/",
-      "last_reported": "2026-12-08",
+      "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg"
     },
     {
@@ -577,8 +581,10 @@
       "source_name": "Penguin Random House / DAW",
       "synopsis": "Second traditional-publishing short-fiction omnibus in the Sun Eater universe from DAW Books, following November 2026's Songs of the Sun Eater.",
       "url": "https://www.sollanempire.com/",
-      "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg"
+      "last_reported": "2026-12-13",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg",
+      "isbn": "9780756421618",
+      "pages": 304
     },
     {
       "id": "robert-charles-wilson-forty-million-summers",
@@ -602,7 +608,7 @@
       "source_name": "Tachyon Publications",
       "synopsis": "Hugo-winning author Robert Charles Wilson's first novel in a decade: fleeing ecological collapse, a scientist and his community leap 40 million years forward into a world of alien monoliths and interstellar war.",
       "url": "https://tachyonpublications.com/",
-      "last_reported": "2026-12-08"
+      "last_reported": "2026-12-13"
     },
     {
       "id": "ken-liu-what-birds-have-vanished",
@@ -627,8 +633,10 @@
       "source_name": "Simon & Schuster",
       "synopsis": "Sequel to 2026 Locus SF finalist All That We See or Seem: former hacker Julia Z infiltrates a fortified genomics corporation to trace a vanished mathematician and save the man she loves.",
       "url": "https://www.simonandschuster.com/",
-      "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg"
+      "last_reported": "2026-12-13",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg",
+      "isbn": "9781668083222",
+      "pages": 448
     },
     {
       "id": "ej-swift-when-there-are-wolves-again",
@@ -651,7 +659,7 @@
       "source_name": "Orbit Books US",
       "synopsis": "North American Orbit launch of the 2026 Arthur C. Clarke and BSFA Award-winning speculative climate novel following two women across fifty years of rewilding and Chornobyl's legacy.",
       "url": "https://www.hachettebookgroup.com/",
-      "last_reported": "2026-12-08",
+      "last_reported": "2026-12-13",
       "honors": [
         {
           "award": "clarke",
@@ -671,7 +679,30 @@
           "detected": "2026-12-08"
         }
       ],
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg",
+      "pages": 304
+    },
+    {
+      "id": "adrian-tchaikovsky-green-city-wars",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Green City Wars",
+      "release_date": "2027-06-03",
+      "status": "New Announcement",
+      "tags": [
+        "alien-biology-uplift",
+        "near-future-tech"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Tor",
+      "source_name": "Pan Macmillan",
+      "synopsis": "In a solar-powered future where humans are served by enhanced animals (the Little Helpers), Skotch, a raccoon private investigator, is hired to find a fugitive mouse scientist, Doctor Meece, with rat gangsters and a weasel assassin also after the scientist's secrets. A crime-inspired adventure.",
+      "url": "https://www.panmacmillan.com/authors/adrian-tchaikovsky/green-city-wars/9781035045747",
+      "last_reported": "2026-12-13",
+      "isbn": "9781035045747",
+      "pages": 368
     }
   ]
 }

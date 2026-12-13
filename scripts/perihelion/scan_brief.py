@@ -459,12 +459,16 @@ def new_authors(candidates: dict | None, authors: list[dict], n: int = NEW_AUTHO
     """Untracked authors from data/candidates.json (personalised PageRank, weekly-enrichment), by rank.
 
     candidates.json authors carry {id, score, tracked, tier, rank,
-    provenance:[{via, edge, share}]}; only tracked=false rows are new. The
-    id is a slug (no display name is stored), so the name is a best guess.
+    provenance:[{via, edge, share}], name?}; only tracked=false rows are new.
+    The display name is the row's ``name`` (enrichment writes it, I7); older
+    files without one fall back to a de-slugged id, which is only a guess.
     """
     if not candidates:
         return []
     names = {a["id"]: a.get("name", a["id"]) for a in authors}
+    # Labels for provenance hops through other untracked authors use their stored names too.
+    labels = {r["id"]: str(r["name"]).strip() for r in candidates.get("authors") or [] if r.get("id") and r.get("name")}
+    labels.update(names)
     out = []
     for r in candidates.get("authors") or []:
         if r.get("tracked") or not r.get("id") or r["id"] in names:
@@ -472,11 +476,11 @@ def new_authors(candidates: dict | None, authors: list[dict], n: int = NEW_AUTHO
         out.append(
             {
                 "id": r["id"],
-                "name": _name_from_slug(r["id"]),
+                "name": (str(r.get("name")).strip() if r.get("name") else "") or _name_from_slug(r["id"]),
                 "rank": r.get("rank"),
                 "score": r.get("score"),
                 "provenance": [
-                    {"via": p.get("via"), "label": _node_label(str(p.get("via", "")), names), "edge": p.get("edge"), "share": p.get("share")}
+                    {"via": p.get("via"), "label": _node_label(str(p.get("via", "")), labels), "edge": p.get("edge"), "share": p.get("share")}
                     for p in r.get("provenance") or []
                 ],
             }

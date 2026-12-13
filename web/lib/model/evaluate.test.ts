@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { BookRecord, TasteData } from "../types"
 import { fnv1a, gaussian, mulberry32 } from "./math"
 import { buildModel, predict, replayModel } from "./posterior"
-import { bootstrap, constantBaseline, ndcgAt, prequential } from "./evaluate"
+import { bootstrap, constantBaseline, formatReport, ndcgAt, prequential, reliabilityTable, wilsonInterval } from "./evaluate"
 
 const TAGS = ["hard-sf", "space-opera", "first-contact", "cozy-humanist-sf", "climate-sf", "post-human-ai"]
 /** The planted taste, in stars per unit tag value. */
@@ -127,5 +127,42 @@ describe("metric helpers", () => {
     const seen: number[] = []
     replayModel(inputs(syntheticBooks(5, "v")), (_o, _p, k) => seen.push(k))
     expect(seen).toEqual([0, 1, 2, 3, 4])
+  })
+})
+
+describe("reliability (A8e)", () => {
+  it("Wilson interval matches the closed form and stays in [0, 1]", () => {
+    // 8/10, z = 1.96: textbook value [0.490, 0.943] (Brown, Cai & DasGupta 2001).
+    const [lo, hi] = wilsonInterval(8, 10)
+    expect(lo).toBeCloseTo(0.4902, 3)
+    expect(hi).toBeCloseTo(0.9433, 3)
+    expect(wilsonInterval(0, 5)[0]).toBe(0)
+    expect(wilsonInterval(5, 5)[1]).toBe(1)
+    expect(wilsonInterval(0, 0)).toEqual([0, 1])
+  })
+  it("bins forecasts, counts outcomes and closes the last bin", () => {
+    const p = [0.05, 0.1, 0.5, 0.55, 0.95, 1]
+    const y = [false, false, true, false, true, true]
+    const t = reliabilityTable(p, y, 5)
+    expect(t.map((b) => b.n)).toEqual([2, 0, 2, 0, 2])
+    expect(t[0].observed).toBe(0)
+    expect(t[0].predicted).toBeCloseTo(0.075, 12)
+    expect(t[2].observed).toBe(0.5)
+    expect(t[4].observed).toBe(1)
+    expect(Number.isNaN(t[1].predicted)).toBe(true)
+    expect(t.reduce((a, b) => a + b.n, 0)).toBe(p.length)
+  })
+  it("on the planted taste the model's bins resolve (observed rate rises with the forecast)", () => {
+    const r = prequential(inputs(syntheticBooks(150)), { baseline: constantBaseline(), resamples: 50 })
+    expect(r.reliability.reduce((a, b) => a + b.n, 0)).toBe(r.n)
+    expect(r.baselineReliability!.reduce((a, b) => a + b.n, 0)).toBe(r.n)
+    const populated = r.reliability.filter((b) => b.n >= 5)
+    expect(populated.length).toBeGreaterThanOrEqual(3)
+    for (let i = 1; i < populated.length; i++) expect(populated[i].observed).toBeGreaterThan(populated[i - 1].observed)
+    // Recorded 2026-12-13 (BACKEND_PLAN A8e): from neutral sliders the prequential forecasts are
+    // under-confident (0.2–0.4 bin observes 0.12, 0.6–0.8 observes 0.82); early ratings are predicted
+    // before the posterior has learned the planted taste. Not asserted: it is a property of this
+    // synthetic set, not a contract.
+    expect(formatReport(r, "constant")).toContain("reliability of P(≥4★), model")
   })
 })

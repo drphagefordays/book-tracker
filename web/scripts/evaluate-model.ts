@@ -110,7 +110,7 @@ export function formatEvaluation(e: Evaluation): string {
 }
 
 function summary(r: EvalReport) {
-  return { n: r.n, model: r.model, baseline: r.baseline, diff: r.diff }
+  return { n: r.n, model: r.model, baseline: r.baseline, diff: r.diff, reliability: r.reliability, baseline_reliability: r.baselineReliability }
 }
 
 export function main(argv: string[]): number {

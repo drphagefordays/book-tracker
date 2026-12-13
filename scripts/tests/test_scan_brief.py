@@ -188,6 +188,21 @@ def test_new_authors_and_announced_untracked():
     assert "data/forthcoming.json missing" in SB.render_markdown(bare)
 
 
+def test_new_authors_use_stored_names():
+    """I7: enrichment writes each candidate's display name; the brief uses it, slug only as fallback."""
+    b, a, t = catalogue()
+    candidates = {
+        "authors": [
+            {"id": "ej-swift", "name": "E. J. Swift", "rank": 1, "tracked": False, "provenance": [{"via": "author:ann-core", "edge": "similar_to", "share": 1.0}]},
+            {"id": "ken-liu", "name": "  ", "rank": 2, "tracked": False, "provenance": [{"via": "author:ej-swift", "edge": "similar_to", "share": 1.0}]},
+        ]
+    }
+    out = SB.build_brief(b, a, t, TODAY, extras={"candidates": candidates})
+    assert [x["name"] for x in out["new_authors"]] == ["E. J. Swift", "Ken Liu"]  # blank name falls back to the slug
+    assert out["new_authors"][1]["provenance"][0]["label"] == "E. J. Swift"
+    assert "E. J. Swift" in SB.render_markdown(out)
+
+
 def test_load_extras_reads_optional_files(tmp_path):
     (tmp_path / "data").mkdir()
     (tmp_path / "data" / "candidates.json").write_text('{"authors": []}')
