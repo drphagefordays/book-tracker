@@ -2,14 +2,14 @@
   "generated_at": "2026-12-13T00:00:00+00:00",
   "today": "2026-12-13",
   "count": 43,
-  "backlist_count": 0,
+  "backlist_count": 9,
   "email_threshold": 73,
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
     "as_of": "2026-12-13",
-    "fingerprint": "f56d2ffa"
+    "fingerprint": "ac2ddf4d"
   },
   "books": [
     {
@@ -26,10 +26,6 @@
         "cyberpunk-noir",
         "post-human-ai"
       ],
-      "theme_probs": {
-        "orbital-heist-noir": 0.95,
-        "memory-forensics": 0.92
-      },
       "awards": [],
       "imprint": "Tor",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/b9/2f/ac/b92fac64-91b3-f38c-aab0-0fe80438d20c/1059224582.jpg/600x600bb.jpg",
@@ -37,6 +33,24 @@
       "synopsis": "Sprung from a quantum dilemma prison, master thief Jean le Flambeur must steal back his own locked memories from the walking, privacy-trading Martian city of the Oubliette.",
       "url": "https://books.apple.com/us/book/the-quantum-thief/id6670452215?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.4101,
+        -0.1167,
+        0.2165,
+        -0.2102,
+        -0.0084,
+        0.0455,
+        0.2689,
+        0.2295,
+        0.5118,
+        0.0578,
+        0.2931,
+        0.2399,
+        0.4558,
+        0.2602,
+        0.2164,
+        -0.2151
+      ],
       "match_score": 55,
       "days_until_release": -5696,
       "triggers_email": false,
@@ -55,8 +69,8 @@
       },
       "prediction": {
         "rating": 3.856,
-        "sd": 0.921,
-        "pLike": 0.546,
+        "sd": 0.935,
+        "pLike": 0.545,
         "utility": 0.056,
         "contributions": {
           "bias": 0.0,
@@ -66,7 +80,8 @@
           "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -85,10 +100,6 @@
         "biopunk-ecology",
         "weird-slipstream"
       ],
-      "theme_probs": {
-        "fungal-ecosystems": 0.92,
-        "xenolinguistic-riddles": 0.78
-      },
       "awards": [
         "Arthur C. Clarke"
       ],
@@ -98,6 +109,24 @@
       "synopsis": "In 2066 Nigeria, a town springs up around a mysterious alien biodome whose annual openings heal the sick and leak psychic fungal networks through the air.",
       "url": "https://books.apple.com/us/book/rosewater/id1315533442?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.5633,
+        -0.2548,
+        -0.1828,
+        0.3273,
+        -0.1591,
+        -0.144,
+        0.2336,
+        -0.5701,
+        -0.2945,
+        -0.0242,
+        -0.0606,
+        0.2687,
+        -0.1261,
+        -0.2881,
+        -0.2988,
+        0.0829
+      ],
       "match_score": 60,
       "days_until_release": -3295,
       "triggers_email": false,
@@ -116,8 +145,8 @@
       },
       "prediction": {
         "rating": 3.989,
-        "sd": 0.935,
-        "pLike": 0.601,
+        "sd": 0.951,
+        "pLike": 0.599,
         "utility": 0.189,
         "contributions": {
           "bias": 0.0,
@@ -127,7 +156,8 @@
           "pedigree": 0.125,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -146,9 +176,6 @@
         "science-fantasy",
         "weird-slipstream"
       ],
-      "theme_probs": {
-        "dying-earth-mythic": 0.92
-      },
       "awards": [
         "Locus"
       ],
@@ -158,6 +185,24 @@
       "synopsis": "A sword-wielding indentured cavalier and her bitter necromancer rival are summoned to a crumbling planetary palace to solve ancient locked-room trials for an undying emperor.",
       "url": "https://books.apple.com/us/book/gideon-the-ninth/id1437160599?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.3262,
+        0.4392,
+        0.6396,
+        0.3369,
+        -0.0854,
+        0.0516,
+        0.0698,
+        0.1196,
+        0.098,
+        0.2457,
+        -0.1346,
+        -0.0333,
+        0.0304,
+        -0.1158,
+        0.1925,
+        0.2159
+      ],
       "match_score": 57,
       "days_until_release": -2651,
       "triggers_email": false,
@@ -176,8 +221,8 @@
       },
       "prediction": {
         "rating": 3.904,
-        "sd": 0.928,
-        "pLike": 0.566,
+        "sd": 0.94,
+        "pLike": 0.565,
         "utility": 0.104,
         "contributions": {
           "bias": 0.0,
@@ -187,7 +232,8 @@
           "pedigree": 0.1,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -205,10 +251,6 @@
         "climate-sf",
         "first-contact"
       ],
-      "theme_probs": {
-        "solarpunk-commons": 0.96,
-        "xenolinguistic-riddles": 0.72
-      },
       "awards": [],
       "imprint": "Tor",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/e9/6c/e0/e96ce02c-0e79-96cb-d9e4-e4334cd1f3c4/9781250210975.jpg/600x600bb.jpg",
@@ -216,6 +258,24 @@
       "synopsis": "When aliens arrive on a healing Earth governed by watershed networks to rescue humanity from itself, one mother negotiates first contact between ecological commons, corporate states, and visitors from the stars.",
       "url": "https://books.apple.com/us/book/a-half-built-garden/id1581429832?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.6919,
+        0.0807,
+        -0.6025,
+        0.4427,
+        -0.1221,
+        0.15,
+        -0.3111,
+        -0.0208,
+        -0.0778,
+        -0.0915,
+        0.087,
+        0.0724,
+        -0.0633,
+        0.1274,
+        -0.1846,
+        0.1054
+      ],
       "match_score": 54,
       "days_until_release": -1601,
       "triggers_email": false,
@@ -235,8 +295,8 @@
       },
       "prediction": {
         "rating": 3.846,
-        "sd": 0.942,
-        "pLike": 0.541,
+        "sd": 0.957,
+        "pLike": 0.54,
         "utility": 0.046,
         "contributions": {
           "bias": 0.0,
@@ -246,7 +306,8 @@
           "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -264,9 +325,6 @@
         "near-future-tech",
         "speculative-history"
       ],
-      "theme_probs": {
-        "chronal-espionage": 0.95
-      },
       "awards": [
         "Locus"
       ],
@@ -276,6 +334,24 @@
       "synopsis": "A British civil servant assigned as bridge to an 1847 Arctic explorer plucked from history uncovers a covert conspiracy behind the government's secret time-travel ministry.",
       "url": "https://books.apple.com/us/book/the-ministry-of-time/id6469519289?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.5598,
+        0.0668,
+        -0.1721,
+        -0.5053,
+        -0.188,
+        -0.19,
+        0.0943,
+        0.7032,
+        -0.0205,
+        0.1118,
+        -0.4164,
+        0.0449,
+        -0.3217,
+        0.0412,
+        0.165,
+        0.0931
+      ],
       "match_score": 54,
       "days_until_release": -950,
       "triggers_email": false,
@@ -295,8 +371,8 @@
       },
       "prediction": {
         "rating": 3.839,
-        "sd": 0.946,
-        "pLike": 0.538,
+        "sd": 0.964,
+        "pLike": 0.537,
         "utility": 0.039,
         "contributions": {
           "bias": 0.0,
@@ -306,7 +382,8 @@
           "pedigree": 0.1,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -325,10 +402,6 @@
         "biopunk-ecology",
         "alien-biology-uplift"
       ],
-      "theme_probs": {
-        "fungal-ecosystems": 0.94,
-        "xenolinguistic-riddles": 0.82
-      },
       "awards": [],
       "imprint": "Tor",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/32/b0/67/32b067eb-6888-866b-4080-7844a6b734e8/9781250809186.jpg/600x600bb.jpg",
@@ -336,6 +409,24 @@
       "synopsis": "On a colonized alien planet dominated by intelligent, manipulative botanical networks, an expedition from Earth sparks a botanical-human tug-of-war for survival.",
       "url": "https://books.apple.com/us/book/usurpation/id6474972313?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.4768,
+        0.2575,
+        -0.4948,
+        0.3886,
+        -0.5223,
+        -0.157,
+        -0.2952,
+        -0.0303,
+        -0.0436,
+        -0.1346,
+        -0.164,
+        -0.0583,
+        0.1764,
+        0.0545,
+        -0.1393,
+        0.0799
+      ],
       "match_score": 54,
       "days_until_release": -775,
       "triggers_email": false,
@@ -354,7 +445,7 @@
       },
       "prediction": {
         "rating": 3.836,
-        "sd": 0.921,
+        "sd": 0.935,
         "pLike": 0.537,
         "utility": 0.036,
         "contributions": {
@@ -365,7 +456,8 @@
           "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -382,10 +474,6 @@
         "cyberpunk-noir",
         "near-future-tech"
       ],
-      "theme_probs": {
-        "orbital-heist-noir": 0.9,
-        "memory-forensics": 0.68
-      },
       "awards": [
         "World Fantasy"
       ],
@@ -395,6 +483,24 @@
       "synopsis": "An aging cybernetic samurai-assassin on a frost-bound corporate world takes one final impossible contract that pulls her into a ruthless corporate succession war.",
       "url": "https://books.apple.com/us/book/the-last-contract-of-isako/id6751793805?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.2008,
+        -0.2335,
+        0.6795,
+        -0.0154,
+        -0.1637,
+        -0.1647,
+        -0.1265,
+        0.0199,
+        -0.0383,
+        0.0834,
+        0.1133,
+        -0.6287,
+        -0.181,
+        0.0405,
+        -0.0167,
+        0.1601
+      ],
       "match_score": 58,
       "days_until_release": -222,
       "triggers_email": false,
@@ -413,8 +519,8 @@
       },
       "prediction": {
         "rating": 3.943,
-        "sd": 0.925,
-        "pLike": 0.583,
+        "sd": 0.938,
+        "pLike": 0.582,
         "utility": 0.143,
         "contributions": {
           "bias": 0.0,
@@ -424,7 +530,8 @@
           "pedigree": 0.088,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -451,6 +558,24 @@
       "url": "https://www.rifters.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/cc/e8/a7/cce8a7d5-2c0d-f3a6-2639-0382b611eb0d/9781616964689.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.5171,
+        0.0398,
+        0.0818,
+        -0.0765,
+        -0.1932,
+        0.3398,
+        -0.0254,
+        0.183,
+        0.1193,
+        -0.2551,
+        0.1475,
+        0.3571,
+        0.063,
+        0.2259,
+        -0.2219,
+        0.0859
+      ],
       "match_score": 73,
       "tier": "watchlist",
       "days_until_release": -89,
@@ -472,8 +597,8 @@
       },
       "prediction": {
         "rating": 4.466,
-        "sd": 1.186,
-        "pLike": 0.727,
+        "sd": 1.192,
+        "pLike": 0.726,
         "utility": 0.666,
         "contributions": {
           "bias": 0.0,
@@ -483,7 +608,8 @@
           "pedigree": 0.15,
           "imprint": 0.038,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -500,9 +626,6 @@
         "temporal-paradox",
         "speculative-history"
       ],
-      "theme_probs": {
-        "chronal-espionage": 0.76
-      },
       "awards": [
         "Arthur C. Clarke"
       ],
@@ -512,6 +635,24 @@
       "synopsis": "Interwoven across eras and fragile realities, Emily St. John Mandel traces disappearing lives, parallel worlds, and quiet collisions with time.",
       "url": "https://books.apple.com/us/book/exit-party/id6756596166?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.1479,
+        0.0385,
+        -0.1186,
+        -0.1298,
+        0.3125,
+        0.4446,
+        -0.38,
+        0.0984,
+        0.2809,
+        -0.3789,
+        -0.0426,
+        -0.2935,
+        0.2414,
+        -0.0964,
+        0.051,
+        0.0509
+      ],
       "match_score": 54,
       "days_until_release": -89,
       "triggers_email": false,
@@ -530,7 +671,7 @@
       },
       "prediction": {
         "rating": 3.846,
-        "sd": 0.928,
+        "sd": 0.939,
         "pLike": 0.541,
         "utility": 0.046,
         "contributions": {
@@ -541,7 +682,8 @@
           "pedigree": 0.125,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -567,6 +709,24 @@
       "url": "https://www.otherscribbles.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg",
+      "embedding": [
+        -0.2964,
+        -0.7244,
+        -0.1673,
+        0.2267,
+        0.1257,
+        0.0314,
+        -0.081,
+        -0.094,
+        -0.0009,
+        0.1326,
+        -0.0293,
+        0.2038,
+        -0.2735,
+        0.0016,
+        0.0859,
+        0.316
+      ],
       "match_score": 78,
       "tier": "core",
       "days_until_release": -61,
@@ -580,15 +740,15 @@
         "tierBase": 69,
         "affinityBonus": 0,
         "tagScore": 3,
-        "awardScore": 5,
-        "imprintScore": 1,
+        "awardScore": 4,
+        "imprintScore": 2,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.584,
-        "sd": 1.08,
-        "pLike": 0.78,
+        "sd": 1.09,
+        "pLike": 0.778,
         "utility": 0.784,
         "contributions": {
           "bias": 0.0,
@@ -598,7 +758,8 @@
           "pedigree": 0.15,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -623,6 +784,24 @@
       "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
       "url": "https://www.nealstephenson.com/",
       "last_reported": "2026-12-08",
+      "embedding": [
+        -0.526,
+        -0.3149,
+        0.2171,
+        -0.0105,
+        -0.2971,
+        -0.0583,
+        0.1316,
+        0.1135,
+        0.2415,
+        -0.1193,
+        -0.4878,
+        -0.0167,
+        -0.031,
+        -0.1456,
+        -0.2022,
+        0.0134
+      ],
       "match_score": 70,
       "tier": "core",
       "days_until_release": -61,
@@ -644,8 +823,8 @@
       },
       "prediction": {
         "rating": 4.333,
-        "sd": 1.084,
-        "pLike": 0.705,
+        "sd": 1.093,
+        "pLike": 0.703,
         "utility": 0.533,
         "contributions": {
           "bias": 0.0,
@@ -655,7 +834,8 @@
           "pedigree": 0.0,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -680,7 +860,25 @@
       "url": "https://www.yoonhalee.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/32/52/e2/3252e2dd-0698-aa8d-9bcb-4b01eb0609a2/9781668059999.jpg/600x600bb.jpg",
-      "match_score": 72,
+      "embedding": [
+        -0.1452,
+        0.2343,
+        0.057,
+        -0.4257,
+        0.2003,
+        -0.0685,
+        -0.5978,
+        -0.1786,
+        -0.2561,
+        0.229,
+        0.1058,
+        0.1565,
+        -0.1957,
+        0.2121,
+        -0.0276,
+        -0.5025
+      ],
+      "match_score": 71,
       "tier": "watchlist",
       "days_until_release": -47,
       "triggers_email": false,
@@ -692,15 +890,15 @@
         "tierBase": 61,
         "affinityBonus": 0,
         "tagScore": 7,
-        "awardScore": 4,
+        "awardScore": 3,
         "imprintScore": 0,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.342,
-        "sd": 1.037,
-        "pLike": 0.716,
+        "sd": 1.05,
+        "pLike": 0.714,
         "utility": 0.542,
         "contributions": {
           "bias": 0.0,
@@ -710,7 +908,8 @@
           "pedigree": 0.1,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -736,6 +935,24 @@
       "url": "https://www.simonandschuster.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://covers.openlibrary.org/b/id/15271185-L.jpg",
+      "embedding": [
+        0.237,
+        -0.0133,
+        -0.2054,
+        0.0425,
+        0.4847,
+        -0.3406,
+        -0.0164,
+        0.0318,
+        0.518,
+        -0.2496,
+        -0.5381,
+        0.3841,
+        0.0206,
+        -0.3741,
+        0.2279,
+        -0.1831
+      ],
       "match_score": 73,
       "tier": "watchlist",
       "days_until_release": -40,
@@ -756,8 +973,8 @@
       },
       "prediction": {
         "rating": 4.426,
-        "sd": 1.091,
-        "pLike": 0.732,
+        "sd": 1.105,
+        "pLike": 0.73,
         "utility": 0.626,
         "contributions": {
           "bias": 0.0,
@@ -767,7 +984,8 @@
           "pedigree": 0.0,
           "imprint": 0.038,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -791,6 +1009,24 @@
       "url": "https://whatever.scalzi.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5c/c8/b0/5cc8b0f8-93fc-3d9f-21db-617e578da4cf/9780765389046.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.2628,
+        -0.0915,
+        -0.0498,
+        -0.3657,
+        -0.2643,
+        0.1399,
+        -0.3061,
+        -0.2921,
+        0.0325,
+        -0.102,
+        0.011,
+        -0.2957,
+        -0.0403,
+        -0.2397,
+        0.1012,
+        -0.1927
+      ],
       "match_score": 72,
       "tier": "core",
       "days_until_release": -40,
@@ -811,8 +1047,8 @@
       },
       "prediction": {
         "rating": 4.365,
-        "sd": 1.064,
-        "pLike": 0.718,
+        "sd": 1.071,
+        "pLike": 0.717,
         "utility": 0.565,
         "contributions": {
           "bias": 0.0,
@@ -822,7 +1058,8 @@
           "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -839,9 +1076,6 @@
         "weird-slipstream",
         "biopunk-ecology"
       ],
-      "theme_probs": {
-        "fungal-ecosystems": 0.88
-      },
       "awards": [
         "World Fantasy",
         "Nebula"
@@ -852,6 +1086,24 @@
       "synopsis": "A traveler on a desert quest encounters an uncanny, shifting outpost where ruined monuments and ecological anomalies refuse to stay buried.",
       "url": "https://books.apple.com/us/book/from-an-antique-land/id6829802007?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.3758,
+        0.1773,
+        -0.094,
+        -0.2772,
+        -0.1382,
+        0.1614,
+        0.021,
+        -0.1548,
+        -0.081,
+        0.5114,
+        -0.3562,
+        -0.2351,
+        -0.0529,
+        -0.311,
+        0.1025,
+        -0.207
+      ],
       "match_score": 58,
       "days_until_release": -25,
       "triggers_email": false,
@@ -870,8 +1122,8 @@
       },
       "prediction": {
         "rating": 3.939,
-        "sd": 0.93,
-        "pLike": 0.581,
+        "sd": 0.941,
+        "pLike": 0.58,
         "utility": 0.139,
         "contributions": {
           "bias": 0.0,
@@ -881,7 +1133,8 @@
           "pedigree": 0.125,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -906,6 +1159,24 @@
       "url": "https://www.sollanempire.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ea/28/e2/ea28e21a-4c5d-fc6b-8810-e651d02d7cad/9780756421519.d.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.4593,
+        0.5368,
+        -0.1389,
+        0.3681,
+        -0.0846,
+        0.1718,
+        0.1465,
+        0.2818,
+        0.049,
+        -0.0265,
+        0.2003,
+        0.0997,
+        -0.127,
+        -0.2753,
+        -0.0585,
+        0.1218
+      ],
       "match_score": 74,
       "tier": "core",
       "days_until_release": -19,
@@ -916,9 +1187,9 @@
         "cosmology"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
-        "tagScore": 4,
+        "tagScore": 5,
         "awardScore": 0,
         "imprintScore": 1,
         "launchBonus": 0,
@@ -926,8 +1197,8 @@
       },
       "prediction": {
         "rating": 4.478,
-        "sd": 1.133,
-        "pLike": 0.74,
+        "sd": 1.143,
+        "pLike": 0.738,
         "utility": 0.678,
         "contributions": {
           "bias": 0.0,
@@ -937,7 +1208,8 @@
           "pedigree": 0.0,
           "imprint": 0.038,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -964,6 +1236,24 @@
       "url": "https://www.kimstanleyrobinson.info/",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4e/11/93/4e1193d0-0b4f-8f25-98f3-06ddb9509065/9780316570749.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.0101,
+        -0.1619,
+        -0.5916,
+        -0.3137,
+        -0.1044,
+        0.2222,
+        0.2519,
+        0.3399,
+        -0.3047,
+        0.2053,
+        -0.0314,
+        0.1026,
+        0.125,
+        0.3249,
+        -0.0765,
+        -0.0196
+      ],
       "match_score": 77,
       "tier": "core",
       "days_until_release": -12,
@@ -977,16 +1267,16 @@
       "breakdown": {
         "tierBase": 69,
         "affinityBonus": 0,
-        "tagScore": 4,
-        "awardScore": 4,
+        "tagScore": 3,
+        "awardScore": 5,
         "imprintScore": 0,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.555,
-        "sd": 1.094,
-        "pLike": 0.769,
+        "sd": 1.104,
+        "pLike": 0.767,
         "utility": 0.755,
         "contributions": {
           "bias": 0.0,
@@ -996,7 +1286,8 @@
           "pedigree": 0.15,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1020,6 +1311,25 @@
       "synopsis": "Collection of 37 short stories spanning science fiction, fantasy and weird fiction, with a foreword by John Scalzi and the author's commentary (UK trade edition; Subterranean Press limited edition 2026).",
       "url": "https://archwaybookshop.co.uk/products/9781035930241",
       "last_reported": "2026-12-13",
+      "embedding": [
+        -0.2885,
+        0.1021,
+        -0.2236,
+        -0.4089,
+        -0.2975,
+        0.2556,
+        0.0098,
+        -0.2294,
+        -0.0538,
+        -0.1367,
+        0.1404,
+        0.2678,
+        -0.2004,
+        -0.2026,
+        0.2297,
+        -0.1563
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/21/3e/29/213e298c-b58b-9431-f2bb-e271021a5daf/68a5a92d-cbdf-432f-97e6-f85e649bf9b6_cover_image.png/600x600bb.jpg",
       "match_score": 72,
       "tier": "core",
       "days_until_release": -10,
@@ -1042,8 +1352,8 @@
       },
       "prediction": {
         "rating": 4.373,
-        "sd": 1.079,
-        "pLike": 0.718,
+        "sd": 1.086,
+        "pLike": 0.717,
         "utility": 0.573,
         "contributions": {
           "bias": 0.0,
@@ -1053,7 +1363,8 @@
           "pedigree": 0.0,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1077,7 +1388,25 @@
       "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
       "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
       "last_reported": "2026-12-07",
-      "match_score": 79,
+      "embedding": [
+        -0.1062,
+        -0.1754,
+        0.0686,
+        -0.196,
+        -0.1908,
+        -0.5661,
+        0.1174,
+        0.1412,
+        0.2347,
+        0.1309,
+        0.0192,
+        -0.1833,
+        0.0134,
+        0.1511,
+        -0.6536,
+        -0.1706
+      ],
+      "match_score": 78,
       "tier": "core",
       "days_until_release": null,
       "triggers_email": true,
@@ -1088,7 +1417,7 @@
         "near-future-tech"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
         "tagScore": 10,
         "awardScore": 0,
@@ -1098,8 +1427,8 @@
       },
       "prediction": {
         "rating": 4.637,
-        "sd": 1.106,
-        "pLike": 0.789,
+        "sd": 1.155,
+        "pLike": 0.779,
         "utility": 0.837,
         "contributions": {
           "bias": 0.0,
@@ -1109,7 +1438,8 @@
           "pedigree": 0.0,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1134,6 +1464,24 @@
       "synopsis": "Opening volume of the Doomsong Saga, a Mediterranean-inspired epic following the conclusion of the Sun Eater universe.",
       "url": "https://www.sollanempire.com/",
       "last_reported": "2026-12-07",
+      "embedding": [
+        -0.4223,
+        0.3448,
+        -0.0431,
+        0.4222,
+        0.2216,
+        0.1095,
+        0.1948,
+        0.1652,
+        -0.1466,
+        0.1032,
+        0.0047,
+        -0.1259,
+        -0.0374,
+        -0.3594,
+        -0.1024,
+        -0.3223
+      ],
       "match_score": 74,
       "tier": "core",
       "days_until_release": null,
@@ -1144,9 +1492,9 @@
         "cosmology"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
-        "tagScore": 4,
+        "tagScore": 5,
         "awardScore": 0,
         "imprintScore": 1,
         "launchBonus": 0,
@@ -1154,8 +1502,8 @@
       },
       "prediction": {
         "rating": 4.478,
-        "sd": 1.133,
-        "pLike": 0.74,
+        "sd": 1.142,
+        "pLike": 0.738,
         "utility": 0.678,
         "contributions": {
           "bias": 0.0,
@@ -1165,7 +1513,8 @@
           "pedigree": 0.0,
           "imprint": 0.038,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1189,6 +1538,24 @@
       "source_name": "Blackwell's / Podium Publishing",
       "synopsis": "Collected edition of three deep-space opera novellas following strike crews, a galactic conspiracy, and augmented sapient animals stranded on hostile alien worlds.",
       "url": "https://www.barnesandnoble.com/w/beasts-of-the-wild-black-rj-barker/1149823583",
+      "embedding": [
+        -0.3398,
+        0.4322,
+        -0.1525,
+        -0.2884,
+        -0.1145,
+        -0.3156,
+        -0.1354,
+        -0.2366,
+        0.0049,
+        -0.1113,
+        0.1349,
+        0.1522,
+        -0.0765,
+        0.1958,
+        0.0367,
+        0.1449
+      ],
       "match_score": 60,
       "days_until_release": 23,
       "triggers_email": false,
@@ -1208,8 +1575,8 @@
       },
       "prediction": {
         "rating": 3.995,
-        "sd": 0.951,
-        "pLike": 0.602,
+        "sd": 0.96,
+        "pLike": 0.601,
         "utility": 0.195,
         "contributions": {
           "bias": 0.0,
@@ -1219,7 +1586,8 @@
           "pedigree": 0.0,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1254,7 +1622,25 @@
           "changed_on": "2026-12-08"
         }
       ],
-      "match_score": 75,
+      "embedding": [
+        -0.376,
+        0.0215,
+        0.3187,
+        0.4777,
+        0.0976,
+        -0.0133,
+        0.0332,
+        -0.1068,
+        -0.0752,
+        -0.0807,
+        -0.3103,
+        0.1767,
+        0.2819,
+        0.245,
+        -0.1096,
+        -0.3396
+      ],
+      "match_score": 74,
       "tier": "core",
       "days_until_release": 58,
       "triggers_email": true,
@@ -1269,7 +1655,7 @@
       "breakdown": {
         "tierBase": 70,
         "affinityBonus": 0,
-        "tagScore": 1,
+        "tagScore": 0,
         "awardScore": 4,
         "imprintScore": 0,
         "launchBonus": 0,
@@ -1277,8 +1663,8 @@
       },
       "prediction": {
         "rating": 4.448,
-        "sd": 1.055,
-        "pLike": 0.746,
+        "sd": 1.065,
+        "pLike": 0.744,
         "utility": 0.648,
         "contributions": {
           "bias": 0.0,
@@ -1288,7 +1674,8 @@
           "pedigree": 0.125,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1315,6 +1702,24 @@
       "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.2505,
+        0.4385,
+        0.0016,
+        -0.3341,
+        0.2845,
+        -0.3851,
+        -0.1443,
+        -0.1886,
+        0.194,
+        0.2238,
+        0.1344,
+        0.0901,
+        0.0653,
+        -0.1183,
+        -0.1983,
+        0.4827
+      ],
       "match_score": 79,
       "tier": "core",
       "days_until_release": 65,
@@ -1328,16 +1733,16 @@
       "breakdown": {
         "tierBase": 69,
         "affinityBonus": 0,
-        "tagScore": 9,
+        "tagScore": 8,
         "awardScore": 0,
-        "imprintScore": 1,
+        "imprintScore": 2,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.638,
-        "sd": 1.106,
-        "pLike": 0.789,
+        "sd": 1.116,
+        "pLike": 0.787,
         "utility": 0.838,
         "contributions": {
           "bias": 0.0,
@@ -1347,7 +1752,8 @@
           "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1372,6 +1778,24 @@
       "synopsis": "On the tidally locked colony world of Tessix—split between blistering noon and frozen, monster-haunted dark—a young colonist ventures into the Nightside to uncover what happened to his missing mother.",
       "url": "https://www.hachettebookgroup.com/titles/m-r-carey/orpheus/9780316595520/",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/03/fa/ee/03faeedf-4648-3bb9-e45b-92911da01b0f/9780316595520.jpg/600x600bb.jpg",
+      "embedding": [
+        0.4341,
+        0.0673,
+        -0.1227,
+        -0.1625,
+        0.4067,
+        0.2462,
+        0.2254,
+        0.106,
+        0.2444,
+        0.0922,
+        0.2458,
+        0.1812,
+        -0.3135,
+        0.0132,
+        -0.3428,
+        -0.0872
+      ],
       "match_score": 58,
       "days_until_release": 65,
       "triggers_email": false,
@@ -1391,8 +1815,8 @@
       },
       "prediction": {
         "rating": 3.938,
-        "sd": 0.951,
-        "pLike": 0.579,
+        "sd": 0.962,
+        "pLike": 0.578,
         "utility": 0.138,
         "contributions": {
           "bias": 0.0,
@@ -1402,7 +1826,8 @@
           "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1427,6 +1852,24 @@
       "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-08",
+      "embedding": [
+        -0.1259,
+        0.4429,
+        -0.1205,
+        0.0429,
+        0.3002,
+        -0.2237,
+        0.2721,
+        0.0898,
+        -0.3195,
+        -0.1429,
+        -0.0473,
+        -0.257,
+        0.2648,
+        0.2637,
+        0.2514,
+        0.1166
+      ],
       "match_score": 80,
       "tier": "core",
       "days_until_release": 74,
@@ -1449,8 +1892,8 @@
       },
       "prediction": {
         "rating": 4.702,
-        "sd": 1.132,
-        "pLike": 0.8,
+        "sd": 1.141,
+        "pLike": 0.798,
         "utility": 0.902,
         "contributions": {
           "bias": 0.0,
@@ -1460,7 +1903,8 @@
           "pedigree": 0.125,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1488,7 +1932,25 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg",
-      "match_score": 81,
+      "embedding": [
+        0.3609,
+        0.3024,
+        0.1129,
+        0.425,
+        0.0045,
+        0.3879,
+        -0.0322,
+        -0.4025,
+        0.2576,
+        -0.0748,
+        -0.2166,
+        -0.1685,
+        -0.301,
+        0.595,
+        0.068,
+        -0.0807
+      ],
+      "match_score": 80,
       "tier": "core",
       "days_until_release": 93,
       "triggers_email": true,
@@ -1503,14 +1965,14 @@
         "affinityBonus": 0,
         "tagScore": 8,
         "awardScore": 3,
-        "imprintScore": 2,
+        "imprintScore": 1,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.746,
-        "sd": 1.153,
-        "pLike": 0.806,
+        "sd": 1.166,
+        "pLike": 0.803,
         "utility": 0.946,
         "contributions": {
           "bias": 0.0,
@@ -1520,7 +1982,8 @@
           "pedigree": 0.125,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1549,7 +2012,25 @@
           "changed_on": "2026-12-08"
         }
       ],
-      "match_score": 70,
+      "embedding": [
+        0.0344,
+        -0.4444,
+        0.3735,
+        -0.1687,
+        -0.2436,
+        -0.2107,
+        0.1272,
+        0.0191,
+        -0.1023,
+        -0.6695,
+        0.1186,
+        0.1468,
+        -0.2284,
+        -0.0094,
+        0.0433,
+        0.069
+      ],
+      "match_score": 69,
       "tier": "core",
       "days_until_release": 128,
       "triggers_email": true,
@@ -1559,7 +2040,7 @@
         "speculative-history"
       ],
       "breakdown": {
-        "tierBase": 70,
+        "tierBase": 69,
         "affinityBonus": 0,
         "tagScore": 0,
         "awardScore": 0,
@@ -1569,8 +2050,8 @@
       },
       "prediction": {
         "rating": 4.279,
-        "sd": 1.03,
-        "pLike": 0.696,
+        "sd": 1.084,
+        "pLike": 0.687,
         "utility": 0.479,
         "contributions": {
           "bias": 0.0,
@@ -1580,7 +2061,8 @@
           "pedigree": 0.0,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1608,6 +2090,24 @@
       "synopsis": "Hugo-winning author Robert Charles Wilson's first novel in a decade: fleeing ecological collapse, a scientist and his community leap 40 million years forward into a world of alien monoliths and interstellar war.",
       "url": "https://tachyonpublications.com/",
       "last_reported": "2026-12-08",
+      "embedding": [
+        -0.1686,
+        -0.2533,
+        -0.4364,
+        0.0722,
+        -0.2449,
+        0.0938,
+        -0.0969,
+        0.0268,
+        0.1754,
+        -0.0994,
+        -0.0794,
+        -0.2667,
+        0.5366,
+        -0.0431,
+        0.0639,
+        0.1781
+      ],
       "match_score": 63,
       "days_until_release": 142,
       "triggers_email": false,
@@ -1628,8 +2128,8 @@
       },
       "prediction": {
         "rating": 4.076,
-        "sd": 0.974,
-        "pLike": 0.631,
+        "sd": 0.983,
+        "pLike": 0.63,
         "utility": 0.276,
         "contributions": {
           "bias": 0.0,
@@ -1639,7 +2139,8 @@
           "pedigree": 0.15,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1669,6 +2170,24 @@
       "url": "https://www.simonandschuster.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg",
+      "embedding": [
+        0.1151,
+        -0.7683,
+        0.1509,
+        0.2636,
+        0.2667,
+        -0.1415,
+        -0.1391,
+        -0.0854,
+        0.0785,
+        0.0488,
+        0.1843,
+        0.0587,
+        0.0987,
+        0.0728,
+        0.0615,
+        -0.2427
+      ],
       "match_score": 62,
       "days_until_release": 142,
       "triggers_email": false,
@@ -1688,8 +2207,8 @@
       },
       "prediction": {
         "rating": 4.04,
-        "sd": 0.955,
-        "pLike": 0.619,
+        "sd": 0.966,
+        "pLike": 0.618,
         "utility": 0.24,
         "contributions": {
           "bias": 0.0,
@@ -1699,7 +2218,8 @@
           "pedigree": 0.15,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1730,7 +2250,25 @@
       "url": "https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/9780316575331/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg",
-      "match_score": 83,
+      "embedding": [
+        -0.3599,
+        0.4604,
+        0.0332,
+        -0.0796,
+        0.1077,
+        -0.2193,
+        -0.1771,
+        -0.3496,
+        0.1956,
+        0.1402,
+        -0.0586,
+        0.0447,
+        0.1632,
+        0.0332,
+        -0.0777,
+        0.1992
+      ],
+      "match_score": 82,
       "tier": "core",
       "days_until_release": 156,
       "triggers_email": true,
@@ -1741,7 +2279,7 @@
         "hard-sf"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
         "tagScore": 9,
         "awardScore": 3,
@@ -1751,8 +2289,8 @@
       },
       "prediction": {
         "rating": 4.791,
-        "sd": 1.107,
-        "pLike": 0.826,
+        "sd": 1.155,
+        "pLike": 0.816,
         "utility": 0.991,
         "contributions": {
           "bias": 0.0,
@@ -1762,7 +2300,8 @@
           "pedigree": 0.15,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1790,6 +2329,24 @@
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg",
       "isbn": "9781399647250",
+      "embedding": [
+        0.1101,
+        -0.2433,
+        -0.0448,
+        -0.2316,
+        -0.0553,
+        -0.2655,
+        0.4264,
+        -0.3177,
+        -0.017,
+        -0.1072,
+        0.2416,
+        -0.186,
+        0.2493,
+        -0.1202,
+        0.0396,
+        0.0548
+      ],
       "match_score": 62,
       "tier": "watchlist",
       "days_until_release": 165,
@@ -1812,8 +2369,8 @@
       },
       "prediction": {
         "rating": 4.065,
-        "sd": 1.065,
-        "pLike": 0.616,
+        "sd": 1.072,
+        "pLike": 0.615,
         "utility": 0.265,
         "contributions": {
           "bias": 0.0,
@@ -1823,7 +2380,8 @@
           "pedigree": 0.1,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1847,6 +2405,25 @@
       "synopsis": "In a solar-powered city where animals secretly keep human luxury running, raccoon investigator Skotch hunts a fugitive mouse scientist past rat gangsters and a weasel assassin before he breaks the animals' core rule.",
       "url": "https://www.panmacmillan.com/authors/adrian-tchaikovsky/green-city-wars/9781035045747",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.1602,
+        0.0202,
+        0.0793,
+        0.1667,
+        -0.8158,
+        -0.177,
+        0.0207,
+        -0.051,
+        0.0769,
+        0.2268,
+        0.4102,
+        0.1495,
+        0.087,
+        -0.1029,
+        0.4065,
+        -0.2406
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/be/03/20/be0320f2-3b3e-d0c4-eb8d-c61a4615d00f/9781250290342.jpg/600x600bb.jpg",
       "match_score": 72,
       "tier": "core",
       "days_until_release": 172,
@@ -1859,18 +2436,18 @@
         "first-contact"
       ],
       "breakdown": {
-        "tierBase": 70,
+        "tierBase": 69,
         "affinityBonus": 0,
         "tagScore": 1,
         "awardScore": 0,
-        "imprintScore": 1,
+        "imprintScore": 2,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.383,
-        "sd": 1.077,
-        "pLike": 0.722,
+        "sd": 1.09,
+        "pLike": 0.719,
         "utility": 0.583,
         "contributions": {
           "bias": 0.0,
@@ -1880,7 +2457,8 @@
           "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1915,6 +2493,24 @@
           "changed_on": "2026-12-08"
         }
       ],
+      "embedding": [
+        0.1079,
+        0.0117,
+        -0.2412,
+        -0.1316,
+        0.3937,
+        -0.4373,
+        0.1312,
+        -0.1895,
+        0.0398,
+        -0.0927,
+        -0.013,
+        -0.203,
+        -0.2738,
+        0.263,
+        0.3312,
+        0.058
+      ],
       "match_score": 71,
       "tier": "watchlist",
       "days_until_release": 184,
@@ -1936,7 +2532,7 @@
       },
       "prediction": {
         "rating": 4.421,
-        "sd": 1.184,
+        "sd": 1.188,
         "pLike": 0.714,
         "utility": 0.621,
         "contributions": {
@@ -1947,7 +2543,8 @@
           "pedigree": 0.15,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -1983,7 +2580,25 @@
           "changed_on": "2026-12-08"
         }
       ],
-      "match_score": 81,
+      "embedding": [
+        -0.2657,
+        -0.0526,
+        0.2758,
+        0.0214,
+        -0.2169,
+        0.076,
+        0.0815,
+        0.1796,
+        -0.0191,
+        -0.2198,
+        -0.2521,
+        -0.2274,
+        -0.289,
+        0.105,
+        -0.1627,
+        -0.1309
+      ],
+      "match_score": 80,
       "tier": "core",
       "days_until_release": 186,
       "triggers_email": true,
@@ -1999,14 +2614,14 @@
         "affinityBonus": 0,
         "tagScore": 8,
         "awardScore": 2,
-        "imprintScore": 2,
+        "imprintScore": 1,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.705,
-        "sd": 1.106,
-        "pLike": 0.806,
+        "sd": 1.111,
+        "pLike": 0.805,
         "utility": 0.905,
         "contributions": {
           "bias": 0.0,
@@ -2016,7 +2631,8 @@
           "pedigree": 0.1,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -2048,6 +2664,24 @@
       "url": "https://www.stephen-baxter.com/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg",
+      "embedding": [
+        0.2165,
+        0.1209,
+        0.0062,
+        0.2748,
+        0.3868,
+        -0.3645,
+        0.0588,
+        0.2219,
+        -0.2597,
+        0.0203,
+        0.3154,
+        -0.164,
+        0.1508,
+        -0.1772,
+        -0.1596,
+        -0.3168
+      ],
       "match_score": 81,
       "tier": "core",
       "days_until_release": 193,
@@ -2070,8 +2704,8 @@
       },
       "prediction": {
         "rating": 4.754,
-        "sd": 1.134,
-        "pLike": 0.812,
+        "sd": 1.141,
+        "pLike": 0.811,
         "utility": 0.954,
         "contributions": {
           "bias": 0.0,
@@ -2081,7 +2715,8 @@
           "pedigree": 0.1,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -2128,7 +2763,25 @@
         }
       ],
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg",
-      "match_score": 64,
+      "embedding": [
+        -0.3389,
+        -0.5207,
+        -0.4866,
+        0.0441,
+        0.0888,
+        0.0609,
+        0.0331,
+        0.1986,
+        -0.2303,
+        0.4055,
+        0.0134,
+        -0.1,
+        0.0411,
+        0.0642,
+        0.0234,
+        0.1176
+      ],
+      "match_score": 63,
       "days_until_release": 212,
       "triggers_email": true,
       "matched_tags": [
@@ -2139,16 +2792,16 @@
       "breakdown": {
         "tierBase": 52,
         "affinityBonus": 0,
-        "tagScore": -6,
-        "awardScore": 16,
-        "imprintScore": 2,
+        "tagScore": -5,
+        "awardScore": 15,
+        "imprintScore": 1,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.089,
-        "sd": 0.973,
-        "pLike": 0.636,
+        "sd": 0.984,
+        "pLike": 0.635,
         "utility": 0.289,
         "contributions": {
           "bias": 0.0,
@@ -2158,7 +2811,8 @@
           "pedigree": 0.125,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": true
@@ -2175,9 +2829,6 @@
         "weird-slipstream",
         "science-fantasy"
       ],
-      "theme_probs": {
-        "dying-earth-mythic": 0.85
-      },
       "awards": [
         "Nebula",
         "Le Guin"
@@ -2188,6 +2839,24 @@
       "synopsis": "Struck by lightning while repairing a telephone line, an unwilling cable worker's mind floods with mythic glyphs and broken gods in a razor-sharp New Weird odyssey.",
       "url": "https://books.apple.com/us/book/hero-come-home/id6804717679?uo=4",
       "last_reported": "2026-12-13",
+      "embedding": [
+        0.3493,
+        0.1791,
+        0.3394,
+        -0.1497,
+        0.1881,
+        -0.0164,
+        -0.2436,
+        0.2485,
+        -0.7364,
+        -0.5447,
+        0.026,
+        0.1335,
+        0.1434,
+        -0.1271,
+        0.0356,
+        0.0839
+      ],
       "match_score": 58,
       "days_until_release": 226,
       "triggers_email": false,
@@ -2206,8 +2875,8 @@
       },
       "prediction": {
         "rating": 3.931,
-        "sd": 0.931,
-        "pLike": 0.577,
+        "sd": 0.947,
+        "pLike": 0.576,
         "utility": 0.131,
         "contributions": {
           "bias": 0.0,
@@ -2217,7 +2886,8 @@
           "pedigree": 0.125,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -2240,7 +2910,25 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/9a/96/1e/9a961ef1-d44c-e9be-b0e2-3733f6c62e53/9781250495549.jpg/600x600bb.jpg",
-      "match_score": 77,
+      "embedding": [
+        0.3877,
+        -0.0145,
+        0.7576,
+        -0.067,
+        -0.0215,
+        0.2091,
+        -0.3414,
+        0.1304,
+        -0.0759,
+        0.4065,
+        0.0,
+        0.3614,
+        0.1872,
+        -0.0306,
+        -0.1113,
+        0.2802
+      ],
+      "match_score": 76,
       "tier": "core",
       "days_until_release": 231,
       "triggers_email": true,
@@ -2255,14 +2943,14 @@
         "affinityBonus": 0,
         "tagScore": 6,
         "awardScore": 0,
-        "imprintScore": 2,
+        "imprintScore": 1,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.553,
-        "sd": 1.1,
-        "pLike": 0.767,
+        "sd": 1.114,
+        "pLike": 0.764,
         "utility": 0.753,
         "contributions": {
           "bias": 0.0,
@@ -2272,7 +2960,8 @@
           "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -2301,6 +2990,24 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.5447,
+        -0.0841,
+        0.1336,
+        -0.116,
+        0.0138,
+        0.1958,
+        -0.0297,
+        -0.1392,
+        -0.344,
+        0.1712,
+        -0.3795,
+        0.085,
+        0.2226,
+        0.0748,
+        0.0888,
+        -0.0445
+      ],
       "match_score": 77,
       "tier": "core",
       "days_until_release": 235,
@@ -2323,8 +3030,8 @@
       },
       "prediction": {
         "rating": 4.568,
-        "sd": 1.118,
-        "pLike": 0.768,
+        "sd": 1.126,
+        "pLike": 0.766,
         "utility": 0.768,
         "contributions": {
           "bias": 0.0,
@@ -2334,7 +3041,8 @@
           "pedigree": 0.125,
           "imprint": 0.038,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -2361,6 +3069,24 @@
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg",
       "pages": 304,
       "isbn": "9780756421618",
+      "embedding": [
+        -0.3523,
+        0.5584,
+        -0.0279,
+        0.2571,
+        -0.1008,
+        0.1286,
+        0.2973,
+        0.1748,
+        0.1456,
+        -0.0453,
+        0.3092,
+        -0.0933,
+        -0.2778,
+        -0.0283,
+        0.124,
+        0.0129
+      ],
       "match_score": 74,
       "tier": "core",
       "days_until_release": 247,
@@ -2371,9 +3097,9 @@
         "cosmology"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
-        "tagScore": 4,
+        "tagScore": 5,
         "awardScore": 0,
         "imprintScore": 1,
         "launchBonus": 0,
@@ -2381,8 +3107,8 @@
       },
       "prediction": {
         "rating": 4.478,
-        "sd": 1.133,
-        "pLike": 0.74,
+        "sd": 1.142,
+        "pLike": 0.738,
         "utility": 0.678,
         "contributions": {
           "bias": 0.0,
@@ -2392,7 +3118,8 @@
           "pedigree": 0.0,
           "imprint": 0.038,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -2422,6 +3149,24 @@
       "synopsis": "A multiverse political road-trip novel from Hugo and Nebula winner Jo Walton: when a worldwalking mother disappears, her teenager—uniquely unable to cross realities—must navigate the fallout across timelines.",
       "url": "https://bookshop.org/p/books/sunlit-uplands-jo-walton/c7c61ad066c82a4c",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/14/11/53/1411534d-0aa2-4416-6a46-06341322f151/9781250314246.jpg/600x600bb.jpg",
+      "embedding": [
+        0.0454,
+        -0.3207,
+        -0.0891,
+        -0.1527,
+        0.2653,
+        0.4783,
+        -0.3512,
+        0.0997,
+        0.2234,
+        -0.0779,
+        0.2909,
+        -0.2945,
+        -0.0598,
+        -0.2219,
+        -0.1006,
+        0.0261
+      ],
       "match_score": 57,
       "days_until_release": 254,
       "triggers_email": false,
@@ -2442,8 +3187,8 @@
       },
       "prediction": {
         "rating": 3.917,
-        "sd": 0.966,
-        "pLike": 0.569,
+        "sd": 0.976,
+        "pLike": 0.568,
         "utility": 0.117,
         "contributions": {
           "bias": 0.0,
@@ -2453,7 +3198,8 @@
           "pedigree": 0.15,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -2480,6 +3226,24 @@
       "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
       "url": "https://www.fantasticfiction.com/l/ann-leckie/",
       "last_reported": "2026-12-07",
+      "embedding": [
+        -0.3961,
+        -0.511,
+        0.0515,
+        0.4971,
+        0.2438,
+        -0.1226,
+        -0.1495,
+        0.1504,
+        -0.064,
+        0.2134,
+        0.1113,
+        0.0784,
+        -0.2331,
+        0.0339,
+        0.3519,
+        0.1776
+      ],
       "match_score": 80,
       "tier": "core",
       "days_until_release": 275,
@@ -2500,8 +3264,8 @@
       },
       "prediction": {
         "rating": 4.686,
-        "sd": 1.092,
-        "pLike": 0.804,
+        "sd": 1.103,
+        "pLike": 0.802,
         "utility": 0.886,
         "contributions": {
           "bias": 0.0,
@@ -2511,7 +3275,8 @@
           "pedigree": 0.15,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false
@@ -2541,6 +3306,24 @@
           "changed_on": "2026-12-13"
         }
       ],
+      "embedding": [
+        0.241,
+        -0.074,
+        0.2117,
+        -0.2805,
+        0.2396,
+        0.5819,
+        0.7335,
+        -0.4355,
+        -0.1605,
+        0.0247,
+        -0.0405,
+        -0.0248,
+        0.085,
+        -0.0122,
+        -0.0532,
+        0.1254
+      ],
       "match_score": 71,
       "tier": "watchlist",
       "days_until_release": null,
@@ -2560,8 +3343,8 @@
       },
       "prediction": {
         "rating": 4.313,
-        "sd": 1.03,
-        "pLike": 0.708,
+        "sd": 1.045,
+        "pLike": 0.705,
         "utility": 0.513,
         "contributions": {
           "bias": 0.0,
@@ -2571,7 +3354,8 @@
           "pedigree": 0.1,
           "imprint": 0.0,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false

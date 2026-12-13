@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13T09:30:00+01:00",
+  "updated_at": "2026-12-13T19:00:17+01:00",
   "books": [
     {
       "id": "alastair-reynolds-merlins-way",
@@ -23,7 +23,25 @@
       "synopsis": "A standalone space opera following a drifter and his sentient spaceship through a run of action-filled adventures, expanding Reynolds's Merlin stories (Minla's Flowers, Merlin's Gun).",
       "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
       "last_reported": "2026-12-13",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.2505,
+        0.4385,
+        0.0016,
+        -0.3341,
+        0.2845,
+        -0.3851,
+        -0.1443,
+        -0.1886,
+        0.194,
+        0.2238,
+        0.1344,
+        0.0901,
+        0.0653,
+        -0.1183,
+        -0.1983,
+        0.4827
+      ]
     },
     {
       "id": "adrian-tchaikovsky-the-grave-of-perfection",
@@ -54,6 +72,24 @@
           "date": "2027-02-01",
           "changed_on": "2026-12-08"
         }
+      ],
+      "embedding": [
+        -0.376,
+        0.0215,
+        0.3187,
+        0.4777,
+        0.0976,
+        -0.0133,
+        0.0332,
+        -0.1068,
+        -0.0752,
+        -0.0807,
+        -0.3103,
+        0.1767,
+        0.2819,
+        0.245,
+        -0.1096,
+        -0.3396
       ]
     },
     {
@@ -78,7 +114,25 @@
       "synopsis": "On an isolated world, a monastic community of seven clone lineages lives by a wrecked Firstcomers starship—until a corpse washes ashore bearing an eighth, unknown face.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-07",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg",
+      "embedding": [
+        0.3609,
+        0.3024,
+        0.1129,
+        0.425,
+        0.0045,
+        0.3879,
+        -0.0322,
+        -0.4025,
+        0.2576,
+        -0.0748,
+        -0.2166,
+        -0.1685,
+        -0.301,
+        0.595,
+        0.068,
+        -0.0807
+      ]
     },
     {
       "id": "cory-doctorow-unauthorized-bread-gn",
@@ -103,6 +157,24 @@
           "date": "2027-04-01",
           "changed_on": "2026-12-08"
         }
+      ],
+      "embedding": [
+        0.0344,
+        -0.4444,
+        0.3735,
+        -0.1687,
+        -0.2436,
+        -0.2107,
+        0.1272,
+        0.0191,
+        -0.1023,
+        -0.6695,
+        0.1186,
+        0.1468,
+        -0.2284,
+        -0.0094,
+        0.0433,
+        0.069
       ]
     },
     {
@@ -135,6 +207,24 @@
           "date": "2027-06-01",
           "changed_on": "2026-12-08"
         }
+      ],
+      "embedding": [
+        -0.2657,
+        -0.0526,
+        0.2758,
+        0.0214,
+        -0.2169,
+        0.076,
+        0.0815,
+        0.1796,
+        -0.0191,
+        -0.2198,
+        -0.2521,
+        -0.2274,
+        -0.289,
+        0.105,
+        -0.1627,
+        -0.1309
       ]
     },
     {
@@ -154,7 +244,25 @@
       "synopsis": "A debt-juggling performer discovers what her troupe leader has been hiding in a world bordered by the Ash, where dangerous magic is almost gone.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-07",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/9a/96/1e/9a961ef1-d44c-e9be-b0e2-3733f6c62e53/9781250495549.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/9a/96/1e/9a961ef1-d44c-e9be-b0e2-3733f6c62e53/9781250495549.jpg/600x600bb.jpg",
+      "embedding": [
+        0.3877,
+        -0.0145,
+        0.7576,
+        -0.067,
+        -0.0215,
+        0.2091,
+        -0.3414,
+        0.1304,
+        -0.0759,
+        0.4065,
+        0.0,
+        0.3614,
+        0.1872,
+        -0.0306,
+        -0.1113,
+        0.2802
+      ]
     },
     {
       "id": "ann-leckie-by-a-whisker",
@@ -177,7 +285,25 @@
       "source_name": "Forthcoming Catalog",
       "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
       "url": "https://www.fantasticfiction.com/l/ann-leckie/",
-      "last_reported": "2026-12-07"
+      "last_reported": "2026-12-07",
+      "embedding": [
+        -0.3961,
+        -0.511,
+        0.0515,
+        0.4971,
+        0.2438,
+        -0.1226,
+        -0.1495,
+        0.1504,
+        -0.064,
+        0.2134,
+        0.1113,
+        0.0784,
+        -0.2331,
+        0.0339,
+        0.3519,
+        0.1776
+      ]
     },
     {
       "id": "peter-f-hamilton-heavy-light",
@@ -197,7 +323,25 @@
       "source_name": "Author Update",
       "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
       "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
-      "last_reported": "2026-12-07"
+      "last_reported": "2026-12-07",
+      "embedding": [
+        -0.1062,
+        -0.1754,
+        0.0686,
+        -0.196,
+        -0.1908,
+        -0.5661,
+        0.1174,
+        0.1412,
+        0.2347,
+        0.1309,
+        0.0192,
+        -0.1833,
+        0.0134,
+        0.1511,
+        -0.6536,
+        -0.1706
+      ]
     },
     {
       "id": "christopher-ruocchio-the-smoke-of-sacrifice",
@@ -218,7 +362,25 @@
       "source_name": "Author / Publisher News",
       "synopsis": "Opening volume of the Doomsong Saga, a Mediterranean-inspired epic following the conclusion of the Sun Eater universe.",
       "url": "https://www.sollanempire.com/",
-      "last_reported": "2026-12-07"
+      "last_reported": "2026-12-07",
+      "embedding": [
+        -0.4223,
+        0.3448,
+        -0.0431,
+        0.4222,
+        0.2216,
+        0.1095,
+        0.1948,
+        0.1652,
+        -0.1466,
+        0.1032,
+        0.0047,
+        -0.1259,
+        -0.0374,
+        -0.3594,
+        -0.1024,
+        -0.3223
+      ]
     },
     {
       "id": "peter-watts-gremlin",
@@ -249,6 +411,24 @@
           "date": "2027",
           "changed_on": "2026-12-08"
         }
+      ],
+      "embedding": [
+        0.1079,
+        0.0117,
+        -0.2412,
+        -0.1316,
+        0.3937,
+        -0.4373,
+        0.1312,
+        -0.1895,
+        0.0398,
+        -0.0927,
+        -0.013,
+        -0.203,
+        -0.2738,
+        0.263,
+        0.3312,
+        0.058
       ]
     },
     {
@@ -272,7 +452,25 @@
       "synopsis": "Just released this week: an immersive Antarctic nature narrative drawing on Robinson's own polar expeditions, landscape, and climate history.",
       "url": "https://www.kimstanleyrobinson.info/",
       "last_reported": "2026-12-07",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4e/11/93/4e1193d0-0b4f-8f25-98f3-06ddb9509065/9780316570749.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4e/11/93/4e1193d0-0b4f-8f25-98f3-06ddb9509065/9780316570749.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.0101,
+        -0.1619,
+        -0.5916,
+        -0.3137,
+        -0.1044,
+        0.2222,
+        0.2519,
+        0.3399,
+        -0.3047,
+        0.2053,
+        -0.0314,
+        0.1026,
+        0.125,
+        0.3249,
+        -0.0765,
+        -0.0196
+      ]
     },
     {
       "id": "peter-watts-fold-catastrophes",
@@ -295,7 +493,25 @@
       "synopsis": "Short fiction collection gathering eleven hard-SF works by Peter Watts, anchored by the original novelette Game Theory.",
       "url": "https://www.rifters.com/",
       "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/cc/e8/a7/cce8a7d5-2c0d-f3a6-2639-0382b611eb0d/9781616964689.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/cc/e8/a7/cce8a7d5-2c0d-f3a6-2639-0382b611eb0d/9781616964689.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.5171,
+        0.0398,
+        0.0818,
+        -0.0765,
+        -0.1932,
+        0.3398,
+        -0.0254,
+        0.183,
+        0.1193,
+        -0.2551,
+        0.1475,
+        0.3571,
+        0.063,
+        0.2259,
+        -0.2219,
+        0.0859
+      ]
     },
     {
       "id": "neal-stephenson-d-heavy-water",
@@ -316,7 +532,25 @@
       "source_name": "Neal Stephenson / Publisher",
       "synopsis": "Book 2 of the Bomb Light series following Polostan, continuing Stephenson's atomic-age historical espionage and scientific thriller.",
       "url": "https://www.nealstephenson.com/",
-      "last_reported": "2026-12-08"
+      "last_reported": "2026-12-08",
+      "embedding": [
+        -0.526,
+        -0.3149,
+        0.2171,
+        -0.0105,
+        -0.2971,
+        -0.0583,
+        0.1316,
+        0.1135,
+        0.2415,
+        -0.1193,
+        -0.4878,
+        -0.0167,
+        -0.031,
+        -0.1456,
+        -0.2022,
+        0.0134
+      ]
     },
     {
       "id": "becky-chambers-as-you-wake-break-the-shell",
@@ -338,7 +572,25 @@
       "synopsis": "A standalone science fiction novel from Becky Chambers released in October 2026.",
       "url": "https://www.otherscribbles.com/",
       "last_reported": "2026-12-08",
-      "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg"
+      "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg",
+      "embedding": [
+        -0.2964,
+        -0.7244,
+        -0.1673,
+        0.2267,
+        0.1257,
+        0.0314,
+        -0.081,
+        -0.094,
+        -0.0009,
+        0.1326,
+        -0.0293,
+        0.2038,
+        -0.2735,
+        0.0016,
+        0.0859,
+        0.316
+      ]
     },
     {
       "id": "yoon-ha-lee-code-and-codex",
@@ -359,7 +611,25 @@
       "synopsis": "Standalone space opera centering on reality-altering linguistics, language magic, and resistance against a totalitarian Censorate.",
       "url": "https://www.yoonhalee.com/",
       "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/32/52/e2/3252e2dd-0698-aa8d-9bcb-4b01eb0609a2/9781668059999.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/32/52/e2/3252e2dd-0698-aa8d-9bcb-4b01eb0609a2/9781668059999.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.1452,
+        0.2343,
+        0.057,
+        -0.4257,
+        0.2003,
+        -0.0685,
+        -0.5978,
+        -0.1786,
+        -0.2561,
+        0.229,
+        0.1058,
+        0.1565,
+        -0.1957,
+        0.2121,
+        -0.0276,
+        -0.5025
+      ]
     },
     {
       "id": "john-scalzi-monsters-of-ohio",
@@ -379,7 +649,25 @@
       "synopsis": "Standalone speculative fiction novel from John Scalzi blending sharp humor with high-concept sci-fi chaos.",
       "url": "https://whatever.scalzi.com/",
       "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5c/c8/b0/5cc8b0f8-93fc-3d9f-21db-617e578da4cf/9780765389046.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/5c/c8/b0/5cc8b0f8-93fc-3d9f-21db-617e578da4cf/9780765389046.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.2628,
+        -0.0915,
+        -0.0498,
+        -0.3657,
+        -0.2643,
+        0.1399,
+        -0.3061,
+        -0.2921,
+        0.0325,
+        -0.102,
+        0.011,
+        -0.2957,
+        -0.0403,
+        -0.2397,
+        0.1012,
+        -0.1927
+      ]
     },
     {
       "id": "derek-kunsken-the-quantum-dawn",
@@ -401,7 +689,25 @@
       "synopsis": "Volume 4 of the Quantum Evolution series, tackling time travel and the 11-dimensional geometry of the Axis Mundi wormhole gates.",
       "url": "https://www.simonandschuster.com/",
       "last_reported": "2026-12-08",
-      "cover_url": "https://covers.openlibrary.org/b/id/15271185-L.jpg"
+      "cover_url": "https://covers.openlibrary.org/b/id/15271185-L.jpg",
+      "embedding": [
+        0.237,
+        -0.0133,
+        -0.2054,
+        0.0425,
+        0.4847,
+        -0.3406,
+        -0.0164,
+        0.0318,
+        0.518,
+        -0.2496,
+        -0.5381,
+        0.3841,
+        0.0206,
+        -0.3741,
+        0.2279,
+        -0.1831
+      ]
     },
     {
       "id": "christopher-ruocchio-songs-of-the-sun-eater",
@@ -422,7 +728,25 @@
       "synopsis": "Expanded Sun Eater universe collection bringing together tales set across the Sollan Empire.",
       "url": "https://www.sollanempire.com/",
       "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ea/28/e2/ea28e21a-4c5d-fc6b-8810-e651d02d7cad/9780756421519.d.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/ea/28/e2/ea28e21a-4c5d-fc6b-8810-e651d02d7cad/9780756421519.d.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.4593,
+        0.5368,
+        -0.1389,
+        0.3681,
+        -0.0846,
+        0.1718,
+        0.1465,
+        0.2818,
+        0.049,
+        -0.0265,
+        0.2003,
+        0.0997,
+        -0.127,
+        -0.2753,
+        -0.0585,
+        0.1218
+      ]
     },
     {
       "id": "gareth-l-powell-downdraft",
@@ -448,6 +772,24 @@
           "date": "2027-10-01",
           "changed_on": "2026-12-13"
         }
+      ],
+      "embedding": [
+        0.241,
+        -0.074,
+        0.2117,
+        -0.2805,
+        0.2396,
+        0.5819,
+        0.7335,
+        -0.4355,
+        -0.1605,
+        0.0247,
+        -0.0405,
+        -0.0248,
+        0.085,
+        -0.0122,
+        -0.0532,
+        0.1254
       ]
     },
     {
@@ -469,7 +811,25 @@
       "source_name": "Audible UK",
       "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
-      "last_reported": "2026-12-08"
+      "last_reported": "2026-12-08",
+      "embedding": [
+        -0.1259,
+        0.4429,
+        -0.1205,
+        0.0429,
+        0.3002,
+        -0.2237,
+        0.2721,
+        0.0898,
+        -0.3195,
+        -0.1429,
+        -0.0473,
+        -0.257,
+        0.2648,
+        0.2637,
+        0.2514,
+        0.1166
+      ]
     },
     {
       "id": "james-s-a-corey-silence",
@@ -496,7 +856,25 @@
       "synopsis": "The second novella in The Captive's War space opera saga following The Faith of Beasts, continuing humanity's struggle inside the Carryx galactic empire.",
       "url": "https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/9780316575331/",
       "last_reported": "2026-12-13",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.3599,
+        0.4604,
+        0.0332,
+        -0.0796,
+        0.1077,
+        -0.2193,
+        -0.1771,
+        -0.3496,
+        0.1956,
+        0.1402,
+        -0.0586,
+        0.0447,
+        0.1632,
+        0.0332,
+        -0.0777,
+        0.1992
+      ]
     },
     {
       "id": "ray-nayler-the-disintegration-loops",
@@ -520,7 +898,25 @@
       "url": "https://www.hachette.co.uk/titles/ray-nayler/the-disintegration-loops/9781399647250/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/8b/50/d3/8b50d3ff-86cf-0882-b403-32c15ab5ba35/coverArt.b71528.png/600x600bb.jpg",
-      "isbn": "9781399647250"
+      "isbn": "9781399647250",
+      "embedding": [
+        0.1101,
+        -0.2433,
+        -0.0448,
+        -0.2316,
+        -0.0553,
+        -0.2655,
+        0.4264,
+        -0.3177,
+        -0.017,
+        -0.1072,
+        0.2416,
+        -0.186,
+        0.2493,
+        -0.1202,
+        0.0396,
+        0.0548
+      ]
     },
     {
       "id": "stephen-baxter-galaxy-engines",
@@ -548,7 +944,25 @@
       "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
       "url": "https://www.stephen-baxter.com/",
       "last_reported": "2026-12-13",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg",
+      "embedding": [
+        0.2165,
+        0.1209,
+        0.0062,
+        0.2748,
+        0.3868,
+        -0.3645,
+        0.0588,
+        0.2219,
+        -0.2597,
+        0.0203,
+        0.3154,
+        -0.164,
+        0.1508,
+        -0.1772,
+        -0.1596,
+        -0.3168
+      ]
     },
     {
       "id": "adrian-tchaikovsky-reynard-triumphant",
@@ -573,7 +987,25 @@
       "synopsis": "Book 10 in Adrian Tchaikovsky's Terrible Worlds speculative novella line, published in hardcover by Solaris in August 2027.",
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.5447,
+        -0.0841,
+        0.1336,
+        -0.116,
+        0.0138,
+        0.1958,
+        -0.0297,
+        -0.1392,
+        -0.344,
+        0.1712,
+        -0.3795,
+        0.085,
+        0.2226,
+        0.0748,
+        0.0888,
+        -0.0445
+      ]
     },
     {
       "id": "christopher-ruocchio-sins-of-the-sun-eater",
@@ -596,7 +1028,25 @@
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/15/99/ae/1599ae0a-0b8c-15f0-d820-244c06908b51/coverArt.a2aa57.png/600x600bb.jpg",
       "pages": 304,
-      "isbn": "9780756421618"
+      "isbn": "9780756421618",
+      "embedding": [
+        -0.3523,
+        0.5584,
+        -0.0279,
+        0.2571,
+        -0.1008,
+        0.1286,
+        0.2973,
+        0.1748,
+        0.1456,
+        -0.0453,
+        0.3092,
+        -0.0933,
+        -0.2778,
+        -0.0283,
+        0.124,
+        0.0129
+      ]
     },
     {
       "id": "robert-charles-wilson-forty-million-summers",
@@ -620,7 +1070,25 @@
       "source_name": "Tachyon Publications",
       "synopsis": "Hugo-winning author Robert Charles Wilson's first novel in a decade: fleeing ecological collapse, a scientist and his community leap 40 million years forward into a world of alien monoliths and interstellar war.",
       "url": "https://tachyonpublications.com/",
-      "last_reported": "2026-12-08"
+      "last_reported": "2026-12-08",
+      "embedding": [
+        -0.1686,
+        -0.2533,
+        -0.4364,
+        0.0722,
+        -0.2449,
+        0.0938,
+        -0.0969,
+        0.0268,
+        0.1754,
+        -0.0994,
+        -0.0794,
+        -0.2667,
+        0.5366,
+        -0.0431,
+        0.0639,
+        0.1781
+      ]
     },
     {
       "id": "ken-liu-what-birds-have-vanished",
@@ -646,7 +1114,25 @@
       "synopsis": "Sequel to 2026 Locus SF finalist All That We See or Seem: former hacker Julia Z infiltrates a fortified genomics corporation to trace a vanished mathematician and save the man she loves.",
       "url": "https://www.simonandschuster.com/",
       "last_reported": "2026-12-08",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/dd/b5/13/ddb51353-6ae8-39d0-aadd-06e9d8403e51/9781668083246.jpg/600x600bb.jpg",
+      "embedding": [
+        0.1151,
+        -0.7683,
+        0.1509,
+        0.2636,
+        0.2667,
+        -0.1415,
+        -0.1391,
+        -0.0854,
+        0.0785,
+        0.0488,
+        0.1843,
+        0.0587,
+        0.0987,
+        0.0728,
+        0.0615,
+        -0.2427
+      ]
     },
     {
       "id": "ej-swift-when-there-are-wolves-again",
@@ -689,7 +1175,25 @@
           "detected": "2026-12-08"
         }
       ],
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/69/2b/94/692b941a-1819-8614-991d-fade58259047/9780316619813.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.3389,
+        -0.5207,
+        -0.4866,
+        0.0441,
+        0.0888,
+        0.0609,
+        0.0331,
+        0.1986,
+        -0.2303,
+        0.4055,
+        0.0134,
+        -0.1,
+        0.0411,
+        0.0642,
+        0.0234,
+        0.1176
+      ]
     },
     {
       "id": "rj-barker-beasts-of-the-wild-black",
@@ -709,7 +1213,25 @@
       "imprint": "Podium Publishing",
       "source_name": "Blackwell's / Podium Publishing",
       "synopsis": "Collected edition of three deep-space opera novellas following strike crews, a galactic conspiracy, and augmented sapient animals stranded on hostile alien worlds.",
-      "url": "https://www.barnesandnoble.com/w/beasts-of-the-wild-black-rj-barker/1149823583"
+      "url": "https://www.barnesandnoble.com/w/beasts-of-the-wild-black-rj-barker/1149823583",
+      "embedding": [
+        -0.3398,
+        0.4322,
+        -0.1525,
+        -0.2884,
+        -0.1145,
+        -0.3156,
+        -0.1354,
+        -0.2366,
+        0.0049,
+        -0.1113,
+        0.1349,
+        0.1522,
+        -0.0765,
+        0.1958,
+        0.0367,
+        0.1449
+      ]
     },
     {
       "id": "mr-carey-orpheus",
@@ -730,7 +1252,25 @@
       "source_name": "Orbit / Hachette Book Group",
       "synopsis": "On the tidally locked colony world of Tessix—split between blistering noon and frozen, monster-haunted dark—a young colonist ventures into the Nightside to uncover what happened to his missing mother.",
       "url": "https://www.hachettebookgroup.com/titles/m-r-carey/orpheus/9780316595520/",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/03/fa/ee/03faeedf-4648-3bb9-e45b-92911da01b0f/9780316595520.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/03/fa/ee/03faeedf-4648-3bb9-e45b-92911da01b0f/9780316595520.jpg/600x600bb.jpg",
+      "embedding": [
+        0.4341,
+        0.0673,
+        -0.1227,
+        -0.1625,
+        0.4067,
+        0.2462,
+        0.2254,
+        0.106,
+        0.2444,
+        0.0922,
+        0.2458,
+        0.1812,
+        -0.3135,
+        0.0132,
+        -0.3428,
+        -0.0872
+      ]
     },
     {
       "id": "jo-walton-sunlit-uplands",
@@ -756,7 +1296,25 @@
       "source_name": "Tor Books / Jo Walton",
       "synopsis": "A multiverse political road-trip novel from Hugo and Nebula winner Jo Walton: when a worldwalking mother disappears, her teenager—uniquely unable to cross realities—must navigate the fallout across timelines.",
       "url": "https://bookshop.org/p/books/sunlit-uplands-jo-walton/c7c61ad066c82a4c",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/14/11/53/1411534d-0aa2-4416-6a46-06341322f151/9781250314246.jpg/600x600bb.jpg"
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/14/11/53/1411534d-0aa2-4416-6a46-06341322f151/9781250314246.jpg/600x600bb.jpg",
+      "embedding": [
+        0.0454,
+        -0.3207,
+        -0.0891,
+        -0.1527,
+        0.2653,
+        0.4783,
+        -0.3512,
+        0.0997,
+        0.2234,
+        -0.0779,
+        0.2909,
+        -0.2945,
+        -0.0598,
+        -0.2219,
+        -0.1006,
+        0.0261
+      ]
     },
     {
       "id": "adrian-tchaikovsky-green-city-wars",
@@ -776,7 +1334,26 @@
       "source_name": "Pan Macmillan",
       "synopsis": "In a solar-powered city where animals secretly keep human luxury running, raccoon investigator Skotch hunts a fugitive mouse scientist past rat gangsters and a weasel assassin before he breaks the animals' core rule.",
       "url": "https://www.panmacmillan.com/authors/adrian-tchaikovsky/green-city-wars/9781035045747",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.1602,
+        0.0202,
+        0.0793,
+        0.1667,
+        -0.8158,
+        -0.177,
+        0.0207,
+        -0.051,
+        0.0769,
+        0.2268,
+        0.4102,
+        0.1495,
+        0.087,
+        -0.1029,
+        0.4065,
+        -0.2406
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/be/03/20/be0320f2-3b3e-d0c4-eb8d-c61a4615d00f/9781250290342.jpg/600x600bb.jpg"
     },
     {
       "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
@@ -796,7 +1373,26 @@
       "source_name": "Archway Bookshop listing / adriantchaikovsky.com",
       "synopsis": "Collection of 37 short stories spanning science fiction, fantasy and weird fiction, with a foreword by John Scalzi and the author's commentary (UK trade edition; Subterranean Press limited edition 2026).",
       "url": "https://archwaybookshop.co.uk/products/9781035930241",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        -0.2885,
+        0.1021,
+        -0.2236,
+        -0.4089,
+        -0.2975,
+        0.2556,
+        0.0098,
+        -0.2294,
+        -0.0538,
+        -0.1367,
+        0.1404,
+        0.2678,
+        -0.2004,
+        -0.2026,
+        0.2297,
+        -0.1563
+      ],
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/21/3e/29/213e298c-b58b-9431-f2bb-e271021a5daf/68a5a92d-cbdf-432f-97e6-f85e649bf9b6_cover_image.png/600x600bb.jpg"
     },
     {
       "id": "jeff-vandermeer-from-an-antique-land",
@@ -810,9 +1406,6 @@
         "weird-slipstream",
         "biopunk-ecology"
       ],
-      "theme_probs": {
-        "fungal-ecosystems": 0.88
-      },
       "awards": [
         "World Fantasy",
         "Nebula"
@@ -822,7 +1415,25 @@
       "source_name": "Tor / Apple Books",
       "synopsis": "A traveler on a desert quest encounters an uncanny, shifting outpost where ruined monuments and ecological anomalies refuse to stay buried.",
       "url": "https://books.apple.com/us/book/from-an-antique-land/id6829802007?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.3758,
+        0.1773,
+        -0.094,
+        -0.2772,
+        -0.1382,
+        0.1614,
+        0.021,
+        -0.1548,
+        -0.081,
+        0.5114,
+        -0.3562,
+        -0.2351,
+        -0.0529,
+        -0.311,
+        0.1025,
+        -0.207
+      ]
     },
     {
       "id": "fonda-lee-the-last-contract-of-isako",
@@ -836,10 +1447,6 @@
         "cyberpunk-noir",
         "near-future-tech"
       ],
-      "theme_probs": {
-        "orbital-heist-noir": 0.9,
-        "memory-forensics": 0.68
-      },
       "awards": [
         "World Fantasy"
       ],
@@ -848,7 +1455,25 @@
       "source_name": "Orbit / Apple Books",
       "synopsis": "An aging cybernetic samurai-assassin on a frost-bound corporate world takes one final impossible contract that pulls her into a ruthless corporate succession war.",
       "url": "https://books.apple.com/us/book/the-last-contract-of-isako/id6751793805?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.2008,
+        -0.2335,
+        0.6795,
+        -0.0154,
+        -0.1637,
+        -0.1647,
+        -0.1265,
+        0.0199,
+        -0.0383,
+        0.0834,
+        0.1133,
+        -0.6287,
+        -0.181,
+        0.0405,
+        -0.0167,
+        0.1601
+      ]
     },
     {
       "id": "emily-st-john-mandel-exit-party",
@@ -862,9 +1487,6 @@
         "temporal-paradox",
         "speculative-history"
       ],
-      "theme_probs": {
-        "chronal-espionage": 0.76
-      },
       "awards": [
         "Arthur C. Clarke"
       ],
@@ -873,7 +1495,25 @@
       "source_name": "Knopf / Apple Books",
       "synopsis": "Interwoven across eras and fragile realities, Emily St. John Mandel traces disappearing lives, parallel worlds, and quiet collisions with time.",
       "url": "https://books.apple.com/us/book/exit-party/id6756596166?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.1479,
+        0.0385,
+        -0.1186,
+        -0.1298,
+        0.3125,
+        0.4446,
+        -0.38,
+        0.0984,
+        0.2809,
+        -0.3789,
+        -0.0426,
+        -0.2935,
+        0.2414,
+        -0.0964,
+        0.051,
+        0.0509
+      ]
     },
     {
       "id": "vajra-chandrasekera-hero-come-home",
@@ -887,9 +1527,6 @@
         "weird-slipstream",
         "science-fantasy"
       ],
-      "theme_probs": {
-        "dying-earth-mythic": 0.85
-      },
       "awards": [
         "Nebula",
         "Le Guin"
@@ -899,7 +1536,25 @@
       "source_name": "Tor / Apple Books",
       "synopsis": "Struck by lightning while repairing a telephone line, an unwilling cable worker's mind floods with mythic glyphs and broken gods in a razor-sharp New Weird odyssey.",
       "url": "https://books.apple.com/us/book/hero-come-home/id6804717679?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.3493,
+        0.1791,
+        0.3394,
+        -0.1497,
+        0.1881,
+        -0.0164,
+        -0.2436,
+        0.2485,
+        -0.7364,
+        -0.5447,
+        0.026,
+        0.1335,
+        0.1434,
+        -0.1271,
+        0.0356,
+        0.0839
+      ]
     },
     {
       "id": "sue-burke-usurpation",
@@ -915,17 +1570,31 @@
         "biopunk-ecology",
         "alien-biology-uplift"
       ],
-      "theme_probs": {
-        "fungal-ecosystems": 0.94,
-        "xenolinguistic-riddles": 0.82
-      },
       "awards": [],
       "imprint": "Tor",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/32/b0/67/32b067eb-6888-866b-4080-7844a6b734e8/9781250809186.jpg/600x600bb.jpg",
       "source_name": "Tor / Apple Books",
       "synopsis": "On a colonized alien planet dominated by intelligent, manipulative botanical networks, an expedition from Earth sparks a botanical-human tug-of-war for survival.",
       "url": "https://books.apple.com/us/book/usurpation/id6474972313?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.4768,
+        0.2575,
+        -0.4948,
+        0.3886,
+        -0.5223,
+        -0.157,
+        -0.2952,
+        -0.0303,
+        -0.0436,
+        -0.1346,
+        -0.164,
+        -0.0583,
+        0.1764,
+        0.0545,
+        -0.1393,
+        0.0799
+      ]
     },
     {
       "id": "ruthanna-emrys-a-half-built-garden",
@@ -940,17 +1609,31 @@
         "climate-sf",
         "first-contact"
       ],
-      "theme_probs": {
-        "solarpunk-commons": 0.96,
-        "xenolinguistic-riddles": 0.72
-      },
       "awards": [],
       "imprint": "Tor",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/e9/6c/e0/e96ce02c-0e79-96cb-d9e4-e4334cd1f3c4/9781250210975.jpg/600x600bb.jpg",
       "source_name": "Tor / Apple Books",
       "synopsis": "When aliens arrive on a healing Earth governed by watershed networks to rescue humanity from itself, one mother negotiates first contact between ecological commons, corporate states, and visitors from the stars.",
       "url": "https://books.apple.com/us/book/a-half-built-garden/id1581429832?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.6919,
+        0.0807,
+        -0.6025,
+        0.4427,
+        -0.1221,
+        0.15,
+        -0.3111,
+        -0.0208,
+        -0.0778,
+        -0.0915,
+        0.087,
+        0.0724,
+        -0.0633,
+        0.1274,
+        -0.1846,
+        0.1054
+      ]
     },
     {
       "id": "kaliane-bradley-the-ministry-of-time",
@@ -965,9 +1648,6 @@
         "near-future-tech",
         "speculative-history"
       ],
-      "theme_probs": {
-        "chronal-espionage": 0.95
-      },
       "awards": [
         "Locus"
       ],
@@ -976,7 +1656,25 @@
       "source_name": "Simon & Schuster / Apple Books",
       "synopsis": "A British civil servant assigned as bridge to an 1847 Arctic explorer plucked from history uncovers a covert conspiracy behind the government's secret time-travel ministry.",
       "url": "https://books.apple.com/us/book/the-ministry-of-time/id6469519289?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.5598,
+        0.0668,
+        -0.1721,
+        -0.5053,
+        -0.188,
+        -0.19,
+        0.0943,
+        0.7032,
+        -0.0205,
+        0.1118,
+        -0.4164,
+        0.0449,
+        -0.3217,
+        0.0412,
+        0.165,
+        0.0931
+      ]
     },
     {
       "id": "hannu-rajaniemi-the-quantum-thief",
@@ -992,17 +1690,31 @@
         "cyberpunk-noir",
         "post-human-ai"
       ],
-      "theme_probs": {
-        "orbital-heist-noir": 0.95,
-        "memory-forensics": 0.92
-      },
       "awards": [],
       "imprint": "Tor",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/b9/2f/ac/b92fac64-91b3-f38c-aab0-0fe80438d20c/1059224582.jpg/600x600bb.jpg",
       "source_name": "Tor / Apple Books",
       "synopsis": "Sprung from a quantum dilemma prison, master thief Jean le Flambeur must steal back his own locked memories from the walking, privacy-trading Martian city of the Oubliette.",
       "url": "https://books.apple.com/us/book/the-quantum-thief/id6670452215?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.4101,
+        -0.1167,
+        0.2165,
+        -0.2102,
+        -0.0084,
+        0.0455,
+        0.2689,
+        0.2295,
+        0.5118,
+        0.0578,
+        0.2931,
+        0.2399,
+        0.4558,
+        0.2602,
+        0.2164,
+        -0.2151
+      ]
     },
     {
       "id": "tamsyn-muir-gideon-the-ninth",
@@ -1018,9 +1730,6 @@
         "science-fantasy",
         "weird-slipstream"
       ],
-      "theme_probs": {
-        "dying-earth-mythic": 0.92
-      },
       "awards": [
         "Locus"
       ],
@@ -1029,7 +1738,25 @@
       "source_name": "Tor / Apple Books",
       "synopsis": "A sword-wielding indentured cavalier and her bitter necromancer rival are summoned to a crumbling planetary palace to solve ancient locked-room trials for an undying emperor.",
       "url": "https://books.apple.com/us/book/gideon-the-ninth/id1437160599?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.3262,
+        0.4392,
+        0.6396,
+        0.3369,
+        -0.0854,
+        0.0516,
+        0.0698,
+        0.1196,
+        0.098,
+        0.2457,
+        -0.1346,
+        -0.0333,
+        0.0304,
+        -0.1158,
+        0.1925,
+        0.2159
+      ]
     },
     {
       "id": "tade-thompson-rosewater",
@@ -1045,10 +1772,6 @@
         "biopunk-ecology",
         "weird-slipstream"
       ],
-      "theme_probs": {
-        "fungal-ecosystems": 0.92,
-        "xenolinguistic-riddles": 0.78
-      },
       "awards": [
         "Arthur C. Clarke"
       ],
@@ -1057,7 +1780,182 @@
       "source_name": "Orbit / Apple Books",
       "synopsis": "In 2066 Nigeria, a town springs up around a mysterious alien biodome whose annual openings heal the sick and leak psychic fungal networks through the air.",
       "url": "https://books.apple.com/us/book/rosewater/id1315533442?uo=4",
-      "last_reported": "2026-12-13"
+      "last_reported": "2026-12-13",
+      "embedding": [
+        0.5633,
+        -0.2548,
+        -0.1828,
+        0.3273,
+        -0.1591,
+        -0.144,
+        0.2336,
+        -0.5701,
+        -0.2945,
+        -0.0242,
+        -0.0606,
+        0.2687,
+        -0.1261,
+        -0.2881,
+        -0.2988,
+        0.0829
+      ]
+    },
+    {
+      "id": "martha-wells-platform-decay",
+      "author": "Martha Wells",
+      "author_id": "martha-wells",
+      "title": "Platform Decay",
+      "release_date": "2026-05-05",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [
+        "post-human-ai"
+      ],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL44660267W",
+      "last_reported": "2026-12-13",
+      "ol_work": "OL44660267W",
+      "cover_url": "https://covers.openlibrary.org/b/id/15154430-L.jpg",
+      "pages": 256
+    },
+    {
+      "id": "adrian-tchaikovsky-children-of-strife",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Children of Strife",
+      "release_date": "2026-03-17",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL44335925W",
+      "last_reported": "2026-12-13",
+      "ol_work": "OL44335925W",
+      "cover_url": "https://covers.openlibrary.org/b/id/15164053-L.jpg",
+      "pages": 679
+    },
+    {
+      "id": "christopher-ruocchio-empire-of-silence",
+      "author": "Christopher Ruocchio",
+      "author_id": "christopher-ruocchio",
+      "title": "Empire of Silence",
+      "release_date": "2026",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL45788030W",
+      "last_reported": "2026-12-13",
+      "ol_work": "OL45788030W",
+      "isbn13": "9781972889022"
+    },
+    {
+      "id": "adrian-tchaikovsky-roar-of-the-crowd",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Roar of the Crowd",
+      "release_date": "2026",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL45991899W",
+      "last_reported": "2026-12-13",
+      "ol_work": "OL45991899W",
+      "pages": 80,
+      "isbn13": "9781913603502"
+    },
+    {
+      "id": "cory-doctorow-the-reverse-centaur-s-guide-to-life-after-ai",
+      "author": "Cory Doctorow",
+      "author_id": "cory-doctorow",
+      "title": "The Reverse Centaur’s Guide to Life After AI",
+      "release_date": "2026-06-23",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [
+        "post-human-ai"
+      ],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL45648210W",
+      "last_reported": "2026-12-13",
+      "ol_work": "OL45648210W",
+      "cover_url": "https://covers.openlibrary.org/b/id/15232969-L.jpg",
+      "pages": 225
+    },
+    {
+      "id": "james-s-a-corey-the-faith-of-beasts",
+      "author": "James S. A. Corey",
+      "author_id": "james-s-a-corey",
+      "title": "The Faith of Beasts",
+      "release_date": "2026-04-14",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL44660265W",
+      "last_reported": "2026-12-13",
+      "ol_work": "OL44660265W",
+      "cover_url": "https://covers.openlibrary.org/b/id/15213189-L.jpg",
+      "pages": 442
+    },
+    {
+      "id": "peter-f-hamilton-a-hole-in-the-sky",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "title": "A Hole in the Sky",
+      "release_date": "2026",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL44810501W",
+      "last_reported": "2026-12-13",
+      "ol_work": "OL44810501W",
+      "cover_url": "https://covers.openlibrary.org/b/id/15164278-L.jpg",
+      "isbn13": "9781836730095"
+    },
+    {
+      "id": "peter-f-hamilton-the-captain-s-daughther",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "title": "The Captain's Daughther",
+      "release_date": "2026",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL45777291W",
+      "last_reported": "2026-12-13",
+      "ol_work": "OL45777291W",
+      "cover_url": "https://covers.openlibrary.org/b/id/15238407-L.jpg",
+      "isbn13": "9781836730118"
+    },
+    {
+      "id": "peter-f-hamilton-the-helium-sea",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "title": "The Helium Sea",
+      "release_date": "2026-06-18",
+      "status": "Backlist",
+      "origin": "backlist",
+      "tags": [],
+      "awards": [],
+      "source_name": "Open Library (tracked author)",
+      "url": "https://openlibrary.org/works/OL45746322W",
+      "last_reported": "2026-12-13",
+      "ol_work": "OL45746322W",
+      "cover_url": "https://covers.openlibrary.org/b/id/15237278-L.jpg",
+      "pages": 752,
+      "isbn13": "9781529073782"
     }
   ]
 }

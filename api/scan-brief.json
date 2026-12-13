@@ -6,20 +6,11 @@
     "reason": "no-saved-model",
     "events": 0,
     "as_of": "2026-12-13",
-    "fingerprint": "f56d2ffa",
+    "fingerprint": "ac2ddf4d",
     "rating_mean": 3.8
   },
   "data_gaps": {
     "books": [
-      {
-        "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
-        "title": "Once Upon a Time on the Moon",
-        "author": "Ian McDonald",
-        "match_score": 81,
-        "missing": [
-          "cover"
-        ]
-      },
       {
         "id": "adrian-tchaikovsky-odysseus-rising",
         "title": "Odysseus Rising",
@@ -42,13 +33,11 @@
         ]
       },
       {
-        "id": "peter-f-hamilton-heavy-light",
-        "title": "Heavy Light",
-        "author": "Peter F. Hamilton",
-        "match_score": 79,
+        "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+        "title": "Once Upon a Time on the Moon",
+        "author": "Ian McDonald",
+        "match_score": 80,
         "missing": [
-          "pages",
-          "isbn",
           "cover"
         ]
       },
@@ -63,6 +52,17 @@
         ]
       },
       {
+        "id": "peter-f-hamilton-heavy-light",
+        "title": "Heavy Light",
+        "author": "Peter F. Hamilton",
+        "match_score": 78,
+        "missing": [
+          "pages",
+          "isbn",
+          "cover"
+        ]
+      },
+      {
         "id": "adrian-tchaikovsky-reynard-triumphant",
         "title": "Reynard Triumphant",
         "author": "Adrian Tchaikovsky",
@@ -72,9 +72,9 @@
         ]
       },
       {
-        "id": "adrian-tchaikovsky-the-last-song-of-ash",
-        "title": "The Last Song of Ash",
-        "author": "Adrian Tchaikovsky",
+        "id": "kim-stanley-robinson-the-best-journey-in-the-world",
+        "title": "The Best Journey in the World: An Antarctic Story",
+        "author": "Kim Stanley Robinson",
         "match_score": 77,
         "missing": [
           "pages",
@@ -82,10 +82,10 @@
         ]
       },
       {
-        "id": "kim-stanley-robinson-the-best-journey-in-the-world",
-        "title": "The Best Journey in the World: An Antarctic Story",
-        "author": "Kim Stanley Robinson",
-        "match_score": 77,
+        "id": "adrian-tchaikovsky-the-last-song-of-ash",
+        "title": "The Last Song of Ash",
+        "author": "Adrian Tchaikovsky",
+        "match_score": 76,
         "missing": [
           "pages",
           "isbn"
@@ -133,37 +133,9 @@
         ]
       },
       {
-        "id": "adrian-tchaikovsky-green-city-wars",
-        "title": "Green City Wars",
-        "author": "Adrian Tchaikovsky",
-        "match_score": 72,
-        "missing": [
-          "cover"
-        ]
-      },
-      {
-        "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
-        "title": "The Best of Adrian Tchaikovsky",
-        "author": "Adrian Tchaikovsky",
-        "match_score": 72,
-        "missing": [
-          "cover"
-        ]
-      },
-      {
         "id": "john-scalzi-monsters-of-ohio",
         "title": "Monsters of Ohio",
         "author": "John Scalzi",
-        "match_score": 72,
-        "missing": [
-          "pages",
-          "isbn"
-        ]
-      },
-      {
-        "id": "yoon-ha-lee-code-and-codex",
-        "title": "Code & Codex",
-        "author": "Yoon Ha Lee",
         "match_score": 72,
         "missing": [
           "pages",
@@ -191,10 +163,10 @@
         ]
       },
       {
-        "id": "cory-doctorow-unauthorized-bread-gn",
-        "title": "Unauthorized Bread: A Radicalized Graphic Novel",
-        "author": "Cory Doctorow",
-        "match_score": 70,
+        "id": "yoon-ha-lee-code-and-codex",
+        "title": "Code & Codex",
+        "author": "Yoon Ha Lee",
+        "match_score": 71,
         "missing": [
           "pages",
           "isbn"
@@ -212,10 +184,20 @@
         ]
       },
       {
+        "id": "cory-doctorow-unauthorized-bread-gn",
+        "title": "Unauthorized Bread: A Radicalized Graphic Novel",
+        "author": "Cory Doctorow",
+        "match_score": 69,
+        "missing": [
+          "pages",
+          "isbn"
+        ]
+      },
+      {
         "id": "ej-swift-when-there-are-wolves-again",
         "title": "When There Are Wolves Again",
         "author": "E.J. Swift",
-        "match_score": 64,
+        "match_score": 63,
         "missing": [
           "pages"
         ]
@@ -608,7 +590,7 @@
       "isbn": 25,
       "synopsis": 0,
       "tags": 0,
-      "cover": 12,
+      "cover": 10,
       "author_aliases": 28,
       "author_wikidata": 28
     }
@@ -622,17 +604,17 @@
       {
         "tag": "political-imperial-sf",
         "label": "Political & Imperial SF",
-        "draw": -0.1233,
+        "draw": -0.1237,
         "p_like": 0.5326,
         "utility": 0.0227,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 11
+        "catalogue_books": 14
       },
       {
         "tag": "biopunk-ecology",
         "label": "Biopunk & Bio-Architecture",
-        "draw": -0.213,
+        "draw": -0.2131,
         "p_like": 0.5259,
         "utility": 0.0077,
         "utility_sd": 0.3905,
@@ -677,7 +659,7 @@
         "utility": -0.0773,
         "utility_sd": 0.3905,
         "bits": 0.0757,
-        "catalogue_books": 3
+        "catalogue_books": 4
       },
       {
         "tag": "first-contact",
@@ -687,17 +669,17 @@
         "utility": 0.0477,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 15
+        "catalogue_books": 18
       },
       {
         "tag": "post-human-ai",
         "label": "Post-Human & AI Minds",
-        "draw": -0.4383,
+        "draw": -0.4274,
         "p_like": 0.5214,
         "utility": -0.0023,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 11
+        "catalogue_books": 16
       },
       {
         "tag": "alien-biology-uplift",
@@ -707,22 +689,22 @@
         "utility": -0.0273,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 13
+        "catalogue_books": 15
       },
       {
         "tag": "space-opera",
         "label": "Grand Space Opera",
-        "draw": -0.6175,
+        "draw": -0.6187,
         "p_like": 0.5769,
         "utility": 0.1227,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 22
+        "catalogue_books": 30
       },
       {
         "tag": "solarpunk-futures",
         "label": "Solarpunk & Regenerative SF",
-        "draw": -0.6397,
+        "draw": -0.6398,
         "p_like": 0.5259,
         "utility": 0.0077,
         "utility_sd": 0.3905,
@@ -737,17 +719,17 @@
         "utility": -0.0023,
         "utility_sd": 0.3905,
         "bits": 0.076,
-        "catalogue_books": 11
+        "catalogue_books": 12
       },
       {
         "tag": "hard-sf",
         "label": "Hard Science Fiction",
-        "draw": -0.7587,
+        "draw": -0.7569,
         "p_like": 0.5879,
         "utility": 0.1477,
         "utility_sd": 0.3905,
         "bits": 0.0759,
-        "catalogue_books": 22
+        "catalogue_books": 28
       },
       {
         "tag": "cosmology",
@@ -757,7 +739,7 @@
         "utility": -0.0523,
         "utility_sd": 0.3905,
         "bits": 0.0758,
-        "catalogue_books": 7
+        "catalogue_books": 8
       },
       {
         "tag": "science-fantasy",
@@ -772,17 +754,17 @@
       {
         "tag": "speculative-history",
         "label": "Speculative History & Ideas",
-        "draw": -0.896,
+        "draw": -0.8896,
         "p_like": 0.4654,
         "utility": -0.1273,
         "utility_sd": 0.3905,
         "bits": 0.0754,
-        "catalogue_books": 9
+        "catalogue_books": 10
       },
       {
         "tag": "climate-sf",
         "label": "Climate & Ecological SF",
-        "draw": -0.9151,
+        "draw": -0.9152,
         "p_like": 0.499,
         "utility": -0.0523,
         "utility_sd": 0.3905,
@@ -795,89 +777,89 @@
         "id": "arkady-martine",
         "name": "Arkady Martine",
         "tier": "core",
-        "draw": 1.2412,
-        "p_like": 0.7625,
+        "draw": 1.2393,
+        "p_like": 0.7624,
         "utility": 0.7191,
-        "utility_sd": 0.7201,
-        "bits": 0.1929,
+        "utility_sd": 0.7208,
+        "bits": 0.1932,
         "tracked_books": 0
+      },
+      {
+        "id": "james-s-a-corey",
+        "name": "James S. A. Corey",
+        "tier": "core",
+        "draw": 1.2252,
+        "p_like": 0.7916,
+        "utility": 0.8992,
+        "utility_sd": 0.8521,
+        "bits": 0.2348,
+        "tracked_books": 2
       },
       {
         "id": "emily-tesh",
         "name": "Emily Tesh",
         "tier": "core",
-        "draw": 1.1688,
+        "draw": 1.1667,
         "p_like": 0.7327,
         "utility": 0.6153,
         "utility_sd": 0.7128,
-        "bits": 0.1953,
+        "bits": 0.1952,
         "tracked_books": 0
       },
       {
         "id": "ann-leckie",
         "name": "Ann Leckie",
         "tier": "core",
-        "draw": 1.0543,
+        "draw": 1.0648,
         "p_like": 0.7526,
         "utility": 0.6856,
-        "utility_sd": 0.7218,
+        "utility_sd": 0.7217,
         "bits": 0.1954,
-        "tracked_books": 1
-      },
-      {
-        "id": "james-s-a-corey",
-        "name": "James S. A. Corey",
-        "tier": "core",
-        "draw": 0.9346,
-        "p_like": 0.7999,
-        "utility": 0.8992,
-        "utility_sd": 0.7957,
-        "bits": 0.212,
         "tracked_books": 1
       },
       {
         "id": "becky-chambers",
         "name": "Becky Chambers",
         "tier": "core",
-        "draw": 0.9034,
-        "p_like": 0.7242,
+        "draw": 0.902,
+        "p_like": 0.7241,
         "utility": 0.5841,
-        "utility_sd": 0.703,
-        "bits": 0.1926,
+        "utility_sd": 0.7035,
+        "bits": 0.1928,
         "tracked_books": 1
       },
       {
         "id": "adrian-tchaikovsky",
         "name": "Adrian Tchaikovsky",
         "tier": "core",
-        "draw": 0.809,
-        "p_like": 0.763,
+        "draw": 0.8094,
+        "p_like": 0.7628,
         "utility": 0.7917,
-        "utility_sd": 0.8611,
-        "bits": 0.2465,
-        "tracked_books": 7
+        "utility_sd": 0.8631,
+        "bits": 0.2474,
+        "tracked_books": 9
       },
       {
         "id": "malka-older",
         "name": "Malka Older",
         "tier": "watchlist",
-        "draw": 0.7624,
+        "draw": 0.7618,
         "p_like": 0.5941,
         "utility": 0.2016,
-        "utility_sd": 0.6903,
+        "utility_sd": 0.6905,
         "bits": 0.1983,
         "tracked_books": 0
       },
       {
-        "id": "ian-mcdonald",
-        "name": "Ian McDonald",
+        "id": "peter-f-hamilton",
+        "name": "Peter F. Hamilton",
         "tier": "core",
-        "draw": 0.5752,
-        "p_like": 0.7214,
-        "utility": 0.5995,
-        "utility_sd": 0.7645,
-        "bits": 0.2179,
-        "tracked_books": 1
+        "draw": 0.6569,
+        "p_like": 0.7771,
+        "utility": 0.8093,
+        "utility_sd": 0.794,
+        "bits": 0.2178,
+        "tracked_books": 4
       }
     ]
   },
@@ -894,39 +876,11 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.2412,
-        "p_like": 0.7625,
+        "draw": 1.2393,
+        "p_like": 0.7624,
         "utility": 0.7191,
-        "utility_sd": 0.7201,
-        "bits": 0.1929
-      },
-      {
-        "kind": "author",
-        "key": "emily-tesh",
-        "label": "Emily Tesh",
-        "parent": null,
-        "rated": 0,
-        "catalogue_books": null,
-        "why": "new author for you",
-        "draw": 1.1688,
-        "p_like": 0.7327,
-        "utility": 0.6153,
-        "utility_sd": 0.7128,
-        "bits": 0.1953
-      },
-      {
-        "kind": "author",
-        "key": "ann-leckie",
-        "label": "Ann Leckie",
-        "parent": null,
-        "rated": 0,
-        "catalogue_books": null,
-        "why": "new author for you",
-        "draw": 1.0543,
-        "p_like": 0.7526,
-        "utility": 0.6856,
-        "utility_sd": 0.7218,
-        "bits": 0.1954
+        "utility_sd": 0.7208,
+        "bits": 0.1932
       },
       {
         "kind": "author",
@@ -936,11 +890,39 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.9346,
-        "p_like": 0.7999,
+        "draw": 1.2252,
+        "p_like": 0.7916,
         "utility": 0.8992,
-        "utility_sd": 0.7957,
-        "bits": 0.212
+        "utility_sd": 0.8521,
+        "bits": 0.2348
+      },
+      {
+        "kind": "author",
+        "key": "emily-tesh",
+        "label": "Emily Tesh",
+        "parent": null,
+        "rated": 0,
+        "catalogue_books": null,
+        "why": "new author for you",
+        "draw": 1.1667,
+        "p_like": 0.7327,
+        "utility": 0.6153,
+        "utility_sd": 0.7128,
+        "bits": 0.1952
+      },
+      {
+        "kind": "author",
+        "key": "ann-leckie",
+        "label": "Ann Leckie",
+        "parent": null,
+        "rated": 0,
+        "catalogue_books": null,
+        "why": "new author for you",
+        "draw": 1.0648,
+        "p_like": 0.7526,
+        "utility": 0.6856,
+        "utility_sd": 0.7217,
+        "bits": 0.1954
       },
       {
         "kind": "author",
@@ -950,11 +932,11 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.9034,
-        "p_like": 0.7242,
+        "draw": 0.902,
+        "p_like": 0.7241,
         "utility": 0.5841,
-        "utility_sd": 0.703,
-        "bits": 0.1926
+        "utility_sd": 0.7035,
+        "bits": 0.1928
       },
       {
         "kind": "author",
@@ -964,11 +946,11 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.809,
-        "p_like": 0.763,
+        "draw": 0.8094,
+        "p_like": 0.7628,
         "utility": 0.7917,
-        "utility_sd": 0.8611,
-        "bits": 0.2465
+        "utility_sd": 0.8631,
+        "bits": 0.2474
       },
       {
         "kind": "author",
@@ -978,25 +960,25 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.7624,
+        "draw": 0.7618,
         "p_like": 0.5941,
         "utility": 0.2016,
-        "utility_sd": 0.6903,
+        "utility_sd": 0.6905,
         "bits": 0.1983
       },
       {
         "kind": "author",
-        "key": "ian-mcdonald",
-        "label": "Ian McDonald",
+        "key": "peter-f-hamilton",
+        "label": "Peter F. Hamilton",
         "parent": null,
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.5752,
-        "p_like": 0.7214,
-        "utility": 0.5995,
-        "utility_sd": 0.7645,
-        "bits": 0.2179
+        "draw": 0.6569,
+        "p_like": 0.7771,
+        "utility": 0.8093,
+        "utility_sd": 0.794,
+        "bits": 0.2178
       }
     ],
     "themes_considered": 6
@@ -1123,8 +1105,205 @@
       "examples": []
     }
   ],
-  "new_authors": [],
-  "announced_untracked": null,
+  "new_authors": [
+    {
+      "id": "ken-liu",
+      "name": "Ken Liu",
+      "rank": 13,
+      "score": 0.003344,
+      "provenance": [
+        {
+          "via": "award:hugo",
+          "label": "award hugo",
+          "edge": "pedigree_of",
+          "share": 0.376
+        },
+        {
+          "via": "award:nebula",
+          "label": "award nebula",
+          "edge": "pedigree_of",
+          "share": 0.282
+        },
+        {
+          "via": "award:locus",
+          "label": "award locus",
+          "edge": "pedigree_of",
+          "share": 0.212
+        }
+      ]
+    },
+    {
+      "id": "jo-walton",
+      "name": "Jo Walton",
+      "rank": 14,
+      "score": 0.002948,
+      "provenance": [
+        {
+          "via": "award:hugo",
+          "label": "award hugo",
+          "edge": "pedigree_of",
+          "share": 0.426
+        },
+        {
+          "via": "award:nebula",
+          "label": "award nebula",
+          "edge": "pedigree_of",
+          "share": 0.32
+        },
+        {
+          "via": "book:jo-walton-sunlit-uplands",
+          "label": "book jo-walton-sunlit-uplands",
+          "edge": "written_by",
+          "share": 0.196
+        }
+      ]
+    },
+    {
+      "id": "e-j-swift",
+      "name": "E.J. Swift",
+      "rank": 15,
+      "score": 0.002197,
+      "provenance": [
+        {
+          "via": "award:bsfa",
+          "label": "award bsfa",
+          "edge": "pedigree_of",
+          "share": 0.479
+        },
+        {
+          "via": "book:ej-swift-when-there-are-wolves-again",
+          "label": "book ej-swift-when-there-are-wolves-again",
+          "edge": "written_by",
+          "share": 0.374
+        },
+        {
+          "via": "award:clarke",
+          "label": "award clarke",
+          "edge": "pedigree_of",
+          "share": 0.147
+        }
+      ]
+    },
+    {
+      "id": "robert-charles-wilson",
+      "name": "Robert Charles Wilson",
+      "rank": 16,
+      "score": 0.001867,
+      "provenance": [
+        {
+          "via": "award:hugo",
+          "label": "award hugo",
+          "edge": "pedigree_of",
+          "share": 0.673
+        },
+        {
+          "via": "book:robert-charles-wilson-forty-million-summers",
+          "label": "book robert-charles-wilson-forty-million-summers",
+          "edge": "written_by",
+          "share": 0.327
+        }
+      ]
+    },
+    {
+      "id": "vajra-chandrasekera",
+      "name": "Vajra Chandrasekera",
+      "rank": 17,
+      "score": 0.001491,
+      "provenance": [
+        {
+          "via": "award:nebula",
+          "label": "award nebula",
+          "edge": "pedigree_of",
+          "share": 0.632
+        },
+        {
+          "via": "book:vajra-chandrasekera-hero-come-home",
+          "label": "book vajra-chandrasekera-hero-come-home",
+          "edge": "written_by",
+          "share": 0.245
+        },
+        {
+          "via": "award:le-guin",
+          "label": "award le-guin",
+          "edge": "pedigree_of",
+          "share": 0.123
+        }
+      ]
+    },
+    {
+      "id": "jeff-vandermeer",
+      "name": "Jeff VanderMeer",
+      "rank": 18,
+      "score": 0.001474,
+      "provenance": [
+        {
+          "via": "award:nebula",
+          "label": "award nebula",
+          "edge": "pedigree_of",
+          "share": 0.64
+        },
+        {
+          "via": "book:jeff-vandermeer-from-an-antique-land",
+          "label": "book jeff-vandermeer-from-an-antique-land",
+          "edge": "written_by",
+          "share": 0.245
+        },
+        {
+          "via": "award:world-fantasy",
+          "label": "award world-fantasy",
+          "edge": "pedigree_of",
+          "share": 0.115
+        }
+      ]
+    },
+    {
+      "id": "kaliane-bradley",
+      "name": "Kaliane Bradley",
+      "rank": 19,
+      "score": 0.001054,
+      "provenance": [
+        {
+          "via": "award:locus",
+          "label": "award locus",
+          "edge": "pedigree_of",
+          "share": 0.673
+        },
+        {
+          "via": "book:kaliane-bradley-the-ministry-of-time",
+          "label": "book kaliane-bradley-the-ministry-of-time",
+          "edge": "written_by",
+          "share": 0.327
+        }
+      ]
+    },
+    {
+      "id": "tamsyn-muir",
+      "name": "Tamsyn Muir",
+      "rank": 20,
+      "score": 0.000906,
+      "provenance": [
+        {
+          "via": "award:locus",
+          "label": "award locus",
+          "edge": "pedigree_of",
+          "share": 0.784
+        },
+        {
+          "via": "book:tamsyn-muir-gideon-the-ninth",
+          "label": "book tamsyn-muir-gideon-the-ninth",
+          "edge": "written_by",
+          "share": 0.216
+        }
+      ]
+    }
+  ],
+  "announced_untracked": {
+    "generated": "2026-12-13",
+    "age_days": 0,
+    "source": "openlibrary",
+    "authors_checked": 36,
+    "books": []
+  },
   "recall": null,
   "award_season": [
     {
@@ -1170,7 +1349,7 @@
       "title": "Heavy Light",
       "author": "Peter F. Hamilton",
       "release_date": "2027",
-      "match_score": 79,
+      "match_score": 78,
       "reasons": [
         "only a partial release date (2027)"
       ]
@@ -1217,8 +1396,8 @@
     }
   ],
   "backlist": {
-    "count": 0,
-    "pending": 0
+    "count": 9,
+    "pending": 9
   },
   "series_watch": [
     {
@@ -1362,7 +1541,7 @@
       "rated": 0,
       "engaged": false,
       "core_author": true,
-      "best_match": 83,
+      "best_match": 82,
       "missing_numbers": [],
       "state": "next-announced",
       "next": {
@@ -1370,32 +1549,6 @@
         "title": "Silence",
         "number": 2.5,
         "release_date": "2027-05-18",
-        "final": false
-      }
-    },
-    {
-      "key": "luna",
-      "name": "Luna",
-      "source": "explicit",
-      "confidence": 1,
-      "author": "Ian McDonald",
-      "books": [
-        "ian-mcdonald-once-upon-a-time-on-the-moon"
-      ],
-      "latest_number": 5,
-      "size": null,
-      "finished": 0,
-      "rated": 0,
-      "engaged": false,
-      "core_author": true,
-      "best_match": 81,
-      "missing_numbers": [],
-      "state": "next-announced",
-      "next": {
-        "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
-        "title": "Once Upon a Time on the Moon",
-        "number": 5,
-        "release_date": "2027-06-17",
         "final": false
       }
     },
@@ -1422,6 +1575,32 @@
         "title": "Galaxy Engines",
         "number": 3,
         "release_date": "2027-06-24",
+        "final": false
+      }
+    },
+    {
+      "key": "luna",
+      "name": "Luna",
+      "source": "explicit",
+      "confidence": 1,
+      "author": "Ian McDonald",
+      "books": [
+        "ian-mcdonald-once-upon-a-time-on-the-moon"
+      ],
+      "latest_number": 5,
+      "size": null,
+      "finished": 0,
+      "rated": 0,
+      "engaged": false,
+      "core_author": true,
+      "best_match": 80,
+      "missing_numbers": [],
+      "state": "next-announced",
+      "next": {
+        "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
+        "title": "Once Upon a Time on the Moon",
+        "number": 5,
+        "release_date": "2027-06-17",
         "final": false
       }
     },
@@ -1478,32 +1657,6 @@
       }
     },
     {
-      "key": "tyrant-philosophers",
-      "name": "Tyrant Philosophers",
-      "source": "explicit",
-      "confidence": 1,
-      "author": "Adrian Tchaikovsky",
-      "books": [
-        "adrian-tchaikovsky-the-grave-of-perfection"
-      ],
-      "latest_number": 5,
-      "size": 5,
-      "finished": 0,
-      "rated": 0,
-      "engaged": false,
-      "core_author": true,
-      "best_match": 75,
-      "missing_numbers": [],
-      "state": "next-announced",
-      "next": {
-        "id": "adrian-tchaikovsky-the-grave-of-perfection",
-        "title": "The Grave of Perfection",
-        "number": 5,
-        "release_date": "2027-02-09",
-        "final": true
-      }
-    },
-    {
       "key": "doomsong-saga",
       "name": "Doomsong Saga",
       "source": "explicit",
@@ -1554,6 +1707,32 @@
         "number": null,
         "release_date": "2027-08-17",
         "final": false
+      }
+    },
+    {
+      "key": "tyrant-philosophers",
+      "name": "Tyrant Philosophers",
+      "source": "explicit",
+      "confidence": 1,
+      "author": "Adrian Tchaikovsky",
+      "books": [
+        "adrian-tchaikovsky-the-grave-of-perfection"
+      ],
+      "latest_number": 5,
+      "size": 5,
+      "finished": 0,
+      "rated": 0,
+      "engaged": false,
+      "core_author": true,
+      "best_match": 74,
+      "missing_numbers": [],
+      "state": "next-announced",
+      "next": {
+        "id": "adrian-tchaikovsky-the-grave-of-perfection",
+        "title": "The Grave of Perfection",
+        "number": 5,
+        "release_date": "2027-02-09",
+        "final": true
       }
     },
     {

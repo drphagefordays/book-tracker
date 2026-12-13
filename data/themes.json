@@ -3,11 +3,52 @@
   "updated_at": "2026-12-13",
   "themes": [
     {
-      "key": "solarpunk-commons",
-      "label": "Solarpunk Commons",
-      "description": "Watershed networks, regenerative ecology, and cooperative civic engineering futures.",
-      "parent": "climate-sf",
-      "aliases": ["Solarpunk", "Regenerative Ecology"],
+      "key": "biopunk-ecology",
+      "label": "Biopunk & Bio-Architecture",
+      "description": "Living technology, mutagenic biospheres, sentient ecosystems, and biological frontiers",
+      "parent": "alien-biology-uplift",
+      "aliases": [],
+      "status": "active",
+      "added": "2026-12-07",
+      "support": 3,
+      "feature": "tag",
+      "source": "migration"
+    },
+    {
+      "key": "chronal-espionage",
+      "label": "Chronal Espionage & Ministries",
+      "description": "Time-travel bureaucracies, rival temporal agents, and recursive timeline riddles.",
+      "parent": "speculative-history",
+      "aliases": [
+        "Time Agencies",
+        "Temporal Espionage"
+      ],
+      "status": "candidate",
+      "added": "2026-12-13",
+      "support": 3,
+      "source": "enrichment"
+    },
+    {
+      "key": "cyberpunk-noir",
+      "label": "Cyberpunk & Orbital Noir",
+      "description": "Post-corporate espionage, memory forensics, high-altitude capers, and neon-edged thrillers",
+      "parent": "near-future-tech",
+      "aliases": [],
+      "status": "active",
+      "added": "2026-12-07",
+      "support": 2,
+      "feature": "tag",
+      "source": "migration"
+    },
+    {
+      "key": "dying-earth-mythic",
+      "label": "Dying-Earth & Mythic Science",
+      "description": "Far-future empires and ancient relics where deep technology blends into myth and ritual.",
+      "parent": "cosmology",
+      "aliases": [
+        "Mythic SF",
+        "Dying Earth"
+      ],
       "status": "candidate",
       "added": "2026-12-13",
       "support": 3,
@@ -18,18 +59,24 @@
       "label": "Mutagenic & Sentient Ecology",
       "description": "Living architecture, alien flora intelligence, and weird mutagenic biospheres.",
       "parent": "alien-biology-uplift",
-      "aliases": ["Biopunk Ecology", "Sentient Flora"],
+      "aliases": [
+        "Biopunk Ecology",
+        "Sentient Flora"
+      ],
       "status": "candidate",
       "added": "2026-12-13",
       "support": 4,
       "source": "enrichment"
     },
     {
-      "key": "orbital-heist-noir",
-      "label": "Orbital Heist & Noir",
-      "description": "High-altitude capers, corporate assassins, and locked-cabin mystery thrillers in space.",
-      "parent": "near-future-tech",
-      "aliases": ["Space Noir", "Cyberpunk Heist"],
+      "key": "generation-arks",
+      "label": "Generation Arks & Deep Voyages",
+      "description": "Multi-century starships, enclosed orbital societies, and deep-time interstellar migrations.",
+      "parent": "space-opera",
+      "aliases": [
+        "Generation Ships",
+        "Ark Ships"
+      ],
       "status": "candidate",
       "added": "2026-12-13",
       "support": 3,
@@ -40,51 +87,100 @@
       "label": "Memory Forensics & Identity",
       "description": "Edited memories, stolen consciousness, and synthetic mind investigations.",
       "parent": "post-human-ai",
-      "aliases": ["Memory Heists", "Identity Forensics"],
+      "aliases": [
+        "Memory Heists",
+        "Identity Forensics"
+      ],
       "status": "candidate",
       "added": "2026-12-13",
       "support": 3,
       "source": "enrichment"
     },
     {
-      "key": "chronal-espionage",
-      "label": "Chronal Espionage & Ministries",
-      "description": "Time-travel bureaucracies, rival temporal agents, and recursive timeline riddles.",
-      "parent": "speculative-history",
-      "aliases": ["Time Agencies", "Temporal Espionage"],
+      "key": "orbital-heist-noir",
+      "label": "Orbital Heist & Noir",
+      "description": "High-altitude capers, corporate assassins, and locked-cabin mystery thrillers in space.",
+      "parent": "near-future-tech",
+      "aliases": [
+        "Space Noir",
+        "Cyberpunk Heist"
+      ],
       "status": "candidate",
       "added": "2026-12-13",
       "support": 3,
       "source": "enrichment"
+    },
+    {
+      "key": "science-fantasy",
+      "label": "Science Fantasy & Mythic SF",
+      "description": "Far-future worlds and dying-earth empires where deep technology feels indistinguishable from myth",
+      "parent": null,
+      "aliases": [],
+      "status": "active",
+      "added": "2026-12-07",
+      "support": 2,
+      "feature": "tag",
+      "source": "migration"
+    },
+    {
+      "key": "solarpunk-commons",
+      "label": "Solarpunk Commons",
+      "description": "Watershed networks, regenerative ecology, and cooperative civic engineering futures.",
+      "parent": "climate-sf",
+      "aliases": [
+        "Solarpunk",
+        "Regenerative Ecology"
+      ],
+      "status": "candidate",
+      "added": "2026-12-13",
+      "support": 3,
+      "source": "enrichment"
+    },
+    {
+      "key": "solarpunk-futures",
+      "label": "Solarpunk & Regenerative SF",
+      "description": "Hopeful ecological engineering, watershed governance, and post-scarcity civic design",
+      "parent": "climate-sf",
+      "aliases": [],
+      "status": "active",
+      "added": "2026-12-07",
+      "support": 1,
+      "feature": "tag",
+      "source": "migration"
+    },
+    {
+      "key": "temporal-paradox",
+      "label": "Time-Slip & Temporal Paradox",
+      "description": "Recursive timelines, chronal ministries, archival time-travel mysteries, and temporal drift",
+      "parent": "speculative-history",
+      "aliases": [],
+      "status": "active",
+      "added": "2026-12-07",
+      "support": 2,
+      "feature": "tag",
+      "source": "migration"
+    },
+    {
+      "key": "weird-slipstream",
+      "label": "New Weird & Slipstream",
+      "description": "Boundary-crossing speculative fiction, uncanny physics, surreal ecologies, and impossible cities",
+      "parent": null,
+      "aliases": [],
+      "status": "active",
+      "added": "2026-12-07",
+      "support": 4,
+      "feature": "tag",
+      "source": "migration"
     },
     {
       "key": "xenolinguistic-riddles",
       "label": "Xenolinguistic Riddles",
       "description": "Alien communication systems that alter cognition, untranslatable signals, and cosmic diplomacy.",
       "parent": "first-contact",
-      "aliases": ["Alien Linguistics", "First Contact Translation"],
-      "status": "candidate",
-      "added": "2026-12-13",
-      "support": 3,
-      "source": "enrichment"
-    },
-    {
-      "key": "dying-earth-mythic",
-      "label": "Dying-Earth & Mythic Science",
-      "description": "Far-future empires and ancient relics where deep technology blends into myth and ritual.",
-      "parent": "cosmology",
-      "aliases": ["Mythic SF", "Dying Earth"],
-      "status": "candidate",
-      "added": "2026-12-13",
-      "support": 3,
-      "source": "enrichment"
-    },
-    {
-      "key": "generation-arks",
-      "label": "Generation Arks & Deep Voyages",
-      "description": "Multi-century starships, enclosed orbital societies, and deep-time interstellar migrations.",
-      "parent": "space-opera",
-      "aliases": ["Generation Ships", "Ark Ships"],
+      "aliases": [
+        "Alien Linguistics",
+        "First Contact Translation"
+      ],
       "status": "candidate",
       "added": "2026-12-13",
       "support": 3,

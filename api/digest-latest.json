@@ -5,7 +5,7 @@
     "date": "2026-12-13",
     "updates_found": 0,
     "email_sent": false,
-    "notes": "Weekly cloud run #3 of the day (web search only; enrich.py, fetch_awards.py, fetch_covers.py and Gmail need David's machine). Quiet: no new announcements, date shifts, launch-week releases or award honors for roster authors. Re-confirmed stale records with sources: Beasts of the Wild Black 2027-01-05 (barnesandnoble.com), Orpheus 2027-02-16 (hachettebookgroup.com), Sunlit Uplands 2027-08-24 (bookshop.org); updated their source URLs only. Checked with no new 2026-09+ English release found: Martine (Prescribed Burn still TBA), Tesh, Weir, Wells (Platform Decay was 2026-05-05, outside window), Egan, Chiang, Older, Newman, Scalzi, Chambers, KSR, Cixin Liu; Hamilton Heavy Light and Ruocchio The Smoke of Sacrifice still have no date; Alecto the Ninth TBA. Not added: Bacigalupi's Dracchus Rising (Knopf 2027-06-22) is Navola fantasy, outside this SF app. Award season: BSFA longlist/PKD/Kitschies shortlists not out yet (due Jan)."
+    "notes": "Local run on David's machine (the cloud run's machine-only steps). enrich.py --only-new --no-claude (no ANTHROPIC_API_KEY): Claude profiles skipped (52 pending); embeddings for 43 books, new PCA basis d7fb39a9d5bc; 9 backlist calibration books added from Open Library; forthcoming sweep 36 authors, 6 titles, all already tracked. fetch_awards.py: Wikidata rate-limited (HTTP 429), all authors skipped, 0 honor changes; rerun later. fetch_covers.py: 2 covers added (Green City Wars, The Best of Adrian Tchaikovsky), 12 still missing. Gmail: no Gmail access on this machine, so reply commands were not read and no digest was sent; nothing new qualified anyway."
   },
   "email_honor_alerts": true,
   "honor_alerts": [
@@ -104,7 +104,7 @@
     "reason": "no-saved-model",
     "events": 0,
     "as_of": "2026-12-13",
-    "fingerprint": "f56d2ffa"
+    "fingerprint": "ac2ddf4d"
   },
   "top_upcoming": [
     {
@@ -133,7 +133,25 @@
       "url": "https://www.hachettebookgroup.com/titles/james-s-a-corey/silence/9780316575331/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/4f/6a/b7/4f6ab77c-e990-4b0b-8e0d-5c7936842321/9780316575331.jpg/600x600bb.jpg",
-      "match_score": 83,
+      "embedding": [
+        -0.3599,
+        0.4604,
+        0.0332,
+        -0.0796,
+        0.1077,
+        -0.2193,
+        -0.1771,
+        -0.3496,
+        0.1956,
+        0.1402,
+        -0.0586,
+        0.0447,
+        0.1632,
+        0.0332,
+        -0.0777,
+        0.1992
+      ],
+      "match_score": 82,
       "tier": "core",
       "days_until_release": 156,
       "triggers_email": true,
@@ -144,7 +162,7 @@
         "hard-sf"
       ],
       "breakdown": {
-        "tierBase": 69,
+        "tierBase": 68,
         "affinityBonus": 0,
         "tagScore": 9,
         "awardScore": 3,
@@ -154,8 +172,8 @@
       },
       "prediction": {
         "rating": 4.791,
-        "sd": 1.107,
-        "pLike": 0.826,
+        "sd": 1.155,
+        "pLike": 0.816,
         "utility": 0.991,
         "contributions": {
           "bias": 0.0,
@@ -165,11 +183,175 @@
           "pedigree": 0.15,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false,
+      "prediction_text": "4.8★ ± 1.2"
+    },
+    {
+      "id": "stephen-baxter-galaxy-engines",
+      "author": "Stephen Baxter",
+      "author_id": "stephen-baxter",
+      "title": "Galaxy Engines",
+      "series": "World Engines",
+      "series_number": 3,
+      "release_date": "2027-06-24",
+      "status": "New Announcement",
+      "pages": 480,
+      "isbn": "9781399614719",
+      "tags": [
+        "hard-sf",
+        "space-opera",
+        "cosmology",
+        "post-human-ai"
+      ],
+      "awards": [
+        "BSFA",
+        "Campbell Memorial"
+      ],
+      "imprint": "Gollancz",
+      "source_name": "Gollancz / Orion Catalog",
+      "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
+      "url": "https://www.stephen-baxter.com/",
+      "last_reported": "2026-12-13",
+      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg",
+      "embedding": [
+        0.2165,
+        0.1209,
+        0.0062,
+        0.2748,
+        0.3868,
+        -0.3645,
+        0.0588,
+        0.2219,
+        -0.2597,
+        0.0203,
+        0.3154,
+        -0.164,
+        0.1508,
+        -0.1772,
+        -0.1596,
+        -0.3168
+      ],
+      "match_score": 81,
+      "tier": "core",
+      "days_until_release": 193,
+      "triggers_email": true,
+      "matched_tags": [
+        "hard-sf",
+        "space-opera",
+        "cosmology",
+        "post-human-ai",
+        "first-contact"
+      ],
+      "breakdown": {
+        "tierBase": 69,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 3,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.754,
+        "sd": 1.141,
+        "pLike": 0.811,
+        "utility": 0.954,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.304,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.1,
+          "imprint": 0.05,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false,
       "prediction_text": "4.8★ ± 1.1"
+    },
+    {
+      "id": "adrian-tchaikovsky-odysseus-rising",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "title": "Odysseus Rising",
+      "release_date": "2027-02-25",
+      "status": "New Announcement",
+      "tags": [
+        "space-opera",
+        "cosmology",
+        "hard-sf"
+      ],
+      "awards": [
+        "Arthur C. Clarke"
+      ],
+      "imprint": "Audible Originals",
+      "source_name": "Audible UK",
+      "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
+      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
+      "last_reported": "2026-12-08",
+      "embedding": [
+        -0.1259,
+        0.4429,
+        -0.1205,
+        0.0429,
+        0.3002,
+        -0.2237,
+        0.2721,
+        0.0898,
+        -0.3195,
+        -0.1429,
+        -0.0473,
+        -0.257,
+        0.2648,
+        0.2637,
+        0.2514,
+        0.1166
+      ],
+      "match_score": 80,
+      "tier": "core",
+      "days_until_release": 74,
+      "triggers_email": true,
+      "matched_tags": [
+        "space-opera",
+        "cosmology",
+        "hard-sf",
+        "alien-biology-uplift",
+        "first-contact"
+      ],
+      "breakdown": {
+        "tierBase": 69,
+        "affinityBonus": 0,
+        "tagScore": 8,
+        "awardScore": 3,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.702,
+        "sd": 1.141,
+        "pLike": 0.798,
+        "utility": 0.902,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.277,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.125,
+          "imprint": 0.0,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false,
+      "prediction_text": "4.7★ ± 1.1"
     },
     {
       "id": "adrian-tchaikovsky-the-eighth-face",
@@ -194,7 +376,25 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-07",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/f2/26/c2/f226c231-fa28-b385-60c7-821fcf56161f/9780316587471.jpg/600x600bb.jpg",
-      "match_score": 81,
+      "embedding": [
+        0.3609,
+        0.3024,
+        0.1129,
+        0.425,
+        0.0045,
+        0.3879,
+        -0.0322,
+        -0.4025,
+        0.2576,
+        -0.0748,
+        -0.2166,
+        -0.1685,
+        -0.301,
+        0.595,
+        0.068,
+        -0.0807
+      ],
+      "match_score": 80,
       "tier": "core",
       "days_until_release": 93,
       "triggers_email": true,
@@ -209,14 +409,14 @@
         "affinityBonus": 0,
         "tagScore": 8,
         "awardScore": 3,
-        "imprintScore": 2,
+        "imprintScore": 1,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.746,
-        "sd": 1.153,
-        "pLike": 0.806,
+        "sd": 1.166,
+        "pLike": 0.803,
         "utility": 0.946,
         "contributions": {
           "bias": 0.0,
@@ -226,11 +426,90 @@
           "pedigree": 0.125,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false,
       "prediction_text": "4.7★ ± 1.2"
+    },
+    {
+      "id": "ann-leckie-by-a-whisker",
+      "author": "Ann Leckie",
+      "author_id": "ann-leckie",
+      "title": "By a Whisker",
+      "release_date": "2027-09-14",
+      "status": "New Announcement",
+      "isbn": "9780356532516",
+      "tags": [
+        "space-opera",
+        "post-human-ai",
+        "political-imperial-sf"
+      ],
+      "awards": [
+        "Hugo",
+        "Nebula"
+      ],
+      "imprint": "Orbit",
+      "source_name": "Forthcoming Catalog",
+      "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
+      "url": "https://www.fantasticfiction.com/l/ann-leckie/",
+      "last_reported": "2026-12-07",
+      "embedding": [
+        -0.3961,
+        -0.511,
+        0.0515,
+        0.4971,
+        0.2438,
+        -0.1226,
+        -0.1495,
+        0.1504,
+        -0.064,
+        0.2134,
+        0.1113,
+        0.0784,
+        -0.2331,
+        0.0339,
+        0.3519,
+        0.1776
+      ],
+      "match_score": 80,
+      "tier": "core",
+      "days_until_release": 275,
+      "triggers_email": true,
+      "matched_tags": [
+        "space-opera",
+        "post-human-ai",
+        "political-imperial-sf"
+      ],
+      "breakdown": {
+        "tierBase": 69,
+        "affinityBonus": 0,
+        "tagScore": 6,
+        "awardScore": 4,
+        "imprintScore": 1,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.686,
+        "sd": 1.103,
+        "pLike": 0.802,
+        "utility": 0.886,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.186,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.15,
+          "imprint": 0.05,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false,
+      "prediction_text": "4.7★ ± 1.1"
     },
     {
       "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
@@ -263,7 +542,25 @@
           "changed_on": "2026-12-08"
         }
       ],
-      "match_score": 81,
+      "embedding": [
+        -0.2657,
+        -0.0526,
+        0.2758,
+        0.0214,
+        -0.2169,
+        0.076,
+        0.0815,
+        0.1796,
+        -0.0191,
+        -0.2198,
+        -0.2521,
+        -0.2274,
+        -0.289,
+        0.105,
+        -0.1627,
+        -0.1309
+      ],
+      "match_score": 80,
       "tier": "core",
       "days_until_release": 186,
       "triggers_email": true,
@@ -279,14 +576,14 @@
         "affinityBonus": 0,
         "tagScore": 8,
         "awardScore": 2,
-        "imprintScore": 2,
+        "imprintScore": 1,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.705,
-        "sd": 1.106,
-        "pLike": 0.806,
+        "sd": 1.111,
+        "pLike": 0.805,
         "utility": 0.905,
         "contributions": {
           "bias": 0.0,
@@ -296,191 +593,8 @@
           "pedigree": 0.1,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
-        }
-      },
-      "honor_alert": false,
-      "prediction_text": "4.7★ ± 1.1"
-    },
-    {
-      "id": "stephen-baxter-galaxy-engines",
-      "author": "Stephen Baxter",
-      "author_id": "stephen-baxter",
-      "title": "Galaxy Engines",
-      "series": "World Engines",
-      "series_number": 3,
-      "release_date": "2027-06-24",
-      "status": "New Announcement",
-      "pages": 480,
-      "isbn": "9781399614719",
-      "tags": [
-        "hard-sf",
-        "space-opera",
-        "cosmology",
-        "post-human-ai"
-      ],
-      "awards": [
-        "BSFA",
-        "Campbell Memorial"
-      ],
-      "imprint": "Gollancz",
-      "source_name": "Gollancz / Orion Catalog",
-      "synopsis": "Reconstituted by ancient AIs centuries after vanishing while trying to save Earth, Greggson Deirdra awakens to confront an existential threat targeting the entire galaxy.",
-      "url": "https://www.stephen-baxter.com/",
-      "last_reported": "2026-12-13",
-      "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/62/a1/49/62a14913-d506-6a1b-d37c-2cdf8d8fd35d/9781399614740.jpg/600x600bb.jpg",
-      "match_score": 81,
-      "tier": "core",
-      "days_until_release": 193,
-      "triggers_email": true,
-      "matched_tags": [
-        "hard-sf",
-        "space-opera",
-        "cosmology",
-        "post-human-ai",
-        "first-contact"
-      ],
-      "breakdown": {
-        "tierBase": 69,
-        "affinityBonus": 0,
-        "tagScore": 8,
-        "awardScore": 3,
-        "imprintScore": 1,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.754,
-        "sd": 1.134,
-        "pLike": 0.812,
-        "utility": 0.954,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.304,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.1,
-          "imprint": 0.05,
-          "series": 0.0,
-          "author": 0.0
-        }
-      },
-      "honor_alert": false,
-      "prediction_text": "4.8★ ± 1.1"
-    },
-    {
-      "id": "adrian-tchaikovsky-odysseus-rising",
-      "author": "Adrian Tchaikovsky",
-      "author_id": "adrian-tchaikovsky",
-      "title": "Odysseus Rising",
-      "release_date": "2027-02-25",
-      "status": "New Announcement",
-      "tags": [
-        "space-opera",
-        "cosmology",
-        "hard-sf"
-      ],
-      "awards": [
-        "Arthur C. Clarke"
-      ],
-      "imprint": "Audible Originals",
-      "source_name": "Audible UK",
-      "synopsis": "Sci-fi reimagining of The Odyssey (narrated by Andy Serkis): after Ilium falls to ashes, Odysseus pilots the starship Ithaca across space and deep time in defiance of the Gods.",
-      "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
-      "last_reported": "2026-12-08",
-      "match_score": 80,
-      "tier": "core",
-      "days_until_release": 74,
-      "triggers_email": true,
-      "matched_tags": [
-        "space-opera",
-        "cosmology",
-        "hard-sf",
-        "alien-biology-uplift",
-        "first-contact"
-      ],
-      "breakdown": {
-        "tierBase": 69,
-        "affinityBonus": 0,
-        "tagScore": 8,
-        "awardScore": 3,
-        "imprintScore": 0,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.702,
-        "sd": 1.132,
-        "pLike": 0.8,
-        "utility": 0.902,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.277,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.125,
-          "imprint": 0.0,
-          "series": 0.0,
-          "author": 0.0
-        }
-      },
-      "honor_alert": false,
-      "prediction_text": "4.7★ ± 1.1"
-    },
-    {
-      "id": "ann-leckie-by-a-whisker",
-      "author": "Ann Leckie",
-      "author_id": "ann-leckie",
-      "title": "By a Whisker",
-      "release_date": "2027-09-14",
-      "status": "New Announcement",
-      "isbn": "9780356532516",
-      "tags": [
-        "space-opera",
-        "post-human-ai",
-        "political-imperial-sf"
-      ],
-      "awards": [
-        "Hugo",
-        "Nebula"
-      ],
-      "imprint": "Orbit",
-      "source_name": "Forthcoming Catalog",
-      "synopsis": "Tentatively slated fall 2027 novel from Hugo and Nebula winner Ann Leckie following her 2026 Imperial Radch standalone Radiant Star.",
-      "url": "https://www.fantasticfiction.com/l/ann-leckie/",
-      "last_reported": "2026-12-07",
-      "match_score": 80,
-      "tier": "core",
-      "days_until_release": 275,
-      "triggers_email": true,
-      "matched_tags": [
-        "space-opera",
-        "post-human-ai",
-        "political-imperial-sf"
-      ],
-      "breakdown": {
-        "tierBase": 69,
-        "affinityBonus": 0,
-        "tagScore": 6,
-        "awardScore": 4,
-        "imprintScore": 1,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.686,
-        "sd": 1.092,
-        "pLike": 0.804,
-        "utility": 0.886,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.186,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.15,
-          "imprint": 0.05,
-          "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false,
@@ -508,6 +622,24 @@
       "url": "https://www.hachettebookgroup.com/titles/alastair-reynolds/merlins-way/9780316607124/",
       "last_reported": "2026-12-13",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/90/44/72/90447263-3d0e-c310-1a80-34d43af6ba21/9780316607124.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.2505,
+        0.4385,
+        0.0016,
+        -0.3341,
+        0.2845,
+        -0.3851,
+        -0.1443,
+        -0.1886,
+        0.194,
+        0.2238,
+        0.1344,
+        0.0901,
+        0.0653,
+        -0.1183,
+        -0.1983,
+        0.4827
+      ],
       "match_score": 79,
       "tier": "core",
       "days_until_release": 65,
@@ -521,16 +653,16 @@
       "breakdown": {
         "tierBase": 69,
         "affinityBonus": 0,
-        "tagScore": 9,
+        "tagScore": 8,
         "awardScore": 0,
-        "imprintScore": 1,
+        "imprintScore": 2,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.638,
-        "sd": 1.106,
-        "pLike": 0.789,
+        "sd": 1.116,
+        "pLike": 0.787,
         "utility": 0.838,
         "contributions": {
           "bias": 0.0,
@@ -540,64 +672,8 @@
           "pedigree": 0.0,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
-        }
-      },
-      "honor_alert": false,
-      "prediction_text": "4.6★ ± 1.1"
-    },
-    {
-      "id": "peter-f-hamilton-heavy-light",
-      "author": "Peter F. Hamilton",
-      "author_id": "peter-f-hamilton",
-      "title": "Heavy Light",
-      "release_date": "2027",
-      "status": "New Announcement",
-      "tags": [
-        "hard-sf",
-        "space-opera",
-        "post-human-ai",
-        "near-future-tech"
-      ],
-      "awards": [],
-      "imprint": "Pan Macmillan",
-      "source_name": "Author Update",
-      "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
-      "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
-      "last_reported": "2026-12-07",
-      "match_score": 79,
-      "tier": "core",
-      "days_until_release": null,
-      "triggers_email": true,
-      "matched_tags": [
-        "hard-sf",
-        "space-opera",
-        "post-human-ai",
-        "near-future-tech"
-      ],
-      "breakdown": {
-        "tierBase": 69,
-        "affinityBonus": 0,
-        "tagScore": 10,
-        "awardScore": 0,
-        "imprintScore": 0,
-        "launchBonus": 0,
-        "feedbackBonus": 0
-      },
-      "prediction": {
-        "rating": 4.637,
-        "sd": 1.106,
-        "pLike": 0.789,
-        "utility": 0.837,
-        "contributions": {
-          "bias": 0.0,
-          "tag": 0.337,
-          "tier": 0.5,
-          "honor": 0.0,
-          "pedigree": 0.0,
-          "imprint": 0.0,
-          "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false,
@@ -624,6 +700,24 @@
       "url": "https://www.otherscribbles.com/",
       "last_reported": "2026-12-08",
       "cover_url": "https://covers.openlibrary.org/b/id/15286527-L.jpg",
+      "embedding": [
+        -0.2964,
+        -0.7244,
+        -0.1673,
+        0.2267,
+        0.1257,
+        0.0314,
+        -0.081,
+        -0.094,
+        -0.0009,
+        0.1326,
+        -0.0293,
+        0.2038,
+        -0.2735,
+        0.0016,
+        0.0859,
+        0.316
+      ],
       "match_score": 78,
       "tier": "core",
       "days_until_release": -61,
@@ -637,15 +731,15 @@
         "tierBase": 69,
         "affinityBonus": 0,
         "tagScore": 3,
-        "awardScore": 5,
-        "imprintScore": 1,
+        "awardScore": 4,
+        "imprintScore": 2,
         "launchBonus": 0,
         "feedbackBonus": 0
       },
       "prediction": {
         "rating": 4.584,
-        "sd": 1.08,
-        "pLike": 0.78,
+        "sd": 1.09,
+        "pLike": 0.778,
         "utility": 0.784,
         "contributions": {
           "bias": 0.0,
@@ -655,11 +749,88 @@
           "pedigree": 0.15,
           "imprint": 0.05,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false,
       "prediction_text": "4.6★ ± 1.1"
+    },
+    {
+      "id": "peter-f-hamilton-heavy-light",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "title": "Heavy Light",
+      "release_date": "2027",
+      "status": "New Announcement",
+      "tags": [
+        "hard-sf",
+        "space-opera",
+        "post-human-ai",
+        "near-future-tech"
+      ],
+      "awards": [],
+      "imprint": "Pan Macmillan",
+      "source_name": "Author Update",
+      "synopsis": "A brand-new science fiction spy thriller announced by Peter F. Hamilton following completion of his Exodus duology.",
+      "url": "https://www.panmacmillan.com/authors/peter-f-hamilton/3317",
+      "last_reported": "2026-12-07",
+      "embedding": [
+        -0.1062,
+        -0.1754,
+        0.0686,
+        -0.196,
+        -0.1908,
+        -0.5661,
+        0.1174,
+        0.1412,
+        0.2347,
+        0.1309,
+        0.0192,
+        -0.1833,
+        0.0134,
+        0.1511,
+        -0.6536,
+        -0.1706
+      ],
+      "match_score": 78,
+      "tier": "core",
+      "days_until_release": null,
+      "triggers_email": true,
+      "matched_tags": [
+        "hard-sf",
+        "space-opera",
+        "post-human-ai",
+        "near-future-tech"
+      ],
+      "breakdown": {
+        "tierBase": 68,
+        "affinityBonus": 0,
+        "tagScore": 10,
+        "awardScore": 0,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 4.637,
+        "sd": 1.155,
+        "pLike": 0.779,
+        "utility": 0.837,
+        "contributions": {
+          "bias": 0.0,
+          "tag": 0.337,
+          "tier": 0.5,
+          "honor": 0.0,
+          "pedigree": 0.0,
+          "imprint": 0.0,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false,
+      "prediction_text": "4.6★ ± 1.2"
     },
     {
       "id": "adrian-tchaikovsky-reynard-triumphant",
@@ -685,6 +856,24 @@
       "url": "https://www.fantasticfiction.com/t/adrian-tchaikovsky/",
       "last_reported": "2026-12-08",
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/0e/28/f0/0e28f09f-e884-79af-909a-ae5478493424/9781806493807.jpg/600x600bb.jpg",
+      "embedding": [
+        -0.5447,
+        -0.0841,
+        0.1336,
+        -0.116,
+        0.0138,
+        0.1958,
+        -0.0297,
+        -0.1392,
+        -0.344,
+        0.1712,
+        -0.3795,
+        0.085,
+        0.2226,
+        0.0748,
+        0.0888,
+        -0.0445
+      ],
       "match_score": 77,
       "tier": "core",
       "days_until_release": 235,
@@ -707,8 +896,8 @@
       },
       "prediction": {
         "rating": 4.568,
-        "sd": 1.118,
-        "pLike": 0.768,
+        "sd": 1.126,
+        "pLike": 0.766,
         "utility": 0.768,
         "contributions": {
           "bias": 0.0,
@@ -718,7 +907,8 @@
           "pedigree": 0.125,
           "imprint": 0.038,
           "series": 0.0,
-          "author": 0.0
+          "author": 0.0,
+          "emb": 0.0
         }
       },
       "honor_alert": false,

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-13",
+  "source": "openlibrary",
+  "window": {
+    "from": "2026-11-13",
+    "to": "2028-06-13"
+  },
+  "authors_checked": 36,
+  "authors_failed": [],
+  "dropped": {
+    "no_date": 1,
+    "no_work": 0,
+    "other_author": 73,
+    "other_language": 4,
+    "out_of_window": 495
+  },
+  "books": [
+    {
+      "title": "Best of Adrian Tchaikovsky",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "release_date": "2026",
+      "ol_work": "OL45782747W",
+      "source_url": "https://openlibrary.org/works/OL45782747W",
+      "isbn13": "9781035930241",
+      "matched_existing_id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky"
+    },
+    {
+      "title": "Roar of the Crowd",
+      "author": "Adrian Tchaikovsky",
+      "author_id": "adrian-tchaikovsky",
+      "release_date": "2026",
+      "ol_work": "OL45991899W",
+      "source_url": "https://openlibrary.org/works/OL45991899W",
+      "isbn13": "9781913603502",
+      "matched_existing_id": "adrian-tchaikovsky-roar-of-the-crowd"
+    },
+    {
+      "title": "As You Wake, Break the Shell",
+      "author": "Becky Chambers",
+      "author_id": "becky-chambers",
+      "release_date": "2026",
+      "ol_work": "OL45147988W",
+      "source_url": "https://openlibrary.org/works/OL45147988W",
+      "isbn13": "9781529340587",
+      "matched_existing_id": "becky-chambers-as-you-wake-break-the-shell"
+    },
+    {
+      "title": "Empire of Silence",
+      "author": "Christopher Ruocchio",
+      "author_id": "christopher-ruocchio",
+      "release_date": "2026",
+      "ol_work": "OL45788030W",
+      "source_url": "https://openlibrary.org/works/OL45788030W",
+      "isbn13": "9781972889022",
+      "matched_existing_id": "christopher-ruocchio-empire-of-silence"
+    },
+    {
+      "title": "A Hole in the Sky",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "release_date": "2026",
+      "ol_work": "OL44810501W",
+      "source_url": "https://openlibrary.org/works/OL44810501W",
+      "isbn13": "9781836730095",
+      "matched_existing_id": "peter-f-hamilton-a-hole-in-the-sky"
+    },
+    {
+      "title": "The Captain's Daughther",
+      "author": "Peter F. Hamilton",
+      "author_id": "peter-f-hamilton",
+      "release_date": "2026",
+      "ol_work": "OL45777291W",
+      "source_url": "https://openlibrary.org/works/OL45777291W",
+      "isbn13": "9781836730118",
+      "matched_existing_id": "peter-f-hamilton-the-captain-s-daughther"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "adrian-tchaikovsky-the-best-of-adrian-tchaikovsky",
+      "ol_work": "OL45782747W"
+    },
+    {
+      "id": "becky-chambers-as-you-wake-break-the-shell",
+      "ol_work": "OL45147988W",
+      "isbn13": "9781529340587"
+    }
+  ]
+}
