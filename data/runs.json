@@ -42,6 +42,12 @@
       "updates_found": 0,
       "email_sent": false,
       "notes": "Local run on David's machine (the cloud run's machine-only steps). enrich.py --only-new --no-claude (no ANTHROPIC_API_KEY): Claude profiles skipped (52 pending); embeddings for 43 books, new PCA basis d7fb39a9d5bc; 9 backlist calibration books added from Open Library; forthcoming sweep 36 authors, 6 titles, all already tracked. fetch_awards.py: Wikidata rate-limited (HTTP 429), all authors skipped, 0 honor changes; rerun later. fetch_covers.py: 2 covers added (Green City Wars, The Best of Adrian Tchaikovsky), 12 still missing. Gmail: no Gmail access on this machine, so reply commands were not read and no digest was sent; nothing new qualified anyway."
+    },
+    {
+      "date": "2026-12-15",
+      "updates_found": 1,
+      "email_sent": false,
+      "notes": "Cloud weekly run (Tue). Added Kaliane Bradley's story collection A Visit to the Husband Archive (Sceptre, 2027-05-06, ISBN 9781399771016) as tier discovered; source hachette.co.uk. Confirmed Silence (Corey) 2027-05-18 novella, Hachette. Still no date: Heavy Light (Hamilton), The Smoke of Sacrifice (Ruocchio, risingshadow says TBA), Prescribed Burn (Martine), Alecto the Ninth. No new 2027 titles found for Scalzi, Weir, Wells, Egan, Tesh. Award season: BSFA longlist and PKD/Kitschies shortlists for 2026 works not announced yet (due Jan 2027); no honors added."
     }
   ]
 }

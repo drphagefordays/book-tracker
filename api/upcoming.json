@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-13T00:00:00+00:00",
-  "today": "2026-12-13",
-  "count": 43,
+  "generated_at": "2026-12-15T00:00:00+00:00",
+  "today": "2026-12-15",
+  "count": 44,
   "backlist_count": 9,
   "email_threshold": 73,
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-13",
-    "fingerprint": "ac2ddf4d"
+    "as_of": "2026-12-15",
+    "fingerprint": "1d2aceb1"
   },
   "books": [
     {
@@ -52,7 +52,7 @@
         -0.2151
       ],
       "match_score": 55,
-      "days_until_release": -5696,
+      "days_until_release": -5698,
       "triggers_email": false,
       "matched_tags": [
         "cyberpunk-noir",
@@ -128,7 +128,7 @@
         0.0829
       ],
       "match_score": 60,
-      "days_until_release": -3295,
+      "days_until_release": -3297,
       "triggers_email": false,
       "matched_tags": [
         "biopunk-ecology",
@@ -145,7 +145,7 @@
       },
       "prediction": {
         "rating": 3.989,
-        "sd": 0.951,
+        "sd": 0.95,
         "pLike": 0.599,
         "utility": 0.189,
         "contributions": {
@@ -204,7 +204,7 @@
         0.2159
       ],
       "match_score": 57,
-      "days_until_release": -2651,
+      "days_until_release": -2653,
       "triggers_email": false,
       "matched_tags": [
         "science-fantasy",
@@ -221,7 +221,7 @@
       },
       "prediction": {
         "rating": 3.904,
-        "sd": 0.94,
+        "sd": 0.939,
         "pLike": 0.565,
         "utility": 0.104,
         "contributions": {
@@ -277,7 +277,7 @@
         0.1054
       ],
       "match_score": 54,
-      "days_until_release": -1601,
+      "days_until_release": -1603,
       "triggers_email": false,
       "matched_tags": [
         "solarpunk-futures",
@@ -353,7 +353,7 @@
         0.0931
       ],
       "match_score": 54,
-      "days_until_release": -950,
+      "days_until_release": -952,
       "triggers_email": false,
       "matched_tags": [
         "temporal-paradox",
@@ -371,8 +371,8 @@
       },
       "prediction": {
         "rating": 3.839,
-        "sd": 0.964,
-        "pLike": 0.537,
+        "sd": 1.01,
+        "pLike": 0.535,
         "utility": 0.039,
         "contributions": {
           "bias": 0.0,
@@ -428,7 +428,7 @@
         0.0799
       ],
       "match_score": 54,
-      "days_until_release": -775,
+      "days_until_release": -777,
       "triggers_email": false,
       "matched_tags": [
         "biopunk-ecology",
@@ -502,7 +502,7 @@
         0.1601
       ],
       "match_score": 58,
-      "days_until_release": -222,
+      "days_until_release": -224,
       "triggers_email": false,
       "matched_tags": [
         "cyberpunk-noir",
@@ -578,7 +578,7 @@
       ],
       "match_score": 73,
       "tier": "watchlist",
-      "days_until_release": -89,
+      "days_until_release": -91,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -654,7 +654,7 @@
         0.0509
       ],
       "match_score": 54,
-      "days_until_release": -89,
+      "days_until_release": -91,
       "triggers_email": false,
       "matched_tags": [
         "temporal-paradox",
@@ -729,7 +729,7 @@
       ],
       "match_score": 78,
       "tier": "core",
-      "days_until_release": -61,
+      "days_until_release": -63,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
@@ -804,7 +804,7 @@
       ],
       "match_score": 70,
       "tier": "core",
-      "days_until_release": -61,
+      "days_until_release": -63,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -880,7 +880,7 @@
       ],
       "match_score": 71,
       "tier": "watchlist",
-      "days_until_release": -47,
+      "days_until_release": -49,
       "triggers_email": false,
       "matched_tags": [
         "space-opera",
@@ -955,7 +955,7 @@
       ],
       "match_score": 73,
       "tier": "watchlist",
-      "days_until_release": -40,
+      "days_until_release": -42,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -1029,7 +1029,7 @@
       ],
       "match_score": 72,
       "tier": "core",
-      "days_until_release": -40,
+      "days_until_release": -42,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
@@ -1047,7 +1047,7 @@
       },
       "prediction": {
         "rating": 4.365,
-        "sd": 1.071,
+        "sd": 1.07,
         "pLike": 0.717,
         "utility": 0.565,
         "contributions": {
@@ -1105,7 +1105,7 @@
         -0.207
       ],
       "match_score": 58,
-      "days_until_release": -25,
+      "days_until_release": -27,
       "triggers_email": false,
       "matched_tags": [
         "weird-slipstream",
@@ -1122,7 +1122,7 @@
       },
       "prediction": {
         "rating": 3.939,
-        "sd": 0.941,
+        "sd": 0.94,
         "pLike": 0.58,
         "utility": 0.139,
         "contributions": {
@@ -1179,7 +1179,7 @@
       ],
       "match_score": 74,
       "tier": "core",
-      "days_until_release": -19,
+      "days_until_release": -21,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -1256,7 +1256,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": -12,
+      "days_until_release": -14,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -1332,7 +1332,7 @@
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/21/3e/29/213e298c-b58b-9431-f2bb-e271021a5daf/68a5a92d-cbdf-432f-97e6-f85e649bf9b6_cover_image.png/600x600bb.jpg",
       "match_score": 72,
       "tier": "core",
-      "days_until_release": -10,
+      "days_until_release": -12,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -1557,7 +1557,7 @@
         0.1449
       ],
       "match_score": 60,
-      "days_until_release": 23,
+      "days_until_release": 21,
       "triggers_email": false,
       "matched_tags": [
         "space-opera",
@@ -1642,7 +1642,7 @@
       ],
       "match_score": 74,
       "tier": "core",
-      "days_until_release": 58,
+      "days_until_release": 56,
       "triggers_email": true,
       "matched_tags": [
         "political-imperial-sf",
@@ -1722,7 +1722,7 @@
       ],
       "match_score": 79,
       "tier": "core",
-      "days_until_release": 65,
+      "days_until_release": 63,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -1797,7 +1797,7 @@
         -0.0872
       ],
       "match_score": 58,
-      "days_until_release": 65,
+      "days_until_release": 63,
       "triggers_email": false,
       "matched_tags": [
         "hard-sf",
@@ -1872,7 +1872,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 74,
+      "days_until_release": 72,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -1952,7 +1952,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 93,
+      "days_until_release": 91,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -2032,7 +2032,7 @@
       ],
       "match_score": 69,
       "tier": "core",
-      "days_until_release": 128,
+      "days_until_release": 126,
       "triggers_email": true,
       "matched_tags": [
         "near-future-tech",
@@ -2109,7 +2109,7 @@
         0.1781
       ],
       "match_score": 63,
-      "days_until_release": 142,
+      "days_until_release": 140,
       "triggers_email": false,
       "matched_tags": [
         "hard-sf",
@@ -2189,7 +2189,7 @@
         -0.2427
       ],
       "match_score": 62,
-      "days_until_release": 142,
+      "days_until_release": 140,
       "triggers_email": false,
       "matched_tags": [
         "near-future-tech",
@@ -2216,6 +2216,59 @@
           "tier": 0.0,
           "honor": 0.0,
           "pedigree": 0.15,
+          "imprint": 0.0,
+          "series": 0.0,
+          "author": 0.0,
+          "emb": 0.0
+        }
+      },
+      "honor_alert": false
+    },
+    {
+      "id": "kaliane-bradley-a-visit-to-the-husband-archive",
+      "author": "Kaliane Bradley",
+      "author_id": "kaliane-bradley",
+      "title": "A Visit to the Husband Archive",
+      "tier": "discovered",
+      "release_date": "2027-05-06",
+      "status": "New Announcement",
+      "isbn": "9781399771016",
+      "tags": [
+        "weird-slipstream",
+        "cozy-humanist-sf"
+      ],
+      "awards": [],
+      "imprint": "Sceptre",
+      "source_name": "Hachette UK / Sceptre",
+      "synopsis": "Three linked speculative stories set in worlds where mysterious gods have erased most people's memories: a husband borrowed from the library, a prison camp where inmates escape or 'assimilate', and a suburban girl who meets a darker version of herself.",
+      "url": "https://www.hachette.co.uk/titles/kaliane-bradley/a-visit-to-the-husband-archive/9781399771016/",
+      "match_score": 50,
+      "days_until_release": 142,
+      "triggers_email": false,
+      "matched_tags": [
+        "weird-slipstream",
+        "cozy-humanist-sf"
+      ],
+      "breakdown": {
+        "tierBase": 52,
+        "affinityBonus": 0,
+        "tagScore": -2,
+        "awardScore": 0,
+        "imprintScore": 0,
+        "launchBonus": 0,
+        "feedbackBonus": 0
+      },
+      "prediction": {
+        "rating": 3.746,
+        "sd": 0.964,
+        "pLike": 0.498,
+        "utility": -0.054,
+        "contributions": {
+          "bias": 0.0,
+          "tag": -0.054,
+          "tier": 0.0,
+          "honor": 0.0,
+          "pedigree": 0.0,
           "imprint": 0.0,
           "series": 0.0,
           "author": 0.0,
@@ -2270,7 +2323,7 @@
       ],
       "match_score": 82,
       "tier": "core",
-      "days_until_release": 156,
+      "days_until_release": 154,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -2349,7 +2402,7 @@
       ],
       "match_score": 62,
       "tier": "watchlist",
-      "days_until_release": 165,
+      "days_until_release": 163,
       "triggers_email": false,
       "matched_tags": [
         "near-future-tech",
@@ -2426,7 +2479,7 @@
       "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Publication221/v4/be/03/20/be0320f2-3b3e-d0c4-eb8d-c61a4615d00f/9781250290342.jpg/600x600bb.jpg",
       "match_score": 72,
       "tier": "core",
-      "days_until_release": 172,
+      "days_until_release": 170,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -2513,7 +2566,7 @@
       ],
       "match_score": 71,
       "tier": "watchlist",
-      "days_until_release": 184,
+      "days_until_release": 182,
       "triggers_email": false,
       "matched_tags": [
         "hard-sf",
@@ -2600,7 +2653,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 186,
+      "days_until_release": 184,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -2684,7 +2737,7 @@
       ],
       "match_score": 81,
       "tier": "core",
-      "days_until_release": 193,
+      "days_until_release": 191,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -2782,7 +2835,7 @@
         0.1176
       ],
       "match_score": 63,
-      "days_until_release": 212,
+      "days_until_release": 210,
       "triggers_email": true,
       "matched_tags": [
         "climate-sf",
@@ -2858,7 +2911,7 @@
         0.0839
       ],
       "match_score": 58,
-      "days_until_release": 226,
+      "days_until_release": 224,
       "triggers_email": false,
       "matched_tags": [
         "weird-slipstream",
@@ -2875,7 +2928,7 @@
       },
       "prediction": {
         "rating": 3.931,
-        "sd": 0.947,
+        "sd": 0.946,
         "pLike": 0.576,
         "utility": 0.131,
         "contributions": {
@@ -2930,7 +2983,7 @@
       ],
       "match_score": 76,
       "tier": "core",
-      "days_until_release": 231,
+      "days_until_release": 229,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -3010,7 +3063,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": 235,
+      "days_until_release": 233,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -3089,7 +3142,7 @@
       ],
       "match_score": 74,
       "tier": "core",
-      "days_until_release": 247,
+      "days_until_release": 245,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -3168,7 +3221,7 @@
         0.0261
       ],
       "match_score": 57,
-      "days_until_release": 254,
+      "days_until_release": 252,
       "triggers_email": false,
       "matched_tags": [
         "speculative-history",
@@ -3246,7 +3299,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 275,
+      "days_until_release": 273,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
