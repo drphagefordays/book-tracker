@@ -1,12 +1,12 @@
 {
   "schema_version": 2,
-  "today": "2026-12-13",
+  "today": "2026-12-15",
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-13",
-    "fingerprint": "ac2ddf4d",
+    "as_of": "2026-12-15",
+    "fingerprint": "1d2aceb1",
     "rating_mean": 3.8
   },
   "data_gaps": {
@@ -329,6 +329,16 @@
           "pages",
           "isbn"
         ]
+      },
+      {
+        "id": "kaliane-bradley-a-visit-to-the-husband-archive",
+        "title": "A Visit to the Husband Archive",
+        "author": "Kaliane Bradley",
+        "match_score": 50,
+        "missing": [
+          "pages",
+          "cover"
+        ]
       }
     ],
     "authors": [
@@ -586,115 +596,25 @@
       }
     ],
     "counts": {
-      "pages": 28,
+      "pages": 29,
       "isbn": 25,
       "synopsis": 0,
       "tags": 0,
-      "cover": 10,
+      "cover": 11,
       "author_aliases": 28,
       "author_wikidata": 28
     }
   },
   "look_for": {
-    "week": "2026-W50",
-    "seed": "brief:2026-W50",
+    "week": "2026-W51",
+    "seed": "brief:2026-W51",
     "method": "thompson",
     "bits": "triage-ordinal-probit",
     "subgenres": [
       {
-        "tag": "political-imperial-sf",
-        "label": "Political & Imperial SF",
-        "draw": -0.1237,
-        "p_like": 0.5326,
-        "utility": 0.0227,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 14
-      },
-      {
-        "tag": "biopunk-ecology",
-        "label": "Biopunk & Bio-Architecture",
-        "draw": -0.2131,
-        "p_like": 0.5259,
-        "utility": 0.0077,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 3
-      },
-      {
-        "tag": "cyberpunk-noir",
-        "label": "Cyberpunk & Orbital Noir",
-        "draw": -0.2898,
-        "p_like": 0.5259,
-        "utility": 0.0077,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 2
-      },
-      {
-        "tag": "temporal-paradox",
-        "label": "Time-Slip & Temporal Paradox",
-        "draw": -0.3292,
-        "p_like": 0.5326,
-        "utility": 0.0227,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 2
-      },
-      {
-        "tag": "weird-slipstream",
-        "label": "New Weird & Slipstream",
-        "draw": -0.3511,
-        "p_like": 0.5259,
-        "utility": 0.0077,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 4
-      },
-      {
-        "tag": "cozy-humanist-sf",
-        "label": "Humanist & Cozy SF",
-        "draw": -0.3735,
-        "p_like": 0.4878,
-        "utility": -0.0773,
-        "utility_sd": 0.3905,
-        "bits": 0.0757,
-        "catalogue_books": 4
-      },
-      {
-        "tag": "first-contact",
-        "label": "First Contact",
-        "draw": -0.4002,
-        "p_like": 0.5437,
-        "utility": 0.0477,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 18
-      },
-      {
-        "tag": "post-human-ai",
-        "label": "Post-Human & AI Minds",
-        "draw": -0.4274,
-        "p_like": 0.5214,
-        "utility": -0.0023,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 16
-      },
-      {
-        "tag": "alien-biology-uplift",
-        "label": "Alien Biology & Uplift",
-        "draw": -0.5674,
-        "p_like": 0.5102,
-        "utility": -0.0273,
-        "utility_sd": 0.3905,
-        "bits": 0.0759,
-        "catalogue_books": 15
-      },
-      {
         "tag": "space-opera",
         "label": "Grand Space Opera",
-        "draw": -0.6187,
+        "draw": 0.2355,
         "p_like": 0.5769,
         "utility": 0.1227,
         "utility_sd": 0.3905,
@@ -702,29 +622,9 @@
         "catalogue_books": 30
       },
       {
-        "tag": "solarpunk-futures",
-        "label": "Solarpunk & Regenerative SF",
-        "draw": -0.6398,
-        "p_like": 0.5259,
-        "utility": 0.0077,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 1
-      },
-      {
-        "tag": "near-future-tech",
-        "label": "Near-Future Tech & Society",
-        "draw": -0.7338,
-        "p_like": 0.5214,
-        "utility": -0.0023,
-        "utility_sd": 0.3905,
-        "bits": 0.076,
-        "catalogue_books": 12
-      },
-      {
         "tag": "hard-sf",
         "label": "Hard Science Fiction",
-        "draw": -0.7569,
+        "draw": 0.1699,
         "p_like": 0.5879,
         "utility": 0.1477,
         "utility_sd": 0.3905,
@@ -732,21 +632,61 @@
         "catalogue_books": 28
       },
       {
-        "tag": "cosmology",
-        "label": "Deep-Time Cosmology",
-        "draw": -0.7722,
-        "p_like": 0.499,
-        "utility": -0.0523,
-        "utility_sd": 0.3905,
-        "bits": 0.0758,
-        "catalogue_books": 8
-      },
-      {
-        "tag": "science-fantasy",
-        "label": "Science Fantasy & Mythic SF",
-        "draw": -0.8005,
+        "tag": "near-future-tech",
+        "label": "Near-Future Tech & Society",
+        "draw": 0.0469,
         "p_like": 0.5214,
         "utility": -0.0023,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 12
+      },
+      {
+        "tag": "cyberpunk-noir",
+        "label": "Cyberpunk & Orbital Noir",
+        "draw": 0.0411,
+        "p_like": 0.5259,
+        "utility": 0.0077,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 2
+      },
+      {
+        "tag": "alien-biology-uplift",
+        "label": "Alien Biology & Uplift",
+        "draw": 0.0282,
+        "p_like": 0.5102,
+        "utility": -0.0273,
+        "utility_sd": 0.3905,
+        "bits": 0.0759,
+        "catalogue_books": 15
+      },
+      {
+        "tag": "political-imperial-sf",
+        "label": "Political & Imperial SF",
+        "draw": -0.0546,
+        "p_like": 0.5326,
+        "utility": 0.0227,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 14
+      },
+      {
+        "tag": "cozy-humanist-sf",
+        "label": "Humanist & Cozy SF",
+        "draw": -0.0623,
+        "p_like": 0.4878,
+        "utility": -0.0773,
+        "utility_sd": 0.3905,
+        "bits": 0.0757,
+        "catalogue_books": 5
+      },
+      {
+        "tag": "temporal-paradox",
+        "label": "Time-Slip & Temporal Paradox",
+        "draw": -0.0715,
+        "p_like": 0.5326,
+        "utility": 0.0227,
         "utility_sd": 0.3905,
         "bits": 0.076,
         "catalogue_books": 2
@@ -754,7 +694,7 @@
       {
         "tag": "speculative-history",
         "label": "Speculative History & Ideas",
-        "draw": -0.8896,
+        "draw": -0.0779,
         "p_like": 0.4654,
         "utility": -0.1273,
         "utility_sd": 0.3905,
@@ -762,33 +702,103 @@
         "catalogue_books": 10
       },
       {
+        "tag": "weird-slipstream",
+        "label": "New Weird & Slipstream",
+        "draw": -0.1544,
+        "p_like": 0.5259,
+        "utility": 0.0077,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 5
+      },
+      {
+        "tag": "solarpunk-futures",
+        "label": "Solarpunk & Regenerative SF",
+        "draw": -0.1578,
+        "p_like": 0.5259,
+        "utility": 0.0077,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 1
+      },
+      {
+        "tag": "post-human-ai",
+        "label": "Post-Human & AI Minds",
+        "draw": -0.1918,
+        "p_like": 0.5214,
+        "utility": -0.0023,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 16
+      },
+      {
+        "tag": "first-contact",
+        "label": "First Contact",
+        "draw": -0.2605,
+        "p_like": 0.5437,
+        "utility": 0.0477,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 18
+      },
+      {
         "tag": "climate-sf",
         "label": "Climate & Ecological SF",
-        "draw": -0.9152,
+        "draw": -0.3143,
         "p_like": 0.499,
         "utility": -0.0523,
         "utility_sd": 0.3905,
         "bits": 0.0758,
         "catalogue_books": 9
+      },
+      {
+        "tag": "biopunk-ecology",
+        "label": "Biopunk & Bio-Architecture",
+        "draw": -0.352,
+        "p_like": 0.5259,
+        "utility": 0.0077,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 3
+      },
+      {
+        "tag": "science-fantasy",
+        "label": "Science Fantasy & Mythic SF",
+        "draw": -0.5426,
+        "p_like": 0.5214,
+        "utility": -0.0023,
+        "utility_sd": 0.3905,
+        "bits": 0.076,
+        "catalogue_books": 2
+      },
+      {
+        "tag": "cosmology",
+        "label": "Deep-Time Cosmology",
+        "draw": -0.5489,
+        "p_like": 0.499,
+        "utility": -0.0523,
+        "utility_sd": 0.3905,
+        "bits": 0.0758,
+        "catalogue_books": 8
       }
     ],
     "authors": [
       {
-        "id": "arkady-martine",
-        "name": "Arkady Martine",
+        "id": "peter-f-hamilton",
+        "name": "Peter F. Hamilton",
         "tier": "core",
-        "draw": 1.2393,
-        "p_like": 0.7624,
-        "utility": 0.7191,
-        "utility_sd": 0.7208,
-        "bits": 0.1932,
-        "tracked_books": 0
+        "draw": 1.756,
+        "p_like": 0.7771,
+        "utility": 0.8093,
+        "utility_sd": 0.794,
+        "bits": 0.2178,
+        "tracked_books": 4
       },
       {
         "id": "james-s-a-corey",
         "name": "James S. A. Corey",
         "tier": "core",
-        "draw": 1.2252,
+        "draw": 1.5455,
         "p_like": 0.7916,
         "utility": 0.8992,
         "utility_sd": 0.8521,
@@ -796,43 +806,43 @@
         "tracked_books": 2
       },
       {
-        "id": "emily-tesh",
-        "name": "Emily Tesh",
+        "id": "john-scalzi",
+        "name": "John Scalzi",
         "tier": "core",
-        "draw": 1.1667,
-        "p_like": 0.7327,
-        "utility": 0.6153,
-        "utility_sd": 0.7128,
-        "bits": 0.1952,
-        "tracked_books": 0
-      },
-      {
-        "id": "ann-leckie",
-        "name": "Ann Leckie",
-        "tier": "core",
-        "draw": 1.0648,
-        "p_like": 0.7526,
-        "utility": 0.6856,
-        "utility_sd": 0.7217,
-        "bits": 0.1954,
+        "draw": 1.4682,
+        "p_like": 0.7225,
+        "utility": 0.5746,
+        "utility_sd": 0.6929,
+        "bits": 0.1887,
         "tracked_books": 1
       },
       {
-        "id": "becky-chambers",
-        "name": "Becky Chambers",
+        "id": "emily-tesh",
+        "name": "Emily Tesh",
         "tier": "core",
-        "draw": 0.902,
-        "p_like": 0.7241,
-        "utility": 0.5841,
-        "utility_sd": 0.7035,
-        "bits": 0.1928,
+        "draw": 1.3689,
+        "p_like": 0.7328,
+        "utility": 0.6153,
+        "utility_sd": 0.712,
+        "bits": 0.1949,
+        "tracked_books": 0
+      },
+      {
+        "id": "ian-mcdonald",
+        "name": "Ian McDonald",
+        "tier": "core",
+        "draw": 1.2909,
+        "p_like": 0.7214,
+        "utility": 0.5995,
+        "utility_sd": 0.7644,
+        "bits": 0.2179,
         "tracked_books": 1
       },
       {
         "id": "adrian-tchaikovsky",
         "name": "Adrian Tchaikovsky",
         "tier": "core",
-        "draw": 0.8094,
+        "draw": 1.2587,
         "p_like": 0.7628,
         "utility": 0.7917,
         "utility_sd": 0.8631,
@@ -840,47 +850,47 @@
         "tracked_books": 9
       },
       {
-        "id": "malka-older",
-        "name": "Malka Older",
-        "tier": "watchlist",
-        "draw": 0.7618,
-        "p_like": 0.5941,
-        "utility": 0.2016,
-        "utility_sd": 0.6905,
-        "bits": 0.1983,
-        "tracked_books": 0
+        "id": "neal-stephenson",
+        "name": "Neal Stephenson",
+        "tier": "core",
+        "draw": 1.2331,
+        "p_like": 0.7,
+        "utility": 0.5354,
+        "utility_sd": 0.7783,
+        "bits": 0.2269,
+        "tracked_books": 1
       },
       {
-        "id": "peter-f-hamilton",
-        "name": "Peter F. Hamilton",
+        "id": "ann-leckie",
+        "name": "Ann Leckie",
         "tier": "core",
-        "draw": 0.6569,
-        "p_like": 0.7771,
-        "utility": 0.8093,
-        "utility_sd": 0.794,
-        "bits": 0.2178,
-        "tracked_books": 4
+        "draw": 1.2188,
+        "p_like": 0.7526,
+        "utility": 0.6856,
+        "utility_sd": 0.7217,
+        "bits": 0.1954,
+        "tracked_books": 1
       }
     ]
   },
   "frontier": {
-    "week": "2026-W50",
-    "seed": "brief:2026-W50",
+    "week": "2026-W51",
+    "seed": "brief:2026-W51",
     "max_rated": 3,
     "rows": [
       {
         "kind": "author",
-        "key": "arkady-martine",
-        "label": "Arkady Martine",
+        "key": "peter-f-hamilton",
+        "label": "Peter F. Hamilton",
         "parent": null,
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.2393,
-        "p_like": 0.7624,
-        "utility": 0.7191,
-        "utility_sd": 0.7208,
-        "bits": 0.1932
+        "draw": 1.756,
+        "p_like": 0.7771,
+        "utility": 0.8093,
+        "utility_sd": 0.794,
+        "bits": 0.2178
       },
       {
         "kind": "author",
@@ -890,11 +900,25 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.2252,
+        "draw": 1.5455,
         "p_like": 0.7916,
         "utility": 0.8992,
         "utility_sd": 0.8521,
         "bits": 0.2348
+      },
+      {
+        "kind": "author",
+        "key": "john-scalzi",
+        "label": "John Scalzi",
+        "parent": null,
+        "rated": 0,
+        "catalogue_books": null,
+        "why": "new author for you",
+        "draw": 1.4682,
+        "p_like": 0.7225,
+        "utility": 0.5746,
+        "utility_sd": 0.6929,
+        "bits": 0.1887
       },
       {
         "kind": "author",
@@ -904,39 +928,25 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.1667,
-        "p_like": 0.7327,
+        "draw": 1.3689,
+        "p_like": 0.7328,
         "utility": 0.6153,
-        "utility_sd": 0.7128,
-        "bits": 0.1952
+        "utility_sd": 0.712,
+        "bits": 0.1949
       },
       {
         "kind": "author",
-        "key": "ann-leckie",
-        "label": "Ann Leckie",
+        "key": "ian-mcdonald",
+        "label": "Ian McDonald",
         "parent": null,
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 1.0648,
-        "p_like": 0.7526,
-        "utility": 0.6856,
-        "utility_sd": 0.7217,
-        "bits": 0.1954
-      },
-      {
-        "kind": "author",
-        "key": "becky-chambers",
-        "label": "Becky Chambers",
-        "parent": null,
-        "rated": 0,
-        "catalogue_books": null,
-        "why": "new author for you",
-        "draw": 0.902,
-        "p_like": 0.7241,
-        "utility": 0.5841,
-        "utility_sd": 0.7035,
-        "bits": 0.1928
+        "draw": 1.2909,
+        "p_like": 0.7214,
+        "utility": 0.5995,
+        "utility_sd": 0.7644,
+        "bits": 0.2179
       },
       {
         "kind": "author",
@@ -946,7 +956,7 @@
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.8094,
+        "draw": 1.2587,
         "p_like": 0.7628,
         "utility": 0.7917,
         "utility_sd": 0.8631,
@@ -954,31 +964,31 @@
       },
       {
         "kind": "author",
-        "key": "malka-older",
-        "label": "Malka Older",
+        "key": "neal-stephenson",
+        "label": "Neal Stephenson",
         "parent": null,
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.7618,
-        "p_like": 0.5941,
-        "utility": 0.2016,
-        "utility_sd": 0.6905,
-        "bits": 0.1983
+        "draw": 1.2331,
+        "p_like": 0.7,
+        "utility": 0.5354,
+        "utility_sd": 0.7783,
+        "bits": 0.2269
       },
       {
         "kind": "author",
-        "key": "peter-f-hamilton",
-        "label": "Peter F. Hamilton",
+        "key": "ann-leckie",
+        "label": "Ann Leckie",
         "parent": null,
         "rated": 0,
         "catalogue_books": null,
         "why": "new author for you",
-        "draw": 0.6569,
-        "p_like": 0.7771,
-        "utility": 0.8093,
-        "utility_sd": 0.794,
-        "bits": 0.2178
+        "draw": 1.2188,
+        "p_like": 0.7526,
+        "utility": 0.6856,
+        "utility_sd": 0.7217,
+        "bits": 0.1954
       }
     ],
     "themes_considered": 6
@@ -1299,7 +1309,7 @@
   ],
   "announced_untracked": {
     "generated": "2026-12-13",
-    "age_days": 0,
+    "age_days": 2,
     "source": "openlibrary",
     "authors_checked": 36,
     "books": []
@@ -1390,6 +1400,16 @@
       "author": "Jo Walton",
       "release_date": "2027-08-24",
       "match_score": 57,
+      "reasons": [
+        "never re-reported"
+      ]
+    },
+    {
+      "id": "kaliane-bradley-a-visit-to-the-husband-archive",
+      "title": "A Visit to the Husband Archive",
+      "author": "Kaliane Bradley",
+      "release_date": "2027-05-06",
+      "match_score": 50,
       "reasons": [
         "never re-reported"
       ]
