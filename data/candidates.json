@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-13",
+  "generated": "2026-12-16",
   "method": "personalized-pagerank",
   "params": {
     "restart": 0.3,
@@ -14,8 +14,8 @@
     }
   },
   "graph": {
-    "nodes": 120,
-    "edges": 159
+    "nodes": 121,
+    "edges": 160
   },
   "seeds": [
     {
@@ -115,7 +115,7 @@
     },
     {
       "id": "ian-mcdonald-once-upon-a-time-on-the-moon",
-      "score": 0.009598,
+      "score": 0.009597,
       "rank": 3,
       "provenance": [
         {
@@ -173,7 +173,7 @@
     },
     {
       "id": "becky-chambers-as-you-wake-break-the-shell",
-      "score": 0.007142,
+      "score": 0.007141,
       "rank": 7,
       "provenance": [
         {
@@ -185,7 +185,7 @@
     },
     {
       "id": "ann-leckie-by-a-whisker",
-      "score": 0.007104,
+      "score": 0.007103,
       "rank": 8,
       "provenance": [
         {
@@ -197,7 +197,7 @@
     },
     {
       "id": "christopher-ruocchio-sins-of-the-sun-eater",
-      "score": 0.006454,
+      "score": 0.006453,
       "rank": 9,
       "provenance": [
         {
@@ -214,7 +214,7 @@
     },
     {
       "id": "christopher-ruocchio-songs-of-the-sun-eater",
-      "score": 0.006454,
+      "score": 0.006453,
       "rank": 10,
       "provenance": [
         {
@@ -231,7 +231,7 @@
     },
     {
       "id": "christopher-ruocchio-the-smoke-of-sacrifice",
-      "score": 0.006454,
+      "score": 0.006453,
       "rank": 11,
       "provenance": [
         {
@@ -260,7 +260,7 @@
     },
     {
       "id": "alastair-reynolds-merlins-way",
-      "score": 0.006193,
+      "score": 0.006192,
       "rank": 13,
       "provenance": [
         {
@@ -277,7 +277,7 @@
     },
     {
       "id": "james-s-a-corey-silence",
-      "score": 0.005576,
+      "score": 0.005574,
       "rank": 14,
       "provenance": [
         {
@@ -294,7 +294,7 @@
     },
     {
       "id": "christopher-ruocchio-empire-of-silence",
-      "score": 0.004873,
+      "score": 0.004872,
       "rank": 15,
       "provenance": [
         {
@@ -354,7 +354,7 @@
     },
     {
       "id": "yoon-ha-lee-code-and-codex",
-      "score": 0.00423,
+      "score": 0.004227,
       "rank": 20,
       "provenance": [
         {
@@ -366,7 +366,7 @@
     },
     {
       "id": "james-s-a-corey-the-faith-of-beasts",
-      "score": 0.00421,
+      "score": 0.004208,
       "rank": 21,
       "provenance": [
         {
@@ -446,7 +446,7 @@
     },
     {
       "id": "derek-kunsken-the-quantum-dawn",
-      "score": 0.002829,
+      "score": 0.002828,
       "rank": 26,
       "provenance": [
         {
@@ -559,7 +559,7 @@
     },
     {
       "id": "ray-nayler-the-disintegration-loops",
-      "score": 0.001877,
+      "score": 0.001874,
       "rank": 35,
       "provenance": [
         {
@@ -600,7 +600,7 @@
     },
     {
       "id": "ken-liu-what-birds-have-vanished",
-      "score": 0.00124,
+      "score": 0.001235,
       "rank": 38,
       "provenance": [
         {
@@ -641,7 +641,7 @@
     },
     {
       "id": "tamsyn-muir-gideon-the-ninth",
-      "score": 0.00056,
+      "score": 0.000551,
       "rank": 41,
       "provenance": [
         {
@@ -681,9 +681,21 @@
       ]
     },
     {
-      "id": "kaliane-bradley-the-ministry-of-time",
-      "score": 0.000492,
+      "id": "kaliane-bradley-a-visit-to-the-husband-archive",
+      "score": 0.000322,
       "rank": 44,
+      "provenance": [
+        {
+          "via": "author:kaliane-bradley",
+          "edge": "wrote",
+          "share": 1.0
+        }
+      ]
+    },
+    {
+      "id": "kaliane-bradley-the-ministry-of-time",
+      "score": 0.000322,
+      "rank": 45,
       "provenance": [
         {
           "via": "author:kaliane-bradley",
@@ -695,7 +707,7 @@
     {
       "id": "tade-thompson-rosewater",
       "score": 0.000255,
-      "rank": 45,
+      "rank": 46,
       "provenance": [
         {
           "via": "author:tade-thompson",
@@ -712,7 +724,7 @@
     {
       "id": "emily-st-john-mandel-exit-party",
       "score": 0.000224,
-      "rank": 46,
+      "rank": 47,
       "provenance": [
         {
           "via": "author:emily-st-john-mandel",
@@ -724,7 +736,7 @@
     {
       "id": "fonda-lee-the-last-contract-of-isako",
       "score": 0.000118,
-      "rank": 47,
+      "rank": 48,
       "provenance": [
         {
           "via": "author:fonda-lee",
@@ -738,7 +750,7 @@
     {
       "id": "yoon-ha-lee",
       "name": "Yoon Ha Lee",
-      "score": 0.018129,
+      "score": 0.018114,
       "tracked": true,
       "tier": "watchlist",
       "rank": 1,
@@ -746,7 +758,7 @@
         {
           "via": "author:emily-tesh",
           "edge": "similar_to",
-          "share": 0.38
+          "share": 0.381
         },
         {
           "via": "author:arkady-martine",
@@ -838,7 +850,7 @@
     {
       "id": "paolo-bacigalupi",
       "name": "Paolo Bacigalupi",
-      "score": 0.0104,
+      "score": 0.010399,
       "tracked": true,
       "tier": "watchlist",
       "rank": 5,
@@ -863,7 +875,7 @@
     {
       "id": "gareth-l-powell",
       "name": "Gareth L. Powell",
-      "score": 0.00919,
+      "score": 0.009189,
       "tracked": true,
       "tier": "watchlist",
       "rank": 6,
@@ -913,7 +925,7 @@
     {
       "id": "ray-nayler",
       "name": "Ray Nayler",
-      "score": 0.008044,
+      "score": 0.00803,
       "tracked": true,
       "tier": "watchlist",
       "rank": 8,
@@ -921,12 +933,12 @@
         {
           "via": "author:kim-stanley-robinson",
           "edge": "similar_to",
-          "share": 0.389
+          "share": 0.39
         },
         {
           "via": "author:ted-chiang",
           "edge": "similar_to",
-          "share": 0.19
+          "share": 0.191
         },
         {
           "via": "author:adrian-tchaikovsky",
@@ -938,7 +950,7 @@
     {
       "id": "peter-watts",
       "name": "Peter Watts",
-      "score": 0.007908,
+      "score": 0.007907,
       "tracked": true,
       "tier": "watchlist",
       "rank": 9,
@@ -988,7 +1000,7 @@
     {
       "id": "derek-kunsken",
       "name": "Derek Künsken",
-      "score": 0.007627,
+      "score": 0.007626,
       "tracked": true,
       "tier": "watchlist",
       "rank": 11,
@@ -996,7 +1008,7 @@
         {
           "via": "author:alastair-reynolds",
           "edge": "similar_to",
-          "share": 0.306
+          "share": 0.307
         },
         {
           "via": "author:peter-f-hamilton",
@@ -1013,7 +1025,7 @@
     {
       "id": "ted-chiang",
       "name": "Ted Chiang",
-      "score": 0.006558,
+      "score": 0.006556,
       "tracked": true,
       "tier": "watchlist",
       "rank": 12,
@@ -1038,7 +1050,7 @@
     {
       "id": "ken-liu",
       "name": "Ken Liu",
-      "score": 0.003344,
+      "score": 0.00333,
       "tracked": false,
       "tier": null,
       "rank": 13,
@@ -1046,24 +1058,24 @@
         {
           "via": "award:hugo",
           "edge": "pedigree_of",
-          "share": 0.376
+          "share": 0.377
         },
         {
           "via": "award:nebula",
           "edge": "pedigree_of",
-          "share": 0.282
+          "share": 0.283
         },
         {
           "via": "award:locus",
           "edge": "pedigree_of",
-          "share": 0.212
+          "share": 0.21
         }
       ]
     },
     {
       "id": "jo-walton",
       "name": "Jo Walton",
-      "score": 0.002948,
+      "score": 0.002947,
       "tracked": false,
       "tier": null,
       "rank": 14,
@@ -1088,7 +1100,7 @@
     {
       "id": "e-j-swift",
       "name": "E.J. Swift",
-      "score": 0.002197,
+      "score": 0.002196,
       "tracked": false,
       "tier": null,
       "rank": 15,
@@ -1113,7 +1125,7 @@
     {
       "id": "robert-charles-wilson",
       "name": "Robert Charles Wilson",
-      "score": 0.001867,
+      "score": 0.001866,
       "tracked": false,
       "tier": null,
       "rank": 16,
@@ -1133,7 +1145,7 @@
     {
       "id": "vajra-chandrasekera",
       "name": "Vajra Chandrasekera",
-      "score": 0.001491,
+      "score": 0.00149,
       "tracked": false,
       "tier": null,
       "rank": 17,
@@ -1183,7 +1195,7 @@
     {
       "id": "kaliane-bradley",
       "name": "Kaliane Bradley",
-      "score": 0.001054,
+      "score": 0.001149,
       "tracked": false,
       "tier": null,
       "rank": 19,
@@ -1191,19 +1203,24 @@
         {
           "via": "award:locus",
           "edge": "pedigree_of",
-          "share": 0.673
+          "share": 0.608
+        },
+        {
+          "via": "book:kaliane-bradley-a-visit-to-the-husband-archive",
+          "edge": "written_by",
+          "share": 0.196
         },
         {
           "via": "book:kaliane-bradley-the-ministry-of-time",
           "edge": "written_by",
-          "share": 0.327
+          "share": 0.196
         }
       ]
     },
     {
       "id": "tamsyn-muir",
       "name": "Tamsyn Muir",
-      "score": 0.000906,
+      "score": 0.000892,
       "tracked": false,
       "tier": null,
       "rank": 20,

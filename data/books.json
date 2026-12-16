@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "updated_at": "2026-12-13T19:00:17+01:00",
+  "updated_at": "2026-12-16T14:52:34+00:00",
   "books": [
     {
       "id": "alastair-reynolds-merlins-way",
@@ -1974,7 +1974,25 @@
       "imprint": "Sceptre",
       "source_name": "Hachette UK / Sceptre",
       "synopsis": "Three linked speculative stories set in worlds where mysterious gods have erased most people's memories: a husband borrowed from the library, a prison camp where inmates escape or 'assimilate', and a suburban girl who meets a darker version of herself.",
-      "url": "https://www.hachette.co.uk/titles/kaliane-bradley/a-visit-to-the-husband-archive/9781399771016/"
+      "url": "https://www.hachette.co.uk/titles/kaliane-bradley/a-visit-to-the-husband-archive/9781399771016/",
+      "embedding": [
+        0.0447,
+        0.0348,
+        0.128,
+        -0.272,
+        0.0621,
+        0.4403,
+        0.0509,
+        -0.0014,
+        -0.0576,
+        0.0378,
+        0.158,
+        0.0039,
+        0.0429,
+        -0.0844,
+        -0.0642,
+        -0.0696
+      ]
     }
   ]
 }

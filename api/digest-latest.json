@@ -1,47 +1,14 @@
 {
-  "generated_at": "2026-12-15T00:00:00+00:00",
-  "today": "2026-12-15",
+  "generated_at": "2026-12-16T00:00:00+00:00",
+  "today": "2026-12-16",
   "latest_run": {
     "date": "2026-12-15",
     "updates_found": 1,
     "email_sent": false,
     "notes": "Cloud weekly run (Tue). Added Kaliane Bradley's story collection A Visit to the Husband Archive (Sceptre, 2027-05-06, ISBN 9781399771016) as tier discovered; source hachette.co.uk. Confirmed Silence (Corey) 2027-05-18 novella, Hachette. Still no date: Heavy Light (Hamilton), The Smoke of Sacrifice (Ruocchio, risingshadow says TBA), Prescribed Burn (Martine), Alecto the Ninth. No new 2027 titles found for Scalzi, Weir, Wells, Egan, Tesh. Award season: BSFA longlist and PKD/Kitschies shortlists for 2026 works not announced yet (due Jan 2027); no honors added."
   },
-  "email_honor_alerts": true,
-  "honor_alerts": [
-    {
-      "key": "ej-swift-when-there-are-wolves-again|clarke||2026|won",
-      "book_id": "ej-swift-when-there-are-wolves-again",
-      "title": "When There Are Wolves Again",
-      "author": "E.J. Swift",
-      "award": "clarke",
-      "award_label": "Arthur C. Clarke Award",
-      "category": null,
-      "year": 2026,
-      "result": "won",
-      "stage": null,
-      "headline": "Won: When There Are Wolves Again — Arthur C. Clarke Award · 2026",
-      "source": "https://www.clarkeaward.com/",
-      "detected": "2026-12-08",
-      "alerted": "2026-12-08"
-    },
-    {
-      "key": "ej-swift-when-there-are-wolves-again|bsfa|Best Novel|2026|won",
-      "book_id": "ej-swift-when-there-are-wolves-again",
-      "title": "When There Are Wolves Again",
-      "author": "E.J. Swift",
-      "award": "bsfa",
-      "award_label": "BSFA Award",
-      "category": "Best Novel",
-      "year": 2026,
-      "result": "won",
-      "stage": null,
-      "headline": "Won: When There Are Wolves Again — BSFA Award · Best Novel · 2026",
-      "source": "https://bsfa.co.uk/",
-      "detected": "2026-12-08",
-      "alerted": "2026-12-08"
-    }
-  ],
+  "email_honor_alerts": false,
+  "honor_alerts": [],
   "release_changes": [
     {
       "book_id": "gareth-l-powell-downdraft",
@@ -103,7 +70,7 @@
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-15",
+    "as_of": "2026-12-16",
     "fingerprint": "1d2aceb1"
   },
   "top_upcoming": [
@@ -153,7 +120,7 @@
       ],
       "match_score": 82,
       "tier": "core",
-      "days_until_release": 154,
+      "days_until_release": 153,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -237,7 +204,7 @@
       ],
       "match_score": 81,
       "tier": "core",
-      "days_until_release": 191,
+      "days_until_release": 190,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -315,7 +282,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 72,
+      "days_until_release": 71,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -396,7 +363,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 91,
+      "days_until_release": 90,
       "triggers_email": true,
       "matched_tags": [
         "alien-biology-uplift",
@@ -475,7 +442,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 273,
+      "days_until_release": 272,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",
@@ -562,7 +529,7 @@
       ],
       "match_score": 80,
       "tier": "core",
-      "days_until_release": 184,
+      "days_until_release": 183,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -642,7 +609,7 @@
       ],
       "match_score": 79,
       "tier": "core",
-      "days_until_release": 63,
+      "days_until_release": 62,
       "triggers_email": true,
       "matched_tags": [
         "hard-sf",
@@ -720,7 +687,7 @@
       ],
       "match_score": 78,
       "tier": "core",
-      "days_until_release": -63,
+      "days_until_release": -64,
       "triggers_email": true,
       "matched_tags": [
         "cozy-humanist-sf",
@@ -876,7 +843,7 @@
       ],
       "match_score": 77,
       "tier": "core",
-      "days_until_release": 233,
+      "days_until_release": 232,
       "triggers_email": true,
       "matched_tags": [
         "space-opera",

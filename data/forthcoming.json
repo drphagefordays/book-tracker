@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "generated": "2026-12-13",
+  "generated": "2026-12-16",
   "source": "openlibrary",
   "window": {
-    "from": "2026-11-13",
-    "to": "2028-06-13"
+    "from": "2026-11-16",
+    "to": "2028-06-16"
   },
   "authors_checked": 36,
   "authors_failed": [],

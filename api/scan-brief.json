@@ -1,11 +1,11 @@
 {
   "schema_version": 2,
-  "today": "2026-12-15",
+  "today": "2026-12-16",
   "model": {
     "source": "replay",
     "reason": "no-saved-model",
     "events": 0,
-    "as_of": "2026-12-15",
+    "as_of": "2026-12-16",
     "fingerprint": "1d2aceb1",
     "rating_mean": 3.8
   },
@@ -1120,25 +1120,25 @@
       "id": "ken-liu",
       "name": "Ken Liu",
       "rank": 13,
-      "score": 0.003344,
+      "score": 0.00333,
       "provenance": [
         {
           "via": "award:hugo",
           "label": "award hugo",
           "edge": "pedigree_of",
-          "share": 0.376
+          "share": 0.377
         },
         {
           "via": "award:nebula",
           "label": "award nebula",
           "edge": "pedigree_of",
-          "share": 0.282
+          "share": 0.283
         },
         {
           "via": "award:locus",
           "label": "award locus",
           "edge": "pedigree_of",
-          "share": 0.212
+          "share": 0.21
         }
       ]
     },
@@ -1146,7 +1146,7 @@
       "id": "jo-walton",
       "name": "Jo Walton",
       "rank": 14,
-      "score": 0.002948,
+      "score": 0.002947,
       "provenance": [
         {
           "via": "award:hugo",
@@ -1172,7 +1172,7 @@
       "id": "e-j-swift",
       "name": "E.J. Swift",
       "rank": 15,
-      "score": 0.002197,
+      "score": 0.002196,
       "provenance": [
         {
           "via": "award:bsfa",
@@ -1198,7 +1198,7 @@
       "id": "robert-charles-wilson",
       "name": "Robert Charles Wilson",
       "rank": 16,
-      "score": 0.001867,
+      "score": 0.001866,
       "provenance": [
         {
           "via": "award:hugo",
@@ -1218,7 +1218,7 @@
       "id": "vajra-chandrasekera",
       "name": "Vajra Chandrasekera",
       "rank": 17,
-      "score": 0.001491,
+      "score": 0.00149,
       "provenance": [
         {
           "via": "award:nebula",
@@ -1270,19 +1270,25 @@
       "id": "kaliane-bradley",
       "name": "Kaliane Bradley",
       "rank": 19,
-      "score": 0.001054,
+      "score": 0.001149,
       "provenance": [
         {
           "via": "award:locus",
           "label": "award locus",
           "edge": "pedigree_of",
-          "share": 0.673
+          "share": 0.608
+        },
+        {
+          "via": "book:kaliane-bradley-a-visit-to-the-husband-archive",
+          "label": "book kaliane-bradley-a-visit-to-the-husband-archive",
+          "edge": "written_by",
+          "share": 0.196
         },
         {
           "via": "book:kaliane-bradley-the-ministry-of-time",
           "label": "book kaliane-bradley-the-ministry-of-time",
           "edge": "written_by",
-          "share": 0.327
+          "share": 0.196
         }
       ]
     },
@@ -1290,7 +1296,7 @@
       "id": "tamsyn-muir",
       "name": "Tamsyn Muir",
       "rank": 20,
-      "score": 0.000906,
+      "score": 0.000892,
       "provenance": [
         {
           "via": "award:locus",
@@ -1308,8 +1314,8 @@
     }
   ],
   "announced_untracked": {
-    "generated": "2026-12-13",
-    "age_days": 2,
+    "generated": "2026-12-16",
+    "age_days": 0,
     "source": "openlibrary",
     "authors_checked": 36,
     "books": []
